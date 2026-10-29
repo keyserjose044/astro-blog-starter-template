@@ -3,3 +3,4 @@
 
 export const SITE_TITLE = "LifeLoggerz";
 export const SITE_DESCRIPTION = "Tracking and Optimizing Life with Google Sheets, Python, and more";
+ 
