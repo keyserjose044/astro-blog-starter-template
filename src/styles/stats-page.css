@@ -221,3 +221,13 @@ html.dark .stats-mobile-disclosure, body.dark .stats-mobile-disclosure { color: 
 }
 
 @media(max-width:620px) { .stats-daily-preview { border-radius:0; margin-bottom:0; } }
+
+.stats-title-mobile { display:none; }
+@media(max-width:620px) {
+ .stats-title-desktop,.stats-hero__actions,.stats-hero__facts { display:none !important; }
+ .stats-title-mobile { display:inline; }
+ .stats-hero h1 { font-size:clamp(1rem,4.5vw,1.3rem); line-height:1.25; letter-spacing:-.02em; }
+ .stats-hero { padding:.55rem .85rem; }
+ .stats-dashboard { margin-top:0; }
+ .page-with-video-bg__content main:has(.stats-dashboard) { padding-top:0 !important; }
+}
