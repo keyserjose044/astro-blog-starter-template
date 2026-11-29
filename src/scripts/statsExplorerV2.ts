@@ -22,6 +22,7 @@ async function init(){
     shell.className='stats-explorer-v2';
     shell.innerHTML=`
       <div class="sev2-toolbar">
+        <button class="sev2-more" type="button" aria-expanded="false">More options</button>
         <div><span class="sev2-label">Metric</span><label class="sev2-metric-picker">Metric<select data-sev2-metric-select>${Object.values(METRICS).map(metric=>`<option value="${metric.key}">${metric.icon} ${metric.label}</option>`).join('')}</select></label><div class="sev2-metrics">${Object.values(METRICS).map((metric,index)=>`<button class="sev2-button ${index===0?'is-active':''}" data-sev2-metric="${metric.key}" aria-pressed="${index===0}">${metric.icon} ${metric.label}</button>`).join('')}</div></div>
         <div class="sev2-controls">
           <div><span class="sev2-label">View</span><div class="sev2-views">${['daily','weekly','monthly','cumulative'].map((view,index)=>`<button class="sev2-button ${index===2?'is-active':''}" data-sev2-view="${view}" aria-pressed="${index===2}">${view[0].toUpperCase()+view.slice(1)}</button>`).join('')}</div></div>
@@ -154,6 +155,12 @@ async function init(){
       history.replaceState({},'',url);
     };
 
+    shell.querySelector<HTMLButtonElement>('.sev2-more')?.addEventListener('click', (event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      const open = shell.classList.toggle('show-options');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Fewer options' : 'More options';
+    });
     shell.querySelectorAll<HTMLElement>('[data-sev2-metric]').forEach(button=>button.addEventListener('click',()=>{metricKey=button.dataset.sev2Metric as MetricKey;render();}));
     metricSelect.addEventListener('change',()=>{metricKey=metricSelect.value as MetricKey;render();});
     shell.querySelectorAll<HTMLElement>('[data-sev2-view]').forEach(button=>button.addEventListener('click',()=>{view=button.dataset.sev2View as ViewKey;render();}));
