@@ -97,7 +97,7 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   const labels=series[0]?.points||[];
   const years=Array.from(new Set(labels.map(point=>point.date?.slice(0,4)).filter((value):value is string=>Boolean(value))));
   const multiYear=years.length>1;
-  const mobileFit=window.matchMedia('(max-width:620px)').matches&&!multiYear&&(view==='monthly'||view==='cumulative')&&labels.length<=12;
+  const mobileFit=window.matchMedia('(max-width:620px)').matches&&!multiYear&&(view==='daily'||view==='weekly'||view==='monthly'||view==='cumulative');
   const width=mobileFit?Math.max(260,host.clientWidth):1100;
   const height=mobileFit?280:multiYear?440:420;
   const margin=mobileFit?{left:45,right:12,top:22,bottom:43}:{left:76,right:24,top:30,bottom:multiYear?86:64};
@@ -118,7 +118,7 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
 
   if(series.length===1&&view==='daily'){
     const points=series[0].points;
-    const barWidth=Math.max(1,innerW/Math.max(1,points.length)*.72);
+    const barWidth=Math.max(.35,innerW/Math.max(1,points.length)*.72);
     points.forEach((point,index)=>{const heightValue=point.value===null?3:Math.max(point.value===0?2:3,(point.value/scale.maximum)*innerH);const rect=svg('rect',{x:x(index)-barWidth/2,y:margin.top+innerH-heightValue,width:barWidth,height:heightValue,rx:Math.min(2,barWidth/2),fill:stateColor(point.state,point.value,scale.maximum)});bindTooltip(rect,`${point.date?prettyDate(point.date):point.label} · ${point.state==='before'?'Before tracking began':point.state==='missing'?'Not logged':point.state==='future'?'Future date':`${fmt(point.value,metric.digits)} ${metric.unit}${point.state==='partial'?' · partial day':''}`}`);if(point.date)rect.addEventListener('click',()=>location.href=`/day/?date=${point.date}`);chart.append(rect);});
   }else{
     [...series].sort((a,b)=>Number(a.selected)-Number(b.selected)).forEach(item=>{let segment:Array<{x:number;y:number}>=[];const flush=()=>{if(segment.length>1){chart.append(svg('path',{d:segment.map((point,index)=>`${index?'L':'M'} ${point.x} ${point.y}`).join(' '),fill:'none',stroke:item.color,'stroke-width':item.selected?3.4:2,'stroke-linecap':'round','stroke-linejoin':'round',opacity:item.selected?1:.72,...(item.dashed?{'stroke-dasharray':'8 7'}:{})}));}segment=[];};item.points.forEach((point,index)=>{if(point.value===null){flush();return;}segment.push({x:x(index),y:y(point.value)});});flush();item.points.forEach((point,index)=>{if(point.value===null)return;const circle=svg('circle',{cx:x(index),cy:y(point.value),r:item.selected?4:3,fill:item.color,opacity:item.selected?1:.8});const pointLabel=view==='daily'&&point.date?prettyDate(point.date):view==='weekly'&&point.date?`${point.label}, ${point.date.slice(0,4)}`:point.label;bindTooltip(circle,`${pointLabel} · ${fmt(point.value,metric.digits)} ${metric.unit}`);chart.append(circle);});});
@@ -131,7 +131,7 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
     const seen=new Set<string>();
     labels.forEach((point,index)=>{if(!point.date)return;const date=parseIso(point.date);const key=point.date.slice(0,7);const quarterMonth=date.getMonth()%3===0;if(!quarterMonth||seen.has(key))return;seen.add(key);const text=svg('text',{x:x(index),y:height-39,'text-anchor':'middle',class:'sev2-axis'});text.textContent=MONTHS[date.getMonth()];chart.append(text);});
   }else{
-    const labelStep=mobileFit?3:view==='daily'?Math.max(1,Math.ceil(labels.length/12)):view==='weekly'?Math.max(1,Math.ceil(labels.length/12)):1;
+    const labelStep=mobileFit?Math.max(1,Math.ceil(labels.length/5)):view==='daily'?Math.max(1,Math.ceil(labels.length/12)):view==='weekly'?Math.max(1,Math.ceil(labels.length/12)):1;
     labels.forEach((point,index)=>{if(index%labelStep!==0&&index!==labels.length-1)return;const text=svg('text',{x:x(index),y:height-30,'text-anchor':index===0?'start':index===labels.length-1?'end':'middle',class:'sev2-axis'});text.textContent=view==='daily'&&point.date?MONTHS[parseIso(point.date).getMonth()]:point.label.replace(/ \d{4}$/,'');chart.append(text);});
   }
   const yTitle=svg('text',{x:-(margin.top+innerH/2),y:18,transform:'rotate(-90)','text-anchor':'middle',class:'sev2-axis-title'});yTitle.textContent=metric.unit;chart.append(yTitle);host.classList.toggle('is-mobile-fit',mobileFit);host.replaceChildren(chart);
