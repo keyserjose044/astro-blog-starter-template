@@ -219,3 +219,5 @@ html.dark .stats-mobile-disclosure, body.dark .stats-mobile-disclosure { color: 
  .stats-hero__facts { grid-template-columns:1fr; }
  .stats-hero h1 { font-size:clamp(1.6rem,7.2vw,2.1rem); }
 }
+
+@media(max-width:620px) { .stats-daily-preview { border-radius:0; margin-bottom:0; } }
