@@ -76,3 +76,5 @@ html.dark .sev2-metric-picker select, body.dark .sev2-metric-picker select { bac
  .sev2-footer { gap:.45rem; font-size:.75rem; }
 }
 html.dark .sev2-more,body.dark .sev2-more { background:#111827; color:#93c5fd; border-color:rgba(148,163,184,.22); }
+
+@media(max-width:620px) { .sev2-toolbar > div:first-of-type > .sev2-label { display:none; } }
