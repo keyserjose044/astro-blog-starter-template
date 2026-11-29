@@ -221,3 +221,13 @@ body.dark .stats-milestone-event__icon {
   border-color: rgba(148, 163, 184, .2);
   background: #0f172a;
 }
+
+@media (max-width: 620px) {
+  .stats-milestones__timeline:not(.is-expanded) .stats-milestone-event:nth-of-type(n+4) { display: none; }
+  .stats-milestone-event { padding: .55rem 0; }
+  .stats-milestone-event p { display: none; }
+  .stats-milestones__panel .stats-mobile-disclosure { padding-inline: 1.2rem; }
+  .stats-milestones__progress-grid { gap: .45rem; padding: .7rem; }
+  .stats-milestone-progress { padding: .6rem .7rem; }
+  .stats-milestone-progress__bar { margin-top: .45rem; }
+}

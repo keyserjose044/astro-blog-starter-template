@@ -77,7 +77,7 @@ const jsonLd = JSON.stringify({
         <div class="stats-hero__actions" aria-label="Stats page shortcuts">
           <a class="button button--primary" href="#graphs">Explore the graphs <span aria-hidden="true">↓</span></a>
           <a class="button button--secondary" href="#patterns">See the patterns <span aria-hidden="true">↗</span></a>
-          <a class="button button--secondary" href="#system">How the system works <span aria-hidden="true">→</span></a>
+          <a class="button button--secondary" href="#personal-records">Personal records <span aria-hidden="true">→</span></a>
         </div>
       </div>
 
@@ -110,10 +110,11 @@ const jsonLd = JSON.stringify({
     </section>
 
     <StatsDailyPreview />
-    <StatsGraphs />
-    <StatsPatterns />
-    <StatsMilestones />
+    <StatsGraphs>
+      <StatsPatterns />
+    </StatsGraphs>
     <StatsPersonalRecords />
+    <StatsMilestones />
 
     <section id="system" class="dashboard-section system-section" aria-labelledby="system-heading">
       <div class="section-heading">
@@ -121,6 +122,8 @@ const jsonLd = JSON.stringify({
         <h2 id="system-heading">How the numbers reach this page</h2>
         <p>The public dashboard is the final layer. The real system is the quiet chain that turns a five-minute daily habit into years of searchable information.</p>
       </div>
+      <button class="stats-mobile-disclosure" type="button" data-mobile-disclosure data-label-open="See how the system works" data-label-close="Hide system details" aria-controls="stats-system-details" aria-expanded="false">See how the system works</button>
+      <div id="stats-system-details" class="stats-mobile-collapsible">
       <div class="system-flow">
         {systemSteps.map((step, index) => (
           <article class="system-step">
@@ -139,6 +142,7 @@ const jsonLd = JSON.stringify({
         <a href="/templates/">Use the templates <span aria-hidden="true">→</span></a>
         <a href="/faq/">Read the FAQ <span aria-hidden="true">→</span></a>
       </div>
+      </div>
     </section>
 
     <section class="stats-cta" aria-labelledby="stats-cta-heading">
@@ -153,4 +157,15 @@ const jsonLd = JSON.stringify({
       </div>
     </section>
   </div>
+  <script>
+    document.addEventListener('click', (event) => {
+      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mobile-disclosure]');
+      if (!button) return;
+      const target = document.getElementById(button.getAttribute('aria-controls') || '');
+      if (!target) return;
+      const expanded = target.classList.toggle('is-expanded');
+      button.setAttribute('aria-expanded', String(expanded));
+      button.textContent = expanded ? button.dataset.labelClose || 'Show less' : button.dataset.labelOpen || 'Show more';
+    });
+  </script>
 </Layout>

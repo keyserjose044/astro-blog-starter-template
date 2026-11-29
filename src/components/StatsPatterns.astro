@@ -34,7 +34,8 @@ const metrics = [
       <div><span>Year over year</span><h3>Same-date scorecard</h3></div>
       <small data-yoy-window>Loading comparison window…</small>
     </div>
-    <div class="stats-patterns__table-wrap" data-yoy-table aria-live="polite"></div>
+    <button class="stats-mobile-disclosure" type="button" data-mobile-disclosure data-label-open="Compare all years" data-label-close="Hide year comparison" aria-controls="stats-yoy-body" aria-expanded="false">Compare all years</button>
+    <div id="stats-yoy-body" class="stats-patterns__table-wrap stats-mobile-collapsible" data-yoy-table aria-live="polite"></div>
   </div>
 
   <div class="stats-patterns__panel stats-patterns__panel--weekdays">
@@ -47,7 +48,10 @@ const metrics = [
         </select>
       </label>
     </div>
-    <p class="stats-patterns__weekday-note" data-weekday-note>Loading weekday pattern…</p>
-    <div class="stats-patterns__weekday-grid" data-weekday-grid aria-live="polite"></div>
+    <button class="stats-mobile-disclosure" type="button" data-mobile-disclosure data-label-open="Show weekday pattern" data-label-close="Hide weekday pattern" aria-controls="stats-weekday-body" aria-expanded="false">Show weekday pattern</button>
+    <div id="stats-weekday-body" class="stats-mobile-collapsible">
+      <p class="stats-patterns__weekday-note" data-weekday-note>Loading weekday pattern…</p>
+      <div class="stats-patterns__weekday-grid" data-weekday-grid aria-live="polite"></div>
+    </div>
   </div>
 </section>

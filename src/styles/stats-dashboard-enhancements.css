@@ -384,3 +384,12 @@ body.dark .stats-yoy-table td:first-child {
 }
 html.dark .stats-yoy-mobile details, body.dark .stats-yoy-mobile details { background: #0f172a; border-color: rgba(148,163,184,.22); }
 html.dark .stats-yoy-mobile__years span, body.dark .stats-yoy-mobile__years span { background: #111827; }
+
+@media (max-width: 620px) {
+  .stats-patterns__panel--weekdays:has(#stats-weekday-body:not(.is-expanded)) .stats-patterns__metric-select { display: none; }
+  .stats-patterns__panel--years .stats-patterns__subhead, .stats-patterns__panel--weekdays .stats-patterns__subhead { padding: .75rem .9rem; }
+  .stats-patterns__panel--years .stats-mobile-disclosure, .stats-patterns__panel--weekdays .stats-mobile-disclosure { border-top: 0; }
+  .stats-patterns__weekday-grid { gap: .4rem; padding: .7rem; }
+  .stats-weekday-card { padding: .55rem; }
+  .stats-weekday-card__bar { height: 36px; margin: .35rem 0; }
+}
