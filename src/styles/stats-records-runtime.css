@@ -78,7 +78,7 @@ body.dark .snapshot-card--personal-record .snapshot-card__facts > div {
 
 @media (max-width: 620px) {
   .snapshot-grid.snapshot-grid--personal-records { gap: .55rem; }
-  .snapshot-card--personal-record { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .2rem .5rem; padding: .7rem .8rem; border-radius: 1rem; }
+  .snapshot-card--personal-record { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .2rem .5rem; padding: .7rem .8rem; border-radius: 1rem; }
   .snapshot-card--personal-record .snapshot-card__top { grid-column: 1; grid-row: 1; gap: .5rem; min-width: 0; }
   .snapshot-card--personal-record .snapshot-card__icon { width: 34px; height: 34px; border-radius: .65rem; font-size: 1rem; }
   .snapshot-card--personal-record .snapshot-card__kicker { display: none; }
