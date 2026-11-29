@@ -197,3 +197,19 @@ html.dark .stats-mobile-disclosure, body.dark .stats-mobile-disclosure { color: 
  .stats-hero__actions { margin-top:.7rem; }
  .hero-fact { padding:.5rem .65rem; }
 }
+
+@media (max-width:620px) {
+ .stats-dashboard { margin-top:.35rem; }
+ .stats-hero { padding:.75rem .85rem .55rem; gap:.5rem; border-radius:22px 22px 0 0; border-bottom:0; }
+ .stats-hero h1 { font-size:clamp(1.8rem,8.5vw,2.4rem); line-height:1.02; }
+ .stats-hero__lede { font-size:.82rem; line-height:1.35; margin-top:.4rem; }
+ .stats-hero__actions { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:.55rem; gap:.3rem; }
+ .stats-hero__actions .button--primary { grid-column:auto; }
+ .stats-hero__actions .button { min-height:40px; padding:.35rem .2rem; font-size:.68rem; text-align:center; line-height:1.15; }
+ .stats-hero__actions .button span { display:none; }
+ .stats-hero__facts { gap:.35rem; }
+ .hero-fact { padding:.35rem .5rem; }
+ .hero-fact__label { font-size:.6rem; }
+ .hero-fact strong { font-size:.8rem; line-height:1.2; }
+ .hero-fact--archive-data small { font-size:.62rem; margin-top:0; }
+}
