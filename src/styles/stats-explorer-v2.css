@@ -105,3 +105,5 @@ html.dark .sev2-more,body.dark .sev2-more { background:#111827; color:#93c5fd; b
 @media(min-width:621px) { .sev2-metric-name { margin-left:.3em; } }
 
 @media(max-width:620px) { .sev2-toolbar,.sev2-toolbar > div,.sev2-controls { min-width:0; } .sev2-toolbar { grid-template-columns:minmax(0,1fr); } }
+
+@media(max-width:620px) { .sev2-summary article,.sev2-insights article { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.15rem .35rem; } .sev2-summary strong,.sev2-insights strong { margin:0; } }

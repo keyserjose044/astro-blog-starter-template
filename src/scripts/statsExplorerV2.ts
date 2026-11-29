@@ -115,7 +115,7 @@ async function init(){
         ?[...selectedMeasured].reverse()[0]?.value??null
         :metric.aggregate==='average'
           ?average(selectedRaw)
-          :sum(selectedMeasured.map(point=>point.value));
+          :selectedMeasured.length?sum(selectedMeasured.map(point=>point.value)):null;
       const mean=average(selectedMeasured.map(point=>point.value));
       const peak=selectedMeasured.reduce<Point|null>((winner,point)=>!winner||(point.value??-Infinity)>(winner.value??-Infinity)?point:winner,null);
       setText(shell,'[data-sev2-primary-label]',metric.aggregate==='average'?(view==='cumulative'?'Running average':'Selected average'):'Selected total');
