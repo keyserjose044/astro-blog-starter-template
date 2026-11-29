@@ -197,11 +197,7 @@ function updatePreview(preview: HTMLElement, record: DailyRecord) {
   metrics.replaceChildren();
   items.forEach(([icon, label, value, unit, key]) => {
     const card = document.createElement('article');
-    if (key === 'movement') {
-      card.innerHTML = `<details class="preview-movement"><summary><span><i aria-hidden="true">${icon}</i> ${label}</span><strong>${escapeHtml(value)}</strong><small>${unit}</small></summary><div><button type="button" data-open-metric="running">Running</button><button type="button" data-open-metric="treadmill">Treadmill</button></div></details>`;
-    } else {
-      card.innerHTML = `<button type="button" class="preview-metric" data-open-metric="${key}" aria-label="Explore ${escapeHtml(label)} graph"><span><i aria-hidden="true">${icon}</i> ${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(unit)}</small></button>`;
-    }
+    card.innerHTML = `<button type="button" class="preview-metric" data-open-metric="${key === 'movement' ? 'running' : key}"${key === 'movement' ? ' data-movement-toggle' : ''} aria-label="${key === 'movement' ? 'Explore Running graph; next tap opens Treadmill' : `Explore ${escapeHtml(label)} graph`}"><span><i aria-hidden="true">${icon}</i> ${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(unit)}</small></button>`;
     metrics.append(card);
   });
   const link = preview.querySelector('a');
@@ -478,7 +474,13 @@ function bindArchiveLinks(dashboard: HTMLElement) {
     const key = map[button.dataset.openMetric || ''] || button.dataset.openMetric;
     if (!key) return;
     const target = document.querySelector<HTMLButtonElement>(`[data-sev2-metric="${key}"]`);
-    target?.click();
+    if (!target) return;
+    target.click();
+    if (button.hasAttribute('data-movement-toggle')) {
+      const next = key === 'running' ? 'treadmill' : 'running';
+      button.dataset.openMetric = next;
+      button.setAttribute('aria-label', `Explore ${next === 'running' ? 'Running' : 'Treadmill'} graph`);
+    }
     document.querySelector('#graphs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
