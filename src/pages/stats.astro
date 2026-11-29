@@ -69,7 +69,7 @@ const jsonLd = JSON.stringify({
 
       <div class="stats-hero__content">
         <p class="eyebrow">Live data from the LifeLoggerz archive</p>
-        <h1 id="stats-title">My life in numbers</h1>
+        <h1 id="stats-title"><span class="stats-title-desktop">My life in numbers</span><span class="stats-title-mobile">Tracked: <span data-mobile-duration>{trackingDuration}</span></span></h1>
         <p class="stats-hero__lede">
           Public totals, records, and patterns drawn from a system I have maintained since
           <strong>January 1, 2023</strong>—with diary records reaching back even further.
@@ -158,6 +158,10 @@ const jsonLd = JSON.stringify({
     </section>
   </div>
   <script>
+    const durationSource = document.getElementById('tracking-duration');
+    const durationTarget = document.querySelector('[data-mobile-duration]');
+    const syncDuration = () => { if (durationSource && durationTarget) durationTarget.textContent = durationSource.textContent; };
+    if (durationSource && durationTarget) { syncDuration(); new MutationObserver(syncDuration).observe(durationSource, { childList: true, subtree: true, characterData: true }); }
     document.addEventListener('click', (event) => {
       const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mobile-disclosure]');
       if (!button) return;
