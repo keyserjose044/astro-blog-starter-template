@@ -113,3 +113,8 @@ html.dark .stats-support-summary article,body.dark .stats-support-summary articl
  .stats-daily-preview__metrics small { font-size:.62rem; line-height:1.15; }
  .stats-daily-preview__footer { margin-top:.35rem; padding-top:.35rem; font-size:.82rem; }
 }
+
+@media (max-width:620px) {
+ .stats-daily-preview__date { display:none; }
+ .stats-daily-preview__status { display:block; line-height:1.35; }
+}
