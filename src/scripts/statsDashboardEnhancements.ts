@@ -1,4 +1,4 @@
-import { getDailyMeta, getYears } from '../utils/dailyData';
+import { getDailyMeta, getYears, pianoHours } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
 type AggregateMode = 'sum' | 'average';
@@ -18,6 +18,7 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const METRICS: DashboardMetric[] = [
   { key: 'sleep', icon: '😴', label: 'Sleep', unit: 'hours/night', shortUnit: 'h', digits: 1, mode: 'average', value: (record) => record.sleep.hours },
   { key: 'guitar', icon: '🎸', label: 'Guitar', unit: 'hours', shortUnit: 'h', digits: 1, mode: 'sum', value: (record) => record.hobbies.guitarMinutes === null ? null : record.hobbies.guitarMinutes / 60 },
+  { key: 'piano', icon: '🎹', label: 'Piano', unit: 'hours', shortUnit: 'h', digits: 1, mode: 'sum', value: pianoHours },
   { key: 'audiobooks', icon: '📚', label: 'Audiobooks', unit: 'hours', shortUnit: 'h', digits: 1, mode: 'sum', value: (record) => record.audiobook.minutes === null ? null : record.audiobook.minutes / 60 },
   { key: 'running', icon: '🏃', label: 'Running', unit: 'miles', shortUnit: 'mi', digits: 1, mode: 'sum', value: (record) => record.hobbies.runningMiles },
   { key: 'dance', icon: '💃', label: 'Dance', unit: 'hours', shortUnit: 'h', digits: 1, mode: 'sum', value: (record) => record.hobbies.danceMinutes === null ? null : record.hobbies.danceMinutes / 60 },

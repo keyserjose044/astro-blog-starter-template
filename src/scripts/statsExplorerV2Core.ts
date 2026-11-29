@@ -1,10 +1,11 @@
+import { pianoHours } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
 const NS = 'http://www.w3.org/2000/svg';
 const DAY_MS = 86400000;
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 export const YEAR_COLORS = ['#2563eb','#e11d48','#059669','#d97706','#7c3aed','#0891b2','#be123c','#4d7c0f'];
-export type MetricKey = 'sleep'|'guitar'|'audiobook'|'running'|'diary'|'dance'|'work'|'language'|'treadmill';
+export type MetricKey = 'sleep'|'guitar'|'audiobook'|'running'|'diary'|'dance'|'work'|'language'|'treadmill'|'piano';
 export type ViewKey = 'daily'|'weekly'|'monthly'|'cumulative';
 export type RangeKey = 'year'|'ytd'|'30'|'90'|'lifetime'|'custom';
 export type AggregateMode = 'sum'|'average';
@@ -25,6 +26,7 @@ export type Series = { year:number|null; color:string; selected:boolean; dashed:
 export const METRICS: Record<MetricKey,Metric> = {
   sleep:{key:'sleep',label:'Sleep',icon:'😴',unit:'hours/night',digits:1,start:'2023-01-01',aggregate:'average',value:r=>r.sleep.hours},
   guitar:{key:'guitar',label:'Guitar',icon:'🎸',unit:'hours',digits:1,start:'2023-09-27',aggregate:'sum',value:r=>r.hobbies.guitarMinutes===null?null:r.hobbies.guitarMinutes/60},
+  piano:{key:'piano',label:'Piano',icon:'🎹',unit:'hours',digits:1,start:'2026-11-14',aggregate:'sum',value:pianoHours},
   audiobook:{key:'audiobook',label:'Audiobooks',icon:'📚',unit:'hours',digits:1,start:'2023-02-10',aggregate:'sum',value:r=>r.audiobook.minutes===null?null:r.audiobook.minutes/60},
   running:{key:'running',label:'Running',icon:'🏃',unit:'miles',digits:1,start:'2023-09-26',aggregate:'sum',value:r=>r.hobbies.runningMiles},
   diary:{key:'diary',label:'Diary',icon:'📓',unit:'words',digits:0,start:'2022-03-16',aggregate:'sum',value:r=>r.diary.words},

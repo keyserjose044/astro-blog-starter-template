@@ -54,7 +54,7 @@
 
 .stats-patterns__change-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: .7rem;
   padding: 1rem 1.2rem 1.2rem;
 }

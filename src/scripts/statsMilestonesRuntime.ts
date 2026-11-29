@@ -1,4 +1,4 @@
-import { getDailyMeta, getYears } from '../utils/dailyData';
+import { getDailyMeta, getYears, pianoHours } from '../utils/dailyData';
 import type { DailyRecord } from '../utils/dailyData';
 
 type MilestoneMetric = {
@@ -15,6 +15,7 @@ type MilestoneEvent = { date: string; metric: MilestoneMetric; threshold: number
 
 const METRICS: MilestoneMetric[] = [
   { key: 'guitar', icon: '🎸', label: 'Guitar', unit: 'hours', digits: 0, start: '2023-09-27', thresholds: [50, 100, 250, 500, 750, 1000, 1500, 2000], value: (record) => record.hobbies.guitarMinutes === null ? null : record.hobbies.guitarMinutes / 60 },
+  { key: 'piano', icon: '🎹', label: 'Piano', unit: 'hours', digits: 0, start: '2026-11-14', thresholds: [1, 5, 10, 25, 50, 100, 250, 500], value: pianoHours },
   { key: 'audiobooks', icon: '📚', label: 'Audiobooks', unit: 'hours', digits: 0, start: '2023-02-10', thresholds: [100, 250, 500, 750, 1000, 1500, 2000, 2500, 3000], value: (record) => record.audiobook.minutes === null ? null : record.audiobook.minutes / 60 },
   { key: 'running', icon: '🏃', label: 'Running', unit: 'miles', digits: 0, start: '2023-09-26', thresholds: [50, 100, 250, 500, 750, 1000, 1500, 2000], value: (record) => record.hobbies.runningMiles },
   { key: 'dance', icon: '💃', label: 'Dance', unit: 'hours', digits: 0, start: '2026-06-02', thresholds: [10, 25, 50, 100, 250, 500, 750, 1000], value: (record) => record.hobbies.danceMinutes === null ? null : record.hobbies.danceMinutes / 60 },

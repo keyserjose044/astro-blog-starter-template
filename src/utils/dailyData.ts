@@ -58,6 +58,20 @@ export interface DailyRecord {
   };
 }
 
+// Column X retained its API name when it changed from Dictionary pages to Piano minutes.
+export const PIANO_START_DATE = '2026-11-14';
+
+export function pianoMinutes(record: DailyRecord): number | null {
+  if (record.date < PIANO_START_DATE) return null;
+  const value = record.hobbies.dictionaryPage;
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+export function pianoHours(record: DailyRecord): number | null {
+  const minutes = pianoMinutes(record);
+  return minutes === null ? null : minutes / 60;
+}
+
 export interface DailySeriesPoint {
   date: string;
   day: string | null;
@@ -240,6 +254,7 @@ export function dailyMetricValue(record: DailyRecord, metric: string): number | 
     treadmillMiles: record.hobbies.treadmillMiles,
     totalDistanceMiles: record.hobbies.totalDistanceMiles,
     guitarMinutes: record.hobbies.guitarMinutes,
+    pianoMinutes: pianoMinutes(record),
     danceMinutes: record.hobbies.danceMinutes,
     audiobookMinutes: record.audiobook.minutes,
   };
