@@ -12,11 +12,15 @@
       <strong data-preview-date>Loading date…</strong>
       <p>Loading the archive record from two days ago.</p>
     </div>
-    <div class="stats-daily-preview__metrics" id="stats-daily-metrics" data-preview-metrics aria-live="polite"></div>
+    <div class="stats-daily-preview__metrics" id="stats-daily-metrics" data-preview-metrics aria-live="polite">
+      {['😴 Sleep','🎸 Guitar','👟 Movement','📓 Diary','🧠 Work','📚 Audiobooks','💃 Dance','🌍 Language','🎹 Piano'].map((label) => (
+        <article class="preview-loading"><span>{label}</span><strong>Loading…</strong></article>
+      ))}
+    </div>
   </div>
   <button class="stats-mobile-disclosure" type="button" data-mobile-disclosure data-label-open="Show 5 more daily metrics" data-label-close="Hide extra metrics" aria-controls="stats-daily-metrics" aria-expanded="false">Show 5 more daily metrics</button>
   <div class="stats-daily-preview__footer">
     <p>No placeholder values are presented as real data.</p>
-    <a href="/day/">Explore any day of my life <span aria-hidden="true">→</span></a>
+    <a href="/day/"><span class="preview-link-desktop">Explore any day of my life</span><span class="preview-link-mobile">Explore: <span data-explore-duration>Loading…</span></span> <span aria-hidden="true">→</span></a>
   </div>
 </section>

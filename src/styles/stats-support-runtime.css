@@ -135,3 +135,9 @@ html.dark .stats-daily-preview__metrics .preview-metric small,html.dark .stats-d
  .stats-daily-preview__metrics .preview-metric strong,.stats-daily-preview__metrics .preview-movement strong { display:inline; margin:0; }
  .stats-daily-preview__metrics .preview-metric small,.stats-daily-preview__metrics .preview-movement small { display:inline; }
 }
+
+.preview-link-mobile { display:none; }
+.preview-loading { min-height:56px; padding:.35rem !important; }
+.preview-loading strong { font-size:.7rem !important; color:#475569 !important; }
+@media(max-width:620px) { .preview-link-desktop { display:none; } .preview-link-mobile { display:inline; } .stats-daily-preview { border-radius:22px 22px 0 0; } }
+html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd5e1 !important; }
