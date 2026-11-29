@@ -12,9 +12,10 @@
         <div><span>Recent history</span><h3>Latest thresholds crossed</h3></div>
         <small>Calculated from the public daily archive</small>
       </div>
-      <div class="stats-milestones__timeline" data-milestone-timeline aria-live="polite">
+      <div class="stats-milestones__timeline" id="stats-milestone-history" data-milestone-timeline aria-live="polite">
         <p class="stats-milestones__loading">Loading milestone history…</p>
       </div>
+      <button class="stats-mobile-disclosure" type="button" data-mobile-disclosure data-label-open="Show more milestones" data-label-close="Show fewer milestones" aria-controls="stats-milestone-history" aria-expanded="false">Show more milestones</button>
     </div>
     <div class="stats-milestones__panel">
       <div class="stats-milestones__panel-head">

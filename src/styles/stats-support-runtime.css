@@ -73,3 +73,12 @@ html.dark .stats-support-summary article,body.dark .stats-support-summary articl
   .stats-support-shares article { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .5rem .65rem; }
   .stats-support-shares strong { margin-top: 0; text-align: right; }
 }
+
+@media (max-width: 620px) {
+  .stats-daily-preview__date p, .stats-daily-preview__footer p { display: none; }
+  .stats-daily-preview__date { padding: .6rem .75rem; }
+  .stats-daily-preview__date > strong { font-size: 1.1rem; }
+  .stats-daily-preview__metrics:not(.is-expanded) article:nth-of-type(n+4) { display: none; }
+  .stats-daily-preview > .stats-mobile-disclosure { margin-top: .65rem; border: 1px solid rgba(148,163,184,.22); border-radius: .75rem; background: rgba(255,255,255,.6); }
+  .stats-daily-preview__footer { margin-top: .65rem; padding-top: .65rem; }
+}
