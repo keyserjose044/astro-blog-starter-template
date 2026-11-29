@@ -189,3 +189,11 @@ html.dark .stats-cta, body.dark .stats-cta { background:linear-gradient(125deg,#
   .system-section #stats-system-details.is-expanded { margin-top: .6rem; }
 }
 html.dark .stats-mobile-disclosure, body.dark .stats-mobile-disclosure { color: #93c5fd; }
+
+@media (max-width: 620px) {
+ .stats-hero__content > .eyebrow, .stats-hero__facts > .hero-fact:nth-child(2), .stats-hero__facts > .hero-fact:nth-child(3) { display:none; }
+ .stats-hero { gap:.65rem; }
+ .stats-hero__lede { margin-top:.55rem; }
+ .stats-hero__actions { margin-top:.7rem; }
+ .hero-fact { padding:.5rem .65rem; }
+}

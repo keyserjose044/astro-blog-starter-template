@@ -82,3 +82,22 @@ html.dark .stats-support-summary article,body.dark .stats-support-summary articl
   .stats-daily-preview > .stats-mobile-disclosure { margin-top: .65rem; border: 1px solid rgba(148,163,184,.22); border-radius: .75rem; background: rgba(255,255,255,.6); }
   .stats-daily-preview__footer { margin-top: .65rem; padding-top: .65rem; }
 }
+
+@media (max-width: 620px) {
+ .stats-daily-preview { padding:.75rem; }
+ .stats-daily-preview__heading > div { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .stats-daily-preview__heading { display:block; }
+ .stats-daily-preview__status { padding:0; border:0; background:none; font-size:.78rem; }
+ .stats-daily-preview__body { margin-top:.3rem; gap:.5rem; }
+ .stats-daily-preview__date { display:flex; align-items:baseline; gap:.35rem; padding:0; border:0; background:transparent; }
+ .stats-daily-preview__date > span, .stats-daily-preview__date > strong { display:inline; margin:0; font-size:.85rem; text-transform:none; letter-spacing:normal; }
+ .stats-daily-preview__date > span::after { content:','; }
+ .stats-daily-preview__metrics { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; }
+ .stats-daily-preview__metrics article, .stats-daily-preview__metrics:not(.is-expanded) article:nth-of-type(n+4) { display:block; padding:.45rem; }
+ .stats-daily-preview__metrics article:nth-child(3) { grid-column:auto; }
+ .stats-daily-preview__metrics span { font-size:.65rem; letter-spacing:0; overflow-wrap:anywhere; }
+ .stats-daily-preview__metrics strong { display:inline; margin:0; font-size:1.05rem; }
+ .stats-daily-preview__metrics small { display:block; font-size:.68rem; line-height:1.25; overflow-wrap:anywhere; }
+ .stats-daily-preview > .stats-mobile-disclosure { display:none; }
+ .stats-daily-preview__footer { margin-top:.5rem; padding-top:.5rem; }
+}
