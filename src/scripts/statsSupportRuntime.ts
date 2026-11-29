@@ -1,4 +1,4 @@
-import { getDailyMeta, getYear, getYears, pianoHours } from '../utils/dailyData';
+import { getDailyMeta, getYear, getYears, pianoHours, pianoMinutes } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -184,19 +184,24 @@ function updatePreview(preview: HTMLElement, record: DailyRecord) {
   const metrics = preview.querySelector('[data-preview-metrics]');
   if (!(metrics instanceof HTMLElement)) return;
   const items = [
-    ['Sleep', format(record.sleep.hours, 1), 'hours'],
-    ['Guitar', format(record.hobbies.guitarMinutes), 'minutes'],
-    ['Movement', format(record.hobbies.totalDistanceMiles, 1), `miles total · ${format(record.hobbies.runningMiles, 1)} running + ${format(record.hobbies.treadmillMiles, 1)} treadmill`],
-    ['Diary', format(record.diary.words), 'words'],
-    ['Work', format(record.work.hours, 1), 'hours'],
-    ['Audiobooks', format(record.audiobook.minutes), 'minutes'],
-    ['Dance', format(record.hobbies.danceMinutes), 'minutes'],
-    ['Language', format(record.hobbies.languageMinutes), 'minutes'],
+    ['😴', 'Sleep', format(record.sleep.hours, 1), 'hours', 'sleep'],
+    ['🎸', 'Guitar', format(record.hobbies.guitarMinutes), 'minutes', 'guitar'],
+    ['👟', 'Movement', format(record.hobbies.totalDistanceMiles, 1), 'miles', 'movement'],
+    ['📓', 'Diary', format(record.diary.words), 'words', 'diary'],
+    ['🧠', 'Work', format(record.work.hours, 1), 'hours', 'work'],
+    ['📚', 'Audiobooks', format(record.audiobook.minutes), 'minutes', 'audiobook'],
+    ['💃', 'Dance', format(record.hobbies.danceMinutes), 'minutes', 'dance'],
+    ['🌍', 'Language', format(record.hobbies.languageMinutes), 'minutes', 'language'],
+    ['🎹', 'Piano', format(pianoMinutes(record)), 'minutes', 'piano'],
   ];
   metrics.replaceChildren();
-  items.forEach(([label, value, note]) => {
+  items.forEach(([icon, label, value, unit, key]) => {
     const card = document.createElement('article');
-    card.innerHTML = `<span>${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(note)}</small>`;
+    if (key === 'movement') {
+      card.innerHTML = `<details class="preview-movement"><summary><span><i aria-hidden="true">${icon}</i> ${label}</span><strong>${escapeHtml(value)}</strong><small>${unit}</small></summary><div><button type="button" data-open-metric="running">Running</button><button type="button" data-open-metric="treadmill">Treadmill</button></div></details>`;
+    } else {
+      card.innerHTML = `<button type="button" class="preview-metric" data-open-metric="${key}" aria-label="Explore ${escapeHtml(label)} graph"><span><i aria-hidden="true">${icon}</i> ${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(unit)}</small></button>`;
+    }
     metrics.append(card);
   });
   const link = preview.querySelector('a');

@@ -118,3 +118,13 @@ html.dark .stats-support-summary article,body.dark .stats-support-summary articl
  .stats-daily-preview__date { display:none; }
  .stats-daily-preview__status { display:block; line-height:1.35; }
 }
+
+.stats-daily-preview__metrics article { padding:0 !important; }
+.preview-metric,.preview-movement summary { display:flex; flex-direction:column; align-items:flex-start; width:100%; min-height:76px; padding:.45rem; border:0; background:transparent; text-align:left; font:inherit; cursor:pointer; list-style:none; }
+.preview-movement summary::-webkit-details-marker { display:none; }
+.preview-metric i,.preview-movement i { font-style:normal; font-size:1rem; }
+.stats-daily-preview__metrics .preview-metric small,.stats-daily-preview__metrics .preview-movement small { color:#1f2937; }
+.preview-movement div { display:flex; flex-wrap:wrap; gap:.25rem; padding:.25rem; }
+.preview-movement button { border:0; border-radius:.5rem; padding:.4rem; color:#1d4ed8; font-weight:700; cursor:pointer; }
+html.dark .stats-daily-preview__metrics .preview-metric small,html.dark .stats-daily-preview__metrics .preview-movement small,body.dark .stats-daily-preview__metrics .preview-metric small,body.dark .stats-daily-preview__metrics .preview-movement small { color:#e2e8f0; }
+@media (max-width:620px) { .stats-daily-preview__metrics article, .stats-daily-preview__metrics:not(.is-expanded) article:nth-of-type(n+4) { padding:0 !important; } .preview-metric,.preview-movement summary { min-height:70px; padding:.35rem; } }
