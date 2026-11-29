@@ -231,3 +231,5 @@ html.dark .stats-mobile-disclosure, body.dark .stats-mobile-disclosure { color: 
  .stats-dashboard { margin-top:0; }
  .page-with-video-bg__content main:has(.stats-dashboard) { padding-top:0 !important; }
 }
+
+@media(max-width:620px) { .stats-hero { position:absolute; width:1px; height:1px; overflow:hidden; padding:0; border:0; clip-path:inset(50%); } .stats-daily-preview { border-radius:22px 22px 0 0; } }

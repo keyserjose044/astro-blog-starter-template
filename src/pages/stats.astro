@@ -160,7 +160,7 @@ const jsonLd = JSON.stringify({
   <script>
     const durationSource = document.getElementById('tracking-duration');
     const durationTarget = document.querySelector('[data-mobile-duration]');
-    const syncDuration = () => { if (durationSource && durationTarget) durationTarget.textContent = durationSource.textContent; };
+    const syncDuration = () => { if (durationSource && durationTarget) durationTarget.textContent = durationSource.textContent; const linkDuration = document.querySelector('[data-explore-duration]'); if (durationSource && linkDuration) linkDuration.textContent = durationSource.textContent; };
     if (durationSource && durationTarget) { syncDuration(); new MutationObserver(syncDuration).observe(durationSource, { childList: true, subtree: true, characterData: true }); }
     document.addEventListener('click', (event) => {
       const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mobile-disclosure]');
