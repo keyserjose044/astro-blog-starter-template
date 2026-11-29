@@ -155,3 +155,21 @@ html.dark .snapshot-card__facts > div, body.dark .snapshot-card__facts > div { b
 html.dark .system-step, body.dark .system-step { background:#0f172a; border-color:rgba(148,163,184,.2); }
 html.dark .system-links a, body.dark .system-links a { background:#111827; border-color:rgba(148,163,184,.2); }
 html.dark .stats-cta, body.dark .stats-cta { background:linear-gradient(125deg,#111827,#172033 48%,#0f172a); border-color:rgba(148,163,184,.2); }
+
+@media (max-width: 760px) {
+  .page-with-video-bg__content main:has(.stats-dashboard) { padding-inline: 8px !important; }
+  .page-with-video-bg__content main:has(.stats-dashboard) article.wrap.prose--wide { padding-inline: 0 !important; }
+  .stats-dashboard { width: 100%; margin: .5rem auto 2.5rem; }
+  .stats-hero { padding: 1rem; gap: 1rem; }
+  .stats-hero h1 { font-size: clamp(2.35rem, 11vw, 3.25rem); }
+  .stats-hero__lede { margin-top: .9rem; line-height: 1.5; }
+  .stats-hero__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: 1rem; }
+  .stats-hero__actions .button { width: auto; min-height: 42px; padding: .55rem; font-size: .78rem; }
+  .stats-hero__actions .button--primary { grid-column: 1 / -1; }
+  .stats-hero__facts { gap: .5rem; }
+  .hero-fact { padding: .65rem; }
+  .hero-fact--wide { grid-column: span 1; }
+  .hero-fact--status { grid-column: 1 / -1; }
+  .dashboard-section { margin-top: 3rem; }
+  .section-heading { margin-bottom: 1rem; }
+}

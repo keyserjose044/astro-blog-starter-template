@@ -139,6 +139,14 @@ function hydratePersonalRecords(records: DailyRecord[], lifetimeSummary: Lifetim
 }
 
 async function init() {
+  document.querySelectorAll<HTMLButtonElement>('[data-record-details-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const card = button.closest('.snapshot-card');
+      const expanded = card?.classList.toggle('is-expanded') ?? false;
+      button.setAttribute('aria-expanded', String(expanded));
+      button.textContent = expanded ? 'Hide records' : 'Show records';
+    });
+  });
   try {
     const meta = await getDailyMeta();
     const [records, lifetimeSummary] = await Promise.all([getYears(meta.availableYears), getLifetimeSummary()]);

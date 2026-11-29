@@ -117,14 +117,20 @@ function renderYearScorecard(section: HTMLElement, records: DailyRecord[], meta:
   const cutoff = formatShortDate(meta.dataThrough);
   if (label) label.textContent = `Jan 1–${cutoff} in each year`;
   const headers = years.map((year) => `<th scope="col">${year}${year === currentYear ? ' YTD' : ''}</th>`).join('');
-  const rows = METRICS.map((metric) => {
-    const cells = years.map((year) => {
-      const value = aggregate(recordsBetween(records, `${year}-01-01`, sameDateEnd(year, meta.dataThrough!)), metric);
-      return `<td>${escapeHtml(formatNumber(value, metric.digits))}<small>${escapeHtml(metric.shortUnit)}</small></td>`;
-    }).join('');
+  const entries = METRICS.map((metric) => ({
+    metric,
+    values: years.map((year) => aggregate(recordsBetween(records, `${year}-01-01`, sameDateEnd(year, meta.dataThrough!)), metric)),
+  }));
+  const rows = entries.map(({ metric, values }) => {
+    const cells = values.map((value) => `<td>${escapeHtml(formatNumber(value, metric.digits))}<small>${escapeHtml(metric.shortUnit)}</small></td>`).join('');
     return `<tr><th scope="row"><span aria-hidden="true">${metric.icon}</span>${escapeHtml(metric.label)}</th>${cells}</tr>`;
   }).join('');
-  host.innerHTML = `<table class="stats-yoy-table"><caption>Same-date comparison through ${escapeHtml(cutoff)}. Sleep is averaged; activity metrics are totaled.</caption><thead><tr><th scope="col">Metric</th>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+  const mobileCards = entries.map(({ metric, values }) => {
+    const latest = values.at(-1);
+    const yearValues = years.map((year, index) => `<span><small>${year}${year === currentYear ? ' YTD' : ''}</small><strong>${escapeHtml(formatNumber(values[index], metric.digits))} ${escapeHtml(metric.shortUnit)}</strong></span>`).join('');
+    return `<details class="stats-yoy-mobile__card"><summary><span>${metric.icon} ${escapeHtml(metric.label)}<small>Compare years</small></span><strong>${escapeHtml(formatNumber(latest, metric.digits))} ${escapeHtml(metric.shortUnit)}</strong></summary><div class="stats-yoy-mobile__years">${yearValues}</div></details>`;
+  }).join('');
+  host.innerHTML = `<table class="stats-yoy-table"><caption>Same-date comparison through ${escapeHtml(cutoff)}. Sleep is averaged; activity metrics are totaled.</caption><thead><tr><th scope="col">Metric</th>${headers}</tr></thead><tbody>${rows}</tbody></table><div class="stats-yoy-mobile" aria-label="Year comparison; expand a metric to see each year">${mobileCards}</div>`;
 }
 
 function weekdayValues(records: DailyRecord[], metric: DashboardMetric) {

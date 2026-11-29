@@ -63,3 +63,15 @@ html.dark .snapshot-card--personal-record .snapshot-card__facts > div,
 body.dark .snapshot-card--personal-record .snapshot-card__facts > div {
   background: #0f172a;
 }
+
+.snapshot-card__details-toggle { display: none; }
+@media (max-width: 620px) {
+  .snapshot-card--personal-record { min-height: 0; padding: .85rem; }
+  .snapshot-card--personal-record .snapshot-card__top { align-items: center; }
+  .snapshot-card--personal-record .snapshot-card__value { margin: .65rem 0 0 !important; }
+  .snapshot-card--personal-record .snapshot-card__value strong { font-size: 1.8rem; }
+  .snapshot-card__details-toggle { display: inline-flex; align-items: center; width: max-content; min-height: 40px; margin-top: .35rem; padding: 0; border: 0; background: transparent; color: #1d4ed8; font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; }
+  .snapshot-card__details { display: none; }
+  .snapshot-card--personal-record.is-expanded .snapshot-card__details { display: block; }
+  .snapshot-card--personal-record .snapshot-card__link { min-height: 38px; padding-top: .2rem; }
+}

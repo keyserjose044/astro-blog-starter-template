@@ -180,7 +180,7 @@ function updatePreview(preview: HTMLElement, record: DailyRecord) {
   setText(preview, '[data-preview-weekday]', dateParts[0] || 'Archive day');
   setText(preview, '[data-preview-date]', dateParts.slice(1).join(', '));
   setText(preview, '.stats-daily-preview__status', '● Live daily archive');
-  setText(preview, '.stats-daily-preview__date p', 'Latest completed public-safe Archive record. Movement combines running and treadmill distance while preserving the breakdown.');
+  setText(preview, '.stats-daily-preview__date p', 'Latest completed public-safe Archive record.');
   const metrics = preview.querySelector('[data-preview-metrics]');
   if (!(metrics instanceof HTMLElement)) return;
   const items = [
@@ -219,8 +219,10 @@ function hobbyMonthly(records: DailyRecord[], year: number, value: (record: Dail
 }
 
 function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: string; values: number[] }>, year: number) {
-  const width = 1000, height = 405;
-  const margin = { left: 70, right: 24, top: 28, bottom: 58 };
+  const mobile = window.matchMedia('(max-width: 620px)').matches;
+  const width = mobile ? Math.max(240, host.clientWidth - 20) : 1000;
+  const height = mobile ? 280 : 405;
+  const margin = mobile ? { left: 44, right: 8, top: 20, bottom: 40 } : { left: 70, right: 24, top: 28, bottom: 58 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const totals = MONTHS.map((_, month) => sum(series.map((item) => item.values[month] || 0)));
@@ -240,9 +242,11 @@ function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: 
       chart.append(rect);
       accumulated += heightValue;
     });
-    const label = svg('text', { x: margin.left + slot * monthIndex + slot / 2, y: height - 27, 'text-anchor': 'middle', class: 'stats-support-axis' });
-    label.textContent = month;
-    chart.append(label);
+    if (!mobile || monthIndex % 3 === 0 || monthIndex === 11) {
+      const label = svg('text', { x: margin.left + slot * monthIndex + slot / 2, y: height - 20, 'text-anchor': 'middle', class: 'stats-support-axis' });
+      label.textContent = month;
+      chart.append(label);
+    }
   });
   const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 18, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
   yTitle.textContent = 'Hours';
@@ -251,8 +255,10 @@ function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: 
 }
 
 function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color: string; values: number[] }>, year: number) {
-  const width = 1000, height = 405;
-  const margin = { left: 70, right: 24, top: 28, bottom: 58 };
+  const mobile = window.matchMedia('(max-width: 620px)').matches;
+  const width = mobile ? Math.max(240, host.clientWidth - 20) : 1000;
+  const height = mobile ? 280 : 405;
+  const margin = mobile ? { left: 44, right: 8, top: 20, bottom: 40 } : { left: 70, right: 24, top: 28, bottom: 58 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const scale = niceScale(Math.max(0, ...series.flatMap((item) => item.values)));
@@ -270,7 +276,8 @@ function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color
     });
   });
   MONTHS.forEach((month, index) => {
-    const label = svg('text', { x: x(index), y: height - 27, 'text-anchor': 'middle', class: 'stats-support-axis' });
+    if (mobile && index % 3 !== 0 && index !== 11) return;
+    const label = svg('text', { x: x(index), y: height - 20, 'text-anchor': 'middle', class: 'stats-support-axis' });
     label.textContent = month;
     chart.append(label);
   });
@@ -308,6 +315,7 @@ function mountHobby(records: DailyRecord[], meta: DailyMeta) {
     if (shares) shares.innerHTML = totals.map((item) => `<article><span>${escapeHtml(item.label)}</span><strong>${format(item.total, 1)} h · ${format(total ? item.total / total * 100 : 0, 1)}%</strong></article>`).join('');
   };
   yearSelect.addEventListener('change', render);
+  window.matchMedia('(max-width: 620px)').addEventListener('change', render);
   shell.querySelectorAll('input').forEach((input) => input.addEventListener('change', render));
   shell.querySelectorAll<HTMLElement>('[data-hobby-style]').forEach((button) => button.addEventListener('click', () => {
     style = button.dataset.hobbyStyle === 'curves' ? 'curves' : 'bars';
@@ -356,8 +364,10 @@ function relationship(value: number | null) {
 }
 
 function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; label: string }>, xMetric: CorrelationMetric, yMetric: CorrelationMetric, granularity: 'daily' | 'monthly') {
-  const width = 900, height = 430;
-  const margin = { left: 82, right: 28, top: 28, bottom: 72 };
+  const mobile = window.matchMedia('(max-width: 620px)').matches;
+  const width = mobile ? Math.max(240, host.clientWidth - 20) : 900;
+  const height = mobile ? 290 : 430;
+  const margin = mobile ? { left: 42, right: 10, top: 20, bottom: 38 } : { left: 82, right: 28, top: 28, bottom: 72 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const xScale = niceScale(Math.max(0, ...pairs.map((pair) => pair.x)));
@@ -365,6 +375,7 @@ function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; lab
   const chart = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `${xMetric.dailyLabel} compared with ${yMetric.dailyLabel}` });
   appendAxes(chart, yScale, margin, width, height);
   for (let index = 0; index <= xScale.intervals; index += 1) {
+    if (mobile && index % 2 !== 0 && index !== xScale.intervals) continue;
     const value = xScale.step * index;
     const x = margin.left + innerWidth * value / xScale.maximum;
     const label = svg('text', { x, y: height - 36, 'text-anchor': 'middle', class: 'stats-support-axis' });
@@ -390,12 +401,14 @@ function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; lab
       chart.append(svg('line', { x1: margin.left, y1: margin.top + innerHeight - y1 / yScale.maximum * innerHeight, x2: width - margin.right, y2: margin.top + innerHeight - y2 / yScale.maximum * innerHeight, stroke: '#d97706', 'stroke-width': 2 }));
     }
   }
-  const xTitle = svg('text', { x: margin.left + innerWidth / 2, y: height - 8, 'text-anchor': 'middle', class: 'stats-support-axis-title' });
-  xTitle.textContent = `${granularity === 'daily' ? xMetric.dailyLabel : xMetric.monthlyLabel} (${xMetric.unit})`;
-  chart.append(xTitle);
-  const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 18, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
-  yTitle.textContent = `${granularity === 'daily' ? yMetric.dailyLabel : yMetric.monthlyLabel} (${yMetric.unit})`;
-  chart.append(yTitle);
+  if (!mobile) {
+    const xTitle = svg('text', { x: margin.left + innerWidth / 2, y: height - 8, 'text-anchor': 'middle', class: 'stats-support-axis-title' });
+    xTitle.textContent = `${granularity === 'daily' ? xMetric.dailyLabel : xMetric.monthlyLabel} (${xMetric.unit})`;
+    chart.append(xTitle);
+    const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 18, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
+    yTitle.textContent = `${granularity === 'daily' ? yMetric.dailyLabel : yMetric.monthlyLabel} (${yMetric.unit})`;
+    chart.append(yTitle);
+  }
   host.replaceChildren(chart);
 }
 
@@ -448,6 +461,7 @@ function mountCorrelation(records: DailyRecord[], meta: DailyMeta) {
     if (host instanceof HTMLElement) drawScatter(host, pairs, xMetric, yMetric, granularity);
   };
   [xSelect, ySelect, granularitySelect, yearSelect].forEach((select) => select.addEventListener('change', render));
+  window.matchMedia('(max-width: 620px)').addEventListener('change', render);
   render();
 }
 
