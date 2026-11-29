@@ -34,7 +34,7 @@ async function init(){
         <div class="sev2-custom" data-sev2-custom><label class="sev2-field">Start date<input type="date" data-sev2-start></label><label class="sev2-field">End date<input type="date" data-sev2-end></label></div>
         <div class="sev2-actions"><div data-sev2-chart-style><button class="sev2-button is-active" data-sev2-style="timeline">Timeline</button><button class="sev2-button" data-sev2-style="heatmap">Heatmap</button></div><button class="sev2-button sev2-reset" data-sev2-reset>Reset view</button></div>
       </div>
-      <div class="sev2-summary"><article><span data-sev2-primary-label>Selected total</span><strong data-sev2-total>—</strong></article><article><span>Average interval</span><strong data-sev2-average>—</strong></article><article><span>Peak interval</span><strong data-sev2-peak>—</strong></article><article><span data-sev2-active-label>Active / measured</span><strong data-sev2-active>—</strong></article></div>
+      <div class="sev2-summary"><article><span data-sev2-primary-label>Selected total</span><strong data-sev2-total>—</strong></article><button type="button" class="sev2-more-stats" aria-expanded="false">More stats</button><article><span>Average interval</span><strong data-sev2-average>—</strong></article><article><span>Peak interval</span><strong data-sev2-peak>—</strong></article><article><span data-sev2-active-label>Active / measured</span><strong data-sev2-active>—</strong></article></div>
       <div class="sev2-chart-panel"><div class="sev2-chart-head"><div><strong data-sev2-title>Archive chart</strong><span data-sev2-subtitle></span></div><span data-sev2-unit></span></div><div class="sev2-chart" data-sev2-chart></div><p class="sev2-chart-hint" data-sev2-chart-hint></p></div>
       <div class="sev2-insights"><article><span data-sev2-current-label>Current active streak</span><strong data-sev2-current>—</strong></article><article><span data-sev2-longest-label>Longest active streak</span><strong data-sev2-longest>—</strong></article><article><span data-sev2-best7-label>Best 7-day window</span><strong data-sev2-best7>—</strong></article><article><span data-sev2-best30-label>Best 30-day window</span><strong data-sev2-best30>—</strong></article></div>
       <div class="sev2-footer"><div class="sev2-series-legend" data-sev2-series></div><div class="sev2-legend"><span><i class="sev2-swatch" style="--swatch:#cbd5e1"></i>Before tracking</span><span><i class="sev2-swatch" style="--swatch:#e2e8f0"></i>Missing</span><span><i class="sev2-swatch" style="--swatch:#94a3b8"></i>Recorded zero</span><span><i class="sev2-swatch" style="--swatch:#f59e0b"></i>Partial day/period</span><span><i class="sev2-swatch" style="--swatch:#f1f5f9"></i>Future</span></div><div data-sev2-coverage></div><details class="sev2-details"><summary>How to read this graph</summary><p>Daily values are the source of truth. Weekly and monthly activity values are totaled, while average-based metrics such as sleep are averaged. Cumulative is a running total for activity metrics and a running average for average-based metrics. Recorded zero remains distinct from missing data, and dates before a metric began are not treated as zero.</p></details></div>`;
@@ -160,6 +160,12 @@ async function init(){
       history.replaceState({},'',url);
     };
 
+    shell.querySelector<HTMLButtonElement>('.sev2-more-stats')?.addEventListener('click', (event) => {
+      const button = event.currentTarget as HTMLButtonElement;
+      const open = shell.classList.toggle('show-stats');
+      button.setAttribute('aria-expanded', String(open));
+      button.textContent = open ? 'Fewer stats' : 'More stats';
+    });
     shell.querySelector<HTMLButtonElement>('.sev2-more')?.addEventListener('click', (event) => {
       const button = event.currentTarget as HTMLButtonElement;
       const open = shell.classList.toggle('show-options');
