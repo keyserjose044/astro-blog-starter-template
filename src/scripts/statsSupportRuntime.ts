@@ -1,4 +1,4 @@
-import { getDailyMeta, getDay, getYear, getYears, prefetchYear } from '../utils/dailyData';
+import { getDailyMeta, getDay, getYear, getYears, prefetchYear, pianoHours } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -152,7 +152,10 @@ function monthly(records: DailyRecord[], value: (record: DailyRecord) => number 
     key,
     year: Number(key.slice(0, 4)),
     month: Number(key.slice(5, 7)) - 1,
-    value: mode === 'average' ? average(list.map(value)) : sum(list.map(value)),
+    value: (() => {
+      const values = list.map(value).filter((item): item is number => item !== null && Number.isFinite(item));
+      return values.length ? (mode === 'average' ? average(values) : sum(values)) : null;
+    })(),
   })).sort((first, second) => first.key.localeCompare(second.key));
 }
 
@@ -202,6 +205,7 @@ function updatePreview(preview: HTMLElement, record: DailyRecord) {
 
 const HOBBIES = [
   { key: 'guitar', label: 'Guitar', icon: '🎸', color: '#2563eb', value: (record: DailyRecord) => record.hobbies.guitarMinutes === null ? null : record.hobbies.guitarMinutes / 60 },
+  { key: 'piano', label: 'Piano', icon: '🎹', color: '#0f766e', value: pianoHours },
   { key: 'audiobook', label: 'Audiobooks', icon: '📚', color: '#7c3aed', value: (record: DailyRecord) => record.audiobook.minutes === null ? null : record.audiobook.minutes / 60 },
   { key: 'dance', label: 'Dance', icon: '💃', color: '#e11d48', value: (record: DailyRecord) => record.hobbies.danceMinutes === null ? null : record.hobbies.danceMinutes / 60 },
   { key: 'running', label: 'Running estimate', icon: '🏃', color: '#059669', value: (record: DailyRecord) => record.hobbies.runningMiles === null ? null : record.hobbies.runningMiles * RUN_MINUTES_PER_MILE / 60 },
@@ -280,7 +284,7 @@ function mountHobby(records: DailyRecord[], meta: DailyMeta) {
   const section = document.querySelector('#hobby-time');
   if (!(section instanceof HTMLElement) || section.querySelector('.stats-hobby-runtime')) return;
   const description = section.querySelector('.section-heading > p:last-child');
-  if (description) description.textContent = 'Compare six activities on one hour scale. Running uses a 10-minute-per-mile estimate; treadmill uses recorded walking time.';
+  if (description) description.textContent = 'Compare seven activities on one hour scale. Piano begins November 14, 2026; running uses a 10-minute-per-mile estimate and treadmill uses recorded walking time.';
   const shell = document.createElement('div');
   shell.className = 'stats-hobby-runtime';
   shell.innerHTML = `<div class="stats-support-controls"><label>Year<select data-hobby-year>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label><div><span class="control-label">Activities shown</span><div class="stats-support-toggles">${HOBBIES.map((item) => `<label class="stats-support-toggle"><input type="checkbox" value="${item.key}" checked><span style="--metric-color:${item.color}">${item.icon} ${item.label}</span></label>`).join('')}</div></div><div><span class="control-label">Chart</span><div class="stats-support-button-row"><button class="stats-support-button is-active" data-hobby-style="bars">Stacked bars</button><button class="stats-support-button" data-hobby-style="curves">Curved lines</button></div></div></div><div class="stats-support-summary"><article><span>Total selected time</span><strong data-hobby-total>—</strong></article><article><span>Largest share</span><strong data-hobby-largest>—</strong></article><article><span>Source</span><strong>Daily archive</strong></article></div><div class="stats-support-chart" data-hobby-chart></div><div class="stats-support-legend" data-hobby-legend></div><div class="stats-support-shares" data-hobby-shares></div>`;
@@ -319,6 +323,7 @@ const CORRELATIONS: CorrelationMetric[] = [
   { key: 'work', dailyLabel: 'Work', monthlyLabel: 'Work', unit: 'hours', monthlyMode: 'sum', value: (record) => record.work.hours },
   { key: 'dance', dailyLabel: 'Dance', monthlyLabel: 'Dance', unit: 'hours', monthlyMode: 'sum', value: (record) => record.hobbies.danceMinutes === null ? null : record.hobbies.danceMinutes / 60 },
   { key: 'guitar', dailyLabel: 'Guitar', monthlyLabel: 'Guitar', unit: 'hours', monthlyMode: 'sum', value: (record) => record.hobbies.guitarMinutes === null ? null : record.hobbies.guitarMinutes / 60 },
+  { key: 'piano', dailyLabel: 'Piano', monthlyLabel: 'Piano', unit: 'hours', monthlyMode: 'sum', value: pianoHours },
   { key: 'audiobook', dailyLabel: 'Audiobooks', monthlyLabel: 'Audiobooks', unit: 'hours', monthlyMode: 'sum', value: (record) => record.audiobook.minutes === null ? null : record.audiobook.minutes / 60 },
   { key: 'running', dailyLabel: 'Running', monthlyLabel: 'Running', unit: 'miles', monthlyMode: 'sum', value: (record) => record.hobbies.runningMiles },
   { key: 'treadmill', dailyLabel: 'Treadmill', monthlyLabel: 'Treadmill', unit: 'miles', monthlyMode: 'sum', value: (record) => record.hobbies.treadmillMiles },

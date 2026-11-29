@@ -27,7 +27,7 @@
 .stats-daily-preview__footer{align-items:center;margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(148,163,184,.2)}
 .stats-daily-preview__footer p{margin:0}.stats-daily-preview__footer a{color:#1d4ed8;font-weight:750;text-decoration:none}.stats-daily-preview__footer a:hover{text-decoration:underline}
 
-.snapshot-grid--daily{margin-top:1rem}.snapshot-card--dance .snapshot-card__icon{background:#fce7f3}.snapshot-card--work .snapshot-card__icon{background:#e0f2fe}.snapshot-card--language .snapshot-card__icon{background:#ede9fe}.snapshot-card--treadmill .snapshot-card__icon{background:#dcfce7}
+.snapshot-grid--daily{margin-top:1rem}.snapshot-card--piano .snapshot-card__icon{background:#ccfbf1}.snapshot-card--dance .snapshot-card__icon{background:#fce7f3}.snapshot-card--work .snapshot-card__icon{background:#e0f2fe}.snapshot-card--language .snapshot-card__icon{background:#ede9fe}.snapshot-card--treadmill .snapshot-card__icon{background:#dcfce7}
 .stats-support-note{margin:.9rem 0 0;color:#64748b;font-size:.82rem}
 
 .stats-hobby-runtime,.stats-correlation-runtime{overflow:hidden;border:1px solid rgba(15,23,42,.12);border-radius:28px;background:rgba(255,255,255,.9);box-shadow:0 22px 60px rgba(15,23,42,.09)}

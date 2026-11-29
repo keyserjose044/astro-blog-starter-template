@@ -1,4 +1,4 @@
-import { getDailyMeta, getYears } from '../utils/dailyData';
+import { getDailyMeta, getYears, pianoHours } from '../utils/dailyData';
 import type { DailyRecord } from '../utils/dailyData';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -23,6 +23,7 @@ const METRICS: PersonalMetric[] = [
   { key: 'running', start: 'September 26, 2023', unit: 'miles', digits: 1, dayLabel: 'Farthest running day', aggregateMode: 'sum', value: (record) => record.hobbies.runningMiles, note: (records) => `Distance logged, with about ${format(sum(validValues(records, (record) => record.hobbies.runningMiles)) * RUN_MINUTES_PER_MILE / 60, 1)} estimated running hours.` },
   { key: 'diary', start: 'March 16, 2022', unit: 'words', digits: 0, dayLabel: 'Most words in one day', aggregateMode: 'sum', value: (record) => record.diary.words, note: () => 'A searchable written record of ordinary days, major moments, and everything between them.' },
   { key: 'guitar', start: 'September 27, 2023', unit: 'hours', digits: 1, dayLabel: 'Longest practice day', aggregateMode: 'sum', value: (record) => record.hobbies.guitarMinutes === null ? null : record.hobbies.guitarMinutes / 60, note: () => 'Practice time ranging from ten-minute minimums to longer focused sessions.' },
+  { key: 'piano', start: 'November 14, 2026', unit: 'hours', digits: 1, dayLabel: 'Longest practice day', aggregateMode: 'sum', value: pianoHours, note: () => 'Piano practice logged in minutes since November 14, 2026.' },
   { key: 'audiobooks', start: 'February 10, 2023', unit: 'hours', digits: 1, dayLabel: 'Longest listening day', aggregateMode: 'sum', value: (record) => record.audiobook.minutes === null ? null : record.audiobook.minutes / 60, note: () => 'Commutes, chores, walks, and exercise converted into reading time.' },
   { key: 'sleep', start: 'January 1, 2023', unit: 'hours', digits: 1, dayLabel: 'Longest night', aggregateMode: 'average', value: (record) => record.sleep.hours, note: () => 'Recorded sleep; month and year records use average nightly hours rather than totals.' },
   { key: 'work', start: 'May 10, 2023', unit: 'hours', digits: 1, dayLabel: 'Longest workday', aggregateMode: 'sum', value: (record) => record.work.hours, note: () => 'Logged work hours drawn from the public-safe daily archive.' },
