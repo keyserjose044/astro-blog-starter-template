@@ -31,3 +31,25 @@
 html.dark .stats-explorer-v2,html.dark .sev2-field select,html.dark .sev2-field input,html.dark .sev2-button,html.dark .sev2-chart-panel,body.dark .stats-explorer-v2,body.dark .sev2-field select,body.dark .sev2-field input,body.dark .sev2-button,body.dark .sev2-chart-panel{background:#111827;color:#f8fafc;border-color:rgba(148,163,184,.22)}
 html.dark .sev2-summary article,html.dark .sev2-insights article,html.dark .sev2-chart,body.dark .sev2-summary article,body.dark .sev2-insights article,body.dark .sev2-chart{background:#0f172a}
 html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-year-label,body.dark .sev2-summary strong,body.dark .sev2-insights strong,body.dark .sev2-year-label{color:#f8fafc;fill:#f8fafc}
+
+.sev2-metric-picker { display: none; }
+.sev2-chart-hint { display: none; }
+@media (max-width: 620px) {
+  .sev2-toolbar { gap: .75rem; padding: .85rem; }
+  .sev2-toolbar > div:first-child > .sev2-label, .sev2-metrics { display: none; }
+  .sev2-metric-picker { display: grid; gap: .38rem; color: #667085; font-size: .7rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+  .sev2-metric-picker select { width: 100%; min-height: 44px; padding: .55rem .7rem; border: 1px solid rgba(15,23,42,.14); border-radius: 14px; background: #fff; color: #111827; font: inherit; font-size: .9rem; font-weight: 750; letter-spacing: normal; text-transform: none; }
+  .sev2-controls, .sev2-summary, .sev2-insights, .sev2-custom { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sev2-controls > div:first-child { grid-column: 1 / -1; }
+  .sev2-field { min-width: 0; }
+  .sev2-field select, .sev2-field input { width: 100%; min-width: 0; }
+  .sev2-summary, .sev2-insights { gap: .5rem; padding: .75rem; }
+  .sev2-summary article, .sev2-insights article { padding: .65rem; }
+  .sev2-chart-panel { margin: 0 .4rem .75rem; padding: .55rem; }
+  .sev2-chart { min-height: 0; }
+  .sev2-chart.is-mobile-fit svg { min-width: 0; }
+  .sev2-chart-hint { display: block; margin: .4rem 0 0; color: #64748b; font-size: .78rem; }
+  .sev2-chart-hint:empty { display: none; }
+  .sev2-footer { padding: 0 .75rem 1rem; }
+}
+html.dark .sev2-metric-picker select, body.dark .sev2-metric-picker select { background: #111827; color: #f8fafc; border-color: rgba(148,163,184,.22); }

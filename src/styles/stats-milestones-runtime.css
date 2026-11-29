@@ -185,8 +185,10 @@
 @media (max-width: 620px) {
   .stats-milestones__panel-head { align-items: flex-start; flex-direction: column; }
   .stats-milestones__panel-head small { text-align: left; }
-  .stats-milestone-event { grid-template-columns: 1fr 38px minmax(0, 3fr); }
+  .stats-milestone-event { grid-template-columns: 38px minmax(0, 1fr); gap: .3rem .7rem; align-items: start; }
   .stats-milestone-event time { grid-column: 1 / -1; }
+  .stats-milestone-event__icon { grid-column: 1; grid-row: 2; }
+  .stats-milestone-event > div { grid-column: 2; grid-row: 2; min-width: 0; }
   .sev2-share-group { width: 100%; margin-left: 0; padding: .6rem 0 0; border-top: 1px solid rgba(148, 163, 184, .28); border-left: 0; }
   .sev2-share-group .sev2-button { flex: 1 1 150px; }
 }

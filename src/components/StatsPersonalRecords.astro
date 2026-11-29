@@ -31,14 +31,17 @@ const records = [
           <div><p class="snapshot-card__kicker">Lifetime logged</p><h3>{item.label}</h3></div>
         </div>
         <p class="snapshot-card__value"><strong data-record-lifetime>—</strong><span>{item.unit}</span></p>
-        <p class="snapshot-card__note" data-record-note>{item.note}</p>
-        <dl class="snapshot-card__facts">
+        <button class="snapshot-card__details-toggle" type="button" data-record-details-toggle aria-expanded="false" aria-controls={`record-details-${item.key}`}>Show records</button>
+        <div class="snapshot-card__details" id={`record-details-${item.key}`}>
+          <p class="snapshot-card__note" data-record-note>{item.note}</p>
+          <dl class="snapshot-card__facts">
           <div><dt>This year</dt><dd data-record-current>No data</dd></div>
           <div><dt data-record-day-label>Best day</dt><dd data-record-day>No data</dd></div>
           <div><dt>Best month</dt><dd data-record-month>No data</dd></div>
           <div><dt>Best year</dt><dd data-record-year>No data</dd></div>
           <div class="snapshot-card__fact--wide"><dt>Tracking since</dt><dd>{item.start}</dd></div>
-        </dl>
+          </dl>
+        </div>
         {item.explorer ? (
           <button class="snapshot-card__link" type="button" data-open-metric={item.explorer}>
             Explore {item.label.toLowerCase()} <span aria-hidden="true">→</span>
