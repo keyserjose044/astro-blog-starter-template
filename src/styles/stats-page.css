@@ -213,3 +213,9 @@ html.dark .stats-mobile-disclosure, body.dark .stats-mobile-disclosure { color: 
  .hero-fact strong { font-size:.8rem; line-height:1.2; }
  .hero-fact--archive-data small { font-size:.62rem; margin-top:0; }
 }
+
+@media (max-width:620px) {
+ .stats-hero__lede, .stats-hero__facts .hero-fact--archive-data { display:none; }
+ .stats-hero__facts { grid-template-columns:1fr; }
+ .stats-hero h1 { font-size:clamp(1.6rem,7.2vw,2.1rem); }
+}

@@ -1,4 +1,4 @@
-import { getDailyMeta, getDay, getYear, getYears, prefetchYear, pianoHours } from '../utils/dailyData';
+import { getDailyMeta, getYear, getYears, pianoHours } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -179,8 +179,8 @@ function updatePreview(preview: HTMLElement, record: DailyRecord) {
   const dateParts = longDate(record.date).split(', ');
   setText(preview, '[data-preview-weekday]', dateParts[0] || 'Archive day');
   setText(preview, '[data-preview-date]', dateParts.slice(1).join(', '));
-  setText(preview, '.stats-daily-preview__status', '● Live daily archive');
-  setText(preview, '.stats-daily-preview__date p', 'Latest completed public-safe Archive record.');
+  setText(preview, '.stats-daily-preview__status', `● Live daily archive: ${longDate(record.date)}`);
+  setText(preview, '.stats-daily-preview__date p', 'Public archive record from two days ago.');
   const metrics = preview.querySelector('[data-preview-metrics]');
   if (!(metrics instanceof HTMLElement)) return;
   const items = [
@@ -488,13 +488,27 @@ async function init() {
     const meta = await getDailyMeta();
     const archiveStatus = document.getElementById('archive-status');
     if (archiveStatus) archiveStatus.textContent = meta.dataThrough ? 'Daily archive connected' : 'Archive connected';
-    const latestDate = meta.latestCompleteDate || meta.dataThrough;
-    if (latestDate && preview) {
-      const year = Number(latestDate.slice(0, 4));
-      prefetchYear(year);
-      const yearRecords = await getYear(year);
-      const latest = yearRecords.find((record) => record.date === latestDate) || await getDay(latestDate);
-      if (latest) updatePreview(preview, latest);
+    if (preview) {
+      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const part = (type: string) => Number(parts.find((item) => item.type === type)?.value);
+      const target = new Date(Date.UTC(part('year'), part('month') - 1, part('day') - 2));
+      const targetDate = target.toISOString().slice(0, 10);
+      try {
+        const records = await getYear(target.getUTCFullYear());
+        const record = records.find((item) => item.date === targetDate);
+        if (record) updatePreview(preview, record);
+        else {
+          setText(preview, '.stats-daily-preview__status', `● Live daily archive: ${longDate(targetDate)}`);
+          setText(preview, '[data-preview-weekday]', '');
+          setText(preview, '[data-preview-date]', longDate(targetDate));
+          setText(preview, '[data-preview-metrics]', 'No archive record available for this date.');
+          setText(preview, '.stats-daily-preview__date p', 'No archive record available for this date.');
+        }
+      } catch (error) {
+        console.error('Daily snapshot failed', error);
+        setText(preview, '.stats-daily-preview__status', `Archive unavailable for ${longDate(targetDate)}`);
+        setText(preview, '[data-preview-metrics]', 'The daily snapshot could not be loaded.');
+      }
     }
     const load = async () => {
       const records = await getYears(meta.availableYears);
