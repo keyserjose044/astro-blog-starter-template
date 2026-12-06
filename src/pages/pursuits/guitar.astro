@@ -7,6 +7,7 @@ import MusicNav from '../../components/MusicNav.astro';
 import PursuitsLiveRuntime from '../../components/PursuitsLiveRuntime.astro';
 import { SITE_TITLE } from '../../consts';
 import { fetchAllRaindrops } from '../../utils/raindrop';
+import { guitarSongs, youtubeId } from '../../data/guitarSongs';
 
 const RAINDROP_TOKEN = import.meta.env.RAINDROP_TOKEN;
 const COLLECTION_ID = import.meta.env.RAINDROP_COLLECTION_GUITAR_ID || '59630582';
@@ -146,23 +147,9 @@ const roadmapStreams = [
   },
 ];
 
-const repertoireGroups = [
-  {
-    title: 'Playable / established',
-    note: 'Songs with meaningful functional progress; exact readiness varies.',
-    songs: ['El Rey', 'El Reloj', 'Esos Ojitos Negros', 'El Cascabel', 'Los Machetes', 'Cortijo'],
-  },
-  {
-    title: 'Learning / needs polish',
-    note: 'Material that may have chords, sections, or technique in place but still needs rhythm, memory, or completion.',
-    songs: ['Piel Canela', 'La Bikina', 'La Cama Vacía', 'Deja Que Salga La Luna', 'Merceditas', 'Malagueña', 'Étude in E minor — Tárrega'],
-  },
-  {
-    title: 'Future queue',
-    note: 'Songs deliberately kept visible so they do not disappear into scattered notes.',
-    songs: ['Pelea de Gallos', 'Vive', 'En Tu Pelo', 'Malagueña Salerosa', 'Lástima Que Seas Ajena', 'Pichak', 'Maruja Limón'],
-  },
-];
+const repertoireGenres = ['Flamenco', 'Mexican/Latin', 'English/Other', 'Uncategorized']
+  .map((name) => ({ name, count: guitarSongs.filter((song) => song.genre === name).length }))
+  .filter((genre) => genre.count > 0);
 
 const statusLabels: Record<string, string> = {
   comfortable: 'Comfortable',
@@ -278,12 +265,47 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   .node-status { display:block; margin-top:2px; color:var(--guitar-muted); font-size:.66rem; font-weight:800; text-transform:uppercase; letter-spacing:.055em; }
   .node-note { margin:7px 0 0; color:var(--guitar-muted); font-size:.73rem; line-height:1.42; }
 
-  .repertoire-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
-  .repertoire-card { padding:18px; border:1px solid var(--guitar-line); border-radius:18px; background:var(--guitar-card); box-shadow:0 10px 27px rgba(15,23,42,.06); }
-  .repertoire-card h3 { margin:0 0 5px; color:var(--guitar-ink); font-size:1rem; }
-  .repertoire-card p { min-height:42px; margin:0 0 12px; color:var(--guitar-muted); font-size:.76rem; line-height:1.45; }
-  .song-list { display:flex; flex-wrap:wrap; gap:7px; margin:0; padding:0; list-style:none; }
-  .song-list li { padding:7px 9px; border:1px solid #e5e8ef; border-radius:999px; background:#fff; color:#303645; font-size:.73rem; }
+  .repertoire-shell { padding:20px; border:1px solid var(--guitar-line); border-radius:24px; background:rgba(255,255,255,.82); box-shadow:0 15px 38px rgba(15,23,42,.07); }
+  .repertoire-toolbar { display:flex; flex-wrap:wrap; align-items:end; gap:10px; margin-bottom:15px; }
+  .repertoire-toolbar label { display:grid; gap:5px; color:var(--guitar-muted); font-size:.74rem; font-weight:800; }
+  .repertoire-toolbar input[type='search'], .repertoire-toolbar select { min-height:44px; padding:9px 12px; border:1px solid var(--guitar-line); border-radius:11px; background:#fff; color:var(--guitar-ink); }
+  .repertoire-toolbar input[type='search'] { flex:1 1 220px; }
+  .capo-control { display:flex !important; flex:1 1 220px; min-width:200px; }
+  .capo-control span { display:flex; align-items:center; gap:9px; min-height:44px; }
+  .capo-control input { flex:1; min-width:80px; accent-color:var(--guitar-gold); }
+  .capo-control output { min-width:70px; color:var(--guitar-ink); font-weight:800; }
+  .capo-reset { min-height:44px; padding:9px 12px; border:1px solid var(--guitar-line); border-radius:11px; background:#fff; color:var(--guitar-ink); cursor:pointer; }
+  .capo-visual { position:relative; display:flex; align-items:center; justify-content:space-between; height:34px; margin:0 0 6px; padding:0 12px; border:1px solid #cfb99e; border-radius:7px; background:repeating-linear-gradient(to bottom,transparent 0,transparent 5px,#a5a9ae 5px,#a5a9ae 6px),linear-gradient(90deg,#e0c19c,#f5e5c9); overflow:hidden; }
+  .capo-visual span { position:relative; z-index:1; padding:1px 3px; background:#f5e5c9; color:#554335; font-size:.64rem; }
+  .capo-visual i { position:absolute; z-index:2; top:0; bottom:0; left:12px; width:8px; background:#30333a; border-radius:4px; box-shadow:0 0 0 2px rgba(255,255,255,.65); transition:left .15s ease; }
+  .repertoire-help { margin:0 0 14px; color:var(--guitar-muted); font-size:.76rem; line-height:1.5; }
+  .repertoire-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
+  .repertoire-card { min-width:0; border:1px solid var(--guitar-line); border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 9px 24px rgba(15,23,42,.065); }
+  .repertoire-card[hidden] { display:none; }
+  .song-open { display:block; width:100%; height:100%; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+  .song-open:hover .song-thumb, .song-open:focus-visible .song-thumb { transform:scale(1.02); }
+  .song-open:focus-visible { outline:3px solid var(--guitar-blue); outline-offset:-3px; }
+  .song-thumb { width:100%; aspect-ratio:16/9; display:grid; place-items:center; object-fit:cover; background:linear-gradient(135deg,#ecd5b8,#e5e9f3); color:#65472c; font-size:2rem; transition:transform .15s ease; }
+  .song-copy { display:grid; gap:5px; padding:12px; }
+  .song-copy strong { color:var(--guitar-ink); font-size:.94rem; line-height:1.3; }
+  .song-copy small { color:var(--guitar-muted); font-size:.72rem; line-height:1.35; }
+  .song-copy em { color:#8a511f; font-size:.72rem; font-style:normal; font-weight:800; }
+  .song-dialog { width:min(780px,calc(100vw - 24px)); max-height:min(88vh,900px); padding:0; border:1px solid var(--guitar-line); border-radius:20px; box-shadow:0 30px 80px rgba(0,0,0,.3); color:var(--guitar-ink); }
+  .song-dialog::backdrop { background:rgba(8,12,22,.72); }
+  .dialog-inner { padding:clamp(17px,3vw,28px); }
+  .dialog-head { display:flex; align-items:start; justify-content:space-between; gap:14px; }
+  .dialog-head h3 { margin:2px 0 4px; font-size:clamp(1.4rem,3vw,2rem); }
+  .dialog-head p { margin:0; color:var(--guitar-muted); font-size:.85rem; }
+  .dialog-close { min-width:42px; min-height:42px; border:1px solid var(--guitar-line); border-radius:50%; background:#fff; color:var(--guitar-ink); font-size:1.4rem; cursor:pointer; }
+  .song-facts { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; padding:0; list-style:none; }
+  .song-facts li { padding:7px 10px; border-radius:999px; background:#f3f5f8; color:#394050; font-size:.75rem; }
+  .song-notes { margin:12px 0; color:#394050; line-height:1.55; }
+  .song-media { margin:15px 0; }
+  .song-media iframe { display:block; width:100%; aspect-ratio:16/9; border:0; border-radius:12px; background:#111; }
+  .song-media p { margin:0; padding:18px; border-radius:12px; background:#f3f5f8; color:var(--guitar-muted); }
+  .song-resources { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .song-resources a, .song-resources button { display:inline-flex; align-items:center; min-height:40px; padding:8px 11px; border:1px solid #d9dee8; border-radius:10px; background:#fff; color:#26324a; font-size:.8rem; text-decoration:none; cursor:pointer; }
+  .song-dialog h4 { margin:18px 0 8px; font-size:.88rem; }
 
   .tracking-card { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr); gap:20px; align-items:center; padding:22px; border:1px solid rgba(199,122,48,.25); border-radius:22px; background:linear-gradient(135deg,rgba(255,250,242,.96),rgba(255,255,255,.95)); box-shadow:0 14px 34px rgba(15,23,42,.07); }
   .tracking-card h3 { margin:0 0 8px; color:var(--guitar-ink); font-size:1.18rem; }
@@ -317,7 +339,10 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
     .content { padding-top:18px; }
     .section { margin-bottom:28px; }
     .section-head { display:block; }
-    .journey-grid, .quest-grid, .repertoire-grid, .tracking-card { grid-template-columns:1fr; }
+    .journey-grid, .quest-grid, .tracking-card { grid-template-columns:1fr; }
+    .repertoire-shell { padding:14px; }
+    .repertoire-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .repertoire-toolbar input[type='search'] { flex-basis:100%; }
     .path-card { grid-template-columns:105px minmax(0,1fr); min-height:190px; padding:17px; }
     .path-art { min-height:140px; }
     .guitar-icon { width:82px; height:145px; }
@@ -334,6 +359,9 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   }
 
   @media (max-width:480px) {
+    .repertoire-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .song-copy { padding:9px; }
+    .song-copy strong { font-size:.82rem; }
     .path-card { grid-template-columns:85px minmax(0,1fr); padding:14px; border-radius:18px; }
     .path-copy p { font-size:.8rem; }
     .unlock-mark { width:36px; height:36px; font-size:1.15rem; }
@@ -495,23 +523,84 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
       <section class="section" aria-labelledby="repertoire-title">
         <div class="section-head">
           <div>
-            <p class="section-kicker">Repertoire snapshot</p>
-            <h2 id="repertoire-title">Songs kept visible instead of scattered</h2>
-            <p class="section-description">This is a provisional husk reconstructed from previous guitar conversations. The future sheet will separate “know the chords,” “playable,” “singable,” “polished,” and “maintenance” more precisely.</p>
+            <p class="section-kicker">Interactive repertoire</p>
+            <h2 id="repertoire-title">My guitar songbook</h2>
+            <p class="section-description">Explore songs by style or recorded capo position. Open a card for tutorials, chords, and playing notes where available.</p>
           </div>
         </div>
-        <div class="repertoire-grid">
-          {repertoireGroups.map((group) => (
-            <article class="repertoire-card">
-              <h3>{group.title}</h3>
-              <p>{group.note}</p>
-              <ul class="song-list">
-                {group.songs.map((song) => <li>{song}</li>)}
-              </ul>
-            </article>
-          ))}
+        <div class="repertoire-shell">
+          <div class="repertoire-toolbar">
+            <input id="song-search" type="search" aria-label="Search songs" placeholder="Search song, artist, or chord…" />
+            <label>Genre
+              <select id="song-genre">
+                <option value="">All genres</option>
+                {repertoireGenres.map((genre) => <option value={genre.name}>{genre.name} ({genre.count})</option>)}
+              </select>
+            </label>
+            <label class="capo-control">Capo fret
+              <span>
+                <input id="song-capo" type="range" min="0" max="12" step="1" value="0" aria-describedby="capo-help" />
+                <output id="song-capo-value" for="song-capo">Any</output>
+              </span>
+            </label>
+            <button class="capo-reset" id="capo-reset" type="button">Any capo</button>
+          </div>
+          <div class="capo-visual" id="capo-visual" aria-hidden="true">
+            <i></i><span>Open</span><span>3</span><span>6</span><span>9</span><span>12</span>
+          </div>
+          <p class="repertoire-help" id="capo-help">Move the slider to show songs recorded at that fret. “Open” means explicitly no capo; songs without a recorded position are excluded when filtering.</p>
+          <p class="results" id="song-results" aria-live="polite">Showing {guitarSongs.length} songs</p>
+          <div class="repertoire-grid" id="song-grid">
+            {guitarSongs.map((song) => {
+              const video = song.resources.find((resource) => youtubeId(resource.url));
+              const imageId = video ? youtubeId(video.url) : null;
+              return (
+                <article class="repertoire-card" data-genre={song.genre} data-capo={song.capo === null ? 'unknown' : song.capo} data-search={[song.title, song.artist, song.genre, song.status, song.chords?.join(' ')].filter(Boolean).join(' ')}>
+                  <button class="song-open" type="button" data-song-open={song.id} aria-haspopup="dialog" aria-label={`Open details for ${song.title}`}>
+                    {imageId ? <img class="song-thumb" src={`https://i.ytimg.com/vi/${imageId}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" /> : <span class="song-thumb" aria-hidden="true">♫</span>}
+                    <span class="song-copy"><strong>{song.title}</strong><small>{song.genre} · {song.status}</small><em>{song.capo === null ? 'Capo unknown' : song.capo === 0 ? 'Open · no capo' : `Capo ${song.capo}`}</em></span>
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+          <p class="empty" id="song-empty" hidden>No songs match these filters.</p>
         </div>
       </section>
+
+      {guitarSongs.map((song) => (
+        <dialog class="song-dialog" id={`song-${song.id}`} aria-labelledby={`song-title-${song.id}`}>
+          <div class="dialog-inner">
+            <div class="dialog-head">
+              <div><p class="section-kicker">{song.genre}</p><h3 id={`song-title-${song.id}`}>{song.title}</h3><p>{song.artist || song.status}</p></div>
+              <button class="dialog-close" type="button" data-close-dialog aria-label="Close song details">×</button>
+            </div>
+            <ul class="song-facts">
+              <li>{song.capo === null ? 'Capo: not recorded' : song.capo === 0 ? 'Capo: open / none' : `Capo: fret ${song.capo}`}</li>
+              <li>Tuning: {song.tuning || 'not recorded'}</li>
+              <li>{song.status}</li>
+            </ul>
+            {song.chords?.length ? <p class="song-notes"><strong>Chords:</strong> {song.chords.join(' · ')}</p> : <p class="song-notes">Chords have not been recorded yet.</p>}
+            {song.notes ? <p class="song-notes"><strong>Playing note:</strong> {song.notes}</p> : null}
+            <div class="song-media" data-song-media>
+              <p>{song.resources.some((resource) => youtubeId(resource.url)) ? 'Choose a video below to play it here.' : 'No video has been linked for this song yet.'}</p>
+            </div>
+            {song.resources.length ? (
+              <>
+                <h4>Videos and resources</h4>
+                <div class="song-resources">
+                  {song.resources.map((resource) => {
+                    const id = youtubeId(resource.url);
+                    return id
+                      ? <button type="button" data-video-id={id} aria-label={`Play ${resource.title}`}>{resource.kind === 'tutorial' ? 'Tutorial' : resource.kind === 'performance' ? 'Performance' : 'Video'}: {resource.title}</button>
+                      : <a href={resource.url} target="_blank" rel="noopener noreferrer">{resource.kind}: {resource.title} ↗</a>;
+                  })}
+                </div>
+              </>
+            ) : <p class="song-notes">No tutorial, original recording, or lyrics link has been verified for this song yet.</p>}
+          </div>
+        </dialog>
+      ))}
 
       <section class="section" aria-labelledby="tracking-title">
         <div class="tracking-card">
@@ -588,6 +677,76 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   const audioToggle = document.querySelector('#audio-toggle');
 
   const normalize = (value = '') => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  const songSearch = document.querySelector('#song-search');
+  const songGenre = document.querySelector('#song-genre');
+  const songCapo = document.querySelector('#song-capo');
+  const songCapoValue = document.querySelector('#song-capo-value');
+  const capoReset = document.querySelector('#capo-reset');
+  const capoVisual = document.querySelector('#capo-visual');
+  const capoBar = capoVisual?.querySelector('i');
+  const songResults = document.querySelector('#song-results');
+  const songEmpty = document.querySelector('#song-empty');
+  const songCards = [...document.querySelectorAll('.repertoire-card')];
+  let capoActive = false;
+
+  const filterSongs = () => {
+    const query = normalize(songSearch?.value.trim() || '');
+    const genre = songGenre?.value || '';
+    const capo = songCapo?.value || '0';
+    let visible = 0;
+    songCards.forEach((card) => {
+      const text = normalize(card.dataset.search || '');
+      const matches = (!query || query.split(/\s+/).every((word) => text.includes(word)))
+        && (!genre || card.dataset.genre === genre)
+        && (!capoActive || card.dataset.capo === capo);
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (songResults) songResults.textContent = `Showing ${visible} ${visible === 1 ? 'song' : 'songs'}`;
+    if (songEmpty) songEmpty.hidden = visible !== 0;
+    if (songCapoValue) songCapoValue.textContent = capoActive ? (capo === '0' ? 'Open' : `Fret ${capo}`) : 'Any';
+    if (capoBar) {
+      const percent = (Number(capoActive ? capo : 0) / 12) * 100;
+      capoBar.style.left = `calc(12px + ${percent}% - ${percent * 0.24}px)`;
+    }
+  };
+
+  songSearch?.addEventListener('input', filterSongs);
+  songGenre?.addEventListener('change', filterSongs);
+  songCapo?.addEventListener('input', () => { capoActive = true; filterSongs(); });
+  capoReset?.addEventListener('click', () => { capoActive = false; if (songCapo) songCapo.value = '0'; filterSongs(); });
+
+  document.querySelectorAll('[data-song-open]').forEach((button) => {
+    button.addEventListener('click', () => document.getElementById(`song-${button.dataset.songOpen}`)?.showModal());
+  });
+  document.querySelectorAll('.song-dialog').forEach((dialog) => {
+    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      const media = dialog.querySelector('[data-song-media]');
+      if (media) media.replaceChildren();
+      const hint = document.createElement('p');
+      hint.textContent = dialog.querySelector('[data-video-id]') ? 'Choose a video below to play it here.' : 'No video has been linked for this song yet.';
+      media?.append(hint);
+    });
+    dialog.querySelectorAll('[data-video-id]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const id = button.dataset.videoId || '';
+        if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${id}`;
+        iframe.title = button.textContent?.trim() || 'Song video';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        dialog.querySelector('[data-song-media]')?.replaceChildren(iframe);
+      });
+    });
+  });
+  filterSongs();
 
   const filterCards = () => {
     if (!grid) return;
