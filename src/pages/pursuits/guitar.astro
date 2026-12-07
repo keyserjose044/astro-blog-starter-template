@@ -206,7 +206,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   .path-card[aria-pressed='true'] { border-color:rgba(199,122,48,.62); box-shadow:0 20px 50px rgba(199,122,48,.18); }
   .path-card--electric { opacity:.56; filter:grayscale(.92); }
   .path-card--electric:hover, .path-card--electric[aria-pressed='true'] { opacity:.88; filter:grayscale(.3); }
-  .path-art { display:flex; align-items:center; justify-content:center; min-height:160px; color:var(--guitar-gold); }
+  .path-art { display:flex; align-items:center; justify-content:center; min-height:130px; color:var(--guitar-gold); }
   .path-card--electric .path-art { color:#394055; }
   .guitar-icon { width:112px; height:180px; overflow:visible; filter:drop-shadow(0 14px 13px rgba(15,23,42,.17)); }
   .path-copy { align-self:center; }
@@ -270,7 +270,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   .repertoire-toolbar label { display:grid; gap:5px; color:var(--guitar-muted); font-size:.74rem; font-weight:800; }
   .repertoire-toolbar input[type='search'], .repertoire-toolbar select { min-height:44px; padding:9px 12px; border:1px solid var(--guitar-line); border-radius:11px; background:#fff; color:var(--guitar-ink); }
   .repertoire-toolbar input[type='search'] { flex:1 1 220px; }
-  .fretboard-explorer { margin:0 0 22px; padding:clamp(18px,3vw,30px); border:1px solid #474747; border-radius:24px; background:#303030; color:#fff; box-shadow:0 20px 42px rgba(19,19,19,.2); }
+  .fretboard-explorer { margin:0 0 22px; padding:clamp(18px,3vw,30px); border:1px solid #474747; border-radius:24px; background:#302c29; color:#fff; box-shadow:0 12px 28px rgba(40,30,22,.12); }
   .fretboard-heading { display:flex; align-items:start; justify-content:space-between; flex-wrap:wrap; gap:12px; }
   .fretboard-heading h3 { margin:0 0 2px; color:#fff; font-size:clamp(1.35rem,2.5vw,2rem); letter-spacing:-.03em; }
   .fretboard-heading p { margin:0; color:#c4c4c4; font-size:.88rem; }
@@ -279,12 +279,15 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   .capo-reset { min-height:34px; padding:6px 10px; border:1px solid #686868; border-radius:999px; background:transparent; color:#fff; font-size:.75rem; cursor:pointer; }
   .capo-reset:hover:not(:disabled), .capo-step:hover:not(:disabled) { background:#515151; }
   .capo-reset:disabled, .capo-step:disabled { opacity:.42; cursor:default; }
-  .fretboard-scroll { margin:24px 0 7px; overflow-x:auto; padding:0 0 2px; scrollbar-color:#797979 #303030; }
+  .fretboard-scroll { margin:16px 0 4px; overflow-x:auto; padding:0 0 2px; scrollbar-color:#797979 #303030; }
   .fretboard-map { min-width:600px; }
   .fret-label-row, .fretboard-row { display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; }
   .fret-labels { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); padding:0 0 8px; text-align:center; font-size:.79rem; font-weight:700; }
-  .string-labels { display:grid; grid-template-rows:repeat(6,1fr); height:204px; align-items:center; text-align:right; color:#f0f0f0; font-size:.88rem; }
-  .fretboard-neck { position:relative; height:204px; margin:0 8px 38px 0; border-left:7px solid #efe7d9; border-right:5px solid #d9c5a8; border-radius:3px; background:linear-gradient(90deg,#755038,#65412d 45%,#75513a); box-shadow:inset 0 0 22px rgba(0,0,0,.2); }
+  .fret-labels button { border:0; border-radius:8px; padding:5px; color:#e8ddd0; background:transparent; font:inherit; cursor:pointer; }
+  .fret-labels button:hover, .fret-labels button[aria-pressed="true"] { color:#2b211b; background:#e8c59d; }
+  .fret-labels button:focus-visible { outline:2px solid #f2d6ae; outline-offset:2px; }
+  .string-labels { display:grid; grid-template-rows:repeat(6,1fr); height:150px; align-items:center; text-align:right; color:#f0f0f0; font-size:.88rem; }
+  .fretboard-neck { position:relative; height:150px; margin:0 8px 28px 0; border-left:7px solid #efe7d9; border-right:5px solid #d9c5a8; border-radius:3px; background:linear-gradient(90deg,#755038,#65412d 45%,#75513a); box-shadow:inset 0 0 22px rgba(0,0,0,.2); }
   .fret-wire { position:absolute; top:0; bottom:0; width:4px; transform:translateX(-50%); background:#d2c8b7; box-shadow:1px 0 2px rgba(0,0,0,.35); }
   .guitar-string { position:absolute; left:-16px; right:-12px; height:2px; transform:translateY(-50%); background:#e6e1d7; box-shadow:0 1px 1px rgba(0,0,0,.65); }
   .guitar-string:nth-of-type(2), .guitar-string:nth-of-type(3) { height:1px; }
@@ -301,14 +304,15 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   #song-capo::-webkit-slider-thumb { width:27px; height:27px; margin-top:-5px; appearance:none; border:2px solid #fff; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.42); }
   #song-capo::-moz-range-thumb { width:23px; height:23px; border:2px solid #fff; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.42); }
   #song-capo:focus-visible { outline:2px solid #f2d6ae; outline-offset:4px; border-radius:999px; }
-  .capo-scale { display:flex; justify-content:space-between; margin:5px 0 20px; color:#e2e2e2; font-size:.72rem; }
+  .capo-scale { display:flex; justify-content:space-between; margin:3px 0 10px; color:#e2e2e2; font-size:.72rem; }
   .capo-navigation { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; }
   .capo-step { width:max-content; min-height:40px; padding:7px 13px; border:1px solid #696969; border-radius:999px; background:transparent; color:#fff; font-size:.8rem; font-weight:750; cursor:pointer; }
   .capo-step--higher { justify-self:end; }
   .fretboard-results { margin:0; color:#fff; font-size:.85rem; font-weight:800; text-align:center; }
-  .fretboard-selection { display:flex; align-items:center; gap:14px; margin:18px 0 0; padding:17px 0 0; border-top:1px solid #515151; }
+  .fretboard-selection { display:flex; align-items:baseline; gap:12px; margin:0 0 14px; }
   .fretboard-selection span { display:grid; place-items:center; width:34px; height:34px; border:1px solid #555; border-radius:50%; background:#1e1e1e; font-size:1.2rem; }
-  .fretboard-selection h4 { margin:0; color:#fff; font-size:1.1rem; }
+  .fretboard-selection h4 { margin:0; color:var(--guitar-ink); font-size:1.1rem; }
+  .fretboard-selection .fretboard-results { color:#6b6470; font-weight:600; }
   .repertoire-help { margin:7px 0 0; color:#c4c4c4; font-size:.74rem; line-height:1.5; }
   .repertoire-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:14px; }
   .repertoire-card { min-width:0; border:1px solid var(--guitar-line); border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 9px 24px rgba(15,23,42,.065); }
@@ -317,6 +321,9 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   .song-open:hover .song-thumb, .song-open:focus-visible .song-thumb { transform:scale(1.02); }
   .song-open:focus-visible { outline:3px solid var(--guitar-blue); outline-offset:-3px; }
   .song-thumb { width:100%; aspect-ratio:16/9; display:grid; place-items:center; object-fit:cover; background:linear-gradient(135deg,#ecd5b8,#e5e9f3); color:#65472c; font-size:2rem; transition:transform .15s ease; }
+  .song-thumb--placeholder { position:relative; overflow:hidden; background:linear-gradient(135deg,#75472f,#b47a4e); color:#fff4e6; font-size:.7rem; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+  .song-thumb--placeholder::before { content:""; position:absolute; width:76%; height:1px; background:#f4d5b0; box-shadow:0 -8px #f4d5b0, 0 -16px #f4d5b0, 0 8px #f4d5b0, 0 16px #f4d5b0, 0 24px #f4d5b0; opacity:.4; transform:rotate(-15deg); }
+  .song-thumb--placeholder span { position:relative; padding:8px 12px; border:1px solid #ffffff70; border-radius:99px; background:#51301fe6; }
   .song-copy { display:grid; gap:5px; padding:12px; }
   .song-copy strong { color:var(--guitar-ink); font-size:.94rem; line-height:1.3; }
   .song-copy small { color:var(--guitar-muted); font-size:.72rem; line-height:1.35; }
@@ -376,7 +383,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
     .repertoire-toolbar input[type='search'] { flex-basis:100%; }
     .fretboard-explorer { padding:17px; border-radius:18px; }
     .fretboard-map { min-width:560px; }
-    .fretboard-neck, .string-labels { height:160px; }
+    .fretboard-neck, .string-labels { height:130px; }
     .path-card { grid-template-columns:105px minmax(0,1fr); min-height:190px; padding:17px; }
     .path-art { min-height:140px; }
     .guitar-icon { width:82px; height:145px; }
@@ -589,12 +596,12 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
               </div>
             </div>
             <div class="fretboard-scroll" role="region" aria-label="Fretboard diagram, scroll horizontally to see every fret" tabindex="0">
-              <div class="fretboard-map" aria-hidden="true">
+              <div class="fretboard-map">
                 <div class="fret-label-row">
                   <span></span>
-                  <div class="fret-labels">{Array.from({ length: 12 }, (_, index) => <span>{index + 1}</span>)}</div>
+                  <div class="fret-labels">{Array.from({ length: 12 }, (_, index) => <button type="button" data-fret={index + 1} aria-label={`Select fret ${index + 1}`} aria-pressed="false">{index + 1}</button>)}</div>
                 </div>
-                <div class="fretboard-row">
+                <div class="fretboard-row" aria-hidden="true">
                   <div class="string-labels"><span>E</span><span>B</span><span>G</span><span>D</span><span>A</span><span>E</span></div>
                   <div class="fretboard-neck">
                     {Array.from({ length: 12 }, (_, index) => <i class="fret-wire" style={`left:${((index + 1) / 12) * 100}%`}></i>)}
@@ -615,12 +622,12 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
             <div class="capo-scale" aria-hidden="true"><span>Open</span><span>3</span><span>6</span><span>9</span><span>12</span></div>
             <div class="capo-navigation">
               <button class="capo-step" id="capo-lower" type="button">‹ &nbsp;Lower</button>
-              <p class="fretboard-results" id="song-results" aria-live="polite">{guitarSongs.length} songs</p>
+              <span aria-hidden="true"></span>
               <button class="capo-step capo-step--higher" id="capo-higher" type="button">Higher&nbsp; ›</button>
             </div>
-            <div class="fretboard-selection"><span aria-hidden="true">↓</span><h4 id="capo-selection-title">All songs</h4></div>
-            <p class="repertoire-help" id="capo-help">Move the capo to see songs recorded at that fret. Open means no capo; unknown positions appear only when the capo filter is cleared.</p>
+            <p class="repertoire-help" id="capo-help">Choose a fret above or move the slider. Open means no capo; unknown positions appear when the filter is cleared.</p>
           </section>
+          <div class="fretboard-selection"><h4 id="capo-selection-title">All songs</h4><p class="fretboard-results" id="song-results" aria-live="polite">{guitarSongs.length} songs</p></div>
           <div class="repertoire-grid" id="song-grid">
             {guitarSongs.map((song) => {
               const video = song.resources.find((resource) => youtubeId(resource.url));
@@ -628,7 +635,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
               return (
                 <article class="repertoire-card" data-genre={song.genre} data-capo={song.capo === null ? 'unknown' : song.capo} data-search={[song.title, song.artist, song.genre, song.status, song.chords?.join(' ')].filter(Boolean).join(' ')}>
                   <button class="song-open" type="button" data-song-open={song.id} aria-haspopup="dialog" aria-label={`Open details for ${song.title}`}>
-                    {imageId ? <img class="song-thumb" src={`https://i.ytimg.com/vi/${imageId}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" /> : <span class="song-thumb" aria-hidden="true">♫</span>}
+                    {imageId ? <img class="song-thumb" src={`https://i.ytimg.com/vi/${imageId}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" /> : <span class="song-thumb song-thumb--placeholder" aria-hidden="true"><span>{song.genre}</span></span>}
                     <span class="song-copy"><strong>{song.title}</strong><small>{song.genre} · {song.status}</small><em>{song.capo === null ? 'Capo unknown' : song.capo === 0 ? 'Open · no capo' : `Capo ${song.capo}`}</em></span>
                   </button>
                 </article>
@@ -784,6 +791,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
     if (songCapoValue) songCapoValue.textContent = !capoActive ? 'Any position' : position === 0 ? 'Open · no capo' : `Fret ${position}`;
     if (capoBadge) capoBadge.textContent = !capoActive ? 'All positions' : position === 0 ? 'Open' : `Capo ${position}`;
     if (capoSelectionTitle) capoSelectionTitle.textContent = !capoActive ? 'All songs' : position === 0 ? 'Open-position songs' : `Songs at fret ${position}`;
+    document.querySelectorAll('[data-fret]').forEach((button) => button.setAttribute('aria-pressed', String(capoActive && Number(button.dataset.fret) === position)));
     if (capoReset) capoReset.disabled = !capoActive;
     if (capoLower) capoLower.disabled = capoActive && position === 0;
     if (capoHigher) capoHigher.disabled = capoActive && position === 12;
@@ -806,6 +814,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
     filterSongs();
   };
 
+  document.querySelectorAll('[data-fret]').forEach((button) => button.addEventListener('click', () => setCapo(Number(button.dataset.fret))));
   songSearch?.addEventListener('input', filterSongs);
   songGenre?.addEventListener('change', filterSongs);
   songCapo?.addEventListener('input', () => { capoActive = true; filterSongs(); });
