@@ -231,3 +231,48 @@ body.dark .stats-milestone-event__icon {
   .stats-milestone-progress { padding: .6rem .7rem; }
   .stats-milestone-progress__bar { margin-top: .45rem; }
 }
+
+/* Keep milestone achievements and goals easy to scan on phones. */
+.stats-milestones__mobile-title { display: none; }
+@media (max-width: 620px) {
+  .stats-milestones { gap: .55rem; }
+  .stats-milestones > .section-heading { margin-bottom: .2rem; }
+  .stats-milestones > .section-heading > p,
+  .stats-milestones > .section-heading .eyebrow,
+  .stats-milestones__panel-head span,
+  .stats-milestones__panel-head small,
+  .stats-milestones__desktop-title { display: none; }
+  .stats-milestones__mobile-title { display: inline; }
+  .stats-milestones__layout { gap: .55rem; }
+  .stats-milestones__panel-head { padding: .65rem .8rem; }
+  .stats-milestones__panel-head h3 { margin: 0; font-size: 1rem; }
+  .stats-milestones__timeline { padding: .1rem .8rem; }
+  .stats-milestone-event {
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    gap: .4rem;
+    align-items: center;
+    padding: .45rem 0;
+  }
+  .stats-milestone-event__icon { grid-column: 1; grid-row: 1; width: auto; height: auto; background: transparent; }
+  .stats-milestone-event > div { grid-column: 2; grid-row: 1; }
+  .stats-milestone-event time { grid-column: 3; grid-row: 1; font-size: .68rem; text-align: right; }
+  .stats-milestone-event strong { font-size: .8rem; }
+  .stats-milestones__panel .stats-mobile-disclosure { padding-inline: .8rem; }
+  .stats-milestones__progress-grid { gap: 0; padding: .15rem .8rem .4rem; }
+  .stats-milestone-progress {
+    padding: .45rem 0;
+    border: 0;
+    border-bottom: 1px solid rgba(148, 163, 184, .22);
+    border-radius: 0;
+    background: transparent;
+  }
+  .stats-milestone-progress:last-child { border-bottom: 0; }
+  .stats-milestone-progress__top { gap: .4rem; }
+  .stats-milestone-progress__top > div { display: flex; flex: 1; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .1rem .4rem; min-width: 0; }
+  .stats-milestone-progress__top strong { font-size: .82rem; }
+  .stats-milestone-progress__top small { margin: 0; font-size: .72rem; }
+  .stats-milestone-progress__bar { height: 6px; margin-top: .3rem; }
+  .stats-milestone-progress__numbers { margin-top: .2rem; font-size: .7rem; }
+  html.dark .stats-milestone-progress, body.dark .stats-milestone-progress,
+  html.dark .stats-milestone-event__icon, body.dark .stats-milestone-event__icon { background: transparent; }
+}
