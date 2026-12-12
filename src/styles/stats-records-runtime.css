@@ -141,3 +141,43 @@ body.dark .snapshot-card--personal-record .snapshot-card__facts > div {
     text-align: left;
   }
 }
+
+.snapshot-calculation-note > summary { display: none; }
+@media (max-width: 620px) {
+  #personal-records > .section-heading { margin-bottom: .5rem; }
+  #personal-records > .section-heading .eyebrow,
+  #personal-records > .section-heading > p { display: none; }
+  #personal-records > .section-heading h2 { font-size: 1.55rem; }
+  .snapshot-grid.snapshot-grid--personal-records { gap: .4rem; }
+  .snapshot-card--personal-record {
+    gap: .08rem;
+    padding: .48rem .55rem .2rem;
+    border-radius: .8rem;
+  }
+  .snapshot-card--personal-record .snapshot-card__top { gap: .3rem; }
+  .snapshot-card--personal-record .snapshot-card__icon { width: 25px; height: 25px; font-size: .9rem; border-radius: .5rem; }
+  .snapshot-card--personal-record h3 { margin: 0; font-size: .8rem; line-height: 1.15; }
+  .snapshot-card--personal-record .snapshot-card__value { gap: .2rem; line-height: 1.1; }
+  .snapshot-card--personal-record .snapshot-card__value strong { font-size: 1.08rem; }
+  .snapshot-card--personal-record .snapshot-card__value span { font-size: .66rem; }
+  .snapshot-card--personal-record .snapshot-card__details-toggle {
+    width: 100%;
+    min-height: 44px;
+    font-size: .75rem;
+  }
+  .snapshot-calculation-note { margin-top: .35rem; }
+  .snapshot-calculation-note > summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: #1d4ed8;
+    font-size: .8rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  .snapshot-calculation-note > summary::after { content: "▾"; margin-left: .4rem; }
+  .snapshot-calculation-note[open] > summary::after { content: "▴"; }
+  .snapshot-calculation-note .data-note { margin-top: .2rem; }
+  html.dark .snapshot-calculation-note > summary,
+  body.dark .snapshot-calculation-note > summary { color: #93c5fd; }
+}

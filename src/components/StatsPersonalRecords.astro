@@ -53,7 +53,20 @@ const records = [
     ))}
   </div>
 
-  <p class="data-note" id="snapshot-note" role="status">
-    Loading lifetime totals and records from the public-safe archive.
-  </p>
+  <details class="snapshot-calculation-note" open>
+    <summary>How totals are calculated</summary>
+    <p class="data-note" id="snapshot-note" role="status">
+      Loading lifetime totals and records from the public-safe archive.
+    </p>
+  </details>
 </section>
+
+<script>
+  const note = document.querySelector<HTMLDetailsElement>('.snapshot-calculation-note');
+  if (note) {
+    const mobile = window.matchMedia('(max-width: 620px)');
+    const updateDisclosure = () => { note.open = !mobile.matches; };
+    updateDisclosure();
+    mobile.addEventListener('change', updateDisclosure);
+  }
+</script>
