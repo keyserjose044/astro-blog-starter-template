@@ -510,40 +510,4 @@ const isHome = normalizedPath === '/' || normalizedPath === normalizedBase;
     }
   }
 
-  /* Show all three entry points at once on mobile. */
-  @media (max-width: 640px) {
-    .page-with-video-bg main.home-main .featured-section { margin-bottom: 1.4rem; }
-    .page-with-video-bg main.home-main .featured-heading { margin-bottom: .5rem; }
-    .page-with-video-bg main.home-main .featured-heading::after,
-    .page-with-video-bg main.home-main .featured-heading > div > .eyebrow { display: none; }
-    .page-with-video-bg main.home-main .featured-heading > div > h2 { font-size: 1.5rem; }
-    .page-with-video-bg main.home-main .guide-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: .4rem;
-      overflow: visible;
-      padding: 0;
-      scroll-snap-type: none;
-    }
-    .page-with-video-bg main.home-main .guide-card,
-    .page-with-video-bg main.home-main .guide-card:nth-child(n) {
-      display: grid;
-      grid-template-columns: 2rem minmax(0, 1fr);
-      align-items: center;
-      order: initial;
-      min-height: 54px;
-      padding: .35rem .65rem;
-      border-radius: .8rem;
-    }
-    .page-with-video-bg main.home-main .guide-card::before { font-size: 1.1rem; text-align: center; }
-    .page-with-video-bg main.home-main .guide-card:nth-child(1)::before { content: '📋'; }
-    .page-with-video-bg main.home-main .guide-card:nth-child(2)::before { content: '📅'; }
-    .page-with-video-bg main.home-main .guide-card:nth-child(3)::before { content: '📄'; }
-    .page-with-video-bg main.home-main .guide-media,
-    .page-with-video-bg main.home-main .guide-copy .card-eyebrow { display: none; }
-    .page-with-video-bg main.home-main .guide-copy { min-height: 0; padding: 0 .25rem; }
-    .page-with-video-bg main.home-main .guide-copy h3 { margin: 0; font-size: .9rem; line-height: 1.2; }
-    .page-with-video-bg main.home-main .guide-description--mobile { display: block; margin: .1rem 0 0; font-size: .72rem; line-height: 1.25; }
-    .page-with-video-bg main.home-main .guide-description--mobile::after { display: none; }
-  }
 </style>
