@@ -224,3 +224,40 @@ html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd
   html.dark #correlations .stats-support-summary article,
   body.dark #correlations .stats-support-summary article { background: transparent; }
 }
+
+/* Mobile activity rows double as chart filters and the color key. */
+.hobby-mobile-list { display: none; }
+@media (max-width: 620px) {
+  #hobby-time .stats-support-controls > div:nth-child(2),
+  #hobby-time .stats-support-shares { display: none; }
+  #hobby-time .hobby-mobile-list { display: grid; padding: 0 .8rem .65rem; }
+  #hobby-time .hobby-mobile-list > p { margin: 0; padding: .1rem 0 .3rem; color: #475569; font-size: .72rem; }
+  #hobby-time .hobby-mobile-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem;
+    width: 100%;
+    min-height: 44px;
+    padding: .35rem .15rem;
+    border: 0;
+    border-bottom: 1px solid rgba(148,163,184,.25);
+    background: transparent;
+    color: #0f172a;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+  }
+  #hobby-time .hobby-mobile-item:last-child { border-bottom: 0; }
+  #hobby-time .hobby-mobile-item > span { display: flex; align-items: center; gap: .4rem; min-width: 0; font-size: .78rem; font-weight: 750; }
+  #hobby-time .hobby-mobile-item i { flex: 0 0 .7rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--legend-color); }
+  #hobby-time .hobby-mobile-item strong { font-size: .76rem; white-space: nowrap; }
+  #hobby-time .hobby-mobile-item[aria-pressed="false"] { color: #64748b; }
+  #hobby-time .hobby-mobile-item[aria-pressed="false"] i { opacity: .4; }
+  #hobby-time .hobby-mobile-item[aria-pressed="true"] > span::after { content: "✓"; color: #166534; }
+  #hobby-time .hobby-mobile-item:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  html.dark #hobby-time .hobby-mobile-list > p, body.dark #hobby-time .hobby-mobile-list > p { color: #cbd5e1; }
+  html.dark #hobby-time .hobby-mobile-item, body.dark #hobby-time .hobby-mobile-item { color: #f8fafc; }
+  html.dark #hobby-time .hobby-mobile-item[aria-pressed="false"], body.dark #hobby-time .hobby-mobile-item[aria-pressed="false"] { color: #94a3b8; }
+  html.dark #hobby-time .hobby-mobile-item[aria-pressed="true"] > span::after, body.dark #hobby-time .hobby-mobile-item[aria-pressed="true"] > span::after { color: #86efac; }
+}
