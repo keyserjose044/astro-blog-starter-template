@@ -393,3 +393,20 @@ html.dark .stats-yoy-mobile__years span, body.dark .stats-yoy-mobile__years span
   .stats-weekday-card { padding: .55rem; }
   .stats-weekday-card__bar { height: 36px; margin: .35rem 0; }
 }
+
+/* On phones, keep all recent-change details in compact rows. */
+@media (max-width: 620px) {
+  .stats-patterns { gap: .65rem; }
+  .stats-patterns > .section-heading { margin-bottom: .2rem; }
+  .stats-patterns > .section-heading > p { display:none; }
+  .stats-patterns > .section-heading h2 { font-size:1.55rem; }
+  .stats-patterns__subhead { padding:.7rem .85rem; gap:.25rem; }
+  .stats-patterns__change-grid { display:grid; gap:0; padding:.25rem .75rem .5rem; }
+  .stats-change-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.12rem .5rem; padding:.38rem .1rem; border:0; border-bottom:1px solid rgba(148,163,184,.22); border-radius:0; background:transparent; }
+  .stats-change-card:last-child { border-bottom:0; }
+  .stats-change-card__top { grid-column:1; grid-row:1; font-size:.82rem; }
+  .stats-change-card__value { grid-column:2; grid-row:1; font-size:1rem; }
+  .stats-change-card p { grid-column:1; grid-row:2; font-size:.7rem; line-height:1.25; }
+  .stats-change-card__delta { grid-column:2; grid-row:2; padding:.1rem .4rem; font-size:.68rem; line-height:1.25; }
+  html.dark .stats-change-card, body.dark .stats-change-card { background:transparent; }
+}
