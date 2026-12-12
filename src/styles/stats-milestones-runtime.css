@@ -233,16 +233,17 @@ body.dark .stats-milestone-event__icon {
 }
 
 /* Keep milestone achievements and goals easy to scan on phones. */
-.stats-milestones__mobile-title { display: none; }
+.stats-milestones__panel-head h3 .stats-milestones__desktop-title { display: inline; }
+.stats-milestones__panel-head h3 .stats-milestones__mobile-title { display: none; }
 @media (max-width: 620px) {
   .stats-milestones { gap: .55rem; }
   .stats-milestones > .section-heading { margin-bottom: .2rem; }
   .stats-milestones > .section-heading > p,
   .stats-milestones > .section-heading .eyebrow,
-  .stats-milestones__panel-head span,
+  .stats-milestones__panel-head > div > span,
   .stats-milestones__panel-head small,
-  .stats-milestones__desktop-title { display: none; }
-  .stats-milestones__mobile-title { display: inline; }
+  .stats-milestones__panel-head h3 .stats-milestones__desktop-title { display: none; }
+  .stats-milestones__panel-head h3 .stats-milestones__mobile-title { display: inline; }
   .stats-milestones__layout { gap: .55rem; }
   .stats-milestones__panel-head { padding: .65rem .8rem; }
   .stats-milestones__panel-head h3 { margin: 0; font-size: 1rem; }
