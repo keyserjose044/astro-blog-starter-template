@@ -116,6 +116,17 @@ const storyLinks = [
     mediaTag: 'START HERE',
   },
 ];
+const mobileNav: Record<string, { icon: string; label: string }> = {
+  'media-books': { icon: '📚', label: 'Books' },
+  'media-albums': { icon: '🎵', label: 'Albums' },
+  'media-art': { icon: '🎨', label: 'Art' },
+  'media-stats': { icon: '📊', label: 'Stats' },
+  'media-about': { icon: '👤', label: 'About' },
+  'media-timeline': { icon: '🗓️', label: 'Timeline' },
+  'media-inspirations': { icon: '💡', label: 'Inspirations' },
+  'media-faq': { icon: '❓', label: 'FAQ' },
+};
+
 ---
 
 <!doctype html>
@@ -213,7 +224,7 @@ const storyLinks = [
                 </div>
                 <div class="nav-card-body">
                   <span class="card-eyebrow">{item.eyebrow}</span>
-                  <h3>{item.title}</h3>
+                  <h3><span class="nav-title-desktop">{item.title}</span><span class="nav-title-mobile"><span aria-hidden="true">{mobileNav[item.mediaClass].icon}</span> {mobileNav[item.mediaClass].label}</span></h3>
                   <p>{item.body}</p>
                   <span class="card-link">Explore →</span>
                 </div>
@@ -244,7 +255,7 @@ const storyLinks = [
                 </div>
                 <div class="nav-card-body">
                   <span class="card-eyebrow">{item.eyebrow}</span>
-                  <h3>{item.title}</h3>
+                  <h3><span class="nav-title-desktop">{item.title}</span><span class="nav-title-mobile"><span aria-hidden="true">{mobileNav[item.mediaClass].icon}</span> {mobileNav[item.mediaClass].label}</span></h3>
                   <p>{item.body}</p>
                   <span class="card-link">Open →</span>
                 </div>
@@ -928,5 +939,20 @@ const storyLinks = [
     .guide-card {
       grid-template-columns: 84px minmax(0, 1fr);
     }
+  }
+
+  .nav-title-mobile { display: none; }
+  @media (max-width: 640px) {
+    .home-section:has(> .nav-card-grid) { margin-block: 1.4rem; }
+    .home-section:has(> .nav-card-grid) .section-heading { margin-bottom: .5rem; }
+    .home-section:has(> .nav-card-grid) .section-heading .eyebrow,
+    .home-section:has(> .nav-card-grid) .section-heading p:not(.eyebrow) { display: none; }
+    .home-section:has(> .nav-card-grid) .section-heading h2 { font-size: 1.5rem; }
+    .nav-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+    .nav-card { display: flex; align-items: center; min-height: 56px; }
+    .nav-card-media, .nav-card-body .card-eyebrow, .nav-card-body p, .nav-card-body .card-link, .nav-title-desktop { display: none; }
+    .nav-card-body { display: flex; align-items: center; min-height: 56px; width: 100%; padding: .55rem .65rem; }
+    .nav-card-body h3 { margin: 0; font-size: .92rem; line-height: 1.2; }
+    .nav-title-mobile { display: inline; }
   }
 </style>
