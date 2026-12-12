@@ -279,9 +279,10 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
             <p class="eyebrow">Why this exists</p>
             <h2 id="mission-heading">The point is not to optimize every minute.</h2>
             <p>
-              The point is to remember life clearly, study habits honestly, and leave a trail
+              <span class="mission-text-desktop">The point is to remember life clearly, study habits honestly, and leave a trail
               that another curious person can build from. Even if one person creates a better
-              system after seeing this, LifeLoggerz has done its job.
+              system after seeing this, LifeLoggerz has done its job.</span>
+              <span class="mission-text-mobile">Remember life clearly, understand my habits, and help someone build a system of their own.</span>
             </p>
             <div class="mission-actions">
               <a class="button button-primary" href={link('about/')}>Read the about page</a>
@@ -954,5 +955,16 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
     .nav-card-body { display: flex; align-items: center; min-height: 56px; width: 100%; padding: .55rem .65rem; }
     .nav-card-body h3 { margin: 0; font-size: .92rem; line-height: 1.2; }
     .nav-title-mobile { display: inline; }
+  }
+
+  .mission-text-mobile { display: none; }
+  @media (max-width: 640px) {
+    .mission-card { gap: .5rem; padding: .7rem; margin-block: 1.4rem; }
+    .mission-image img { max-height: 150px; object-fit: contain; }
+    .mission-image figcaption { margin-top: .2rem; }
+    .mission-copy .eyebrow { display: none; }
+    .mission-copy > p:not(.eyebrow) { margin-top: .3rem; }
+    .mission-text-desktop, .mission-actions { display: none; }
+    .mission-text-mobile { display: inline; }
   }
 </style>
