@@ -141,3 +141,42 @@ html.dark .stats-daily-preview__metrics .preview-metric small,html.dark .stats-d
 .preview-loading strong { font-size:.7rem !important; color:#475569 !important; }
 @media(max-width:620px) { .preview-link-desktop { display:none; } .preview-link-mobile { display:inline; } .stats-daily-preview { border-radius:22px 22px 0 0; } }
 html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd5e1 !important; }
+
+/* On phones the colored totals serve as the chart legend as well. */
+.hobby-description-mobile, .hobby-share-color { display: none; }
+@media (max-width: 620px) {
+  #hobby-time > .section-heading { margin-bottom: .55rem; }
+  #hobby-time > .section-heading .eyebrow,
+  #hobby-time .hobby-description-desktop { display: none; }
+  #hobby-time > .section-heading h2 { font-size: 1.55rem; }
+  #hobby-time > .section-heading > p { margin: .35rem 0 0; font-size: .75rem; line-height: 1.35; }
+  #hobby-time .hobby-description-mobile { display: inline; }
+  #hobby-time .stats-support-controls {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    align-items: end;
+    gap: .45rem .6rem;
+    padding: .65rem .75rem;
+  }
+  #hobby-time .stats-support-controls > label { grid-column: 1; grid-row: 1; }
+  #hobby-time .stats-support-controls > div:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  #hobby-time .stats-support-controls > div:nth-child(3) { grid-column: 2; grid-row: 1; }
+  #hobby-time .stats-support-controls label { gap: .2rem; }
+  #hobby-time .stats-support-controls select { min-width: 0; min-height: 44px; padding: .35rem .55rem; }
+  #hobby-time .stats-support-button-row { flex-wrap: nowrap; gap: .25rem; }
+  #hobby-time .stats-support-button { flex: 1; min-height: 44px; padding: .3rem .35rem; font-size: .7rem; }
+  #hobby-time .stats-support-toggles { gap: .25rem; }
+  #hobby-time .stats-support-toggle span { min-height: 44px; padding: .3rem .5rem; font-size: .7rem; }
+  #hobby-time .stats-support-toggle input:focus-visible + span { outline: 3px solid #2563eb; outline-offset: 2px; }
+  #hobby-time .stats-support-summary { gap: .4rem; padding: .55rem .75rem; }
+  #hobby-time .stats-support-summary article { min-width: 0; padding: .5rem .6rem; }
+  #hobby-time .stats-support-summary span { font-size: .65rem; }
+  #hobby-time .stats-support-summary strong { margin-top: .15rem; font-size: .9rem; line-height: 1.25; }
+  #hobby-time .stats-support-legend { display: none; }
+  #hobby-time .stats-support-shares { gap: 0; padding: 0 .85rem .65rem; }
+  #hobby-time .stats-support-shares article { padding: .38rem .1rem; border: 0; border-bottom: 1px solid rgba(148,163,184,.2); border-radius: 0; }
+  #hobby-time .stats-support-shares article:last-child { border-bottom: 0; }
+  #hobby-time .stats-support-shares span { display: flex; align-items: center; gap: .4rem; color: inherit; font-size: .76rem; }
+  #hobby-time .hobby-share-color { display: inline-block; flex: 0 0 .7rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--legend-color); }
+  #hobby-time .stats-support-shares strong { font-size: .76rem; white-space: nowrap; }
+}
