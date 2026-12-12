@@ -93,3 +93,51 @@ body.dark .snapshot-card--personal-record .snapshot-card__facts > div {
   .snapshot-card--personal-record .snapshot-card__facts { gap: .4rem; margin-top: .6rem; }
   .snapshot-card--personal-record .snapshot-card__facts > div { padding: .55rem; }
 }
+
+/* Compact lifetime summaries on phones; expanded records have room to breathe. */
+@media (max-width: 620px) {
+  .snapshot-grid.snapshot-grid--personal-records {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    align-items: start;
+  }
+  .snapshot-card--personal-record {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    gap: .25rem;
+    min-width: 0;
+    padding: .7rem;
+  }
+  .snapshot-card--personal-record .snapshot-card__top {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .snapshot-card--personal-record h3 { overflow-wrap: anywhere; }
+  .snapshot-card--personal-record .snapshot-card__value {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    white-space: normal;
+    flex-wrap: wrap;
+  }
+  .snapshot-card--personal-record .snapshot-card__details-toggle {
+    grid-column: 1;
+    grid-row: 3;
+    min-height: 44px;
+  }
+  .snapshot-card--personal-record .snapshot-card__link { display: none; }
+  .snapshot-card--personal-record.is-expanded { grid-column: 1 / -1; }
+  .snapshot-card--personal-record.is-expanded .snapshot-card__details {
+    grid-column: 1;
+    grid-row: 4;
+  }
+  .snapshot-card--personal-record.is-expanded .snapshot-card__link {
+    display: inline-flex;
+    grid-column: 1;
+    grid-row: 5;
+    justify-self: start;
+    min-height: 44px;
+    max-width: none;
+    text-align: left;
+  }
+}
