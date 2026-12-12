@@ -292,7 +292,7 @@ function mountHobby(records: DailyRecord[], meta: DailyMeta) {
   const section = document.querySelector('#hobby-time');
   if (!(section instanceof HTMLElement) || section.querySelector('.stats-hobby-runtime')) return;
   const description = section.querySelector('.section-heading > p:last-child');
-  if (description) description.textContent = 'Compare seven activities on one hour scale. Piano begins November 14, 2026; running uses a 10-minute-per-mile estimate and treadmill uses recorded walking time.';
+  if (description) description.innerHTML = '<span class="hobby-description-desktop">Compare seven activities on one hour scale. Piano begins November 14, 2026; running uses a 10-minute-per-mile estimate and treadmill uses recorded walking time.</span><span class="hobby-description-mobile">Running time estimated at 10 min/mile; treadmill uses recorded time.</span>';
   const shell = document.createElement('div');
   shell.className = 'stats-hobby-runtime';
   shell.innerHTML = `<div class="stats-support-controls"><label>Year<select data-hobby-year>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label><div><span class="control-label">Activities shown</span><div class="stats-support-toggles">${HOBBIES.map((item) => `<label class="stats-support-toggle"><input type="checkbox" value="${item.key}" checked><span style="--metric-color:${item.color}">${item.icon} ${item.label}</span></label>`).join('')}</div></div><div><span class="control-label">Chart</span><div class="stats-support-button-row"><button class="stats-support-button is-active" data-hobby-style="bars">Stacked bars</button><button class="stats-support-button" data-hobby-style="curves">Curved lines</button></div></div></div><div class="stats-support-summary"><article><span>Total selected time</span><strong data-hobby-total>—</strong></article><article><span>Largest share</span><strong data-hobby-largest>—</strong></article><article><span>Source</span><strong>Daily archive</strong></article></div><div class="stats-support-chart" data-hobby-chart></div><div class="stats-support-legend" data-hobby-legend></div><div class="stats-support-shares" data-hobby-shares></div>`;
@@ -313,7 +313,7 @@ function mountHobby(records: DailyRecord[], meta: DailyMeta) {
     const legend = shell.querySelector('[data-hobby-legend]');
     if (legend) legend.innerHTML = totals.map((item) => `<span><i style="--legend-color:${item.color}"></i>${escapeHtml(item.label)}</span>`).join('');
     const shares = shell.querySelector('[data-hobby-shares]');
-    if (shares) shares.innerHTML = totals.map((item) => `<article><span>${escapeHtml(item.label)}</span><strong>${format(item.total, 1)} h · ${format(total ? item.total / total * 100 : 0, 1)}%</strong></article>`).join('');
+    if (shares) shares.innerHTML = totals.map((item) => `<article><span><i class="hobby-share-color" style="--legend-color:${item.color}" aria-hidden="true"></i>${escapeHtml(item.label)}</span><strong>${format(item.total, 1)} h · ${format(total ? item.total / total * 100 : 0, 1)}%</strong></article>`).join('');
   };
   yearSelect.addEventListener('change', render);
   window.matchMedia('(max-width: 620px)').addEventListener('change', render);
