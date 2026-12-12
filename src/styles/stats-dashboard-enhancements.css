@@ -410,3 +410,42 @@ html.dark .stats-yoy-mobile__years span, body.dark .stats-yoy-mobile__years span
   .stats-change-card__delta { grid-column:2; grid-row:2; padding:.1rem .4rem; font-size:.68rem; line-height:1.25; }
   html.dark .stats-change-card, body.dark .stats-change-card { background:transparent; }
 }
+
+/* Shared column labels let all recent comparisons fit in fewer rows on phones. */
+.stats-change-head { display: none; }
+@media (max-width: 620px) {
+  .stats-patterns > .section-heading .eyebrow { display: none; }
+  .stats-patterns__change-grid { padding: .3rem .55rem .5rem; }
+  .stats-change-head, .stats-change-card {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: .3rem;
+    align-items: center;
+  }
+  .stats-change-head {
+    display: grid;
+    padding: .3rem .1rem;
+    color: #475569;
+    font-size: .63rem;
+    font-weight: 800;
+  }
+  .stats-change-head span:not(:first-child) { text-align: right; }
+  .stats-change-card { padding: .4rem .1rem; }
+  .stats-change-card__top { grid-column: 1; grid-row: 1; gap: .22rem; font-size: .74rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .stats-change-card__value { grid-column: 2; grid-row: 1; font-size: .82rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .stats-change-card__value small { margin-left: .12rem; font-size: .64rem; }
+  .stats-change-card p { grid-column: 3; grid-row: 1; text-align: right; font-size: .7rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .stats-change-card__previous-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .stats-change-card__delta { grid-column: 4; grid-row: 1; text-align: right; font-size: .67rem; line-height: 1.2; }
+  .stats-patterns__panel--years .stats-patterns__subhead h3,
+  .stats-patterns__panel--weekdays .stats-patterns__subhead h3 { display: none; }
+  .stats-patterns__panel--years .stats-patterns__subhead,
+  .stats-patterns__panel--weekdays .stats-patterns__subhead { padding: .55rem .75rem; gap: .1rem; }
+  html.dark .stats-change-head, body.dark .stats-change-head { color: #cbd5e1; }
+}
