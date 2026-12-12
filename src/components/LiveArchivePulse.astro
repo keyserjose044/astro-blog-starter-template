@@ -1418,4 +1418,42 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
       text-align: center;
     }
   }
+
+  /* Keep the daily overview and freshness details compact on phones. */
+  @media (max-width: 640px) {
+    .pulse-card--day { padding: .65rem; }
+    .pulse-card--day .pulse-card__topline { font-size: .64rem; }
+    .pulse-day__date { margin-top: .25rem; }
+    .pulse-day__note { margin: .25rem 0 .4rem; }
+    .pulse-day__metrics { gap: .25rem; }
+    .pulse-day__metrics > div { padding: .35rem .45rem; border-radius: .65rem; }
+    .pulse-day__metrics > div:first-child:not(.has-audiobook-cover) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: .2rem .55rem;
+    }
+    .pulse-day__metrics > div:first-child:not(.has-audiobook-cover) dd {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: .2rem .4rem;
+      margin: 0;
+    }
+    .pulse-day__metrics > div:first-child:not(.has-audiobook-cover) small { margin: 0; }
+    .pulse-day__metrics dt { font-size: .64rem; }
+    .pulse-day__metrics dd { margin-top: .1rem; }
+    .pulse-day__context { margin-top: .25rem; }
+    .pulse-day__context > span { padding: .25rem .35rem; }
+    .pulse-card--day > .pulse-card__link { margin-top: .15rem; }
+    .archive-pulse__facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem .65rem;
+    }
+    .archive-pulse__facts > span { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .2rem; }
+    .archive-pulse__facts small { font-size: .6rem; }
+    .archive-pulse__facts strong { margin: 0; font-size: .72rem; }
+    .archive-pulse__footer { gap: .3rem; margin-top: .4rem; padding-top: .4rem; }
+  }
 </style>
