@@ -1399,4 +1399,23 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
     .archive-pulse__footer-copy > div { gap: .5rem .8rem; margin-top: .35rem; }
     .archive-pulse__footer-copy a { display: inline-flex; align-items: center; min-height: 44px; }
   }
+
+  @media (max-width: 640px) {
+    .archive-pulse__eyebrow { display: none; }
+    .archive-pulse__status[data-state='live'] { display: none; }
+    .pulse-day__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pulse-day__metrics > div { display: block; min-width: 0; }
+    .pulse-day__metrics > div:first-child { grid-column: 1 / -1; }
+    .pulse-day__metrics dd { margin-top: .2rem; }
+    .archive-pulse__footer-copy > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+    .archive-pulse__footer-copy > div a:first-child { display: none; }
+    .archive-pulse__footer-copy a {
+      justify-content: center;
+      padding: .35rem;
+      border: 1px solid rgba(36,87,255,.22);
+      border-radius: .7rem;
+      background: rgba(255,255,255,.75);
+      text-align: center;
+    }
+  }
 </style>
