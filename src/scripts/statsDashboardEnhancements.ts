@@ -91,11 +91,11 @@ function renderRecentChanges(section: HTMLElement, records: DailyRecord[], dataT
   const windowLabel = section.querySelector<HTMLElement>('[data-recent-window]');
   if (!grid) return;
   if (windowLabel) windowLabel.textContent = `${formatShortDate(currentStart)}–${formatShortDate(dataThrough)} compared with ${formatShortDate(previousStart)}–${formatShortDate(previousEnd)}`;
-  grid.innerHTML = METRICS.map((metric) => {
+  grid.innerHTML = '<div class="stats-change-head" aria-hidden="true"><span>Activity</span><span>Current</span><span>Previous</span><span>Change</span></div>' + METRICS.map((metric) => {
     const current = aggregate(currentRecords, metric);
     const previous = aggregate(previousRecords, metric);
     const change = delta(current, previous);
-    return `<article class="stats-change-card" data-metric="${metric.key}"><div class="stats-change-card__top"><span aria-hidden="true">${metric.icon}</span><strong>${escapeHtml(metric.label)}</strong></div><div class="stats-change-card__value">${escapeHtml(formatNumber(current, metric.digits))}<small>${escapeHtml(metric.shortUnit)}</small></div><div class="stats-change-card__delta ${change.className}">${escapeHtml(change.label)}</div><p>Previous: ${escapeHtml(formatNumber(previous, metric.digits))} ${escapeHtml(metric.shortUnit)}</p></article>`;
+    return `<article class="stats-change-card" data-metric="${metric.key}"><div class="stats-change-card__top"><span aria-hidden="true">${metric.icon}</span><strong>${escapeHtml(metric.label)}</strong></div><div class="stats-change-card__value">${escapeHtml(formatNumber(current, metric.digits))}<small>${escapeHtml(metric.shortUnit)}</small></div><div class="stats-change-card__delta ${change.className}">${escapeHtml(change.label)}</div><p><span class="stats-change-card__previous-label">Previous: </span>${escapeHtml(formatNumber(previous, metric.digits))} ${escapeHtml(metric.shortUnit)}</p></article>`;
   }).join('');
 }
 
