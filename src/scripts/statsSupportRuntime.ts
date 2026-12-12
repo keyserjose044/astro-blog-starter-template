@@ -417,7 +417,7 @@ function mountCorrelation(records: DailyRecord[], meta: DailyMeta) {
   const section = document.querySelector('#correlations');
   if (!(section instanceof HTMLElement) || section.querySelector('.stats-correlation-runtime')) return;
   const description = section.querySelector('.section-heading > p:last-child');
-  if (description) description.textContent = 'Use daily dots for day-to-day relationships or monthly dots for broader patterns. Correlation describes association, not causation.';
+  if (description) description.innerHTML = '<span class="correlation-description-desktop">Use daily dots for day-to-day relationships or monthly dots for broader patterns. Correlation describes association, not causation.</span><span class="correlation-description-mobile">Correlation does not mean causation.</span>';
   const options = CORRELATIONS.map((item) => `<option value="${item.key}">${item.dailyLabel}</option>`).join('');
   const shell = document.createElement('div');
   shell.className = 'stats-correlation-runtime';

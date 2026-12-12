@@ -180,3 +180,47 @@ html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd
   #hobby-time .hobby-share-color { display: inline-block; flex: 0 0 .7rem; width: .7rem; height: .7rem; border-radius: 50%; background: var(--legend-color); }
   #hobby-time .stats-support-shares strong { font-size: .76rem; white-space: nowrap; }
 }
+
+/* Keep the correlation chart and its controls close together on phones. */
+.correlation-description-mobile { display: none; }
+@media (max-width: 620px) {
+  #correlations > .section-heading { margin-bottom: .55rem; }
+  #correlations > .section-heading .eyebrow,
+  #correlations .correlation-description-desktop { display: none; }
+  #correlations .correlation-description-mobile { display: inline; }
+  #correlations > .section-heading h2 { font-size: 1.55rem; }
+  #correlations > .section-heading > p { margin: .3rem 0 0; font-size: .78rem; line-height: 1.35; }
+  #correlations .stats-support-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem .6rem;
+    padding: .65rem .75rem;
+  }
+  #correlations .stats-support-controls label { min-width: 0; gap: .2rem; font-size: .65rem; }
+  #correlations .stats-support-controls select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: .35rem .45rem;
+    font-size: .75rem;
+    text-overflow: ellipsis;
+  }
+  #correlations .stats-support-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .15rem .75rem;
+    padding: .55rem .75rem;
+  }
+  #correlations .stats-support-summary article {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  #correlations .stats-support-summary article:last-child { grid-column: 1 / -1; }
+  #correlations .stats-support-summary span { font-size: .62rem; }
+  #correlations .stats-support-summary strong { margin-top: .05rem; font-size: .9rem; line-height: 1.25; }
+  #correlations .stats-support-summary article:last-child span { display: none; }
+  #correlations .stats-correlation-note { padding: 0 .75rem .7rem; font-size: .72rem; line-height: 1.35; }
+  html.dark #correlations .stats-support-summary article,
+  body.dark #correlations .stats-support-summary article { background: transparent; }
+}
