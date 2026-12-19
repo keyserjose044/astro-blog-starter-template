@@ -87,7 +87,7 @@ function initDayExplorer() {
       { icon: '🧠', label: 'Work', value: record.work.hours, unit: 'hours', digits: 1, note: record.work.category ? `${record.work.category} work` : 'Logged work time' },
       { icon: '🎸', label: 'Guitar', value: record.hobbies.guitarMinutes, unit: 'minutes', digits: 0, note: 'Practice time' },
       { icon: '👟', label: 'Movement', value: record.hobbies.totalDistanceMiles, unit: 'miles', digits: 1, note: movementNote },
-      { icon: '📚', label: 'Audiobooks', value: record.audiobook.minutes, unit: 'minutes', digits: 0, note: record.audiobook.title || 'Listening time' },
+      { icon: '📚', label: root.closest('.stats-day-mobile') ? 'Audiobook' : 'Audiobooks', value: record.audiobook.minutes, unit: 'minutes', digits: 0, note: record.audiobook.title || 'Listening time' },
       { icon: '📓', label: 'Diary', value: record.diary.words, unit: 'words', digits: 0, note: 'Words written' },
       { icon: '💃', label: 'Dance', value: record.hobbies.danceMinutes, unit: 'minutes', digits: 0, note: 'Dance practice' },
       { icon: '🌍', label: 'Language', value: record.hobbies.languageMinutes, unit: 'minutes', digits: 0, note: 'Language study' },
