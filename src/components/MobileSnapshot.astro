@@ -1,0 +1,86 @@
+---
+const metrics = [
+  ['😴', 'Sleep'], ['🧠', 'Work'], ['🎸', 'Guitar'], ['👟', 'Distance'],
+  ['📚', 'Listening'], ['📓', 'Diary'], ['💃', 'Dance'], ['🌍', 'Language'],
+];
+---
+<div class="day-preview" data-mobile-snapshot>
+  <div class="entry-line">
+    <h2 data-entry-label>Latest entry</h2>
+    <a href="/day/" data-entry-link><time>Loading…</time></a>
+  </div>
+  <dl>
+    {metrics.map(([icon, label]) => (
+      <div>
+        <dt><span aria-hidden="true">{icon}</span> {label}</dt>
+        <dd>—</dd>
+      </div>
+    ))}
+  </dl>
+  <div class="pick" role="group" aria-label="Choose a media preview">
+    {['Audiobook', 'Album', 'Artwork'].map((label, index) => (
+      <button type="button" aria-pressed={index === 0 ? 'true' : 'false'} aria-controls="media-preview">{label}</button>
+    ))}
+  </div>
+  <a id="media-preview" href="/books/" aria-live="polite">
+    <span class="cover" aria-hidden="true"><span>📚</span><img alt="" hidden /></span>
+    <span class="details"><strong>Browse books</strong><small></small></span>
+    <span aria-hidden="true">→</span>
+  </a>
+  <div class="record-line">
+    <span data-total></span>
+    <a href="/day/" data-random><span aria-hidden="true">🎲</span> Random day</a>
+  </div>
+</div>
+
+<style>
+  .day-preview, .day-preview [hidden] { display: none; }
+  @media (max-width: 700px) {
+    .day-preview {
+      display: block;
+      margin: 16px auto 0;
+      border: 1px solid #d8e2f5;
+      background: linear-gradient(160deg, #f1f6ff, #fff 46%);
+      color: #122343;
+      box-shadow: 0 5px 16px #1b377812;
+      border-radius: 18px;
+      padding: 0 12px;
+      line-height: 1.2;
+      text-align: left;
+      font-size: .94rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .entry-line, .record-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    h2 { font-size: .76rem; letter-spacing: .06em; color: #1649c9; margin: 0; text-transform: uppercase; }
+    h2::before { display: inline-block; content: ''; width: 7px; height: 7px; margin-right: 7px; background: #215cf5; border-radius: 50%; box-shadow: 0 0 0 3px #215cf51a; vertical-align: 1px; }
+    a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 700; gap: 5px; }
+    .entry-line a { text-align: right; }
+    dl { margin: 0 -5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 13px; padding: 12px 0 15px; border-top: 1px solid #dce5f5; text-align: center; }
+    dt { color: #4c5c75; font-size: clamp(.69rem, 3.1vw, .82rem); }
+    dd { text-wrap: balance; margin: 4px 0 0; font-size: clamp(.88rem, 4vw, 1.07rem); font-weight: 700; }
+    .pick { display: grid; grid-template-columns: 1.2fr 1fr 1fr; border-radius: 12px; padding: 3px; background: #eaf0fc; }
+    button { padding: 0 3px; color: #43536e; font: inherit; font-size: .9rem; font-weight: 700; background: transparent; border: 0; border-radius: 9px; cursor: pointer; min-height: 44px; }
+    button[aria-pressed="true"] { color: #1249d8; background: white; box-shadow: 0 1px 5px #193e8a25; }
+    #media-preview { gap: 11px; padding: 10px 3px; }
+    .cover { display: grid; place-items: center; flex: none; width: 50px; height: 54px; font-size: 1.5rem; }
+    .cover > * { grid-area: 1 / 1; }
+    .cover img { width: 50px; height: 54px; object-fit: contain; border-radius: 4px; }
+    .cover img[hidden], .cover span[hidden] { display: none; }
+    .details { flex: 1; min-width: 0; }
+    strong, small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    small { margin-top: 3px; color: #53627a; font-size: .84rem; font-weight: 400; }
+    #media-preview > :last-child { color: #1649c9; font-size: 1.25rem; }
+    .record-line { border-top: 1px solid #e0e7f2; color: #53627a; font-size: .875rem; }
+    .record-line a { color: #154ad2; }
+  }
+  @media (max-width: 359px) {
+    .day-preview { padding: 0 8px; }
+    .entry-line a, .record-line, button { font-size: .82rem; }
+    h2 { font-size: .68rem; }
+  }
+  @media (max-height: 700px) and (max-width: 700px) {
+    .day-preview { margin-top: 10px; }
+    dl { padding-block: 8px; row-gap: 9px; }
+    #media-preview { padding-block: 6px; }
+  }
+</style>

@@ -60,6 +60,9 @@ async function getCurrentAudiobookTitle() {
   }
 }
 
+// Reuse the same books request for the mobile author credit and cover stack.
+const bookPreviews: string[] = [];
+let author = '';
 async function findRaindropCover(title: string) {
   if (!RAINDROP_TOKEN || !title) return [] as string[];
 
@@ -75,6 +78,7 @@ async function findRaindropCover(title: string) {
     if (!response.ok) return [] as string[];
 
     const items = ((await response.json())?.items || []) as RawBookItem[];
+    bookPreviews.push(...uniqueUrls(items.map(item => item.cover || item.media?.[0]?.link)).slice(0, 3));
     const ranked = items
       .map((item) => ({
         item,
@@ -86,6 +90,7 @@ async function findRaindropCover(title: string) {
     const match = ranked[0]?.item;
     if (!match) return [] as string[];
 
+    author = splitNote(match.note || match.excerpt)[2] || '';
     return uniqueUrls([
       match.cover,
       ...(Array.isArray(match.media) ? match.media.map((entry) => entry?.link) : []),
@@ -111,6 +116,7 @@ async function findGoogleBooksCover(title: string) {
     const items = ((await response.json())?.items || []) as Array<{
       volumeInfo?: {
         title?: string;
+        authors?: string[];
         imageLinks?: { thumbnail?: string; smallThumbnail?: string };
       };
     }>;
@@ -122,7 +128,9 @@ async function findGoogleBooksCover(title: string) {
       }))
       .sort((a, b) => b.score - a.score);
 
-    const imageLinks = ranked[0]?.item.volumeInfo?.imageLinks;
+    const best = ranked[0];
+    if (best && best.score >= 80 && !author) author = best.item.volumeInfo?.authors?.join(', ') || '';
+    const imageLinks = best?.item.volumeInfo?.imageLinks;
     return uniqueUrls([imageLinks?.thumbnail, imageLinks?.smallThumbnail])
       .map((urlValue) => urlValue.replace(/^http:/, 'https:'));
   } catch (error) {
@@ -143,6 +151,8 @@ const fallbackCovers = coverCandidates.slice(1);
   <template
     data-pulse-audiobook-cover-template
     data-audiobook-title={audiobookTitle}
+    data-author={author}
+    data-book-previews={JSON.stringify(bookPreviews)}
   >
     <span class="pulse-audiobook-cover" aria-hidden="true">
       <img

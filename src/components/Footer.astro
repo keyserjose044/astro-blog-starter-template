@@ -1,9 +1,10 @@
 ---
 const today = new Date();
+const compactHome = Astro.props.compactHome === true;
 const isStats = Astro.url.pathname.replace(/\/+$/, '') === '/stats';
 ---
 
-<footer class:list={{ 'stats-footer': isStats }}>
+<footer class:list={{ 'stats-footer': isStats, 'home-footer': compactHome }}>
   <div class="footer-links">
     <p>
       <span>Contact:</span>
@@ -11,7 +12,7 @@ const isStats = Astro.url.pathname.replace(/\/+$/, '') === '/stats';
         lifeloggerz.official@gmail.com
       </a>
     </p>
-    {isStats && <a class="stats-top" href="#top">↑ Back to top</a>}
+    {(isStats || compactHome) && <a class="stats-top" href="#top">↑ Back to top</a>}
     <p class="footer-easter">Track your life. Master your time.</p>
   </div>
 
@@ -89,7 +90,7 @@ const isStats = Astro.url.pathname.replace(/\/+$/, '') === '/stats';
     width: 100%;
   }
 
-  .stats-footer .footer-links .stats-top { display:none; }
+  footer .footer-links .stats-top { display:none; }
   @media (max-width:767px) {
     .stats-footer {
       padding:.25rem 1rem max(.8rem, env(safe-area-inset-bottom));

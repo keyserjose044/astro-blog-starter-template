@@ -7,6 +7,7 @@ import '../styles/about-photo-where.css';
 import '../styles/about-photo-roots.css';
 
 export interface Props {
+  compact?: boolean;
   src: string;
   alt?: string;
   bubbleText?: string;
@@ -19,6 +20,7 @@ export interface Props {
 }
 
 const {
+  compact = false,
   src,
   alt = '',
   bubbleText = "One day I'll turn all of this into graphs.",
@@ -85,7 +87,7 @@ const familyMembers = [
       </div>
     </div>
 
-    <figcaption class="about-photo-footer">
+    {!compact && <figcaption class="about-photo-footer">
       <span class="about-photo-caption">Amarillas de Esparza, Asientos, Aguascalientes, México, c. 2006 - José at work</span>
       <span class="about-photo-actions" role="group" aria-label="Family portrait controls">
         <button class="about-photo-action" type="button" data-where-toggle aria-controls="family-where-panel" aria-expanded="false">
@@ -100,10 +102,10 @@ const familyMembers = [
         </button>
         <span class="about-photo-sr-only" data-random-status aria-live="polite" aria-atomic="true"></span>
       </span>
-    </figcaption>
+    </figcaption>}
   </figure>
 
-  <section
+  {!compact && <section
     class="about-photo-where"
     id="family-where-panel"
     data-where-panel
@@ -302,10 +304,10 @@ const familyMembers = [
         </li>
       </ol>
     </div>
-  </section>
+  </section>}
 </div>
 
 <script is:inline src="/js/about-photo-bubble.js?v=20260801-portrait-polish-v1"></script>
-<script is:inline src="/js/about-photo-random-deck.js?v=20260801-random-deck-v4"></script>
+{!compact && <script is:inline src="/js/about-photo-random-deck.js?v=20260801-random-deck-v4"></script>}
 <script is:inline src="/js/about-photo-name-tag.js?v=20260801-labels-v2"></script>
-<script is:inline src="/js/about-photo-where.js?v=20260802-family-roots-v1"></script>
+{!compact && <script is:inline src="/js/about-photo-where.js?v=20260802-family-roots-v1"></script>}

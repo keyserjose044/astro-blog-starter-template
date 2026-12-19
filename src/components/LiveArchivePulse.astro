@@ -108,8 +108,8 @@ function imageCandidates(item: RawRaindrop | null, fallback: string, preferYouTu
   ]);
 }
 
-async function fetchLatestRaindrop(collectionId: string, label: string): Promise<RawRaindrop | null> {
-  if (!RAINDROP_TOKEN) return null;
+async function fetchRecentRaindrops(collectionId: string, label: string): Promise<RawRaindrop[]> {
+  if (!RAINDROP_TOKEN) return [];
 
   try {
     const url = new URL(`https://api.raindrop.io/rest/v1/raindrops/${collectionId}`);
@@ -122,21 +122,21 @@ async function fetchLatestRaindrop(collectionId: string, label: string): Promise
     });
     if (!response.ok) {
       console.warn(`Live Archive Pulse could not load the latest ${label} (${response.status}).`);
-      return null;
+      return [];
     }
 
     const items = ((await response.json())?.items || []) as RawRaindrop[];
-    if (!items.length) return null;
+    if (!items.length) return [];
 
     return [...items].sort((a, b) => {
       const aDate = parseLoggedDate(splitNote(a.note || a.excerpt)[0]);
       const bDate = parseLoggedDate(splitNote(b.note || b.excerpt)[0]);
       if (aDate !== bDate) return bDate - aDate;
       return new Date(b.created || b.lastUpdate || 0).getTime() - new Date(a.created || a.lastUpdate || 0).getTime();
-    })[0] || null;
+    });
   } catch (error) {
     console.warn(`Live Archive Pulse could not load the latest ${label}.`, error);
-    return null;
+    return [];
   }
 }
 
@@ -185,12 +185,14 @@ async function fetchBuildSnapshot(): Promise<PulseSnapshot | null> {
   }
 }
 
-const [latestAlbumItem, latestArtItem, buildSnapshot] = await Promise.all([
-  fetchLatestRaindrop(ALBUMS_COLLECTION_ID, 'album'),
-  fetchLatestRaindrop(ART_COLLECTION_ID, 'artwork'),
+const [albums, artworks, buildSnapshot] = await Promise.all([
+  fetchRecentRaindrops(ALBUMS_COLLECTION_ID, 'album'),
+  fetchRecentRaindrops(ART_COLLECTION_ID, 'artwork'),
   fetchBuildSnapshot(),
 ]);
 
+const latestAlbumItem = albums[0] || null;
+const latestArtItem = artworks[0] || null;
 const albumNote = latestAlbumItem?.note || latestAlbumItem?.excerpt || '';
 const albumParts = splitNote(albumNote);
 const albumMeta = parseAlbumMeta(albumNote);
@@ -231,6 +233,11 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
   class="archive-pulse"
   aria-labelledby="archive-pulse-heading"
   data-live-archive-pulse
+  data-mobile-media={JSON.stringify({
+    album: latestAlbum,
+    art: latestArtwork,
+    albums: albums.slice(0, 4).map(item => imageCandidates(item, '', true)[0]).filter(Boolean),
+  })}
   aria-busy={buildSnapshot ? 'false' : 'true'}
 >
   <div class="archive-pulse__glow archive-pulse__glow--one" aria-hidden="true"></div>
@@ -398,6 +405,7 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
 </section>
 
 <script>
+  import { initMobileHome } from '../scripts/mobileHome';
   import { getDailyMeta, getDay, getSameDate } from '../utils/dailyData';
   import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
@@ -450,6 +458,8 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
   function startPulse(root: HTMLElement) {
     if (root.dataset.pulseReady === 'true') return;
     root.dataset.pulseReady = 'true';
+
+    const mobile = initMobileHome(root);
 
     const setText = (selector: string, value: string) => {
       const element = root.querySelector<HTMLElement>(selector);
@@ -601,6 +611,7 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
       setText('[data-pulse-data-through]', shortDate(snapshot.meta.dataThrough || latestDate));
       setText('[data-pulse-updated]', shortDate(snapshot.meta.updatedAt));
       configureRandomDay(latestDate);
+      mobile?.update(snapshot, movementMiles(snapshot.record));
       root.setAttribute('aria-busy', 'false');
     };
 
@@ -641,6 +652,7 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
           return;
         }
 
+        mobile?.offline();
         setStatus('Daily feed temporarily unavailable', 'fallback');
         setText('[data-pulse-date]', 'The latest live day could not be loaded.');
         setText('[data-pulse-day-note]', 'The album and artwork cards remain available from the latest site build.');

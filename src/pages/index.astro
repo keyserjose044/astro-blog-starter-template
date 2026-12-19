@@ -6,6 +6,8 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import VideoBg from '../components/VideoBg.astro';
 import HeroTitleRipple from '../components/HeroTitleRipple.astro';
+import MobileSnapshot from '../components/MobileSnapshot.astro';
+import MobileExplore from '../components/MobileExplore.astro';
 import { SITE_TITLE } from '../consts';
 
 const rawBase = import.meta.env.BASE_URL || '/';
@@ -21,18 +23,21 @@ const featuredGuides = [
     eyebrow: '01 · Raw data',
     title: 'The Raw Data Sheets',
     body: 'How each day gets recorded.',
+    mobileBody: 'Where it all begins.',
   },
   {
     slug: 'daily-snapshot',
     eyebrow: '02 · Daily snapshot',
     title: 'The Daily Snapshot',
     body: 'How raw entries become a readable day.',
+    mobileBody: 'What a single recorded day looks like.',
   },
   {
     slug: '2026interactivegstemplate',
     eyebrow: '03 · Template',
     title: 'The Google Sheet Template',
     body: 'Copy the system and make it yours.',
+    mobileBody: 'Start recording your own life.',
   },
 ].map((item) => ({
   ...item,
@@ -116,17 +121,6 @@ const storyLinks = [
     mediaTag: 'START HERE',
   },
 ];
-const mobileNav: Record<string, { icon: string; label: string }> = {
-  'media-books': { icon: '📚', label: 'Books' },
-  'media-albums': { icon: '🎵', label: 'Albums' },
-  'media-art': { icon: '🎨', label: 'Art' },
-  'media-stats': { icon: '📊', label: 'Stats' },
-  'media-about': { icon: '👤', label: 'About' },
-  'media-timeline': { icon: '🗓️', label: 'Timeline' },
-  'media-inspirations': { icon: '💡', label: 'Inspirations' },
-  'media-faq': { icon: '❓', label: 'FAQ' },
-};
-
 ---
 
 <!doctype html>
@@ -139,7 +133,7 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
     />
   </head>
 
-  <body>
+  <body id="top">
     <VideoBg>
       <Header />
 
@@ -151,6 +145,10 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
           </HeroTitleRipple>
 
           <div class="hero-lower">
+            <div class="phone-intro">
+              <p>A living archive of my everyday life.</p>
+              <p>Since 2022, I’ve been recording my days and turning them into searchable archives, interactive graphs, and templates anyone can use.</p>
+            </div>
             <p class="hero-lede">
               A multi-year public experiment in turning ordinary days into
               <strong>searchable, visual, useful data</strong>.
@@ -168,6 +166,7 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
               </div>
             </div>
           </div>
+          <MobileSnapshot />
         </section>
 
         <section class="featured-section" aria-labelledby="start-heading">
@@ -190,11 +189,13 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
                 ) : null}
                 <div class="guide-copy">
                   <span class="card-eyebrow">{guide.eyebrow}</span>
-                  <h3>{guide.title}</h3>
+                  <h3>{guide.slug === '2026interactivegstemplate'
+                    ? <><span class="wide-title">{guide.title}</span><span class="phone-title">The Template</span></>
+                    : guide.title}</h3>
                   <p class="guide-description guide-description--desktop">
                     {guide.post?.data.description || guide.body}
                   </p>
-                  <p class="guide-description guide-description--mobile">{guide.body}</p>
+                  <p class="guide-description guide-description--mobile">{guide.mobileBody}</p>
                   <span class="card-link">Open →</span>
                 </div>
               </a>
@@ -202,6 +203,7 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
           </div>
         </section>
 
+        <MobileExplore />
         <section class="home-section" aria-labelledby="archive-heading">
           <div class="section-heading centered">
             <p class="eyebrow">Data, not vibes</p>
@@ -224,7 +226,7 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
                 </div>
                 <div class="nav-card-body">
                   <span class="card-eyebrow">{item.eyebrow}</span>
-                  <h3><span class="nav-title-desktop">{item.title}</span><span class="nav-title-mobile"><span aria-hidden="true">{mobileNav[item.mediaClass].icon}</span> {mobileNav[item.mediaClass].label}</span></h3>
+                  <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <span class="card-link">Explore →</span>
                 </div>
@@ -255,7 +257,7 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
                 </div>
                 <div class="nav-card-body">
                   <span class="card-eyebrow">{item.eyebrow}</span>
-                  <h3><span class="nav-title-desktop">{item.title}</span><span class="nav-title-mobile"><span aria-hidden="true">{mobileNav[item.mediaClass].icon}</span> {mobileNav[item.mediaClass].label}</span></h3>
+                  <h3>{item.title}</h3>
                   <p>{item.body}</p>
                   <span class="card-link">Open →</span>
                 </div>
@@ -282,7 +284,6 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
               <span class="mission-text-desktop">The point is to remember life clearly, study habits honestly, and leave a trail
               that another curious person can build from. Even if one person creates a better
               system after seeing this, LifeLoggerz has done its job.</span>
-              <span class="mission-text-mobile">Remember life clearly, understand my habits, and help someone build a system of their own.</span>
             </p>
             <div class="mission-actions">
               <a class="button button-primary" href={link('about/')}>Read the about page</a>
@@ -292,7 +293,7 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
         </section>
       </main>
 
-      <Footer />
+      <Footer compactHome />
     </VideoBg>
   </body>
 </html>
@@ -544,9 +545,7 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
     -webkit-line-clamp: 3;
   }
 
-  .guide-description--mobile {
-    display: none;
-  }
+
 
   .card-link {
     margin-top: auto;
@@ -725,246 +724,66 @@ const mobileNav: Record<string, { icon: string; label: string }> = {
     }
   }
 
+  .phone-intro, .phone-title, .guide-description--mobile { display: none; }
+
   @media (max-width: 700px) {
     main.home-main {
-      width: min(calc(100% - 1.2rem), 430px);
-      max-width: 430px;
-      padding: 0.55rem 0 2.25rem;
+      max-width: 480px !important;
+      margin-inline: auto;
+      padding-block: 10px 18px;
       overflow-x: clip;
     }
-
-    .hero {
-      margin-bottom: 1.55rem;
+    .home-section, .eyebrow, .hero-lede, .hero-subcopy, .featured-intro,
+    .wide-title, .guide-description--desktop { display: none; }
+    .phone-intro, .guide-description--mobile { display: block; }
+    .phone-title { display: inline; }
+    .hero { margin: 0 auto; }
+    .hero :global(.hero-title-ripple) {
+      font-size: clamp(2.45rem, 11.6vw, 3.1rem);
+      line-height: 1.02;
+      letter-spacing: -.025em;
+      margin: 0;
     }
-
-    .eyebrow {
-      margin-bottom: 0.3rem;
-      font-size: 0.64rem;
-      letter-spacing: 0.1em;
+    .hero-lower { display: block; margin-top: 4px; }
+    .phone-intro p {
+      max-width: 43ch;
+      margin: 0 auto 12px;
+      font-size: .97rem;
+      line-height: 1.35;
+      text-wrap: pretty;
     }
-
-    .hero-title {
-      font-size: clamp(2.45rem, 12.8vw, 3.35rem);
-      line-height: 0.94;
+    .phone-intro p:first-child {
+      margin-bottom: 6px;
+      font-size: clamp(1rem, 4.55vw, 1.18rem);
+      line-height: 1.2;
+      font-weight: 700;
+      color: #174ad8;
     }
-
-    .hero-lower {
-      display: block;
-      margin-top: 0.58rem;
+    .hero-actions { gap: 8px; }
+    .hero-actions .button {
+      flex: 1 1 0;
+      max-width: 172px;
+      padding: 7px 4px;
+      min-height: 44px;
+      font-size: .94rem;
+      box-shadow: 0 4px 12px #1d408617;
     }
-
-    .hero-lede {
-      max-width: 17rem;
-      margin: 0 auto 0.52rem;
-      font-size: clamp(1.28rem, 6.5vw, 1.72rem);
-      line-height: 1.06;
+    .featured-heading h2 {
+      font-size: clamp(1.24rem, 5.6vw, 1.5rem);
+      line-height: 1.15;
+      letter-spacing: -.025em;
     }
-
-    .hero-subcopy {
-      max-width: 34ch;
-      margin: 0 auto 0.7rem;
-      font-size: 0.82rem;
-      line-height: 1.4;
-    }
-
-    .hero-actions {
-      gap: 0.42rem;
-    }
-
-    .button {
-      min-height: 36px;
-      padding: 0.46rem 0.72rem;
-      font-size: 0.78rem;
-    }
-
-    .featured-section {
-      margin-bottom: 2.1rem;
-    }
-
-    .featured-heading {
-      margin-bottom: 0.65rem;
-    }
-
-    .featured-heading h2,
-    .section-heading h2,
-    .mission-card h2 {
-      font-size: clamp(1.35rem, 7vw, 1.75rem);
-      line-height: 1.07;
-    }
-
-    .featured-intro,
-    .see-all {
-      display: none;
-    }
-
-    .guide-grid {
-      grid-template-columns: 1fr;
-      gap: 0.52rem;
-    }
-
-    .guide-card {
-      display: grid;
-      grid-template-columns: 96px minmax(0, 1fr);
-      border-radius: 14px;
-    }
-
-    .guide-media {
-      height: 100%;
-      min-height: 104px;
-      border-right: 1px solid rgba(var(--gray-light), 0.92);
-      border-bottom: 0;
-    }
-
-    .guide-copy {
-      min-height: 104px;
-      padding: 0.64rem 0.7rem;
-    }
-
-    .card-eyebrow {
-      font-size: 0.58rem;
-      letter-spacing: 0.075em;
-    }
-
-    .guide-copy h3,
-    .nav-card-body h3 {
-      margin: 0.22rem 0 0.16rem;
-      font-size: 0.9rem;
-    }
-
-    .guide-description--desktop {
-      display: none;
-    }
-
-    .guide-description--mobile {
-      display: block;
-      font-size: 0.72rem;
-      line-height: 1.28;
-    }
-
-    .card-link {
-      padding-top: 0.32rem;
-      font-size: 0.68rem;
-    }
-
-    .home-section {
-      margin-block: 2.2rem;
-    }
-
-    .section-heading {
-      max-width: 34ch;
-      margin-bottom: 0.7rem;
-    }
-
-    .section-heading p:not(.eyebrow),
-    .mission-copy > p:not(.eyebrow) {
-      margin-top: 0.45rem;
-      font-size: 0.8rem;
-      line-height: 1.4;
-    }
-
-    .nav-card-grid {
-      grid-template-columns: 1fr;
-      gap: 0.52rem;
-    }
-
-    .nav-card {
-      display: grid;
-      grid-template-columns: 82px minmax(0, 1fr);
-      border-radius: 14px;
-    }
-
-    .nav-card-media {
-      height: 100%;
-      min-height: 112px;
-      padding: 0.42rem;
-      border-right: 1px solid rgba(var(--gray-light), 0.85);
-      border-bottom: 0;
-    }
-
-    .nav-card-media::after {
-      right: -0.04em;
-      bottom: -0.09em;
-      font-size: 1.55rem;
-      letter-spacing: -0.08em;
-      transform: rotate(-90deg) translateX(100%);
-      transform-origin: right bottom;
-    }
-
-    .nav-card-media span {
-      max-width: 70px;
-      padding: 0.22rem 0.3rem;
-      font-size: 0.47rem;
-      line-height: 1.1;
-    }
-
-    .nav-card-body {
-      min-height: 112px;
-      padding: 0.62rem 0.68rem;
-    }
-
-    .nav-card-body p {
-      font-size: 0.72rem;
-      line-height: 1.28;
-    }
-
-    .mission-card {
-      max-width: 100%;
-      gap: 0.75rem;
-      border-radius: 16px;
-      padding: 0.8rem;
-    }
-
-    .mission-image img {
-      max-height: 180px;
-      border-radius: 12px;
-      object-position: center;
-    }
-
-    .mission-image figcaption {
-      margin-top: 0.32rem;
-      font-size: 0.68rem;
-    }
-
-    .mission-actions {
-      justify-content: center;
-      gap: 0.4rem;
-      margin-top: 0.7rem;
-    }
+    .guide-description--mobile { font-size: .94rem; line-height: 1.3; }
+    .guide-copy .card-eyebrow, .guide-copy .card-link { display: none; }
+    .guide-copy h3::after { content: ' →'; color: #174ad8; }
+    .guide-card:focus-visible { outline-offset: -3px; }
+    :global(.page-with-video-bg > video.page-with-video-bg__video) { filter: opacity(.73); }
+    .home-main :global(.live-archive-pulse-host:not([hidden])) { display: none; }
   }
 
-  @media (max-width: 360px) {
-    main.home-main {
-      width: calc(100% - 1rem);
-    }
-
-    .guide-card {
-      grid-template-columns: 84px minmax(0, 1fr);
-    }
-  }
-
-  .nav-title-mobile { display: none; }
-  @media (max-width: 640px) {
-    .home-section:has(> .nav-card-grid) { margin-block: 1.4rem; }
-    .home-section:has(> .nav-card-grid) .section-heading { margin-bottom: .5rem; }
-    .home-section:has(> .nav-card-grid) .section-heading .eyebrow,
-    .home-section:has(> .nav-card-grid) .section-heading p:not(.eyebrow) { display: none; }
-    .home-section:has(> .nav-card-grid) .section-heading h2 { font-size: 1.5rem; }
-    .nav-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
-    .nav-card { display: flex; align-items: center; min-height: 56px; }
-    .nav-card-media, .nav-card-body .card-eyebrow, .nav-card-body p, .nav-card-body .card-link, .nav-title-desktop { display: none; }
-    .nav-card-body { display: flex; align-items: center; min-height: 56px; width: 100%; padding: .55rem .65rem; }
-    .nav-card-body h3 { margin: 0; font-size: .92rem; line-height: 1.2; }
-    .nav-title-mobile { display: inline; }
-  }
-
-  .mission-text-mobile { display: none; }
-  @media (max-width: 640px) {
-    .mission-card { gap: .5rem; padding: .7rem; margin-block: 1.4rem; }
-    .mission-image img { max-height: 150px; object-fit: contain; }
-    .mission-image figcaption { margin-top: .2rem; }
-    .mission-copy .eyebrow { display: none; }
-    .mission-copy > p:not(.eyebrow) { margin-top: .3rem; }
-    .mission-text-desktop, .mission-actions { display: none; }
-    .mission-text-mobile { display: inline; }
+  @media (max-width: 700px) and (max-height: 700px) {
+    main.home-main { padding-top: 6px; }
+    .hero :global(.hero-title-ripple) { font-size: 2.35rem; }
+    .phone-intro p { margin-bottom: 8px; line-height: 1.25; font-size: .94rem; }
   }
 </style>
