@@ -380,7 +380,7 @@ function initDayExplorer() {
     void renderSameDate(record, token);
     const url = new URL(location.href);
     url.searchParams.set('date', record.date);
-    history.replaceState({}, '', url);
+    if (root.getClientRects().length) history.replaceState({}, '', url);
     announce(`Loaded ${longDate(record.date)}.`);
   }
 
@@ -513,6 +513,7 @@ function initDayExplorer() {
       });
       slider.addEventListener('change', () => void setDate(toIso(fromDay(Number(yearSelect.value), Number(slider.value)))));
       document.addEventListener('keydown', (event) => {
+        if (!root.getClientRects().length) return;
         const target = event.target as HTMLElement | null;
         if (target?.matches('input,select,textarea,button,a,[contenteditable=true]')) return;
         if (event.key === 'ArrowLeft') { event.preventDefault(); moveDay(-1); }
