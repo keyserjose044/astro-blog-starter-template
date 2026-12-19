@@ -93,7 +93,39 @@ function initDayExplorer() {
       { icon: '🌍', label: 'Language', value: record.hobbies.languageMinutes, unit: 'minutes', digits: 0, note: 'Language study' },
     ];
     host.replaceChildren();
+    const mobile = Boolean(root.closest('.stats-day-mobile'));
+    const detail = root.querySelector<HTMLElement>('[data-metric-detail]');
+    if (detail) { detail.hidden = true; detail.replaceChildren(); }
     metrics.forEach((metric) => {
+      if (mobile && detail) {
+        const state = valueState(metric.value, record);
+        const stateLabels: Record<ValueState, string> = { recorded: 'Recorded', zero: 'Recorded zero', missing: 'Unavailable', partial: 'Partial record' };
+        const display = metric.value === null ? 'Unavailable' : `${format(metric.value, metric.digits)} ${metric.unit}`;
+        const shortUnit = ({ hours: 'hr', minutes: 'min', miles: 'mi', words: 'words' } as Record<string, string>)[metric.unit] || metric.unit;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'day-metric-tile';
+        button.dataset.state = state;
+        button.setAttribute('aria-expanded', 'false');
+        button.setAttribute('aria-controls', 'mobile-metric-detail');
+        button.setAttribute('aria-label', `${metric.label}: ${display}. ${stateLabels[state]}. Show details`);
+        button.innerHTML = `<span aria-hidden="true">${metric.icon}</span><strong>${format(metric.value, metric.digits)}</strong><small>${shortUnit}</small>`;
+        button.addEventListener('click', () => {
+          const wasOpen = button.getAttribute('aria-expanded') === 'true';
+          host.querySelectorAll<HTMLButtonElement>('.day-metric-tile').forEach((tile) => tile.setAttribute('aria-expanded', 'false'));
+          detail.replaceChildren();
+          if (wasOpen) { detail.hidden = true; return; }
+          button.setAttribute('aria-expanded', 'true');
+          const title = document.createElement('strong');
+          title.textContent = `${metric.icon} ${metric.label} · ${display}`;
+          const note = document.createElement('span');
+          note.textContent = `${stateLabels[state]} · ${metric.value === null ? 'Unavailable for this day' : metric.note}`;
+          detail.append(title, note);
+          detail.hidden = false;
+        });
+        host.append(button);
+        return;
+      }
       const card = document.createElement('article');
       card.className = 'day-metric-card';
       card.dataset.state = valueState(metric.value, record);
