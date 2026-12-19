@@ -7,6 +7,15 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
     <div class="stats-day-heading"><h2>Explore a day</h2><div data-day-status data-state="loading" role="status"><strong>Connecting…</strong></div></div>
 
     <nav class="day-toolbar" aria-label="Choose an archive day">
+    <section class="day-scrubber" aria-labelledby="day-scrubber-heading">
+      <div>
+        <p class="day-eyebrow">Year timeline</p>
+        <h2 id="day-scrubber-heading" data-scrub-label>Archive year</h2>
+      </div>
+      <output data-scrub-output>—</output>
+      <input data-day-scrubber type="range" min="1" max="365" value="1" aria-label="Day of selected year" />
+      <div data-year-coverage hidden></div>
+    </section>
       <button class="day-nav-button" type="button" data-day-previous aria-label="Previous day">←</button>
 
       <label class="day-field day-field--date">
@@ -27,17 +36,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
 
     </nav>
 
-    <section class="day-scrubber" aria-labelledby="day-scrubber-heading">
-      <div>
-        <p class="day-eyebrow">Year timeline</p>
-        <h2 id="day-scrubber-heading" data-scrub-label>Archive year</h2>
-      </div>
-      <output data-scrub-output>—</output>
-      <input data-day-scrubber type="range" min="1" max="365" value="1" aria-label="Day of selected year" />
-      <details class="stats-months"><summary>Browse months</summary><div class="day-year-coverage" data-year-coverage aria-label="Archive coverage by month">
-        <span>Loading year coverage…</span>
-      </div></details>
-    </section>
 
     <div class="day-error" data-day-error role="alert" hidden></div>
 
@@ -260,12 +258,10 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-action-button[data-day-current] { grid-column:span 2; }
   .stats-day-mobile .day-action-button[data-day-random] { grid-column:1 / -1; min-height:2.1rem; }
   .stats-day-mobile .day-field input, .stats-day-mobile .day-field select, .stats-day-mobile .day-nav-button, .stats-day-mobile .day-action-button { min-height:2.65rem; }
-  .stats-day-mobile .day-scrubber { gap:.35rem; margin-bottom:.5rem; padding:.65rem .75rem; }
+  .stats-day-mobile .day-scrubber { grid-column:1 / -1; gap:.35rem; margin:0 0 .35rem; padding:.1rem 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
   .stats-day-mobile .day-scrubber .day-eyebrow { display:none; }
   .stats-day-mobile .day-scrubber h2, .stats-day-mobile .day-scrubber output { font-size:.8rem; }
   .stats-day-mobile .day-scrubber input { margin:.25rem 0; }
-  .stats-day-mobile .stats-months { grid-column:1 / -1; font-size:.75rem; }
-  .stats-day-mobile .stats-months summary { color:var(--day-blue); cursor:pointer; padding:.2rem 0; }
   .stats-day-mobile .selected-day { display:block; margin-bottom:.5rem; padding:.65rem .75rem; }
   .stats-day-mobile .selected-day h2 { font-size:1.2rem; }
   .stats-day-mobile .selected-day__meta { margin:.15rem 0 0 !important; font-size:.68rem; }
