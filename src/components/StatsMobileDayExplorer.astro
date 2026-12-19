@@ -4,13 +4,14 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
 ---
 <div class="stats-day-mobile">
   <section class="day-explorer" data-day-explorer aria-busy="true">
-    <div class="stats-day-heading"><h2>Explore a day</h2><div data-day-status data-state="loading" role="status"><strong>Connecting…</strong></div></div>
+    <div data-day-status data-state="loading" role="status" class="day-sr-status"><strong>Connecting…</strong></div>
 
     <nav class="day-toolbar" aria-label="Choose an archive day">
+    <h2 class="stats-day-title" id="day-scrubber-heading">Explore my days</h2>
     <section class="day-scrubber" aria-labelledby="day-scrubber-heading">
       <div>
         <p class="day-eyebrow">Year timeline</p>
-        <h2 id="day-scrubber-heading" data-scrub-label>Archive year</h2>
+        <span class="stats-scrub-year" data-scrub-label>Year</span>
       </div>
       <output data-scrub-output>—</output>
       <input data-day-scrubber type="range" min="1" max="365" value="1" aria-label="Day of selected year" />
@@ -246,7 +247,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-explorer { margin: .5rem auto 1.5rem !important; }
   .stats-day-mobile .stats-day-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; margin-bottom:.4rem; }
   .stats-day-mobile .stats-day-heading h2 { font-size:1.25rem; margin:0; }
-  .stats-day-mobile [data-day-status] { font-size:.7rem; color:var(--day-muted); text-align:right; }
   .stats-day-mobile .day-toolbar { position:static; grid-template-columns: repeat(6,minmax(0,1fr)); gap:.35rem; margin:.5rem 0; padding:.55rem; }
   .stats-day-mobile .day-nav-button { grid-column:span 1; width:100%; }
   .stats-day-mobile .day-field--date { grid-column:span 4; min-width:0; }
@@ -258,7 +258,9 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-action-button[data-day-current] { grid-column:span 2; }
   .stats-day-mobile .day-action-button[data-day-random] { grid-column:1 / -1; min-height:2.1rem; }
   .stats-day-mobile .day-field input, .stats-day-mobile .day-field select, .stats-day-mobile .day-nav-button, .stats-day-mobile .day-action-button { min-height:2.65rem; }
-  .stats-day-mobile .day-scrubber { grid-column:1 / -1; gap:.35rem; margin:0 0 .35rem; padding:.1rem 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+  .stats-day-mobile .stats-day-title { grid-column:1 / -1; margin:0; font-size:1.05rem; line-height:1.2; }
+  .stats-day-mobile .stats-scrub-year { color:var(--day-ink); font-size:.8rem; font-weight:700; }
+  .stats-day-mobile .day-scrubber { grid-column:1 / -1; gap:.2rem; margin:0; padding:.1rem 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
   .stats-day-mobile .day-scrubber .day-eyebrow { display:none; }
   .stats-day-mobile .day-scrubber h2, .stats-day-mobile .day-scrubber output { font-size:.8rem; }
   .stats-day-mobile .day-scrubber input { margin:.25rem 0; }
