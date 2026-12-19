@@ -16,6 +16,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       <input data-day-scrubber type="range" min="1" max="365" value="1" aria-label="Day of selected year" />
       <div data-year-coverage hidden></div>
     </section>
+      <p class="stats-selected-date"><span data-selected-weekday>Selected day</span><span data-selected-date>Loading date…</span></p>
       <button class="day-nav-button" type="button" data-day-previous aria-label="Previous day">←</button>
 
       <label class="day-field day-field--date">
@@ -39,23 +40,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
 
     <div class="day-error" data-day-error role="alert" hidden></div>
 
-    <section class="selected-day" aria-labelledby="selected-day-heading">
-      <div>
-        <p class="day-eyebrow" data-selected-weekday>Selected day</p>
-        <h2 id="selected-day-heading" data-selected-date>Loading date…</h2>
-        <p class="selected-day__meta">
-          <span data-day-number>Day — of the year</span>
-          <span aria-hidden="true">·</span>
-          <span data-record-state>Loading record state</span>
-        </p>
-      </div>
-      <div class="selected-day__facts" aria-label="Selected day summary">
-        <span data-completeness>— fields recorded</span>
-        <span data-active-count>— active pursuits</span>
-        <span data-day-marker>No day marker</span>
-        <button class="day-copy-button" type="button" data-day-copy>Copy this day</button>
-      </div>
-    </section>
+
 
     <section class="day-section" aria-labelledby="overview-heading">
       <div class="day-section__heading">
@@ -261,16 +246,12 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .stats-day-title { margin:0; font-size:clamp(.63rem, 3vw, .85rem); line-height:1.2; }
   .stats-day-mobile .stats-day-title-row output { color:var(--day-blue); font-size:clamp(.58rem, 2.7vw, .78rem); font-weight:800; }
   .stats-day-mobile .stats-scrub-year { display:none; }
+  .stats-day-mobile .stats-selected-date { grid-column:1 / -1; display:flex; align-items:baseline; gap:.4rem; margin:.1rem 0; white-space:nowrap; font-size:clamp(.8rem, 4.3vw, 1.2rem); line-height:1.2; font-weight:800; letter-spacing:-.025em; color:var(--day-ink); }
+  .stats-day-mobile .stats-selected-date [data-selected-weekday] { color:var(--day-blue); }
   .stats-day-mobile .day-scrubber { grid-column:1 / -1; gap:.2rem; margin:0; padding:.1rem 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
   .stats-day-mobile .day-scrubber .day-eyebrow { display:none; }
   .stats-day-mobile .day-scrubber h2, .stats-day-mobile .day-scrubber output { font-size:.8rem; }
   .stats-day-mobile .day-scrubber input { margin:.1rem 0; }
-  .stats-day-mobile .selected-day { display:block; margin-bottom:.5rem; padding:.65rem .75rem; }
-  .stats-day-mobile .selected-day h2 { font-size:1.2rem; }
-  .stats-day-mobile .selected-day__meta { margin:.15rem 0 0 !important; font-size:.68rem; }
-  .stats-day-mobile .selected-day__facts { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:.3rem; margin-top:.4rem; }
-  .stats-day-mobile .selected-day__facts span { padding:.2rem .4rem; font-size:.62rem; }
-  .stats-day-mobile .day-copy-button { width:auto; min-height:2rem; margin:0; padding:.2rem .6rem; font-size:.65rem; }
   .stats-day-mobile .day-section { margin-bottom:.5rem; padding:.7rem; }
   .stats-day-mobile .day-section__heading h2 { font-size:1.05rem; }
   .stats-day-mobile .day-section__heading > p { display:none; }
