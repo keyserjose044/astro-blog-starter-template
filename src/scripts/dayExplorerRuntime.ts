@@ -45,6 +45,7 @@ function initDayExplorer() {
   let minDate = '2023-01-01';
   let requestToken = 0;
   let copyResetTimer: number | undefined;
+  let applySnapshotComparisons: ((comparisons: DayComparison[], scope: string) => void) | undefined;
   const yearRequests = new Map<number, Promise<DailyRecord[]>>();
 
   const setText = (selector: string, value: string) => {
@@ -79,6 +80,17 @@ function initDayExplorer() {
     return value === 0 ? 'zero' : 'recorded';
   };
 
+  const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stats-day-view]'));
+  const viewPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-stats-day-panel]'));
+  viewButtons.forEach((button) => button.addEventListener('click', () => {
+    const opening = button.getAttribute('aria-expanded') === 'false';
+    const panelId = opening ? button.getAttribute('aria-controls') : null;
+    viewButtons.forEach((candidate) => {
+      candidate.setAttribute('aria-expanded', String(candidate === button && opening));
+    });
+    viewPanels.forEach((panel) => { panel.hidden = panel.id !== panelId; });
+  }));
+
   function renderMetrics(record: DailyRecord) {
     const host = root.querySelector<HTMLElement>('[data-day-metrics]');
     if (!host) return;
@@ -88,45 +100,129 @@ function initDayExplorer() {
       { icon: '🧠', label: 'Work', value: record.work.hours, unit: 'hours', digits: 1, note: record.work.category ? `${record.work.category} work` : 'Logged work time' },
       { icon: '🎸', label: 'Guitar', value: record.hobbies.guitarMinutes, unit: 'minutes', digits: 0, note: 'Practice time' },
       { icon: '👟', label: 'Movement', value: record.hobbies.totalDistanceMiles, unit: 'miles', digits: 1, note: movementNote },
-      { icon: '📚', label: root.closest('.stats-day-mobile') ? 'Audiobook' : 'Audiobooks', value: record.audiobook.minutes, unit: 'minutes', digits: 0, note: record.audiobook.title || 'Listening time' },
+      { icon: '📚', label: 'Audiobooks', value: record.audiobook.minutes, unit: 'minutes', digits: 0, note: record.audiobook.title || 'Listening time' },
       { icon: '📓', label: 'Diary', value: record.diary.words, unit: 'words', digits: 0, note: 'Words written' },
       { icon: '💃', label: 'Dance', value: record.hobbies.danceMinutes, unit: 'minutes', digits: 0, note: 'Dance practice' },
       { icon: '🌍', label: 'Language', value: record.hobbies.languageMinutes, unit: 'minutes', digits: 0, note: 'Language study' },
     ];
     host.replaceChildren();
-    const mobile = Boolean(root.closest('.stats-day-mobile'));
     const detail = root.querySelector<HTMLElement>('[data-metric-detail]');
-    if (detail) { detail.hidden = true; detail.replaceChildren(); }
-    metrics.forEach((metric) => {
-      if (mobile && detail) {
+    const standoutKey = root.querySelector<HTMLElement>('[data-snapshot-standout-key]');
+    if (standoutKey) standoutKey.hidden = true;
+    applySnapshotComparisons = undefined;
+
+    if (isMobileStats && detail) {
+      detail.hidden = true;
+      detail.replaceChildren();
+      const tiles = new Map<string, { button: HTMLButtonElement; update: (comparison?: DayComparison, scope?: string) => void }>();
+      let openTile: HTMLButtonElement | undefined;
+      const { runningMiles, treadmillMiles, treadmillMinutes } = record.hobbies;
+      const running = runningMiles === null
+        ? 'Running: unavailable'
+        : `Running: ${format(runningMiles, 1)} mi · ≈${format(runningMiles * RUN_MINUTES_PER_MILE)} min`;
+      const treadmillValues = [
+        treadmillMiles === null ? '' : `${format(treadmillMiles, 1)} mi`,
+        treadmillMinutes === null ? '' : `${format(treadmillMinutes)} min`,
+      ].filter(Boolean);
+      const treadmill = `Treadmill: ${treadmillValues.join(' · ') || 'unavailable'}`;
+      const book = record.audiobook;
+      const audiobookNotes = [book.title, book.timestamp && `Position ${book.timestamp}`, book.started && 'New title started'].filter(Boolean).join(' · ');
+
+      for (const metric of metrics) {
         const state = valueState(metric.value, record);
         const stateLabels: Record<ValueState, string> = { recorded: 'Recorded', zero: 'Recorded zero', missing: 'Unavailable', partial: 'Partial record' };
         const display = metric.value === null ? 'Unavailable' : `${format(metric.value, metric.digits)} ${metric.unit}`;
         const shortUnit = ({ hours: 'hr', minutes: 'min', miles: 'mi', words: 'words' } as Record<string, string>)[metric.unit] || metric.unit;
+        const label = metric.label === 'Audiobooks' ? 'Audiobook' : metric.label;
+        const accessibilityLabel = `${label}: ${display}. ${stateLabels[state]}`;
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'day-metric-tile';
         button.dataset.state = state;
         button.setAttribute('aria-expanded', 'false');
-        button.setAttribute('aria-controls', 'mobile-metric-detail');
-        button.setAttribute('aria-label', `${metric.label}: ${display}. ${stateLabels[state]}. Show details`);
+        button.setAttribute('aria-controls', detail.id);
+        button.setAttribute('aria-label', accessibilityLabel);
         button.innerHTML = `<span aria-hidden="true">${metric.icon}</span><strong>${format(metric.value, metric.digits)}</strong><small>${shortUnit}</small>`;
-        button.addEventListener('click', () => {
-          const wasOpen = button.getAttribute('aria-expanded') === 'true';
-          host.querySelectorAll<HTMLButtonElement>('.day-metric-tile').forEach((tile) => tile.setAttribute('aria-expanded', 'false'));
-          detail.replaceChildren();
-          if (wasOpen) { detail.hidden = true; return; }
-          button.setAttribute('aria-expanded', 'true');
+
+        const star = document.createElement('span');
+        star.className = 'stats-comparison-star';
+        star.setAttribute('aria-hidden', 'true');
+        star.textContent = '★';
+        star.hidden = true;
+        button.append(star);
+        let comparison: DayComparison | undefined;
+        let scope: string | undefined;
+
+        const showDetails = () => {
           const title = document.createElement('strong');
-          title.textContent = `${metric.icon} ${metric.label} · ${display}`;
+          title.textContent = `${metric.icon} ${label} · ${display}`;
           const note = document.createElement('span');
-          note.textContent = `${stateLabels[state]} · ${metric.value === null ? 'Unavailable for this day' : metric.note}`;
-          detail.append(title, note);
-          detail.hidden = false;
+          const notes = metric.label === 'Movement' ? [running, treadmill]
+            : metric.label === 'Audiobooks' ? [audiobookNotes || (metric.value === null ? '' : metric.note)]
+              : [metric.value === null ? '' : metric.note];
+          note.textContent = [state === 'missing' ? '' : stateLabels[state], ...notes].filter(Boolean).join(' · ');
+          detail.replaceChildren(title);
+          if (note.textContent) detail.append(note);
+          const comparisonNote = document.createElement('span');
+          if (comparison?.percentile == null || comparison.difference === null) {
+            comparisonNote.textContent = scope ? 'No year comparison available' : 'Loading year comparison…';
+            detail.append(comparisonNote);
+            return;
+          }
+
+          const magnitude = format(Math.abs(comparison.difference), comparison.digits);
+          const delta = magnitude === '0' ? 'Near the year average'
+            : `${magnitude} ${comparison.unit} ${comparison.difference > 0 ? 'above' : 'below'} the year average`;
+          comparisonNote.textContent = `Percentile ${Math.round(comparison.percentile)} · ${scope} · ${delta}`;
+          const bar = document.createElement('div');
+          bar.className = 'day-percentile';
+          bar.setAttribute('aria-hidden', 'true');
+          const fill = document.createElement('i');
+          fill.style.setProperty('--percentile', `${comparison.percentile}%`);
+          bar.append(fill);
+          detail.append(comparisonNote, bar);
+        };
+
+        button.addEventListener('click', () => {
+          const wasOpen = openTile === button;
+          openTile?.setAttribute('aria-expanded', 'false');
+          openTile = wasOpen ? undefined : button;
+          detail.hidden = wasOpen;
+          if (wasOpen) {
+            detail.replaceChildren();
+            return;
+          }
+          button.setAttribute('aria-expanded', 'true');
+          showDetails();
+        });
+        tiles.set(metric.label, {
+          button,
+          update(nextComparison, nextScope) {
+            comparison = nextComparison;
+            scope = nextScope;
+            if (openTile === button) showDetails();
+          },
         });
         host.append(button);
-        return;
       }
+
+      applySnapshotComparisons = (comparisons, scope) => {
+        const standouts = new Set(comparisonStandouts(comparisons).map((metric) => metric.label));
+        const byMetric = new Map(comparisons.map((metric) => [metric.label, metric]));
+        if (standoutKey) standoutKey.hidden = standouts.size === 0;
+        for (const [label, tile] of tiles) {
+          const star = tile.button.querySelector<HTMLElement>('.stats-comparison-star');
+          if (star && standouts.has(label)) {
+            star.hidden = false;
+            tile.button.setAttribute('aria-label', `${tile.button.getAttribute('aria-label')}. Standout`);
+          }
+          tile.update(byMetric.get(label), scope);
+        }
+      };
+      return;
+    }
+
+    metrics.forEach((metric) => {
       const card = document.createElement('article');
       card.className = 'day-metric-card';
       card.dataset.state = valueState(metric.value, record);
@@ -200,21 +296,13 @@ function initDayExplorer() {
       ];
       const mealTypes = meals.map(([label, value]) =>
         `<span><span class="stats-context-note">${label}</span>${escapeHtml(mealLabel(value))}</span>`).join('');
-      const audiobook = record.audiobook;
-      const listening = [
-        audiobook.minutes === null ? '' : `${format(audiobook.minutes)} min`,
-        audiobook.timestamp,
-        audiobook.started ? 'New title started' : '',
-      ].filter(Boolean).join(' · ');
-      const book = audiobook.title
-        ? `${escapeHtml(audiobook.title)}${listening ? `<span class="stats-context-note">${escapeHtml(listening)}</span>` : ''}`
-        : escapeHtml(listening || 'Unavailable');
-
+      const { bibleChapter, dictionaryPage } = record.hobbies;
       host.innerHTML = `
         <div><dt>Weather</dt><dd>${temperature}${flags.length ? `<span class="stats-context-note">${escapeHtml(weatherFlags)}</span>` : ''}</dd></div>
         <div class="stats-meal-row"><dt>Meals</dt><dd class="stats-meal-types">${mealTypes}</dd></div>
-        ${record.dayEvent === 'positive' || record.dayEvent === 'negative' ? `<div><dt>Day marker</dt><dd>${event[0]}</dd></div>` : ''}
-        <div><dt>Audiobook</dt><dd>${book}</dd></div>`;
+        <div><dt>Bible reading</dt><dd>${escapeHtml(bibleChapter || 'Unavailable')}</dd></div>
+        <div><dt>Dictionary</dt><dd>${dictionaryPage === null ? 'Unavailable' : `Page ${format(dictionaryPage)}`}</dd></div>
+        ${record.dayEvent === 'positive' || record.dayEvent === 'negative' ? `<div><dt>Day marker</dt><dd>${event[0]}</dd></div>` : ''}`;
       return;
     }
 
@@ -263,37 +351,6 @@ function initDayExplorer() {
       { icon: '🎧', label: 'Audiobook', raw: record.audiobook.minutes, display: record.audiobook.minutes === null ? '—' : `${format(record.audiobook.minutes)} min` },
     ];
     host.replaceChildren();
-    if (isMobileStats) {
-      const durationDisplay = (miles: number | null, minutes: number | null, estimated = false) => [
-        miles === null ? '' : `${format(miles, 1)} mi`,
-        minutes === null ? '' : `${estimated ? '≈' : ''}${format(minutes)} min`,
-      ].filter(Boolean).join(' · ') || 'Unavailable';
-
-      const { runningMiles, treadmillMiles, treadmillMinutes } = record.hobbies;
-      const work = record.work.hours;
-      const mobileItems = [
-        { icon: '🧠', label: 'Work', raw: work, display: work === null ? 'Unavailable' : `${format(work, 1)} hr` },
-        ...items.map((item) => {
-          if (item.label === 'Running') {
-            const minutes = runningMiles === null ? null : runningMiles * RUN_MINUTES_PER_MILE;
-            return { ...item, display: durationDisplay(runningMiles, minutes, true) };
-          }
-          if (item.label === 'Treadmill') {
-            return { ...item, raw: treadmillMiles ?? treadmillMinutes, display: durationDisplay(treadmillMiles, treadmillMinutes) };
-          }
-          return item;
-        }),
-      ];
-
-      for (const item of mobileItems) {
-        const row = document.createElement('div');
-        const missing = item.raw === null || item.raw === '';
-        if (missing) row.dataset.state = 'missing';
-        row.innerHTML = `<dt><span aria-hidden="true">${item.icon}</span> ${item.label}</dt><dd>${missing ? 'Unavailable' : escapeHtml(item.display)}</dd>`;
-        host.append(row);
-      }
-      return;
-    }
     items.forEach((item) => {
       const state = item.raw === null || item.raw === '' ? 'missing' : typeof item.raw === 'number' && item.raw === 0 ? 'zero' : 'recorded';
       const row = document.createElement('div');
@@ -320,7 +377,7 @@ function initDayExplorer() {
     ];
   }
 
-type DayComparison = ReturnType<typeof comparisonMetrics>[number] & {
+  type DayComparison = ReturnType<typeof comparisonMetrics>[number] & {
     difference: number | null;
     percentile: number | null;
     sampleSize: number;
@@ -333,83 +390,15 @@ type DayComparison = ReturnType<typeof comparisonMetrics>[number] & {
       .slice(0, 3);
   }
 
-  function renderComparisonTiles(host: HTMLElement, detail: HTMLElement, comparisons: DayComparison[]) {
-    const standouts = comparisonStandouts(comparisons);
-    for (const metric of comparisons) {
-      const icon = comparisonMetricIcons[metric.label];
-      const percentile = metric.percentile === null ? null : Math.round(metric.percentile);
-      const isStandout = standouts.includes(metric);
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'day-metric-tile';
-      if (percentile === null) button.dataset.state = 'missing';
-      button.setAttribute('aria-controls', detail.id);
-      button.setAttribute('aria-expanded', 'false');
-      const rank = percentile === null ? 'No comparison available' : `Percentile ${percentile}`;
-      button.setAttribute('aria-label', `${metric.label}, ${rank}${isStandout ? ', standout' : ''}`);
-      button.innerHTML = `<span aria-hidden="true">${icon}</span><strong>${percentile === null ? '—' : `P${percentile}`}</strong>`;
-      if (isStandout) {
-        const star = document.createElement('span');
-        star.className = 'stats-comparison-star';
-        star.setAttribute('aria-hidden', 'true');
-        star.textContent = '★';
-        button.append(star);
-      }
-      button.addEventListener('click', () => {
-        const wasOpen = button.getAttribute('aria-expanded') === 'true';
-        host.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
-        detail.replaceChildren();
-        detail.hidden = wasOpen;
-        if (wasOpen) return;
-        button.setAttribute('aria-expanded', 'true');
-
-        const title = document.createElement('strong');
-        title.textContent = metric.value === null
-          ? `${icon} ${metric.label}`
-          : `${icon} ${metric.label} · ${format(metric.value, metric.digits)} ${metric.unit}`;
-        const note = document.createElement('span');
-        if (metric.difference === null || percentile === null) {
-          note.textContent = rank;
-          detail.append(title, note);
-          return;
-        }
-
-        const magnitude = format(Math.abs(metric.difference), metric.digits);
-        const difference = magnitude === '0'
-          ? 'Near the year average'
-          : `${magnitude} ${metric.unit} ${metric.difference > 0 ? 'above' : 'below'} the year average`;
-        note.textContent = `${difference} · ${rank}`;
-        const bar = document.createElement('div');
-        bar.className = 'day-percentile';
-        bar.setAttribute('aria-hidden', 'true');
-        const fill = document.createElement('i');
-        fill.style.setProperty('--percentile', `${metric.percentile}%`);
-        bar.append(fill);
-        detail.append(title, note, bar);
-      });
-      host.append(button);
-    }
-  }
-
   async function renderComparison(record: DailyRecord, token: number) {
     const host = root.querySelector<HTMLElement>('[data-day-comparison]');
     const highlightHost = root.querySelector<HTMLElement>('[data-day-highlights]');
-    if (!host) return;
-    const detail = root.querySelector<HTMLElement>('#mobile-comparison-detail');
-    const showMessage = (message: string) => {
-      const status = document.createElement('span');
-      status.className = 'stats-comparison-message';
-      status.setAttribute('role', 'status');
-      status.textContent = message;
-      host.replaceChildren(status);
-    };
-    if (detail) {
-      detail.hidden = true;
-      detail.replaceChildren();
-    }
+    const updateSnapshot = applySnapshotComparisons;
+    if (!host && !updateSnapshot) return;
     const year = Number(record.date.slice(0, 4));
+    const scope = meta?.dataThrough?.startsWith(`${year}-`) ? `${year} so far` : String(year);
     setText('[data-baseline-year]', String(year));
-    showMessage('Loading selected-year baseline…');
+    if (host) host.textContent = 'Loading selected-year baseline…';
     if (highlightHost) highlightHost.innerHTML = '<p>Loading what stood out…</p>';
     try {
       const records = await loadYear(year);
@@ -423,11 +412,9 @@ type DayComparison = ReturnType<typeof comparisonMetrics>[number] & {
         return { ...metric, baseline, difference, percentile, sampleSize: valid.length };
       });
 
+      updateSnapshot?.(comparisons, scope);
+      if (!host) return;
       host.replaceChildren();
-      if (detail) {
-        renderComparisonTiles(host, detail, comparisons);
-        return;
-      }
       comparisons.forEach((metric) => {
         const row = document.createElement('div');
         row.className = 'day-comparison-row';
@@ -465,7 +452,8 @@ type DayComparison = ReturnType<typeof comparisonMetrics>[number] & {
     } catch (caught) {
       if (token !== requestToken) return;
       const message = caught instanceof Error ? caught.message : 'Year comparison unavailable.';
-      showMessage(message);
+      updateSnapshot?.([], scope);
+      if (host) host.textContent = message;
       if (highlightHost) highlightHost.textContent = message;
     }
   }

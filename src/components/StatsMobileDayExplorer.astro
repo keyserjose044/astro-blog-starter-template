@@ -53,65 +53,43 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
         <span><i data-state="zero"></i>Recorded zero</span>
         <span><i data-state="missing"></i>Unavailable</span>
         <span><i data-state="partial"></i>Partial record</span>
+        <span data-snapshot-standout-key hidden><b class="stats-comparison-star" aria-hidden="true">★</b> Standout</span>
+      </div>
+
+      <div class="stats-day-extras">
+        <div class="stats-day-views" role="group" aria-label="More about this date">
+          <button type="button" data-stats-day-view aria-expanded="false" aria-controls="mobile-day-context">Day details</button>
+          <button type="button" data-stats-day-view aria-expanded="false" aria-controls="mobile-day-nearby">Nearby days</button>
+          <button type="button" data-stats-day-view aria-expanded="false" aria-controls="mobile-day-years">Other years</button>
+        </div>
+        <div class="stats-fold-body" id="mobile-day-context" data-stats-day-panel hidden>
+          <div class="stats-curated-summary" data-day-summary hidden></div>
+          <dl class="stats-context-list" data-day-context></dl>
+        </div>
+        <div class="stats-fold-body" id="mobile-day-nearby" data-stats-day-panel hidden>
+          <div class="day-week-visual" data-day-week-visual role="group" aria-label="Days around the selected date" aria-live="polite">
+            <p>Loading nearby days…</p>
+          </div>
+          <div class="day-week-legend" aria-label="Nearby day metrics">
+            <span><i data-signal="sleep"></i>Sleep</span>
+            <span><i data-signal="work"></i>Work</span>
+            <span><i data-signal="movement"></i>Movement</span>
+            <span><i data-signal="active"></i>Active</span>
+          </div>
+        </div>
+        <div class="stats-fold-body" id="mobile-day-years" data-stats-day-panel hidden>
+          <div class="same-date-toolbar" role="group" aria-label="Same-date comparison metric">
+            <button type="button" data-same-date-metric="sleep" aria-pressed="true">Sleep</button>
+            <button type="button" data-same-date-metric="work" aria-pressed="false">Work</button>
+            <button type="button" data-same-date-metric="movement" aria-pressed="false">Movement</button>
+            <button type="button" data-same-date-metric="diary" aria-pressed="false">Diary</button>
+          </div>
+          <div class="same-date-visual" data-same-date-visual aria-live="polite">
+            <p>Loading same-date records…</p>
+          </div>
+        </div>
       </div>
     </section>
-
-    <details class="stats-day-more">
-      <summary>Highlights and comparisons</summary>
-      <div class="day-section day-section--standouts">
-        <div class="stats-comparison-key">
-          <span>Percentiles in <strong data-baseline-year>the selected year</strong></span>
-          <span><span class="stats-comparison-star" aria-hidden="true">★</span> Standout</span>
-        </div>
-        <div class="day-metric-grid" data-day-comparison role="group" aria-label="Metric comparisons"></div>
-        <div class="stats-metric-detail" id="mobile-comparison-detail" aria-live="polite" hidden></div>
-      </div>
-    </details>
-    <details class="stats-day-more">
-      <summary>Weather, meals and media</summary>
-      <div class="stats-fold-body">
-        <div class="stats-curated-summary" data-day-summary hidden></div>
-        <dl class="stats-context-list" data-day-context></dl>
-      </div>
-    </details>
-
-    <details class="stats-day-more">
-      <summary>Nearby days</summary>
-      <div class="stats-fold-body">
-        <div class="day-week-visual" data-day-week-visual role="group" aria-label="Days around the selected date" aria-live="polite">
-          <p>Loading nearby days…</p>
-        </div>
-        <div class="day-week-legend" aria-label="Nearby day metrics">
-          <span><i data-signal="sleep"></i>Sleep</span>
-          <span><i data-signal="work"></i>Work</span>
-          <span><i data-signal="movement"></i>Movement</span>
-          <span><i data-signal="active"></i>Active</span>
-        </div>
-      </div>
-    </details>
-
-    <details class="stats-day-more">
-      <summary>Tracked activities</summary>
-      <div class="stats-fold-body">
-        <dl class="stats-activity-list" data-day-activities></dl>
-        <p class="stats-activity-note">Times can overlap. Running time is estimated at 10 min/mile.</p>
-      </div>
-    </details>
-
-    <details class="stats-day-more">
-      <summary>Same date in other years</summary>
-      <div class="stats-fold-body">
-        <div class="same-date-toolbar" role="group" aria-label="Same-date comparison metric">
-          <button type="button" data-same-date-metric="sleep" aria-pressed="true">Sleep</button>
-          <button type="button" data-same-date-metric="work" aria-pressed="false">Work</button>
-          <button type="button" data-same-date-metric="movement" aria-pressed="false">Movement</button>
-          <button type="button" data-same-date-metric="diary" aria-pressed="false">Diary</button>
-        </div>
-        <div class="same-date-visual" data-same-date-visual aria-live="polite">
-          <p>Loading same-date records…</p>
-        </div>
-      </div>
-    </details>
     <p class="day-keyboard-hint">Keyboard: ←/→ move one day · L latest complete · R surprise me</p>
     <span class="day-sr-status" data-day-live-region aria-live="polite"></span>
   </section>
@@ -163,8 +141,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-section__heading h2 { font-size:1.05rem; }
   .stats-day-mobile .day-section__heading > p { display:none; }
   .stats-day-mobile .day-metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:2.75rem; align-content:start; gap:.3rem; margin-top:.4rem; }
-  .stats-day-mobile .day-explorer [data-day-metrics],
-  .stats-day-mobile .day-explorer [data-day-comparison] { min-height:0; }
+  .stats-day-mobile .day-explorer [data-day-metrics] { min-height:0; }
   .stats-day-mobile .day-metric-tile { position:relative; display:flex; align-items:center; justify-content:center; gap:.14rem; width:100%; height:2.75rem; min-width:0; min-height:2.75rem; max-height:2.75rem; padding:.35rem .12rem; border:1px solid var(--day-line); border-top:3px solid #2563eb; border-radius:.55rem; background:var(--day-panel); color:var(--day-ink); cursor:pointer; }
   .stats-day-mobile .day-metric-tile[data-state="zero"] { border-top-color:#94a3b8; }
   .stats-day-mobile .day-metric-tile[data-state="missing"] { border-top:3px dashed #cbd5e1; }
@@ -186,46 +163,34 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-metric-card__value span { font-size:.57rem; }
   .stats-day-mobile .day-metric-card small { grid-column:1 / -1; min-height:0; margin:0; font-size:.62rem; line-height:1.2; overflow-wrap:anywhere; }
   .stats-day-mobile .day-state-legend { gap:.3rem .45rem; margin-top:.35rem; font-size:.6rem; }
-  .stats-day-mobile .stats-day-more {
-    margin:.4rem 0;
-    border:1px solid var(--day-line);
-    border-radius:.7rem;
-    background:var(--day-panel);
+  .stats-day-mobile .stats-day-extras { margin-top:.55rem; padding-top:.5rem; border-top:1px solid var(--day-line); }
+  .stats-day-mobile .stats-day-views {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:.25rem;
   }
-  .stats-day-mobile .stats-day-more > summary {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:.5rem;
+  .stats-day-mobile .stats-day-views button {
     min-height:2.75rem;
-    padding:.45rem .7rem;
-    list-style:none;
-    cursor:pointer;
-    font-size:.82rem;
+    padding:.2rem .15rem;
+    border:1px solid var(--day-line);
+    border-radius:.55rem;
+    background:var(--day-panel);
+    color:var(--day-ink);
+    font-size:.74rem;
     font-weight:750;
+    cursor:pointer;
   }
-  .stats-day-mobile .stats-day-more > summary::-webkit-details-marker { display:none; }
-  .stats-day-mobile .stats-day-more > summary::after {
-    content:"";
-    flex:none;
-    width:.36rem;
-    height:.36rem;
-    border-right:2px solid var(--day-blue);
-    border-bottom:2px solid var(--day-blue);
-    transform:rotate(45deg);
+  .stats-day-mobile .stats-day-views button[aria-expanded="true"] {
+    border-color:var(--day-blue);
+    color:var(--day-blue);
   }
-  .stats-day-mobile .stats-day-more[open] > summary::after { transform:rotate(225deg); }
-  .stats-day-mobile .stats-fold-body { padding:0 .65rem .6rem; }
-  .stats-day-mobile .day-explorer [data-day-context],
-  .stats-day-mobile .day-explorer [data-day-activities] { min-height:0; }
-  .stats-day-mobile .stats-context-list,
-  .stats-day-mobile .stats-activity-list {
-    margin:0;
-    font-size:.76rem;
-    line-height:1.35;
-  }
-  .stats-day-mobile .stats-context-list > div,
-  .stats-day-mobile .stats-activity-list > div {
+  .stats-day-mobile .stats-fold-body { padding-top:.5rem; }
+  .stats-day-mobile .stats-fold-body[hidden],
+  .stats-day-mobile .stats-comparison-star[hidden],
+  .stats-day-mobile .day-state-legend [hidden] { display:none; }
+  .stats-day-mobile .day-explorer [data-day-context] { min-height:0; }
+  .stats-day-mobile .stats-context-list { margin:0; font-size:.76rem; line-height:1.35; }
+  .stats-day-mobile .stats-context-list > div {
     display:grid;
     grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);
     gap:.4rem;
@@ -233,12 +198,8 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
     padding:.34rem 0;
     border-top:1px solid var(--day-line);
   }
-  .stats-day-mobile .stats-context-list dt,
-  .stats-day-mobile .stats-activity-list dt { font-weight:750; }
-  .stats-day-mobile .stats-context-list dd,
-  .stats-day-mobile .stats-activity-list dd { margin:0; overflow-wrap:anywhere; }
-  .stats-day-mobile .stats-activity-list dd { text-align:right; font-variant-numeric:tabular-nums; }
-  .stats-day-mobile .stats-activity-list [data-state="missing"] dd { color:var(--day-muted); }
+  .stats-day-mobile .stats-context-list dt { font-weight:750; }
+  .stats-day-mobile .stats-context-list dd { margin:0; overflow-wrap:anywhere; }
   .stats-day-mobile .stats-context-note { display:block; color:var(--day-muted); font-size:.68rem; }
   .stats-day-mobile .stats-meal-types {
     display:grid;
@@ -252,12 +213,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .stats-curated-summary dl > div { display:flex; flex-wrap:wrap; gap:.1rem .4rem; }
   .stats-day-mobile .stats-curated-summary dt { font-weight:750; }
   .stats-day-mobile .stats-curated-summary dd { margin:0; overflow-wrap:anywhere; }
-  .stats-day-mobile .stats-activity-note {
-    margin:.35rem 0 0 !important;
-    color:var(--day-muted) !important;
-    font-size:.67rem;
-    line-height:1.35;
-  }
   .stats-day-mobile .day-week-visual {
     grid-template-columns:repeat(7,minmax(0,1fr));
     gap:.16rem;
@@ -331,15 +286,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .same-date-card-v2__value > em { padding:.05rem .2rem; font-size:.55rem; }
   .stats-day-mobile .same-date-card-v2__bar { height:.23rem; margin-top:.18rem; }
   .stats-day-mobile .same-date-card-v2[data-state="partial"] { border-top:2px solid #d97706; }
-  .stats-day-mobile .stats-day-more > .day-section { margin:.35rem; }
-  .stats-day-mobile .stats-comparison-key {
-    display:flex;
-    flex-wrap:wrap;
-    justify-content:space-between;
-    gap:.2rem .5rem;
-    color:var(--day-muted);
-    font-size:.68rem;
-  }
   .stats-day-mobile .day-metric-tile > .stats-comparison-star {
     position:absolute;
     top:.2rem;
@@ -347,7 +293,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
     font-size:.62rem;
   }
   .stats-day-mobile .stats-comparison-star { color:var(--day-blue); }
-  .stats-day-mobile .stats-comparison-message { grid-column:1 / -1; align-self:center; font-size:.72rem; }
   .stats-day-mobile .stats-metric-detail .day-percentile { width:100%; height:.3rem; }
   .stats-day-mobile .day-panel { padding:.7rem; }
   .stats-day-mobile .day-summary { min-height:0; padding:.65rem; }
