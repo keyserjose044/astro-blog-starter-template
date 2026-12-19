@@ -210,7 +210,15 @@ async function init(){
       chartHost.scrollLeft=needsSwipe?chartHost.scrollWidth-chartHost.clientWidth:0;
       setText(shell,'[data-sev2-chart-hint]',needsSwipe?'Swipe chart to see earlier dates.':'');
       const legend=shell.querySelector('[data-sev2-series]');
-      if(legend)legend.innerHTML=comparison ? series.map(item=>`<span><i class="sev2-swatch" style="--swatch:${item.color}"></i>${item.year??'Range'}${item.selected?' selected':''}</span>`).join('') : '';
+      if (legend) {
+        const keys = comparison ? series.map(item =>
+          `<span${item.selected ? ' aria-current="true"' : ''}><i class="sev2-swatch" style="--swatch:${item.color}"></i>${item.year}</span>`
+        ) : [];
+        if (reference !== null) {
+          keys.push(`<span><i class="sev2-reference-key"></i>${referenceLabel}</span>`);
+        }
+        legend.innerHTML = keys.join('');
+      }
       url.searchParams.set('view',view);url.searchParams.set('range',range);url.searchParams.set('year',String(year));url.searchParams.set('chart',style);
       if(compareSelect.value&&!compareSelect.disabled)url.searchParams.set('compare',compareSelect.value);else url.searchParams.delete('compare');
       if(referenceSelect.value!=='none')url.searchParams.set('ref',referenceSelect.value);else url.searchParams.delete('ref');

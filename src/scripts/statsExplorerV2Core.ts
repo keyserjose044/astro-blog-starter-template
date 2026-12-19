@@ -91,7 +91,15 @@ export function streaks(points:Point[]){let longest=0,current=0,run=0;points.for
 
 function stateColor(state:StateKey,value:number|null,maximum:number){if(state==='before')return'#cbd5e1';if(state==='missing')return'#e2e8f0';if(state==='zero')return'#94a3b8';if(state==='partial')return'#f59e0b';if(state==='future')return'#f1f5f9';const ratio=maximum>0?(value??0)/maximum:0;return ratio>.75?'#1d4ed8':ratio>.45?'#3b82f6':ratio>.2?'#60a5fa':'#93c5fd';}
 function drawAxes(chart:SVGSVGElement,scale:{maximum:number;step:number;intervals:number},margin:{left:number;right:number;top:number;bottom:number},width:number,height:number){const innerH=height-margin.top-margin.bottom;for(let i=0;i<=scale.intervals;i+=1){const value=scale.maximum-scale.step*i;const y=margin.top+innerH*i/scale.intervals;chart.append(svg('line',{x1:margin.left,x2:width-margin.right,y1:y,y2:y,class:'sev2-grid'}));const text=svg('text',{x:margin.left-10,y:y+4,'text-anchor':'end',class:'sev2-axis'});text.textContent=compact(value);chart.append(text);}}
-function drawReference(chart:SVGSVGElement,value:number|null,scale:{maximum:number},margin:{left:number;right:number;top:number;bottom:number},width:number,height:number,label:string){if(value===null||value<0||value>scale.maximum)return;const innerH=height-margin.top-margin.bottom;const y=margin.top+innerH-(value/scale.maximum)*innerH;chart.append(svg('line',{x1:margin.left,x2:width-margin.right,y1:y,y2:y,class:'sev2-reference-line'}));const text=svg('text',{x:width-margin.right-4,y:y-6,'text-anchor':'end',class:'sev2-axis'});text.textContent=label;chart.append(text);}
+function drawReference(chart:SVGSVGElement,value:number|null,scale:{maximum:number},margin:{left:number;right:number;top:number;bottom:number},width:number,height:number,label:string){
+  if (value === null || value < 0 || value > scale.maximum) return;
+  const innerH = height - margin.top - margin.bottom;
+  const y = margin.top + innerH - (value / scale.maximum) * innerH;
+  chart.append(svg('line', {
+    x1:margin.left, x2:width-margin.right, y1:y, y2:y,
+    class:'sev2-reference-line', 'aria-label':label,
+  }));
+}
 
 export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view:ViewKey,reference:number|null,referenceLabel:string){
   const labels=series[0]?.points||[];

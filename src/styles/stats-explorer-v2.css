@@ -24,6 +24,8 @@
 .sev2-field select:disabled { opacity:.7; cursor:default; }
 [data-sev2-chart-style]:not([hidden]) { display:flex; gap:.4rem; }
 .sev2-series-legend:empty { display:none; }
+.sev2-series-legend [aria-current=true] { color:var(--stats-ink); font-weight:800; }
+.sev2-reference-key { width:1.2rem; border-top:2px dashed #d97706; }
 .sev2-series-legend { margin-top:.45rem; font-size:.82rem; color:var(--stats-muted,#475467); }
 :is(html,body).dark .sev2-reset { color:#93c5fd; }
 .sev2-summary,.sev2-insights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;padding:1rem 1.25rem}
