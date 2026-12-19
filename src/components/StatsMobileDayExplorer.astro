@@ -16,12 +16,11 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       <input data-day-scrubber type="range" min="1" max="365" value="1" aria-label="Day of selected year" />
       <div data-year-coverage hidden></div>
     </section>
-      <p class="stats-selected-date"><span data-selected-weekday>Selected day</span><span data-selected-date>Loading date…</span></p>
       <button class="day-nav-button" type="button" data-day-previous aria-label="Previous day">←</button>
 
       <label class="day-field day-field--date">
-        <span>Date</span>
-        <input id="day-date" type="date" />
+        <span class="stats-selected-date" aria-hidden="true"><span data-selected-weekday>Selected day</span> <span data-selected-date>Loading date…</span></span>
+        <input id="day-date" type="date" aria-label="Choose archive date" />
       </label>
 
       <button class="day-nav-button" type="button" data-day-next aria-label="Next day">→</button>
@@ -32,7 +31,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </label>
 
       <button class="day-action-button" type="button" data-day-latest>Latest complete</button>
-      <button class="day-action-button" type="button" data-day-current>Current record</button>
       <button class="day-action-button" type="button" data-day-random>🎲 Surprise me</button>
 
     </nav>
@@ -240,13 +238,16 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-action-button { grid-column:auto; width:auto; min-width:0; padding:.35rem .15rem; font-size:.68rem; line-height:1.15; }
   .stats-day-mobile .day-action-button[data-day-latest] { grid-column:span 2; }
   .stats-day-mobile .day-action-button[data-day-current] { grid-column:span 2; }
-  .stats-day-mobile .day-action-button[data-day-random] { grid-column:1 / -1; min-height:2.1rem; }
+  .stats-day-mobile .day-action-button[data-day-random] { grid-column:span 2; }
   .stats-day-mobile .day-field input, .stats-day-mobile .day-field select, .stats-day-mobile .day-nav-button, .stats-day-mobile .day-action-button { min-height:2.65rem; }
   .stats-day-mobile .stats-day-title-row { grid-column:1 / -1; display:flex; justify-content:space-between; align-items:baseline; gap:.25rem; white-space:nowrap; }
   .stats-day-mobile .stats-day-title { margin:0; font-size:clamp(.63rem, 3vw, .85rem); line-height:1.2; }
   .stats-day-mobile .stats-day-title-row output { color:var(--day-blue); font-size:clamp(.58rem, 2.7vw, .78rem); font-weight:800; }
   .stats-day-mobile .stats-scrub-year { display:none; }
-  .stats-day-mobile .stats-selected-date { grid-column:1 / -1; display:flex; align-items:baseline; gap:.4rem; margin:.1rem 0; white-space:nowrap; font-size:clamp(.8rem, 4.3vw, 1.2rem); line-height:1.2; font-weight:800; letter-spacing:-.025em; color:var(--day-ink); }
+  .stats-day-mobile .day-field--date { position:relative; display:flex; align-items:center; justify-content:center; min-height:2.65rem; padding:.3rem .15rem; border:1px solid var(--day-line); border-radius:.7rem; background:var(--day-panel); }
+  .stats-day-mobile .day-field--date:focus-within { outline:2px solid var(--day-blue); outline-offset:2px; }
+  .stats-day-mobile .day-field--date .stats-selected-date { display:flex; align-items:baseline; justify-content:center; gap:.22rem; white-space:nowrap; font-size:clamp(.55rem, 2.8vw, .85rem); line-height:1.2; font-weight:800; letter-spacing:-.025em; color:var(--day-ink); pointer-events:none; }
+  .stats-day-mobile .day-field--date input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
   .stats-day-mobile .stats-selected-date [data-selected-weekday] { color:var(--day-blue); }
   .stats-day-mobile .day-scrubber { grid-column:1 / -1; gap:.2rem; margin:0; padding:.1rem 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
   .stats-day-mobile .day-scrubber .day-eyebrow { display:none; }
