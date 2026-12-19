@@ -6,8 +6,12 @@ import '../styles/stats-milestones-runtime.css';
 ---
 
 <script>
-  import '../scripts/statsSupportRuntime';
-  import '../scripts/statsRecordsRuntime';
+  import { initStatsSupport } from '../scripts/statsSupportRuntime';
+  import { initStatsRecords } from '../scripts/statsRecordsRuntime';
   import '../scripts/statsDashboardEnhancements';
-  import '../scripts/statsMilestonesRuntime';
+  import { initStatsMilestones } from '../scripts/statsMilestonesRuntime';
+
+  void initStatsSupport();
+  void initStatsRecords();
+  void initStatsMilestones();
 </script>

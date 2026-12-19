@@ -240,12 +240,12 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
     compareSelect.addEventListener('change', () => { comparisonChoice = compareSelect.value; render(); });
     referenceSelect.addEventListener('change', () => { referenceChoice = referenceSelect.value; render(); });
     [yearSelect,startInput,endInput].forEach(control=>control.addEventListener('change',render));
-    function selectMetric(metric: string, year: number) {
+    function selectMetric(metric: string, year: number, period: 'year' | 'lifetime' = 'year') {
       if (!Object.hasOwn(METRICS, metric)) return;
       metricKey = metric as MetricKey;
       yearSelect.value = String(meta.availableYears.includes(year) ? year : latestYear);
       if (embed) activity = 'timeline';
-      range = 'year';
+      range = period;
       rangeSelect.value = range;
       view = 'monthly';
       style = 'timeline';

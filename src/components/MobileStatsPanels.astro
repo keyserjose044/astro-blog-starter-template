@@ -1,0 +1,94 @@
+---
+import StatsCompare from './StatsCompare.astro';
+import StatsLifetime from './StatsLifetime.astro';
+---
+<div class="home-stats-panels" data-home-panels>
+  <div class="panel-switch" role="group" aria-label="More statistics">
+    <button type="button" id="show-patterns" aria-expanded="false" aria-controls="home-patterns">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9m8 11V4m8 16v-7" stroke-width="3.5" /></svg>
+      Patterns
+    </button>
+    <button type="button" id="show-lifetime" aria-expanded="false" aria-controls="home-lifetime">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H3c0 4 1 6 5 6m9-6h4c0 4-1 6-5 6m-4 2v6m-4 0h8" /></svg>
+      Lifetime Stats
+    </button>
+  </div>
+  <section id="home-patterns" aria-labelledby="show-patterns" hidden>
+    <template><StatsCompare /></template>
+  </section>
+  <section id="home-lifetime" aria-labelledby="show-lifetime" hidden>
+    <template><StatsLifetime embedded /></template>
+  </section>
+</div>
+
+<script>
+  import { initHomePanels } from '../scripts/homePanels';
+  const panels = document.querySelector<HTMLElement>('[data-home-panels]');
+  if (panels) initHomePanels(panels);
+</script>
+
+<style>
+  .home-stats-panels, .home-stats-panels > [hidden] { display: none; }
+  @media (max-width: 700px) {
+    .home-stats-panels {
+      --stats-panel: white;
+      --stats-ink: #122343;
+      --stats-muted: #53627a;
+      display: block;
+      margin-top: 8px;
+      scroll-margin-top: 4rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .home-stats-panels :global(*) { box-sizing: border-box; }
+    .home-stats-panels :global(select) { text-align: center; text-align-last: center; }
+    .panel-switch { display: grid; grid-template-columns: .94fr 1.06fr; gap: 8px; }
+    .panel-switch button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 0 5px;
+      font: inherit;
+      font-size: clamp(.81rem, 3.7vw, .95rem);
+      font-weight: 700;
+      line-height: 1.2;
+      color: #1649c9;
+      background: #fff;
+      border: 1px solid #d8e2f5;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px #1b37780c;
+      cursor: pointer;
+    }
+    .panel-switch svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .panel-switch button::after { content: ''; width: 6px; height: 6px; margin: 0 2px 3px 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    .panel-switch button[aria-expanded=true] { background: #edf4ff; border-color: #8aadfa; }
+    .panel-switch button[aria-expanded=true]::after { transform: rotate(225deg); margin-block: 3px 0; }
+    .home-stats-panels > section {
+      background: white;
+      border: 1px solid #d8e2f5;
+      border-radius: 16px;
+      margin-top: 8px;
+      padding: 10px;
+      color: var(--stats-ink);
+      font-size: .94rem;
+      line-height: 1.35;
+    }
+    .home-stats-panels :global(.stats-compare), .home-stats-panels :global(.stats-lifetime) {
+      width: 100%; border: 0; padding: 0; margin: 0;
+    }
+    .home-stats-panels :global(.compare-header h2), .home-stats-panels :global(.lifetime-mobile h2) { display: none; }
+    .home-stats-panels :global(.compare-header) { justify-content: center; color: #1649c9; }
+    .home-stats-panels :global(.lifetime-switch) { margin-top: 0; }
+    .home-stats-panels :global(article) { padding-inline: 0 !important; }
+    .home-stats-panels :global(.snapshot-card__top), .home-stats-panels :global(.snapshot-card__value),
+    .home-stats-panels :global(.snapshot-card__link) { display: flex; align-items: center; font-weight: 700; }
+    .home-stats-panels :global(.snapshot-card__link) { cursor: pointer; width: 100%; font-family: inherit; }
+    .home-stats-panels :global(.snapshot-card__facts) { margin-bottom: 0; }
+    .home-stats-panels :global(.snapshot-card__facts dd) { font-weight: 700; }
+    .home-stats-panels :global(.panel-status) { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .85rem; color: var(--stats-muted); }
+    .home-stats-panels :global(.panel-status button), .home-stats-panels :global(.panel-status a) {
+      display: inline-flex; align-items: center; padding: 0; min-height: 44px; font: inherit; font-weight: 700; background: none; border: 0; color: #1649c9; cursor: pointer;
+    }
+  }
+</style>

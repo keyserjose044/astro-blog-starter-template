@@ -1,0 +1,15 @@
+---
+import StatsPersonalRecords from './StatsPersonalRecords.astro';
+import StatsMilestones from './StatsMilestones.astro';
+---
+<div class="stats-lifetime" data-lifetime-view="personal-records">
+  <div class="lifetime-mobile">
+    <h2>Lifetime Stats</h2>
+    <div class="lifetime-switch" role="group" aria-label="Lifetime stats">
+      <button type="button" aria-controls="personal-records" aria-pressed="true">Records</button>
+      <button type="button" aria-controls="milestones" aria-pressed="false">Milestones</button>
+    </div>
+  </div>
+  <StatsPersonalRecords embedded={Astro.props.embedded} />
+  <StatsMilestones />
+</div>

@@ -4,8 +4,7 @@ import StatsDailyPreview from '../components/StatsDailyPreview.astro';
 import StatsMobileDayExplorer from '../components/StatsMobileDayExplorer.astro';
 import StatsGraphs from '../components/StatsGraphs.astro';
 import StatsPatterns from '../components/StatsPatterns.astro';
-import StatsMilestones from '../components/StatsMilestones.astro';
-import StatsPersonalRecords from '../components/StatsPersonalRecords.astro';
+import StatsLifetime from '../components/StatsLifetime.astro';
 import '../styles/stats-page.css';
 
 const TRACKING_START = '2023-01-01';
@@ -127,17 +126,7 @@ const jsonLd = JSON.stringify({
     <StatsGraphs>
       <StatsPatterns />
     </StatsGraphs>
-    <div class="stats-lifetime" data-lifetime-view="personal-records">
-      <div class="lifetime-mobile">
-        <h2>Lifetime Stats</h2>
-        <div class="lifetime-switch" role="group" aria-label="Lifetime stats">
-          <button type="button" aria-controls="personal-records" aria-pressed="true">Records</button>
-          <button type="button" aria-controls="milestones" aria-pressed="false">Milestones</button>
-        </div>
-      </div>
-      <StatsPersonalRecords />
-      <StatsMilestones />
-    </div>
+    <StatsLifetime />
 
     <section id="system" class="dashboard-section system-section" aria-labelledby="system-heading">
       <div class="system-heading">
@@ -169,19 +158,13 @@ const jsonLd = JSON.stringify({
     </section>
   </div>
   <script>
+    import { bindStatsDisclosures } from '../scripts/statsDisclosures';
+
     const durationSource = document.getElementById('tracking-duration');
     const durationTarget = document.querySelector('[data-mobile-duration]');
     const syncDuration = () => { if (durationSource && durationTarget) durationTarget.textContent = durationSource.textContent; };
     if (durationSource && durationTarget) { syncDuration(); new MutationObserver(syncDuration).observe(durationSource, { childList: true, subtree: true, characterData: true }); }
-    document.addEventListener('click', (event) => {
-      const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mobile-disclosure]');
-      if (!button) return;
-      const target = document.getElementById(button.getAttribute('aria-controls') || '');
-      if (!target) return;
-      const expanded = target.classList.toggle('is-expanded');
-      button.setAttribute('aria-expanded', String(expanded));
-      button.textContent = expanded ? button.dataset.labelClose || 'Show less' : button.dataset.labelOpen || 'Show more';
-    });
+    bindStatsDisclosures(document);
   </script>
   <style>
     @media (max-width: 767px) { .stats-desktop-daily { display: none; } }

@@ -1,4 +1,4 @@
-import { getDailyMeta, getYears, pianoHours } from '../utils/dailyData';
+import { getDailyMeta, getYears, movementMiles, pianoHours } from '../utils/dailyData';
 import type { DailyRecord } from '../utils/dailyData';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -30,7 +30,7 @@ const METRICS: PersonalMetric[] = [
   { key: 'dance', start: 'June 2, 2026', unit: 'hours', digits: 1, dayLabel: 'Longest dance day', aggregateMode: 'sum', value: (record) => record.hobbies.danceMinutes === null ? null : record.hobbies.danceMinutes / 60, note: () => 'Cumbia, bachata, salsa, and other logged dance practice.' },
   { key: 'treadmill', start: 'December 2, 2022', unit: 'miles', digits: 1, dayLabel: 'Farthest walking day', aggregateMode: 'sum', value: (record) => record.hobbies.treadmillMiles, note: (records) => `${format(sum(validValues(records, (record) => record.hobbies.treadmillMinutes)) / 60, 1)} hours of walking time at the tracked 2 mph pace.` },
   { key: 'language', start: 'February 8, 2023', unit: 'hours', digits: 1, dayLabel: 'Longest study day', aggregateMode: 'sum', value: (record) => record.hobbies.languageMinutes === null ? null : record.hobbies.languageMinutes / 60, note: () => 'German and other language-study time accumulated across the archive.' },
-  { key: 'movement', start: 'December 2, 2022', unit: 'miles', digits: 1, dayLabel: 'Farthest total day', aggregateMode: 'sum', value: (record) => record.hobbies.totalDistanceMiles, note: () => 'Running and treadmill distance combined while preserving each component separately elsewhere.' },
+  { key: 'movement', start: 'December 2, 2022', unit: 'miles', digits: 1, dayLabel: 'Farthest total day', aggregateMode: 'sum', value: movementMiles, note: () => 'Running and treadmill distance combined while preserving each component separately elsewhere.' },
 ];
 
 const parseIso = (value: string) => new Date(`${value}T12:00:00`);
@@ -100,9 +100,7 @@ function recordUnit(metric: PersonalMetric) {
   return metric.key === 'sleep' ? 'avg hours/night' : metric.unit;
 }
 
-function hydratePersonalRecords(records: DailyRecord[], lifetimeSummary: LifetimeSummary | null, diaryOnly = false) {
-  const section = document.querySelector<HTMLElement>('#personal-records');
-  if (!section) return;
+function hydratePersonalRecords(section: HTMLElement, records: DailyRecord[], lifetimeSummary: LifetimeSummary | null, diaryOnly = false) {
   const currentYear = Number(new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'America/Chicago' }).format(new Date()));
   const current = records.filter((record) => Number(record.date.slice(0, 4)) === currentYear);
   const diarySummary = snapshotNumber(lifetimeSummary?.diaryWords);
@@ -142,7 +140,7 @@ function hydratePersonalRecords(records: DailyRecord[], lifetimeSummary: Lifetim
   }
 }
 
-function bindLifetime(panel: HTMLElement) {
+function bindLifetime(panel: HTMLElement, syncLocation: boolean) {
   const mobile = window.matchMedia('(max-width: 767px)');
   const views = panel.querySelectorAll<HTMLButtonElement>('.lifetime-switch button');
   const tiles = panel.querySelectorAll<HTMLButtonElement>('[data-lifetime-key]');
@@ -156,7 +154,7 @@ function bindLifetime(panel: HTMLElement) {
   const showView = (id: string, updateHash = true) => {
     panel.dataset.lifetimeView = id;
     views.forEach((button) => button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === id)));
-    if (updateHash) history.replaceState(history.state, '', '#' + id);
+    if (syncLocation && updateHash) history.replaceState(history.state, '', '#' + id);
   };
   const followAnchor = () => {
     const id = location.hash.slice(1);
@@ -177,25 +175,38 @@ function bindLifetime(panel: HTMLElement) {
     panel.querySelector<HTMLButtonElement>(`[data-lifetime-key="${key}"]`)?.focus({ preventScroll: true });
     panel.scrollIntoView({ block: 'start' });
   });
-  window.addEventListener('hashchange', followAnchor);
-  followAnchor();
+  if (syncLocation) {
+    window.addEventListener('hashchange', followAnchor);
+    followAnchor();
+  }
 }
 
-async function init() {
+export function mountRecords(panel: HTMLElement, records: DailyRecord[]) {
+  bindLifetime(panel, false);
+  renderRecords(panel, records, getLifetimeSummary());
+}
+
+function renderRecords(panel: HTMLElement, records: DailyRecord[], summary: Promise<LifetimeSummary | null>) {
+  const status = panel.querySelector<HTMLElement>('[data-lifetime-status]');
+  hydratePersonalRecords(panel, records, null);
+  // Render immediately, then supplement the diary total with earlier entries.
+  if (status) status.textContent = 'Checking earlier diary entries…';
+  void summary.then(lifetime => {
+    if (lifetime) hydratePersonalRecords(panel, records, lifetime, true);
+    status?.remove();
+  });
+}
+
+export async function initStatsRecords() {
   const panel = document.querySelector<HTMLElement>('.stats-lifetime');
   if (!panel) return;
-  bindLifetime(panel);
+  bindLifetime(panel, true);
   const status = panel.querySelector<HTMLElement>('[data-lifetime-status]');
   try {
     const meta = await getDailyMeta();
     const summary = getLifetimeSummary();
     const records = await getYears(meta.availableYears);
-    // The separate diary baseline should never hold up the other ten totals.
-    hydratePersonalRecords(records, null);
-    if (status) status.textContent = 'Checking earlier diary entries…';
-    const lifetime = await summary;
-    if (lifetime) hydratePersonalRecords(records, lifetime, true);
-    status?.remove();
+    renderRecords(panel, records, summary);
   } catch (error) {
     if (status) status.textContent = 'Records are temporarily unavailable.';
     const note = panel.querySelector('#snapshot-note');
@@ -203,6 +214,3 @@ async function init() {
     console.error('Personal Records hydration failed', error);
   }
 }
-
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-else void init();

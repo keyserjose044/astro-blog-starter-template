@@ -24,7 +24,11 @@ export function initHomeActivity(panel: HTMLDetailsElement, snapshot: HTMLElemen
   }
 
   function selectMetric(url: URL) {
-    explorer?.select(url.searchParams.get('metric') || 'guitar', Number(url.searchParams.get('year')));
+    explorer?.select(
+      url.searchParams.get('metric') || 'guitar',
+      Number(url.searchParams.get('year')),
+      url.searchParams.get('range') === 'lifetime' ? 'lifetime' : 'year',
+    );
   }
 
   async function load() {
@@ -64,20 +68,28 @@ export function initHomeActivity(panel: HTMLDetailsElement, snapshot: HTMLElemen
     }
   }
 
+  function openExplorer(url: URL) {
+    panel.open = true;
+    if (explorer) selectMetric(url);
+    else {
+      selection = url;
+      stats.href = url.href;
+      void load();
+    }
+    summary.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
+  }
+
+  panel.addEventListener('explore-metric', event => {
+    if (!mobile.matches) return;
+    event.preventDefault();
+    openExplorer((event as CustomEvent<URL>).detail);
+  });
   snapshot.querySelectorAll<HTMLAnchorElement>('.metrics a').forEach(link => {
     link.addEventListener('click', event => {
       if (!mobile.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      panel.open = true;
-      const url = new URL(link.href);
-      if (explorer) selectMetric(url);
-      else {
-        selection = url;
-        stats.href = url.href;
-        void load();
-      }
-      summary.focus({ preventScroll: true });
-      panel.scrollIntoView({ block: 'start' });
+      openExplorer(new URL(link.href));
     });
   });
   panel.addEventListener('toggle', () => {

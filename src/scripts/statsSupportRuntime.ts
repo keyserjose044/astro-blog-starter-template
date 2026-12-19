@@ -189,9 +189,7 @@ function updatePreview(preview: HTMLElement, record: DailyRecord, latestComplete
 
 const compactCharts = window.matchMedia('(max-width: 767px)');
 
-function bindCompareViews() {
-  const card = document.querySelector<HTMLElement>('.stats-compare');
-  if (!card) return;
+export function bindCompareViews(card: HTMLElement, syncLocation = true) {
   const buttons = card.querySelectorAll<HTMLButtonElement>('.compare-switch button');
   const selectView = (id: string) => {
     card.dataset.compare = id;
@@ -206,10 +204,12 @@ function bindCompareViews() {
   buttons.forEach((button) => button.addEventListener('click', () => {
     const id = button.getAttribute('aria-controls')!;
     selectView(id);
-    history.replaceState(history.state, '', '#' + id);
+    if (syncLocation) history.replaceState(history.state, '', '#' + id);
   }));
-  window.addEventListener('hashchange', followAnchor);
-  followAnchor();
+  if (syncLocation) {
+    window.addEventListener('hashchange', followAnchor);
+    followAnchor();
+  }
 }
 
 // A panel can become visible without a window resize when the view changes.
@@ -317,8 +317,8 @@ function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color
   host.replaceChildren(chart);
 }
 
-function mountHobby(records: DailyRecord[], meta: DailyMeta) {
-  const section = document.querySelector('#hobby-time');
+function mountHobby(cardRoot: HTMLElement, records: DailyRecord[], meta: DailyMeta) {
+  const section = cardRoot.querySelector('#hobby-time');
   if (!(section instanceof HTMLElement) || section.querySelector('.stats-hobby-runtime')) return;
   const description = section.querySelector('.section-heading > p:last-child');
   if (description) description.textContent = 'Compare seven activities in hours. Piano tracking began November 14, 2026. Running uses an estimate of 10 minutes per mile. Treadmill time is recorded.';
@@ -511,8 +511,8 @@ function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; lab
   host.replaceChildren(chart);
 }
 
-function mountCorrelation(records: DailyRecord[], meta: DailyMeta) {
-  const section = document.querySelector('#correlations');
+function mountCorrelation(cardRoot: HTMLElement, records: DailyRecord[], meta: DailyMeta) {
+  const section = cardRoot.querySelector('#correlations');
   if (!(section instanceof HTMLElement) || section.querySelector('.stats-correlation-runtime')) return;
   const description = section.querySelector('.section-heading > p:last-child');
   if (description) description.textContent = 'Use daily dots for day-to-day relationships or monthly dots for broader patterns. Correlation does not establish causation.';
@@ -587,6 +587,12 @@ function mountCorrelation(records: DailyRecord[], meta: DailyMeta) {
   render();
 }
 
+export function mountPatterns(card: HTMLElement, records: DailyRecord[], meta: DailyMeta) {
+  mountHobby(card, records, meta);
+  mountCorrelation(card, records, meta);
+  card.querySelector('[data-compare-status]')?.remove();
+}
+
 function bindArchiveLinks(dashboard: HTMLElement) {
   dashboard.addEventListener('click', (event) => {
     const button = (event.target as Element | null)?.closest<HTMLElement>('[data-open-metric]');
@@ -606,12 +612,13 @@ function bindArchiveLinks(dashboard: HTMLElement) {
   });
 }
 
-async function init() {
+export async function initStatsSupport() {
   const dashboard = await waitFor('.stats-dashboard');
   if (!dashboard || dashboard.dataset.statsSupportReady === 'true') return;
   dashboard.dataset.statsSupportReady = 'true';
   bindArchiveLinks(dashboard);
-  bindCompareViews();
+  const compare = dashboard.querySelector<HTMLElement>('.stats-compare');
+  if (compare) bindCompareViews(compare);
   const preview = dashboard.querySelector<HTMLElement>('.stats-daily-preview');
   try {
     const meta = await getDailyMeta();
@@ -640,9 +647,7 @@ async function init() {
     const load = async () => {
       try {
         const records = await getYears(meta.availableYears);
-        mountHobby(records, meta);
-        mountCorrelation(records, meta);
-        dashboard.querySelector('[data-compare-status]')?.remove();
+        if (compare) mountPatterns(compare, records, meta);
         if (compactCharts.matches && ['#hobby-time', '#correlations'].includes(location.hash)) {
           document.querySelector('.stats-compare')?.scrollIntoView({ block: 'start' });
         }
@@ -662,6 +667,3 @@ async function init() {
     if (preview) setText(preview, '.stats-daily-preview__status', 'Archive unavailable');
   }
 }
-
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-else void init();

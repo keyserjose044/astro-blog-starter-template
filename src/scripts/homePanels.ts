@@ -1,0 +1,92 @@
+import { getDailyMeta, getYears } from '../utils/dailyData';
+import { bindStatsDisclosures } from './statsDisclosures';
+
+async function getArchive() {
+  const meta = await getDailyMeta();
+  if (!meta.availableYears.length) throw new Error('No archive years');
+  const records = await getYears(meta.availableYears);
+  if (!records.length) throw new Error('No archive records');
+  return { meta, records };
+}
+
+async function populate(host: HTMLElement, template: HTMLTemplateElement) {
+  if (host.id === 'home-patterns') {
+    const [{ bindCompareViews, mountPatterns }, { meta, records }] = await Promise.all([
+      import('./statsSupportRuntime'), getArchive(), import('../styles/stats-support-runtime.css'),
+    ]);
+    host.replaceChildren(template.content.cloneNode(true));
+    const card = host.querySelector<HTMLElement>('.stats-compare')!;
+    bindCompareViews(card, false);
+    mountPatterns(card, records, meta);
+  } else {
+    const [{ mountRecords }, { mountMilestones }, { records }] = await Promise.all([
+      import('./statsRecordsRuntime'), import('./statsMilestonesRuntime'), getArchive(),
+      import('../styles/stats-records-runtime.css'), import('../styles/stats-milestones-runtime.css'),
+    ]);
+    host.replaceChildren(template.content.cloneNode(true));
+    const card = host.querySelector<HTMLElement>('.stats-lifetime')!;
+    mountRecords(card, records);
+    mountMilestones(card, records);
+  }
+}
+
+export function initHomePanels(root: HTMLElement) {
+  const buttons = root.querySelectorAll<HTMLButtonElement>('.panel-switch button');
+  bindStatsDisclosures(root);
+  buttons.forEach(button => {
+    const host = root.querySelector<HTMLElement>('#' + button.getAttribute('aria-controls'))!;
+    const template = host.querySelector('template')!;
+    const load = async () => {
+      if (host.dataset.state === 'ready' || host.dataset.state === 'loading') return;
+      host.dataset.state = 'loading';
+      const status = document.createElement('div');
+      status.className = 'panel-status';
+      status.setAttribute('role', 'status');
+      status.textContent = 'Loading ' + button.textContent!.trim().toLowerCase() + '…';
+      host.replaceChildren(status);
+      try {
+        await populate(host, template);
+        host.dataset.state = 'ready';
+      } catch {
+        host.dataset.state = 'error';
+        status.textContent = 'The archive couldn’t load.';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Try again';
+        retry.addEventListener('click', load);
+        const fallback = document.createElement('a');
+        fallback.href = host.id === 'home-patterns' ? '/stats/#hobby-time' : '/stats/#personal-records';
+        fallback.textContent = 'Open Stats →';
+        status.append(retry, fallback);
+        host.replaceChildren(status);
+      }
+    };
+
+    button.addEventListener('click', () => {
+      const opening = host.hidden;
+      buttons.forEach(item => {
+        const active = opening && item === button;
+        item.setAttribute('aria-expanded', String(active));
+        root.querySelector<HTMLElement>('#' + item.getAttribute('aria-controls'))!.hidden = !active;
+      });
+      if (opening) {
+        void load();
+        root.scrollIntoView({ block: 'start' });
+      }
+    });
+  });
+
+  root.addEventListener('click', event => {
+    const target = (event.target as Element).closest<HTMLElement>('[data-open-metric]');
+    const key = target?.dataset.openMetric;
+    if (!key) return;
+    event.preventDefault();
+    const activity = document.querySelector('[data-home-activity]');
+    const url = new URL('/stats/?view=monthly&range=lifetime#graphs', location.origin);
+    url.searchParams.set('metric', key);
+    const handled = activity && !activity.dispatchEvent(new CustomEvent('explore-metric', {
+      detail: url, cancelable: true,
+    }));
+    if (!handled) location.href = url.href;
+  });
+}

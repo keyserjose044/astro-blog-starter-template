@@ -60,7 +60,7 @@ function milestoneEvents(records: DailyRecord[], metric: MilestoneMetric) {
   return { events, current, thresholds };
 }
 
-function render(section: HTMLElement, records: DailyRecord[]) {
+export function mountMilestones(section: HTMLElement, records: DailyRecord[]) {
   const timeline = section.querySelector<HTMLElement>('[data-milestone-timeline]');
   const progress = section.querySelector<HTMLElement>('[data-milestone-progress]');
   if (!timeline || !progress) return;
@@ -93,13 +93,13 @@ function render(section: HTMLElement, records: DailyRecord[]) {
   }).join('');
 }
 
-async function init() {
+export async function initStatsMilestones() {
   const section = document.querySelector<HTMLElement>('#milestones');
   if (!section) return;
   try {
     const meta = await getDailyMeta();
     const records = await getYears(meta.availableYears);
-    render(section, records);
+    mountMilestones(section, records);
   } catch (error) {
     const timeline = section.querySelector<HTMLElement>('[data-milestone-timeline]');
     if (timeline) timeline.innerHTML = '<p class="stats-milestones__loading">Milestone history is temporarily unavailable.</p>';
@@ -108,6 +108,3 @@ async function init() {
     console.error('Stats milestones failed', error);
   }
 }
-
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-else void init();

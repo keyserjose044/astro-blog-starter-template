@@ -10,7 +10,7 @@ const records = [
   { key: 'dance', explorer: 'dance', icon: '💃', label: 'Dance', unit: 'hours', start: 'June 2, 2026', note: 'Cumbia, bachata, salsa, and other logged dance practice.' },
   { key: 'treadmill', explorer: 'treadmill', icon: '🚶', label: 'Treadmill', unit: 'miles', start: 'December 2, 2022', note: 'Walking distance and time from the treadmill archive.' },
   { key: 'language', explorer: 'language', icon: '🌍', label: 'Language study', unit: 'hours', start: 'February 8, 2023', note: 'German and other language-study time accumulated across the archive.' },
-  { key: 'movement', explorer: '', icon: '👟', label: 'Combined movement', unit: 'miles', start: 'December 2, 2022', note: 'Running and treadmill distance combined while preserving each component separately elsewhere.' },
+  { key: 'movement', explorer: Astro.props.embedded ? 'distance' : '', icon: '👟', label: 'Combined movement', unit: 'miles', start: 'December 2, 2022', note: 'Running and treadmill distance combined while preserving each component separately elsewhere.' },
 ];
 const mobileOrder = ['sleep','guitar','piano','audiobooks','running','diary','dance','work','language','treadmill','movement'];
 const shortUnit: Record<string, string> = { hours: 'hr', miles: 'mi', words: 'words' };
