@@ -100,7 +100,7 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   const mobileFit=window.matchMedia('(max-width:767px)').matches&&!multiYear&&(view==='daily'||view==='weekly'||view==='monthly'||view==='cumulative');
   const width=mobileFit?Math.max(260,host.clientWidth):1100;
   const height=mobileFit?280:multiYear?440:420;
-  const margin=mobileFit?{left:45,right:12,top:22,bottom:43}:{left:76,right:24,top:30,bottom:multiYear?86:64};
+  const margin=mobileFit?{left:40,right:12,top:20,bottom:38}:{left:76,right:24,top:30,bottom:multiYear?86:64};
   const innerW=width-margin.left-margin.right,innerH=height-margin.top-margin.bottom;
   const all=series.flatMap(item=>item.points).map(point=>point.value).filter((value):value is number=>value!==null);
   const scale=niceScale(Math.max(0,...all));
@@ -132,7 +132,19 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
     labels.forEach((point,index)=>{if(!point.date)return;const date=parseIso(point.date);const key=point.date.slice(0,7);const quarterMonth=date.getMonth()%3===0;if(!quarterMonth||seen.has(key))return;seen.add(key);const text=svg('text',{x:x(index),y:height-39,'text-anchor':'middle',class:'sev2-axis'});text.textContent=MONTHS[date.getMonth()];chart.append(text);});
   }else{
     const labelStep=mobileFit?Math.max(1,Math.ceil(labels.length/5)):view==='daily'?Math.max(1,Math.ceil(labels.length/12)):view==='weekly'?Math.max(1,Math.ceil(labels.length/12)):1;
-    labels.forEach((point,index)=>{if(index%labelStep!==0&&index!==labels.length-1)return;const text=svg('text',{x:x(index),y:height-30,'text-anchor':index===0?'start':index===labels.length-1?'end':'middle',class:'sev2-axis'});text.textContent=view==='daily'&&point.date?MONTHS[parseIso(point.date).getMonth()]:point.label.replace(/ \d{4}$/,'');chart.append(text);});
+    const count = mobileFit ? Math.min(labels.length, innerW < 260 ? 4 : 5) : 0;
+    const ticks = new Set(Array.from({length:count}, (_, i) => Math.round(i * (labels.length-1) / Math.max(1, count-1))));
+    labels.forEach((point,index)=>{
+      if(mobileFit ? !ticks.has(index) : index%labelStep!==0 && index!==labels.length-1)return;
+      const text=svg('text',{x:x(index),y:height-(mobileFit?14:30),'text-anchor':index===0?'start':index===labels.length-1?'end':'middle',class:'sev2-axis'});
+      if (view==='daily' && point.date) {
+        text.textContent = mobileFit && labels.length<=120 ? shortDate(point.date) : MONTHS[parseIso(point.date).getMonth()];
+      } else {
+        const label = point.label.replace(/ \d{4}$/,'');
+        text.textContent = mobileFit ? label.replace(/^Week /,'W') : label;
+      }
+      chart.append(text);
+    });
   }
   const yTitle=svg('text',{x:-(margin.top+innerH/2),y:18,transform:'rotate(-90)','text-anchor':'middle',class:'sev2-axis-title'});yTitle.textContent=metric.unit;chart.append(yTitle);host.classList.toggle('is-mobile-fit',mobileFit);host.replaceChildren(chart);
 }

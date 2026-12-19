@@ -56,10 +56,10 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
     --accent:#93c5fd; --tint:#172a47; --up:#6ee7b7; --down:#fda4af;
   }
   .sev2-toolbar {
-    grid-template-columns:minmax(0,1fr); gap:.45rem; padding:0; background:none; border:0;
+    position:relative; grid-template-columns:minmax(0,1fr); gap:.45rem; padding:0; background:none; border:0;
   }
   .sev2-mobile-title {
-    display:block; color:var(--accent); font-size:1.05rem; font-weight:850;
+    display:block; min-height:23px; padding-right:2.5rem; color:var(--accent); font-size:clamp(.84rem,4.3vw,1.05rem); font-weight:850;
     letter-spacing:.1em; text-transform:uppercase;
   }
   .sev2-label, .sev2-metric-name, .sev2-controls > div:first-child,
@@ -88,16 +88,20 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .stats-explorer-v2.has-options .sev2-more {
     background:var(--tint); color:var(--accent); border-color:#86adff;
   }
-  .sev2-tabs button[aria-pressed=true] { background:#2563eb; border-color:#2563eb; color:white; }
+  .stats-explorer-v2 .sev2-tabs button[aria-pressed=true] { background:#2563eb; border-color:#2563eb; color:white; }
   .sev2-controls {
-    grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(3.6rem,.72fr) 42px;
+    grid-template-columns:minmax(0,1.2fr) minmax(0,.3fr) minmax(0,.65fr) minmax(3.8rem,.85fr);
   }
+  .sev2-controls > label:first-of-type { grid-column:span 2; }
   .sev2-field { min-width:0; gap:.12rem; font-size:.62rem; }
   .sev2-controls select, .sev2-field input {
     display:block; width:100%; padding-inline:.15rem; font-size:clamp(.63rem,3vw,.78rem);
     background:var(--stats-panel); color:var(--stats-ink);
   }
-  .sev2-more { display:grid; place-items:center; }
+  .stats-explorer-v2 .sev2-more {
+    position:absolute; right:0; top:-.52rem; display:grid; place-items:center;
+    width:42px; min-height:36px; border-color:transparent; color:var(--accent);
+  }
   .sev2-more svg { width:19px; height:19px; }
   .sev2-custom { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem; }
   .show-options .sev2-controls > .sev2-field:nth-of-type(n+3) { display:grid; grid-column:span 2; }
@@ -116,6 +120,7 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-chart-head span[data-sev2-subtitle] { display:none; }
   .sev2-chart { min-height:0; border-radius:.6rem; }
   .sev2-chart.is-mobile-fit svg { min-width:0; }
+  .sev2-chart .sev2-axis-title { display:none; }
   .sev2-chart-hint:not(:empty) { display:block; margin:.25rem 0 0 !important; font-size:.7rem; }
   .sev2-utility { order:2; }
   .sev2-summary, .sev2-insights { order:3; padding:0; gap:.25rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -140,7 +145,7 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
     display:block; border-top:1px solid var(--edge); padding-top:.55rem; font-size:.78rem;
   }
   .stats-explorer-v2[data-activity=changes] .sev2-metrics small {
-    display:block; color:var(--stats-muted); font-weight:800; font-size:clamp(.59rem,2.9vw,.74rem);
+    display:block; font-weight:800; font-size:clamp(.59rem,2.9vw,.74rem);
     line-height:1.25; overflow-wrap:anywhere;
   }
   .stats-explorer-v2[data-activity=changes] .is-up { color:var(--up); }
@@ -150,7 +155,7 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-periods div { display:grid; gap:.22rem; padding:.45rem; border:1px solid var(--edge); border-radius:.55rem; }
   .sev2-periods div:first-child { background:var(--tint); }
   .sev2-periods strong { font-size:.87rem; }
-  .sev2-year-row { display:grid; grid-template-columns:2.6rem 1fr minmax(5rem,auto); align-items:center; gap:.3rem; padding:.4rem 0; }
+  .sev2-year-row { display:grid; grid-template-columns:2.5rem 1fr 6.7rem; align-items:center; gap:.3rem; padding:.4rem 0; }
   .sev2-year-row strong { text-align:right; }
   .sev2-year-row span, .sev2-week span { display:block; height:.35rem; background:var(--edge); border-radius:.5rem; }
   .sev2-year-row i, .sev2-week i { display:block; background:var(--accent); border-radius:inherit; height:100%; }
