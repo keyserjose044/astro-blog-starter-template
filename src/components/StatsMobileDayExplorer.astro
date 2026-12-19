@@ -256,8 +256,8 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-section { margin-bottom:.5rem; padding:.7rem; }
   .stats-day-mobile .day-section__heading h2 { font-size:1.05rem; }
   .stats-day-mobile .day-section__heading > p { display:none; }
-  .stats-day-mobile .day-metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.3rem; margin-top:.4rem; }
-  .stats-day-mobile .day-metric-tile { position:relative; display:flex; align-items:center; justify-content:center; gap:.14rem; min-width:0; min-height:2.75rem; padding:.35rem .12rem; border:1px solid var(--day-line); border-top:3px solid #2563eb; border-radius:.55rem; background:var(--day-panel); color:var(--day-ink); cursor:pointer; }
+  .stats-day-mobile .day-metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:2.75rem; align-content:start; gap:.3rem; margin-top:.4rem; }
+  .stats-day-mobile .day-metric-tile { position:relative; display:flex; align-items:center; justify-content:center; gap:.14rem; width:100%; height:2.75rem; min-width:0; min-height:2.75rem; max-height:2.75rem; padding:.35rem .12rem; border:1px solid var(--day-line); border-top:3px solid #2563eb; border-radius:.55rem; background:var(--day-panel); color:var(--day-ink); cursor:pointer; }
   .stats-day-mobile .day-metric-tile[data-state="zero"] { border-top-color:#94a3b8; }
   .stats-day-mobile .day-metric-tile[data-state="missing"] { border-top:3px dashed #cbd5e1; }
   .stats-day-mobile .day-metric-tile[data-state="partial"] { border-top-color:#f59e0b; }
