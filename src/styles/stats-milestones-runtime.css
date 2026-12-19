@@ -183,12 +183,6 @@
 }
 
 @media (max-width: 620px) {
-  .stats-milestones__panel-head { align-items: flex-start; flex-direction: column; }
-  .stats-milestones__panel-head small { text-align: left; }
-  .stats-milestone-event { grid-template-columns: 38px minmax(0, 1fr); gap: .3rem .7rem; align-items: start; }
-  .stats-milestone-event time { grid-column: 1 / -1; }
-  .stats-milestone-event__icon { grid-column: 1; grid-row: 2; }
-  .stats-milestone-event > div { grid-column: 2; grid-row: 2; min-width: 0; }
   .sev2-share-group { width: 100%; margin-left: 0; padding: .6rem 0 0; border-top: 1px solid rgba(148, 163, 184, .28); border-left: 0; }
   .sev2-share-group .sev2-button { flex: 1 1 150px; }
 }
@@ -222,58 +216,48 @@ body.dark .stats-milestone-event__icon {
   background: #0f172a;
 }
 
-@media (max-width: 620px) {
-  .stats-milestones__timeline:not(.is-expanded) .stats-milestone-event:nth-of-type(n+4) { display: none; }
-  .stats-milestone-event { padding: .55rem 0; }
-  .stats-milestone-event p { display: none; }
-  .stats-milestones__panel .stats-mobile-disclosure { padding-inline: 1.2rem; }
-  .stats-milestones__progress-grid { gap: .45rem; padding: .7rem; }
-  .stats-milestone-progress { padding: .6rem .7rem; }
-  .stats-milestone-progress__bar { margin-top: .45rem; }
-}
+.stats-milestones__panel-head h3 .stats-milestones__desktop-title { display:inline; }
+.stats-milestones__panel-head h3 .stats-milestones__mobile-title { display:none; }
 
-/* Keep milestone achievements and goals easy to scan on phones. */
-.stats-milestones__panel-head h3 .stats-milestones__desktop-title { display: inline; }
-.stats-milestones__panel-head h3 .stats-milestones__mobile-title { display: none; }
-@media (max-width: 620px) {
-  .stats-milestones { gap: .55rem; }
-  .stats-milestones > .section-heading { margin-bottom: .2rem; }
-  .stats-milestones > .section-heading > p,
-  .stats-milestones > .section-heading .eyebrow,
-  .stats-milestones__panel-head > div > span,
-  .stats-milestones__panel-head small,
-  .stats-milestones__panel-head h3 .stats-milestones__desktop-title { display: none; }
-  .stats-milestones__panel-head h3 .stats-milestones__mobile-title { display: inline; }
-  .stats-milestones__layout { gap: .55rem; }
-  .stats-milestones__panel-head { padding: .65rem .8rem; }
-  .stats-milestones__panel-head h3 { margin: 0; font-size: 1rem; }
-  .stats-milestones__timeline { padding: .1rem .8rem; }
-  .stats-milestone-event {
-    grid-template-columns: 1.5rem minmax(0, 1fr) auto;
-    gap: .4rem;
-    align-items: center;
-    padding: .45rem 0;
+@media (max-width:767px) {
+  #milestones .stats-milestones__panel,
+  #milestones .stats-milestones__panel-head,
+  #milestones .stats-milestone-progress {
+    padding:0; margin:0; background:none; border:0; box-shadow:none; border-radius:0; overflow:visible;
   }
-  .stats-milestone-event__icon { grid-column: 1; grid-row: 1; width: auto; height: auto; background: transparent; }
-  .stats-milestone-event > div { grid-column: 2; grid-row: 1; }
-  .stats-milestone-event time { grid-column: 3; grid-row: 1; font-size: .68rem; text-align: right; }
-  .stats-milestone-event strong { font-size: .8rem; }
-  .stats-milestones__panel .stats-mobile-disclosure { padding-inline: .8rem; }
-  .stats-milestones__progress-grid { gap: 0; padding: .15rem .8rem .4rem; }
-  .stats-milestone-progress {
-    padding: .45rem 0;
-    border: 0;
-    border-bottom: 1px solid rgba(148, 163, 184, .22);
-    border-radius: 0;
-    background: transparent;
+  #milestones .stats-milestones__layout { display:flex; flex-direction:column-reverse; gap:.55rem; }
+  #milestones .stats-milestones__panel-head > div > span,
+  #milestones .stats-milestones__panel-head small,
+  #milestones .stats-milestones__desktop-title,
+  #milestones .stats-milestone-event p,
+  #milestones .stats-milestone-progress > :not(button) { display:none; }
+  #milestones .stats-milestones__panel-head h3 { margin:0 0 .35rem; }
+  #milestones .stats-milestones__mobile-title {
+    display:block; color:var(--stats-ink); font-size:.82rem; letter-spacing:normal; text-transform:none;
   }
-  .stats-milestone-progress:last-child { border-bottom: 0; }
-  .stats-milestone-progress__top { gap: .4rem; }
-  .stats-milestone-progress__top > div { display: flex; flex: 1; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .1rem .4rem; min-width: 0; }
-  .stats-milestone-progress__top strong { font-size: .82rem; }
-  .stats-milestone-progress__top small { margin: 0; font-size: .72rem; }
-  .stats-milestone-progress__bar { height: 6px; margin-top: .3rem; }
-  .stats-milestone-progress__numbers { margin-top: .2rem; font-size: .7rem; }
-  html.dark .stats-milestone-progress, body.dark .stats-milestone-progress,
-  html.dark .stats-milestone-event__icon, body.dark .stats-milestone-event__icon { background: transparent; }
+  #milestones .stats-milestones__progress-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:.3rem; padding:0;
+  }
+  #milestones .lifetime-goal {
+    display:grid; width:100%; gap:.17rem; padding:.38rem .42rem; text-align:left;
+    font-size:clamp(.7rem,3.1vw,.82rem); line-height:1.25;
+  }
+  #milestones .lifetime-goal:is(:hover,:focus-visible) { background:var(--tint); }
+  #milestones .lifetime-goal strong { display:flex; align-items:center; justify-content:space-between; gap:.08rem; }
+  #milestones .lifetime-goal strong::after { content:'›'; color:var(--accent); }
+  #milestones .lifetime-goal small { color:var(--stats-muted); font-size:.67rem; font-weight:600; }
+  #milestones .lifetime-track { height:5px; margin:.07rem 0; background:var(--edge); border-radius:1rem; }
+  #milestones .lifetime-track i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#2563eb,#059669); }
+  #milestones .stats-milestones__timeline { padding:0; }
+  #milestones .stats-milestones__timeline:not(.is-expanded) .stats-milestone-event:nth-of-type(n+4) { display:none; }
+  #milestones .stats-milestone-event { grid-template-columns:1.2rem minmax(0,1fr) auto; gap:.35rem; padding:.4rem 0; }
+  #milestones .stats-milestone-event__icon { grid-column:1; grid-row:1; width:auto; height:auto; font-size:.9rem; background:none; }
+  #milestones .stats-milestone-event > div { grid-column:2; grid-row:1; line-height:1.2; }
+  #milestones .stats-milestone-event time { grid-column:3; grid-row:1; color:var(--stats-muted); font-size:.66rem; }
+  #milestones .stats-milestone-event strong { font-size:clamp(.68rem,3vw,.78rem); }
+  #milestones .stats-mobile-disclosure:not([hidden]) {
+    display:flex; align-items:center; justify-content:center; width:100%; min-height:42px; padding:.2rem;
+    font:inherit; font-weight:750; font-size:.77rem; cursor:pointer; color:var(--accent);
+    background:transparent; border:1px solid var(--edge); border-radius:.55rem; margin-top:.3rem;
+  }
 }

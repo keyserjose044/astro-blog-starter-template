@@ -115,8 +115,17 @@ const jsonLd = JSON.stringify({
     <StatsGraphs>
       <StatsPatterns />
     </StatsGraphs>
-    <StatsPersonalRecords />
-    <StatsMilestones />
+    <div class="stats-lifetime" data-lifetime-view="personal-records">
+      <div class="lifetime-mobile">
+        <h2>Lifetime Stats</h2>
+        <div class="lifetime-switch" role="group" aria-label="Lifetime stats">
+          <button type="button" aria-controls="personal-records" aria-pressed="true">Records</button>
+          <button type="button" aria-controls="milestones" aria-pressed="false">Milestones</button>
+        </div>
+      </div>
+      <StatsPersonalRecords />
+      <StatsMilestones />
+    </div>
 
     <section id="system" class="dashboard-section system-section" aria-labelledby="system-heading">
       <div class="section-heading">

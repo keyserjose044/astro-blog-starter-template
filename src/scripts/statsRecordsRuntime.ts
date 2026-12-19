@@ -87,7 +87,7 @@ function snapshotNumber(value: unknown) {
 
 async function getLifetimeSummary(): Promise<LifetimeSummary | null> {
   try {
-    const response = await fetch(LIFETIME_SUMMARY_URL, { cache: 'no-store' });
+    const response = await fetch(LIFETIME_SUMMARY_URL, { cache: 'no-store', signal: AbortSignal.timeout(12000) });
     if (!response.ok) return null;
     const data = await response.json();
     return data && typeof data === 'object' ? data as LifetimeSummary : null;
@@ -100,18 +100,22 @@ function recordUnit(metric: PersonalMetric) {
   return metric.key === 'sleep' ? 'avg hours/night' : metric.unit;
 }
 
-function hydratePersonalRecords(records: DailyRecord[], lifetimeSummary: LifetimeSummary | null) {
+function hydratePersonalRecords(records: DailyRecord[], lifetimeSummary: LifetimeSummary | null, diaryOnly = false) {
   const section = document.querySelector<HTMLElement>('#personal-records');
   if (!section) return;
-  const currentYear = new Date().getFullYear();
+  const currentYear = Number(new Intl.DateTimeFormat('en-US', { year: 'numeric', timeZone: 'America/Chicago' }).format(new Date()));
   const current = records.filter((record) => Number(record.date.slice(0, 4)) === currentYear);
   const diarySummary = snapshotNumber(lifetimeSummary?.diaryWords);
 
   METRICS.forEach((metric) => {
+    if (diaryOnly && metric.key !== 'diary') return;
     const card = section.querySelector<HTMLElement>(`[data-dashboard-metric="${metric.key}"]`);
     if (!card) return;
-    const dailyLifetime = sum(validValues(records, metric.value));
-    const lifetime = metric.key === 'diary' && diarySummary !== null ? Math.max(dailyLifetime, diarySummary) : dailyLifetime;
+    const values = validValues(records, metric.value);
+    const dailyLifetime = values.length ? sum(values) : null;
+    const lifetime = metric.key === 'diary' && diarySummary !== null ? Math.max(dailyLifetime ?? 0, diarySummary) : dailyLifetime;
+    const tile = section.querySelector<HTMLElement>(`[data-lifetime-key="${metric.key}"] [data-lifetime-number]`);
+    if (tile) tile.textContent = format(lifetime, metric.digits);
     const thisYear = aggregateValue(current, metric);
     const day = bestDay(records, metric);
     const month = bestGroup(records, metric, 'month');
@@ -121,7 +125,7 @@ function hydratePersonalRecords(records: DailyRecord[], lifetimeSummary: Lifetim
 
     const set = (selector: string, value: string) => { const node = card.querySelector(selector); if (node) node.textContent = value; };
     set('[data-record-lifetime]', format(lifetime, metric.digits));
-    set('[data-record-note]', metric.note(records));
+    set('[data-record-note]', dailyLifetime === null ? 'No daily records available.' : metric.note(records));
     set('[data-record-current]', thisYear === null ? 'No data' : `${format(thisYear, metric.digits)} ${unit}`);
     set('[data-record-day-label]', metric.dayLabel);
     set('[data-record-day]', day && dayValue !== null ? `${dateLabel(day.date)} · ${format(dayValue, metric.digits)} ${metric.unit}` : 'No data');
@@ -132,26 +136,70 @@ function hydratePersonalRecords(records: DailyRecord[], lifetimeSummary: Lifetim
   const note = section.querySelector<HTMLElement>('#snapshot-note');
   if (note) {
     note.textContent = diarySummary !== null
-      ? 'Daily, monthly, and yearly records use the public-safe daily archive. Diary lifetime includes the earlier public lifetime summary; treadmill and combined movement still omit the December 2022 period that predates daily API coverage.'
-      : 'Daily, monthly, and yearly records use the public-safe daily archive. Diary, treadmill, and combined movement began before daily API coverage, so their earliest history is not included in the displayed lifetime total.';
+      ? 'Personal bests use the daily archive. The diary total includes earlier entries. Treadmill and combined distance exclude December 2022.'
+      : 'These totals and personal bests use the daily archive. Earlier diary, treadmill and combined distance entries are missing.';
     note.dataset.state = 'live';
   }
 }
 
-async function init() {
-  document.querySelectorAll<HTMLButtonElement>('[data-record-details-toggle]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const card = button.closest('.snapshot-card');
-      const expanded = card?.classList.toggle('is-expanded') ?? false;
-      button.setAttribute('aria-expanded', String(expanded));
-      button.textContent = expanded ? 'Hide records' : 'Show records';
+function bindLifetime(panel: HTMLElement) {
+  const mobile = window.matchMedia('(max-width: 767px)');
+  const views = panel.querySelectorAll<HTMLButtonElement>('.lifetime-switch button');
+  const tiles = panel.querySelectorAll<HTMLButtonElement>('[data-lifetime-key]');
+  const selectRecord = (key?: string) => {
+    tiles.forEach((tile) => {
+      const selected = tile.dataset.lifetimeKey === key;
+      tile.setAttribute('aria-expanded', String(selected));
+      document.getElementById(tile.getAttribute('aria-controls')!)?.classList.toggle('is-expanded', selected);
     });
+  };
+  const showView = (id: string, updateHash = true) => {
+    panel.dataset.lifetimeView = id;
+    views.forEach((button) => button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === id)));
+    if (updateHash) history.replaceState(history.state, '', '#' + id);
+  };
+  const followAnchor = () => {
+    const id = location.hash.slice(1);
+    if (id !== 'milestones' && id !== 'personal-records') return;
+    showView(id, false);
+    if (mobile.matches) panel.scrollIntoView({ block: 'start' });
+  };
+  views.forEach((button) => button.addEventListener('click', () => showView(button.getAttribute('aria-controls')!)));
+  tiles.forEach((tile) => tile.addEventListener('click', () => {
+    selectRecord(tile.getAttribute('aria-expanded') === 'true' ? undefined : tile.dataset.lifetimeKey);
+  }));
+  panel.addEventListener('click', (event) => {
+    const goal = (event.target as Element).closest<HTMLButtonElement>('[data-goal-record]');
+    if (!goal) return;
+    const key = goal.dataset.goalRecord;
+    showView('personal-records');
+    selectRecord(key);
+    panel.querySelector<HTMLButtonElement>(`[data-lifetime-key="${key}"]`)?.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
   });
+  window.addEventListener('hashchange', followAnchor);
+  followAnchor();
+}
+
+async function init() {
+  const panel = document.querySelector<HTMLElement>('.stats-lifetime');
+  if (!panel) return;
+  bindLifetime(panel);
+  const status = panel.querySelector<HTMLElement>('[data-lifetime-status]');
   try {
     const meta = await getDailyMeta();
-    const [records, lifetimeSummary] = await Promise.all([getYears(meta.availableYears), getLifetimeSummary()]);
-    hydratePersonalRecords(records, lifetimeSummary);
+    const summary = getLifetimeSummary();
+    const records = await getYears(meta.availableYears);
+    // The separate diary baseline should never hold up the other ten totals.
+    hydratePersonalRecords(records, null);
+    if (status) status.textContent = 'Checking earlier diary entries…';
+    const lifetime = await summary;
+    if (lifetime) hydratePersonalRecords(records, lifetime, true);
+    status?.remove();
   } catch (error) {
+    if (status) status.textContent = 'Records are temporarily unavailable.';
+    const note = panel.querySelector('#snapshot-note');
+    if (note) note.textContent = 'The daily archive could not be loaded.';
     console.error('Personal Records hydration failed', error);
   }
 }

@@ -12,6 +12,8 @@ const records = [
   { key: 'language', explorer: 'language', icon: '🌍', label: 'Language study', unit: 'hours', start: 'February 8, 2023', note: 'German and other language-study time accumulated across the archive.' },
   { key: 'movement', explorer: '', icon: '👟', label: 'Combined movement', unit: 'miles', start: 'December 2, 2022', note: 'Running and treadmill distance combined while preserving each component separately elsewhere.' },
 ];
+const mobileOrder = ['sleep','guitar','piano','audiobooks','running','diary','dance','work','language','treadmill','movement'];
+const shortUnit: Record<string, string> = { hours: 'hr', miles: 'mi', words: 'words' };
 ---
 
 <section id="personal-records" class="dashboard-section snapshot-section" aria-labelledby="snapshot-heading">
@@ -23,15 +25,32 @@ const records = [
     <p>Eleven cards combine lifetime totals with this year’s progress, the strongest day, best month, best year, and the date each record began.</p>
   </div>
 
+  <div class="lifetime-mobile lifetime-tiles" role="group" aria-label="Lifetime totals">
+    {mobileOrder.map((key) => {
+      const item = records.find((entry) => entry.key === key)!;
+      return (
+        <button type="button" data-lifetime-key={key} aria-expanded="false" aria-controls={`lifetime-${key}`} title={item.label}>
+          <span class="lifetime-icon" aria-hidden="true">{item.icon}</span>
+          <span class="lifetime-name">{item.label}</span>
+          <strong data-lifetime-number>—</strong>
+          <small>{shortUnit[item.unit]}</small>
+        </button>
+      );
+    })}
+    <button type="button" data-lifetime-key="info" aria-expanded="false" aria-controls="lifetime-info">
+      <span class="lifetime-icon" aria-hidden="true">ⓘ</span><span>About totals</span>
+    </button>
+  </div>
+  <div class="lifetime-mobile lifetime-status" role="status" data-lifetime-status>Loading records…</div>
+
   <div class="snapshot-grid snapshot-grid--personal-records">
     {records.map((item) => (
-      <article class={`snapshot-card snapshot-card--${item.key} snapshot-card--personal-record`} data-dashboard-metric={item.key}>
+      <article class={`snapshot-card snapshot-card--${item.key} snapshot-card--personal-record`} data-dashboard-metric={item.key} id={`lifetime-${item.key}`}>
         <div class="snapshot-card__top">
           <span class="snapshot-card__icon" aria-hidden="true">{item.icon}</span>
           <div><p class="snapshot-card__kicker">Lifetime logged</p><h3>{item.label}</h3></div>
         </div>
         <p class="snapshot-card__value"><strong data-record-lifetime>—</strong><span>{item.unit}</span></p>
-        <button class="snapshot-card__details-toggle" type="button" data-record-details-toggle aria-expanded="false" aria-controls={`record-details-${item.key}`}>Show records</button>
         <div class="snapshot-card__details" id={`record-details-${item.key}`}>
           <p class="snapshot-card__note" data-record-note>{item.note}</p>
           <dl class="snapshot-card__facts">
@@ -41,6 +60,7 @@ const records = [
           <div><dt>Best year</dt><dd data-record-year>No data</dd></div>
           <div class="snapshot-card__fact--wide"><dt>Tracking since</dt><dd>{item.start}</dd></div>
           </dl>
+          <div data-next-for={item.key} class="lifetime-mobile lifetime-next"></div>
         </div>
         {item.explorer ? (
           <button class="snapshot-card__link" type="button" data-open-metric={item.explorer}>
@@ -53,20 +73,11 @@ const records = [
     ))}
   </div>
 
-  <details class="snapshot-calculation-note" open>
-    <summary>How totals are calculated</summary>
+  <div class="snapshot-calculation-note" id="lifetime-info">
+    <h3 class="lifetime-mobile">How totals are calculated</h3>
     <p class="data-note" id="snapshot-note" role="status">
       Loading lifetime totals and records from the public-safe archive.
     </p>
-  </details>
+    <p class="lifetime-mobile">Milestones count activity from the tracking start date. Lifetime totals also include any earlier entries in the archive.</p>
+  </div>
 </section>
-
-<script>
-  const note = document.querySelector<HTMLDetailsElement>('.snapshot-calculation-note');
-  if (note) {
-    const mobile = window.matchMedia('(max-width: 620px)');
-    const updateDisclosure = () => { note.open = !mobile.matches; };
-    updateDisclosure();
-    mobile.addEventListener('change', updateDisclosure);
-  }
-</script>

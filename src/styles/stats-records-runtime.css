@@ -64,120 +64,87 @@ body.dark .snapshot-card--personal-record .snapshot-card__facts > div {
   background: #0f172a;
 }
 
-.snapshot-card__details-toggle { display: none; }
-@media (max-width: 620px) {
-  .snapshot-card--personal-record { min-height: 0; padding: .85rem; }
-  .snapshot-card--personal-record .snapshot-card__top { align-items: center; }
-  .snapshot-card--personal-record .snapshot-card__value { margin: .65rem 0 0 !important; }
-  .snapshot-card--personal-record .snapshot-card__value strong { font-size: 1.8rem; }
-  .snapshot-card__details-toggle { display: inline-flex; align-items: center; width: max-content; min-height: 40px; margin-top: .35rem; padding: 0; border: 0; background: transparent; color: #1d4ed8; font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; }
-  .snapshot-card__details { display: none; }
-  .snapshot-card--personal-record.is-expanded .snapshot-card__details { display: block; }
-  .snapshot-card--personal-record .snapshot-card__link { min-height: 38px; padding-top: .2rem; }
-}
+/* Lifetime totals and milestones share one card on narrow screens. */
+.stats-lifetime { display:contents; }
+.lifetime-mobile { display:none; }
 
-@media (max-width: 620px) {
-  .snapshot-grid.snapshot-grid--personal-records { gap: .55rem; }
-  .snapshot-card--personal-record { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .2rem .5rem; padding: .7rem .8rem; border-radius: 1rem; }
-  .snapshot-card--personal-record .snapshot-card__top { grid-column: 1; grid-row: 1; gap: .5rem; min-width: 0; }
-  .snapshot-card--personal-record .snapshot-card__icon { width: 34px; height: 34px; border-radius: .65rem; font-size: 1rem; }
-  .snapshot-card--personal-record .snapshot-card__kicker { display: none; }
-  .snapshot-card--personal-record h3 { font-size: .9rem; }
-  .snapshot-card--personal-record .snapshot-card__value { grid-column: 2; grid-row: 1; justify-self: end; margin: 0 !important; gap: .2rem; white-space: nowrap; }
-  .snapshot-card--personal-record .snapshot-card__value strong { font-size: 1.28rem; letter-spacing: -.035em; }
-  .snapshot-card--personal-record .snapshot-card__value span { font-size: .68rem; }
-  .snapshot-card--personal-record .snapshot-card__details-toggle { grid-column: 1; grid-row: 2; min-height: 36px; margin: 0; }
-  .snapshot-card--personal-record .snapshot-card__link { grid-column: 2; grid-row: 2; justify-self: end; width: auto; min-height: 36px; max-width: 155px; margin: 0; padding: 0; font-size: .74rem; text-align: right; }
-  .snapshot-card--personal-record .snapshot-card__link span { display: none; }
-  .snapshot-card--personal-record .snapshot-card__details { grid-column: 1 / -1; grid-row: 3; }
-  .snapshot-card--personal-record .snapshot-card__facts { gap: .4rem; margin-top: .6rem; }
-  .snapshot-card--personal-record .snapshot-card__facts > div { padding: .55rem; }
-}
-
-/* Compact lifetime summaries on phones; expanded records have room to breathe. */
-@media (max-width: 620px) {
-  .snapshot-grid.snapshot-grid--personal-records {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    align-items: start;
+@media (max-width:767px) {
+  .stats-lifetime {
+    --edge:rgba(148,163,184,.26); --accent:#2563eb; --tint:#eff6ff;
+    display:block; width:calc(100% - 1rem); margin:.5rem auto 0; padding:.7rem;
+    border:1px solid var(--edge); border-radius:1.2rem; background:var(--stats-panel);
+    color:var(--stats-ink); line-height:1.3; scroll-margin-top:5rem;
   }
-  .snapshot-card--personal-record {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    align-content: start;
-    gap: .25rem;
-    min-width: 0;
-    padding: .7rem;
+  :is(html,body).dark .stats-lifetime { --accent:#93c5fd; --tint:#172a47; }
+  .stats-lifetime .lifetime-mobile { display:block; }
+  .stats-lifetime h2 {
+    margin:0 0 .45rem; color:var(--accent); font-size:clamp(.84rem,4.3vw,1.05rem);
+    letter-spacing:.1em; text-transform:uppercase; font-weight:850; line-height:1.3;
   }
-  .snapshot-card--personal-record .snapshot-card__top {
-    grid-column: 1;
-    grid-row: 1;
+  .stats-lifetime .dashboard-section { margin:.45rem 0 0; scroll-margin-top:10rem; }
+  .stats-lifetime .section-heading,
+  .stats-lifetime[data-lifetime-view="milestones"] #personal-records,
+  .stats-lifetime[data-lifetime-view="personal-records"] #milestones,
+  #personal-records :is(.snapshot-card:not(.is-expanded),.snapshot-card__kicker),
+  #personal-records .snapshot-calculation-note:not(.is-expanded),
+  #personal-records .lifetime-next:empty { display:none; }
+  .stats-lifetime .lifetime-switch, .stats-lifetime .lifetime-tiles {
+    display:grid; gap:.28rem; grid-template-columns:repeat(2,minmax(0,1fr));
   }
-  .snapshot-card--personal-record h3 { overflow-wrap: anywhere; }
-  .snapshot-card--personal-record .snapshot-card__value {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-    white-space: normal;
-    flex-wrap: wrap;
+  .stats-lifetime .lifetime-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .stats-lifetime :is(.lifetime-switch button,.lifetime-tiles button,.lifetime-goal) {
+    min-width:0; min-height:42px; border:1px solid var(--edge); border-radius:.55rem;
+    background:transparent; color:var(--stats-ink); margin:0; padding:.2rem;
+    font:inherit; font-size:clamp(.68rem,3.1vw,.8rem); font-weight:750; letter-spacing:-.015em; cursor:pointer;
   }
-  .snapshot-card--personal-record .snapshot-card__details-toggle {
-    grid-column: 1;
-    grid-row: 3;
-    min-height: 44px;
+  .stats-lifetime :is(button,a):focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  .lifetime-switch button[aria-pressed=true] { background:#2563eb; border-color:#2563eb; color:white; }
+  .stats-lifetime .lifetime-tiles [data-lifetime-key] {
+    display:grid; justify-items:center; align-content:center; gap:.09rem; padding:.28rem .04rem;
+    line-height:1.15; border-top:3px solid #2563eb; font-variant-numeric:tabular-nums;
   }
-  .snapshot-card--personal-record .snapshot-card__link { display: none; }
-  .snapshot-card--personal-record.is-expanded { grid-column: 1 / -1; }
-  .snapshot-card--personal-record.is-expanded .snapshot-card__details {
-    grid-column: 1;
-    grid-row: 4;
+  .lifetime-tiles .lifetime-icon { font-size:1rem; }
+  .lifetime-tiles strong { font-size:clamp(.62rem,3vw,.85rem); letter-spacing:-.03em; overflow-wrap:anywhere; }
+  .lifetime-tiles small { color:var(--stats-muted); font-size:clamp(.6rem,2.8vw,.75rem); font-weight:600; }
+  .lifetime-tiles .lifetime-name {
+    position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
   }
-  .snapshot-card--personal-record.is-expanded .snapshot-card__link {
-    display: inline-flex;
-    grid-column: 1;
-    grid-row: 5;
-    justify-self: start;
-    min-height: 44px;
-    max-width: none;
-    text-align: left;
+  .stats-lifetime .lifetime-tiles [data-lifetime-key="info"] { border-top-color:var(--edge); color:var(--accent); font-size:clamp(.62rem,2.8vw,.76rem); }
+  .stats-lifetime .lifetime-tiles [aria-expanded=true] { background:var(--tint); border-color:#86adff; border-top-color:#2563eb; }
+  .lifetime-status { margin-top:.4rem; color:var(--stats-muted); font-size:.74rem; }
+  #personal-records .snapshot-grid { display:block; }
+  #personal-records .snapshot-card::before { display:none; }
+  #personal-records .snapshot-card.is-expanded, #personal-records .snapshot-calculation-note {
+    min-height:0; background:none; margin:.55rem 0 0; padding:.55rem 0 0;
+    border:0; border-top:1px solid var(--edge); border-radius:0; box-shadow:none; overflow:visible;
   }
-}
-
-.snapshot-calculation-note > summary { display: none; }
-@media (max-width: 620px) {
-  #personal-records > .section-heading { margin-bottom: .5rem; }
-  #personal-records > .section-heading .eyebrow,
-  #personal-records > .section-heading > p { display: none; }
-  #personal-records > .section-heading h2 { font-size: 1.55rem; }
-  .snapshot-grid.snapshot-grid--personal-records { gap: .4rem; }
-  .snapshot-card--personal-record {
-    gap: .08rem;
-    padding: .48rem .55rem .2rem;
-    border-radius: .8rem;
+  #personal-records .snapshot-card.is-expanded {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem; align-items:center;
   }
-  .snapshot-card--personal-record .snapshot-card__top { gap: .3rem; }
-  .snapshot-card--personal-record .snapshot-card__icon { width: 25px; height: 25px; font-size: .9rem; border-radius: .5rem; }
-  .snapshot-card--personal-record h3 { margin: 0; font-size: .8rem; line-height: 1.15; }
-  .snapshot-card--personal-record .snapshot-card__value { gap: .2rem; line-height: 1.1; }
-  .snapshot-card--personal-record .snapshot-card__value strong { font-size: 1.08rem; }
-  .snapshot-card--personal-record .snapshot-card__value span { font-size: .66rem; }
-  .snapshot-card--personal-record .snapshot-card__details-toggle {
-    width: 100%;
-    min-height: 44px;
-    font-size: .75rem;
+  #personal-records .snapshot-card__top { align-items:center; gap:.25rem; }
+  #personal-records .snapshot-card__icon { width:auto; height:auto; background:none; border:0; font-size:1rem; }
+  #personal-records h3 { margin:0; font-size:.86rem; }
+  #personal-records .snapshot-card__value { gap:.2rem; margin:0 !important; justify-content:flex-end; }
+  #personal-records .snapshot-card__value strong { color:var(--accent); font-size:.9rem; }
+  #personal-records .snapshot-card__value span { color:var(--stats-muted); font-size:.73rem; }
+  #personal-records .snapshot-card__details, #personal-records .snapshot-card__link { grid-column:1/-1; }
+  #personal-records .snapshot-card__note, #personal-records .snapshot-calculation-note p {
+    margin:0 !important; min-height:0; font-size:.74rem; line-height:1.4; color:var(--stats-muted);
   }
-  .snapshot-calculation-note { margin-top: .35rem; }
-  .snapshot-calculation-note > summary {
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    color: #1d4ed8;
-    font-size: .8rem;
-    font-weight: 750;
-    cursor: pointer;
+  #personal-records .snapshot-calculation-note p { margin-top:.35rem !important; text-align:left; }
+  #personal-records .snapshot-card__facts { display:block; margin:.35rem 0 0; }
+  #personal-records .snapshot-card__facts > div {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.1rem .4rem;
+    padding:.34rem 0; border-top:1px solid var(--edge); background:none; border-radius:0;
   }
-  .snapshot-calculation-note > summary::after { content: "▾"; margin-left: .4rem; }
-  .snapshot-calculation-note[open] > summary::after { content: "▴"; }
-  .snapshot-calculation-note .data-note { margin-top: .2rem; }
-  html.dark .snapshot-calculation-note > summary,
-  body.dark .snapshot-calculation-note > summary { color: #93c5fd; }
+  #personal-records .snapshot-card__facts :is(dt,dd) {
+    font-size:clamp(.68rem,3vw,.79rem); margin:0; text-transform:none; letter-spacing:normal;
+  }
+  #personal-records .snapshot-card__facts dt { color:var(--stats-muted); font-weight:600; }
+  #personal-records .snapshot-card__facts dd { margin-left:auto; text-align:right; }
+  #personal-records .lifetime-next { margin-top:.25rem; font-size:.72rem; font-weight:750; color:var(--accent); }
+  #personal-records .snapshot-card__link {
+    justify-content:center; gap:.45rem; padding:.25rem; min-height:42px; border:1px solid var(--edge);
+    border-radius:.55rem; background:var(--tint); color:var(--accent); font-size:.78rem;
+  }
 }

@@ -74,8 +74,22 @@ function render(section: HTMLElement, records: DailyRecord[]) {
     const prior = [...thresholds].reverse().find((threshold) => threshold <= current) ?? 0;
     const span = Math.max(1, next - prior);
     const ratio = Math.max(0, Math.min(1, (current - prior) / span));
+    const overall = Math.max(0, Math.min(1, current / next));
     const remaining = Math.max(0, next - current);
-    return `<article class="stats-milestone-progress" data-metric="${metric.key}"><div class="stats-milestone-progress__top"><span aria-hidden="true">${metric.icon}</span><div><strong>${escapeHtml(metric.label)}</strong><small>Next: ${escapeHtml(formatNumber(next, metric.digits))} ${escapeHtml(metric.unit)}</small></div></div><div class="stats-milestone-progress__bar" role="progressbar" aria-valuemin="${prior}" aria-valuemax="${next}" aria-valuenow="${current.toFixed(1)}"><i style="--milestone-progress:${ratio}"></i></div><div class="stats-milestone-progress__numbers"><span>${escapeHtml(formatNumber(current, 1))} logged</span><span>${escapeHtml(formatNumber(remaining, 1))} to go</span></div></article>`;
+    const unit = metric.unit === 'hours' ? 'hr' : 'mi';
+    const title = metric.key === 'language' ? 'Language' : metric.label;
+    const toGo = formatNumber(remaining, 1) + ' ' + unit + ' to go';
+    const nextMark = formatNumber(next) + ' ' + unit;
+    const record = document.querySelector<HTMLElement>(`[data-next-for="${metric.key}"]`);
+    if (record) record.textContent = `Next milestone · ${nextMark} · ${toGo}`;
+    return `<article class="stats-milestone-progress" data-metric="${metric.key}">
+      <button type="button" class="lifetime-mobile lifetime-goal" data-goal-record="${metric.key}" aria-label="${metric.label}, ${formatNumber(current, 1)} of ${nextMark}, ${toGo}. View records">
+        <strong>${metric.icon} ${title}</strong>
+        <span>${formatNumber(current, 1)} / ${nextMark}</span>
+        <span class="lifetime-track" aria-hidden="true"><i style="width:${overall * 100}%"></i></span>
+        <small>${toGo}</small>
+      </button>
+      <div class="stats-milestone-progress__top"><span aria-hidden="true">${metric.icon}</span><div><strong>${escapeHtml(metric.label)}</strong><small>Next: ${escapeHtml(formatNumber(next, metric.digits))} ${escapeHtml(metric.unit)}</small></div></div><div class="stats-milestone-progress__bar" role="progressbar" aria-valuemin="${prior}" aria-valuemax="${next}" aria-valuenow="${current.toFixed(1)}"><i style="--milestone-progress:${ratio}"></i></div><div class="stats-milestone-progress__numbers"><span>${escapeHtml(formatNumber(current, 1))} logged</span><span>${escapeHtml(formatNumber(remaining, 1))} to go</span></div></article>`;
   }).join('');
 }
 
@@ -89,6 +103,8 @@ async function init() {
   } catch (error) {
     const timeline = section.querySelector<HTMLElement>('[data-milestone-timeline]');
     if (timeline) timeline.innerHTML = '<p class="stats-milestones__loading">Milestone history is temporarily unavailable.</p>';
+    const more = section.querySelector<HTMLButtonElement>('[aria-controls="stats-milestone-history"]');
+    if (more) more.hidden = true;
     console.error('Stats milestones failed', error);
   }
 }
