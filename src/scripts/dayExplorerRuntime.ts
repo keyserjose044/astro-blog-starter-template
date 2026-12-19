@@ -362,7 +362,7 @@ function initDayExplorer() {
     slider.max = String(yearDays(date.getFullYear()));
     slider.value = String(dayOfYear(date));
     setText('[data-scrub-label]', root.closest('.stats-day-mobile') ? String(date.getFullYear()) : `${date.getFullYear()} archive`);
-    setText('[data-scrub-output]', `${shortDate(record.date)} · day ${dayOfYear(date)}`);
+    setText('[data-scrub-output]', root.closest('.stats-day-mobile') ? `${shortDate(record.date)} · Day ${dayOfYear(date)} of ${date.getFullYear()}` : `${shortDate(record.date)} · day ${dayOfYear(date)}`);
     if (previousButton) previousButton.disabled = record.date <= minDate;
     if (nextButton) nextButton.disabled = !meta?.dataThrough || record.date >= meta.dataThrough;
   }
