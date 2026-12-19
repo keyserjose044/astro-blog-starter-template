@@ -1,3 +1,4 @@
+import { aggregate, delta, parseIso, recentWindows, recordsBetween, sameDateEnd, weekdayValues } from './statsPatternData';
 import { getDailyMeta, getYears, pianoHours } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
@@ -13,8 +14,6 @@ type DashboardMetric = {
   value: (record: DailyRecord) => number | null;
 };
 
-const DAY_MS = 86_400_000;
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const METRICS: DashboardMetric[] = [
   { key: 'sleep', icon: '😴', label: 'Sleep', unit: 'hours/night', shortUnit: 'h', digits: 1, mode: 'average', value: (record) => record.sleep.hours },
   { key: 'guitar', icon: '🎸', label: 'Guitar', unit: 'hours', shortUnit: 'h', digits: 1, mode: 'sum', value: (record) => record.hobbies.guitarMinutes === null ? null : record.hobbies.guitarMinutes / 60 },
@@ -27,38 +26,10 @@ const METRICS: DashboardMetric[] = [
   { key: 'diary', icon: '📓', label: 'Diary', unit: 'words', shortUnit: 'words', digits: 0, mode: 'sum', value: (record) => record.diary.words },
 ];
 
-const parseIso = (value: string) => new Date(`${value}T12:00:00`);
-const iso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const addDays = (value: string, days: number) => iso(new Date(parseIso(value).getTime() + days * DAY_MS));
 const formatDate = (value: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(parseIso(value));
 const formatShortDate = (value: string) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(parseIso(value));
 const formatNumber = (value: number | null, digits: number) => value === null || !Number.isFinite(value) ? '—' : new Intl.NumberFormat('en-US', { maximumFractionDigits: digits }).format(value);
 const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character] || character));
-
-function validValues(records: DailyRecord[], metric: DashboardMetric) {
-  return records.map(metric.value).filter((value): value is number => value !== null && Number.isFinite(value));
-}
-function aggregate(records: DailyRecord[], metric: DashboardMetric) {
-  const values = validValues(records, metric);
-  if (!values.length) return null;
-  const total = values.reduce((sum, value) => sum + value, 0);
-  return metric.mode === 'average' ? total / values.length : total;
-}
-function dailyAverage(records: DailyRecord[], metric: DashboardMetric) {
-  const values = validValues(records, metric);
-  if (!values.length) return null;
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-function recordsBetween(records: DailyRecord[], start: string, end: string) {
-  return records.filter((record) => record.date >= start && record.date <= end);
-}
-function delta(current: number | null, previous: number | null) {
-  if (current === null || previous === null) return { label: 'Not enough data', className: 'is-neutral' };
-  if (previous === 0) return current === 0 ? { label: 'No change', className: 'is-neutral' } : { label: 'New activity', className: 'is-up' };
-  const change = ((current - previous) / Math.abs(previous)) * 100;
-  if (Math.abs(change) < 0.5) return { label: 'No change', className: 'is-neutral' };
-  return { label: `${change > 0 ? '↑' : '↓'} ${Math.abs(Math.round(change))}%`, className: change > 0 ? 'is-up' : 'is-down' };
-}
 
 function hydrateArchiveMetadata(meta: DailyMeta) {
   const facts = document.querySelector<HTMLElement>('.stats-hero__facts');
@@ -82,11 +53,7 @@ function hydrateArchiveMetadata(meta: DailyMeta) {
 }
 
 function renderRecentChanges(section: HTMLElement, records: DailyRecord[], dataThrough: string) {
-  const currentStart = addDays(dataThrough, -29);
-  const previousEnd = addDays(currentStart, -1);
-  const previousStart = addDays(previousEnd, -29);
-  const currentRecords = recordsBetween(records, currentStart, dataThrough);
-  const previousRecords = recordsBetween(records, previousStart, previousEnd);
+  const { currentStart, previousStart, previousEnd, currentRecords, previousRecords } = recentWindows(records, dataThrough);
   const grid = section.querySelector<HTMLElement>('[data-recent-grid]');
   const windowLabel = section.querySelector<HTMLElement>('[data-recent-window]');
   if (!grid) return;
@@ -97,14 +64,6 @@ function renderRecentChanges(section: HTMLElement, records: DailyRecord[], dataT
     const change = delta(current, previous);
     return `<article class="stats-change-card" data-metric="${metric.key}"><div class="stats-change-card__top"><span aria-hidden="true">${metric.icon}</span><strong>${escapeHtml(metric.label)}</strong></div><div class="stats-change-card__value">${escapeHtml(formatNumber(current, metric.digits))}<small>${escapeHtml(metric.shortUnit)}</small></div><div class="stats-change-card__delta ${change.className}">${escapeHtml(change.label)}</div><p><span class="stats-change-card__previous-label">Previous: </span>${escapeHtml(formatNumber(previous, metric.digits))} ${escapeHtml(metric.shortUnit)}</p></article>`;
   }).join('');
-}
-
-function sameDateEnd(year: number, dataThrough: string) {
-  const month = Number(dataThrough.slice(5, 7));
-  const day = Number(dataThrough.slice(8, 10));
-  const candidate = new Date(year, month - 1, day, 12, 0, 0);
-  if (candidate.getMonth() === month - 1 && candidate.getDate() === day) return iso(candidate);
-  return iso(new Date(year, month, 0, 12, 0, 0));
 }
 
 function renderYearScorecard(section: HTMLElement, records: DailyRecord[], meta: DailyMeta) {
@@ -126,18 +85,11 @@ function renderYearScorecard(section: HTMLElement, records: DailyRecord[], meta:
     return `<tr><th scope="row"><span aria-hidden="true">${metric.icon}</span>${escapeHtml(metric.label)}</th>${cells}</tr>`;
   }).join('');
   const mobileCards = entries.map(({ metric, values }) => {
-    const latest = values.at(-1);
+    const latest = values.at(-1) ?? null;
     const yearValues = years.map((year, index) => `<span><small>${year}${year === currentYear ? ' YTD' : ''}</small><strong>${escapeHtml(formatNumber(values[index], metric.digits))} ${escapeHtml(metric.shortUnit)}</strong></span>`).join('');
     return `<details class="stats-yoy-mobile__card"><summary><span>${metric.icon} ${escapeHtml(metric.label)}<small>Compare years</small></span><strong>${escapeHtml(formatNumber(latest, metric.digits))} ${escapeHtml(metric.shortUnit)}</strong></summary><div class="stats-yoy-mobile__years">${yearValues}</div></details>`;
   }).join('');
   host.innerHTML = `<table class="stats-yoy-table"><caption>Same-date comparison through ${escapeHtml(cutoff)}. Sleep is averaged; activity metrics are totaled.</caption><thead><tr><th scope="col">Metric</th>${headers}</tr></thead><tbody>${rows}</tbody></table><div class="stats-yoy-mobile" aria-label="Year comparison; expand a metric to see each year">${mobileCards}</div>`;
-}
-
-function weekdayValues(records: DailyRecord[], metric: DashboardMetric) {
-  return WEEKDAYS.map((label, day) => {
-    const matching = records.filter((record) => parseIso(record.date).getDay() === day);
-    return { label, value: dailyAverage(matching, metric), measured: validValues(matching, metric).length };
-  });
 }
 
 function renderWeekdays(section: HTMLElement, records: DailyRecord[], metricKey: string) {

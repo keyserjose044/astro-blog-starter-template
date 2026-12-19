@@ -40,7 +40,7 @@ const parseIso=(value:string)=>new Date(`${value}T12:00:00`);
 export const iso=(date:Date)=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
 const addDays=(date:Date,days:number)=>new Date(date.getTime()+days*DAY_MS);
 const clampDate=(value:string,min:string,max:string)=>value<min?min:value>max?max:value;
-export const sum=(values:Array<number|null>)=>values.reduce((total,value)=>total+(value??0),0);
+export const sum=(values:Array<number|null>)=>values.reduce<number>((total,value)=>total+(value??0),0);
 export const average=(values:Array<number|null>)=>{const valid=values.filter((value):value is number=>value!==null&&Number.isFinite(value));return valid.length?sum(valid)/valid.length:null;};
 export const aggregateValues=(values:Array<number|null>,mode:AggregateMode)=>mode==='average'?average(values):sum(values);
 export const fmt=(value:number|null,digits=0)=>value===null||!Number.isFinite(value)?'—':new Intl.NumberFormat('en-US',{maximumFractionDigits:digits}).format(value);
@@ -97,7 +97,7 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   const labels=series[0]?.points||[];
   const years=Array.from(new Set(labels.map(point=>point.date?.slice(0,4)).filter((value):value is string=>Boolean(value))));
   const multiYear=years.length>1;
-  const mobileFit=window.matchMedia('(max-width:620px)').matches&&!multiYear&&(view==='daily'||view==='weekly'||view==='monthly'||view==='cumulative');
+  const mobileFit=window.matchMedia('(max-width:767px)').matches&&!multiYear&&(view==='daily'||view==='weekly'||view==='monthly'||view==='cumulative');
   const width=mobileFit?Math.max(260,host.clientWidth):1100;
   const height=mobileFit?280:multiYear?440:420;
   const margin=mobileFit?{left:45,right:12,top:22,bottom:43}:{left:76,right:24,top:30,bottom:multiYear?86:64};
@@ -114,7 +114,7 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   const y=(value:number)=>margin.top+innerH-(value/scale.maximum)*innerH;
   const selectedSeries=series.find(item=>item.selected)??series[0];
   const trackingIndex=selectedSeries?.points.findIndex(point=>Boolean(point.date&&point.date>=metric.start))??-1;
-  if(trackingIndex>=0){const trackX=x(trackingIndex);chart.append(svg('line',{x1:trackX,x2:trackX,y1:margin.top,y2:margin.top+innerH,class:'sev2-tracking-line'}));const trackLabel=svg('text',{x:trackX+5,y:margin.top+13,class:'sev2-axis'});trackLabel.textContent=mobileFit?'Start':'Tracking begins';if(mobileFit&&trackX>width*.7){trackLabel.setAttribute('text-anchor','end');trackLabel.setAttribute('x',String(trackX-5));}chart.append(trackLabel);}
+  if(trackingIndex>=0 && (!mobileFit || selectedSeries?.points[trackingIndex].records.some(record => record.date === metric.start))){const trackX=x(trackingIndex);chart.append(svg('line',{x1:trackX,x2:trackX,y1:margin.top,y2:margin.top+innerH,class:'sev2-tracking-line'}));const trackLabel=svg('text',{x:trackX+5,y:margin.top+13,class:'sev2-axis'});trackLabel.textContent=mobileFit?'Start':'Tracking begins';if(mobileFit&&trackX>width*.7){trackLabel.setAttribute('text-anchor','end');trackLabel.setAttribute('x',String(trackX-5));}chart.append(trackLabel);}
 
   if(series.length===1&&view==='daily'){
     const points=series[0].points;
