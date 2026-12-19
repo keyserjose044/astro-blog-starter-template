@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/BlogPost.astro';
 import StatsDailyPreview from '../components/StatsDailyPreview.astro';
+import StatsMobileDayExplorer from '../components/StatsMobileDayExplorer.astro';
 import StatsGraphs from '../components/StatsGraphs.astro';
 import StatsPatterns from '../components/StatsPatterns.astro';
 import StatsMilestones from '../components/StatsMilestones.astro';
@@ -109,7 +110,8 @@ const jsonLd = JSON.stringify({
       </div>
     </section>
 
-    <StatsDailyPreview />
+    <div class="stats-desktop-daily"><StatsDailyPreview /></div>
+    <StatsMobileDayExplorer />
     <StatsGraphs>
       <StatsPatterns />
     </StatsGraphs>
@@ -172,4 +174,7 @@ const jsonLd = JSON.stringify({
       button.textContent = expanded ? button.dataset.labelClose || 'Show less' : button.dataset.labelOpen || 'Show more';
     });
   </script>
+  <style>
+    @media (max-width: 767px) { .stats-desktop-daily { display: none; } }
+  </style>
 </Layout>
