@@ -37,10 +37,10 @@ const statsExploreItems: NavChild[] = [
     description: 'Dashboards, records, totals, and long-term patterns',
   },
   {
-    href: 'day/',
+    href: 'stats/#daily',
     icon: '🗓️',
-    label: 'Day Explorer',
-    description: 'Open a public-safe day from the LifeLoggerz archive',
+    label: 'Daily snapshot',
+    description: 'Pick a day and compare it with other dates on Stats',
   },
 ];
 
@@ -152,7 +152,7 @@ const aboutItems: NavChild[] = [
   },
 ];
 
-const statsExploreActive = isWithin('stats', 'day', 'pursuits');
+const statsExploreActive = isWithin('stats', 'pursuits');
 const cultureActive = isWithin('books', 'music/albums', 'music/composers', 'art');
 const buildActive = false;
 const aboutActive = isWithin('about', 'timeline', 'inspirations');

@@ -58,6 +58,14 @@ export interface DailyRecord {
   };
 }
 
+// Latest Entry and the distance graph use the same total, including recorded zeroes.
+export function movementMiles(record: DailyRecord): number | null {
+  const { totalDistanceMiles, runningMiles, treadmillMiles } = record.hobbies;
+  if (totalDistanceMiles != null && Number.isFinite(totalDistanceMiles)) return totalDistanceMiles;
+  const values = [runningMiles, treadmillMiles].filter((n): n is number => n != null && Number.isFinite(n));
+  return values.length ? values.reduce((sum, n) => sum + n, 0) : null;
+}
+
 // Column X retained its API name when it changed from Dictionary pages to Piano minutes.
 export const PIANO_START_DATE = '2026-11-14';
 

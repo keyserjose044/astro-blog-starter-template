@@ -312,8 +312,8 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
       <a
         class="pulse-card__link"
         data-pulse-day-link
-        data-base-href={link('day/')}
-        href={link('day/')}
+        data-base-href={link('stats/')}
+        href={link('stats/#daily')}
       >
         Open this day <span aria-hidden="true">→</span>
       </a>
@@ -394,8 +394,8 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
         Daily figures load from the privacy-filtered public feed. Collection entries refresh when the site rebuilds.
       </p>
       <div>
-        <a href={link('day/')}>Explore a day</a>
-        <a href={link('day/')} data-pulse-random-day data-base-href={link('day/')}>Random day</a>
+        <a href={link('stats/#daily')}>Explore a day</a>
+        <a href={link('stats/?date=random#daily')}>Random day</a>
         <a href={link('stats/')}>Open live graphs</a>
       </div>
     </div>
@@ -406,7 +406,7 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
 
 <script>
   import { initMobileHome } from '../scripts/mobileHome';
-  import { getDailyMeta, getDay, getSameDate } from '../utils/dailyData';
+  import { getDailyMeta, getDay, getSameDate, movementMiles } from '../utils/dailyData';
   import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
   type PulseSnapshot = {
@@ -442,11 +442,6 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
   const sumAvailable = (values: Array<number | null>) => {
     const available = values.filter((value): value is number => value !== null && Number.isFinite(value));
     return available.length ? available.reduce((total, value) => total + value, 0) : null;
-  };
-
-  const movementMiles = (record: DailyRecord) => {
-    if (record.hobbies.totalDistanceMiles !== null) return record.hobbies.totalDistanceMiles;
-    return sumAvailable([record.hobbies.runningMiles, record.hobbies.treadmillMiles]);
   };
 
   const pursuitMinutes = (record: DailyRecord) => sumAvailable([
@@ -578,29 +573,9 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
       const dayLink = root.querySelector<HTMLAnchorElement>('[data-pulse-day-link]');
       if (dayLink) {
         const baseHref = dayLink.dataset.baseHref || dayLink.href;
-        dayLink.href = `${baseHref}?date=${encodeURIComponent(record.date)}`;
+        dayLink.href = `${baseHref}?date=${encodeURIComponent(record.date)}#daily`;
         dayLink.setAttribute('aria-label', `Open the public-safe record for ${longDate(record.date)}`);
       }
-    };
-
-    const configureRandomDay = (latestDate: string) => {
-      const randomLink = root.querySelector<HTMLAnchorElement>('[data-pulse-random-day]');
-      if (!randomLink) return;
-      randomLink.dataset.latestDate = latestDate;
-      if (randomLink.dataset.randomReady === 'true') return;
-      randomLink.dataset.randomReady = 'true';
-
-      randomLink.addEventListener('click', () => {
-        const latest = new Date(`${randomLink.dataset.latestDate || latestDate}T12:00:00`);
-        const start = new Date('2023-01-01T12:00:00');
-        const dayMs = 86_400_000;
-        const span = Math.max(0, Math.floor((latest.getTime() - start.getTime()) / dayMs));
-        const offset = Math.floor(Math.random() * (span + 1));
-        const selected = new Date(start.getTime() + offset * dayMs);
-        const iso = `${selected.getFullYear()}-${String(selected.getMonth() + 1).padStart(2, '0')}-${String(selected.getDate()).padStart(2, '0')}`;
-        const baseHref = randomLink.dataset.baseHref || randomLink.href;
-        randomLink.href = `${baseHref}?date=${encodeURIComponent(iso)}`;
-      });
     };
 
     const renderSnapshot = (snapshot: PulseSnapshot) => {
@@ -610,7 +585,6 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
       setText('[data-pulse-record-count]', snapshot.meta.recordCount === null ? '—' : snapshot.meta.recordCount.toLocaleString('en-US'));
       setText('[data-pulse-data-through]', shortDate(snapshot.meta.dataThrough || latestDate));
       setText('[data-pulse-updated]', shortDate(snapshot.meta.updatedAt));
-      configureRandomDay(latestDate);
       mobile?.update(snapshot, movementMiles(snapshot.record));
       root.setAttribute('aria-busy', 'false');
     };
@@ -658,7 +632,7 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
         setText('[data-pulse-day-note]', 'The album and artwork cards remain available from the latest site build.');
         setText('[data-pulse-record-state]', 'Offline');
         setText('[data-pulse-echo-title]', 'Historical comparison temporarily unavailable');
-        setText('[data-pulse-echo-copy]', 'Open the Day Explorer or Stats page to try the public feed again.');
+        setText('[data-pulse-echo-copy]', 'Open Stats to try the public feed again.');
         root.setAttribute('aria-busy', 'false');
       }
     };

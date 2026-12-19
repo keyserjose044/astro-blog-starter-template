@@ -1,4 +1,4 @@
-import { getDailyMeta, getDay, getSameDate, getYear, prefetchYear } from '../utils/dailyData';
+import { getDailyMeta, getDay, getSameDate, getYear, movementMiles, prefetchYear } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
 const DAY_MS = 86_400_000;
@@ -99,7 +99,7 @@ function initDayExplorer() {
       { icon: '😴', label: 'Sleep', value: record.sleep.hours, unit: 'hours', digits: 1, note: record.sleep.napHours ? `${format(record.sleep.napHours, 1)}-hour nap also logged` : record.sleep.category ? `${record.sleep.category} sleep` : 'Nightly sleep' },
       { icon: '🧠', label: 'Work', value: record.work.hours, unit: 'hours', digits: 1, note: record.work.category ? `${record.work.category} work` : 'Logged work time' },
       { icon: '🎸', label: 'Guitar', value: record.hobbies.guitarMinutes, unit: 'minutes', digits: 0, note: 'Practice time' },
-      { icon: '👟', label: 'Movement', value: record.hobbies.totalDistanceMiles, unit: 'miles', digits: 1, note: movementNote },
+      { icon: '👟', label: 'Movement', value: movementMiles(record), unit: 'miles', digits: 1, note: movementNote },
       { icon: '📚', label: 'Audiobooks', value: record.audiobook.minutes, unit: 'minutes', digits: 0, note: record.audiobook.title || 'Listening time' },
       { icon: '📓', label: 'Diary', value: record.diary.words, unit: 'words', digits: 0, note: 'Words written' },
       { icon: '💃', label: 'Dance', value: record.hobbies.danceMinutes, unit: 'minutes', digits: 0, note: 'Dance practice' },
@@ -369,7 +369,7 @@ function initDayExplorer() {
       { label: 'Sleep', value: record.sleep.hours, unit: 'hr', digits: 1, values: (list: DailyRecord[]) => list.map((item) => item.sleep.hours) },
       { label: 'Work', value: record.work.hours, unit: 'hr', digits: 1, values: (list: DailyRecord[]) => list.map((item) => item.work.hours) },
       { label: 'Guitar', value: record.hobbies.guitarMinutes, unit: 'min', digits: 0, values: (list: DailyRecord[]) => list.map((item) => item.hobbies.guitarMinutes) },
-      { label: 'Movement', value: record.hobbies.totalDistanceMiles, unit: 'miles', digits: 1, values: (list: DailyRecord[]) => list.map((item) => item.hobbies.totalDistanceMiles) },
+      { label: 'Movement', value: movementMiles(record), unit: 'miles', digits: 1, values: (list: DailyRecord[]) => list.map(movementMiles) },
       { label: 'Diary', value: record.diary.words, unit: 'words', digits: 0, values: (list: DailyRecord[]) => list.map((item) => item.diary.words) },
       { label: 'Audiobooks', value: record.audiobook.minutes, unit: 'min', digits: 0, values: (list: DailyRecord[]) => list.map((item) => item.audiobook.minutes) },
       { label: 'Dance', value: record.hobbies.danceMinutes, unit: 'min', digits: 0, values: (list: DailyRecord[]) => list.map((item) => item.hobbies.danceMinutes) },
@@ -705,6 +705,12 @@ function initDayExplorer() {
       });
 
       const requested = new URL(location.href).searchParams.get('date');
+      // Choose from actual archive records. renderRecord replaces 'random' with a shareable date.
+      if (requested === 'random') {
+        await randomDay();
+        root.setAttribute('aria-busy', 'false');
+        return;
+      }
       const initial = requested && validIso(requested) ? clampDate(requested) : meta.latestCompleteDate || meta.dataThrough || minDate;
       await setDate(initial);
     } catch (caught) {

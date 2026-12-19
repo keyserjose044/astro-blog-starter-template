@@ -1,7 +1,7 @@
 ---
 const rawBase = import.meta.env.BASE_URL || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
-const dayBase = `${base}day/`;
+const dayBase = `${base}stats/`;
 ---
 
 <section class="calendar-section" data-pursuit-calendar data-day-base={dayBase} data-calendar-view="month" aria-labelledby="pursuit-calendar-title">
@@ -117,7 +117,7 @@ const dayBase = `${base}day/`;
     const breakdown = root.querySelector<HTMLElement>('[data-calendar-breakdown]');
     const breakdownTitle = root.querySelector<HTMLElement>('[data-breakdown-title]');
     const breakdownGrid = root.querySelector<HTMLElement>('[data-breakdown-grid]');
-    const dayBase = root.dataset.dayBase || '/day/';
+    const dayBase = root.dataset.dayBase || '/stats/';
 
     let meta: DailyMeta | null = null;
     let viewYear = new Date().getFullYear();
@@ -300,7 +300,7 @@ const dayBase = `${base}day/`;
           const details = events.length ? ` · ${events.map((event) => event.detail).join(' · ')}` : '';
           const content = `<span class="year-day-number">${day}</span><span class="year-day-marks">${marks}</span>`;
           if (!future && record) {
-            cells.push(`<a class="year-day${events.length ? ' year-day--active' : ''}" role="gridcell" href="${dayBase}?date=${dateKey}" title="${dayLabel}${details}" aria-label="${dayLabel}${events.length ? `, ${events.length} visible pursuits` : ', no visible pursuits'}">${content}</a>`);
+            cells.push(`<a class="year-day${events.length ? ' year-day--active' : ''}" role="gridcell" href="${dayBase}?date=${dateKey}#daily" title="${dayLabel}${details}" aria-label="${dayLabel}${events.length ? `, ${events.length} visible pursuits` : ', no visible pursuits'}">${content}</a>`);
           } else {
             cells.push(`<span class="year-day${future ? ' year-day--future' : ''}" role="gridcell" aria-label="${dayLabel}${future ? ', future date' : ', no record'}">${content}</span>`);
           }
@@ -362,7 +362,7 @@ const dayBase = `${base}day/`;
         const chips = events.map((event) => `<span class="event event--${event.pursuit}" style="--event-fill:${intensityFor(event)}%" title="${event.detail}"><span>${event.label}</span></span>`).join('');
         const content = `<span class="day-number">${day}</span><div class="day-events">${chips}</div>`;
         if (!outside && !future && record) {
-          html.push(`<a class="day${events.length ? ' day--active' : ''}" role="gridcell" href="${dayBase}?date=${dateKey}" aria-label="${dayLabel}${events.length ? `, ${events.length} visible pursuits` : ', no visible pursuits'}">${content}</a>`);
+          html.push(`<a class="day${events.length ? ' day--active' : ''}" role="gridcell" href="${dayBase}?date=${dateKey}#daily" aria-label="${dayLabel}${events.length ? `, ${events.length} visible pursuits` : ', no visible pursuits'}">${content}</a>`);
         } else {
           html.push(`<article class="day${outside ? ' day--outside' : ''}${future ? ' day--future' : ''}" role="gridcell" aria-label="${dayLabel}${future ? ', future date' : ', outside current month'}">${content}</article>`);
         }

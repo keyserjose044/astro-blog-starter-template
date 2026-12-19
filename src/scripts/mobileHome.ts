@@ -98,15 +98,6 @@ export function initMobileHome(pulse: HTMLElement) {
   viewport.addEventListener('change', activate);
   activate();
 
-  random.addEventListener('click', () => {
-    if (!current) return;
-    const end = Date.parse(current.record.date);
-    const start = Date.UTC(2023, 0, 1);
-    const days = Math.max(1, 1 + (end - start) / 86400000);
-    const chosen = new Date(start + Math.floor(Math.random() * days) * 86400000);
-    random.href = '/day/?date=' + chosen.toISOString().slice(0, 10);
-  });
-
   return {
     update(snapshot: Snapshot, miles: number | null) {
       current = snapshot;
@@ -117,7 +108,8 @@ export function initMobileHome(pulse: HTMLElement) {
       date.textContent = new Date(record.date + 'T12:00:00').toLocaleDateString('en-US', {
         month: 'long', day: 'numeric', year: 'numeric',
       });
-      panel.querySelector<HTMLAnchorElement>('[data-entry-link]')!.href = '/day/?date=' + record.date;
+      panel.querySelector<HTMLAnchorElement>('[data-entry-link]')!.href = '/stats/?date=' + record.date + '#daily';
+      panel.querySelector<HTMLAnchorElement>('[data-entry-link]')!.setAttribute('aria-label', 'Open daily snapshot for ' + date.textContent);
       panel.querySelector('[data-entry-label]')!.textContent = record.status === 'complete' ? 'Latest entry' : 'Partial entry';
       const values = [
         value(record.sleep.hours, 'hr'), value(record.work.hours, 'hr'), value(hobbies.guitarMinutes, 'min'), value(miles, 'mi'),
@@ -130,7 +122,7 @@ export function initMobileHome(pulse: HTMLElement) {
     },
     offline() {
       panel.querySelector('[data-entry-label]')!.textContent = 'Feed unavailable';
-      panel.querySelector('time')!.textContent = 'Day Explorer →';
+      panel.querySelector('time')!.textContent = 'Daily snapshot';
       panel.querySelector('dl')!.hidden = true;
       random.hidden = true;
       panel.querySelector<HTMLElement>('.record-line')!.hidden = true;

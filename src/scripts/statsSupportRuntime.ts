@@ -185,8 +185,6 @@ function updatePreview(preview: HTMLElement, record: DailyRecord, latestComplete
     card.innerHTML = `<button type="button" class="preview-metric" data-open-metric="${key === 'movement' ? 'running' : key}"${key === 'movement' ? ' data-movement-toggle' : ''} aria-label="${key === 'movement' ? 'Explore Running graph; next tap opens Treadmill' : `Explore ${escapeHtml(label)} graph`}"><span><i aria-hidden="true">${icon}</i> ${escapeHtml(label)}</span><strong>${escapeHtml(value)}</strong><small>${escapeHtml(unit)}</small></button>`;
     metrics.append(card);
   });
-  const link = preview.querySelector('a');
-  if (link instanceof HTMLAnchorElement) link.href = `/day/?date=${record.date}`;
 }
 
 const compactCharts = window.matchMedia('(max-width: 767px)');

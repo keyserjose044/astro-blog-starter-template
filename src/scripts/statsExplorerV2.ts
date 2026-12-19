@@ -27,9 +27,10 @@ async function init(){
         <div class="sev2-toolbar-head">
           <div class="sev2-mobile-title">Activity Explorer</div>
           <span class="sev2-label">Metric</span>
+          <button type="button" class="sev2-distance" data-sev2-metric="distance" aria-pressed="false" hidden>👟 Total distance</button>
           <button type="button" class="sev2-reset" data-sev2-reset aria-label="Reset timeline to defaults"><span aria-hidden="true">↺</span> Reset</button>
         </div>
-        <div class="sev2-metrics" role="group" aria-label="Activity">${Object.values(METRICS).map((metric,index)=>`<button class="sev2-button ${index===0?'is-active':''}" data-sev2-metric="${metric.key}" aria-label="${metric.label}" title="${metric.label}" aria-pressed="${index===0}"><span aria-hidden="true">${metric.icon}</span><span class="sev2-metric-name">${metric.label}</span></button>`).join('')}</div>
+        <div class="sev2-metrics" role="group" aria-label="Activity">${Object.values(METRICS).filter(metric => metric.key !== 'distance').map((metric,index)=>`<button class="sev2-button ${index===0?'is-active':''}" data-sev2-metric="${metric.key}" aria-label="${metric.label}" title="${metric.label}" aria-pressed="${index===0}"><span aria-hidden="true">${metric.icon}</span><span class="sev2-metric-name">${metric.label}</span></button>`).join('')}</div>
         <div class="sev2-tabs" role="group" aria-label="Activity view">
           ${Object.entries(activityViews).map(([key,label]) => `<button type="button" data-activity-view="${key}">${label}</button>`).join('')}
         </div>
@@ -100,6 +101,8 @@ async function init(){
       Array.from(rangeSelect.options).forEach((option, i) => {
         option.text = mobile.matches ? compactNames[i] : rangeNames[i];
       });
+      // Keep the two rows of five activities. Offer the combined total alongside either distance series.
+      shell.querySelector<HTMLButtonElement>('.sev2-distance')!.hidden = !['distance','running','treadmill'].includes(metricKey);
       interval.value = view;
       renderActivity(mobile.matches ? activity : 'timeline', METRICS[metricKey]);
       shell.querySelectorAll<HTMLElement>('[data-sev2-metric]').forEach(button=>{const active=button.dataset.sev2Metric===metricKey;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
@@ -246,7 +249,9 @@ async function init(){
     });
     render();
     section.classList.add('has-activity-views');
-    if (mobile.matches && location.hash === '#patterns') section.scrollIntoView();
+    if (location.hash === '#graphs' || (mobile.matches && location.hash === '#patterns')) {
+      section.scrollIntoView({ block: 'start' });
+    }
   }catch(error){
     if (!status.isConnected) section.append(status);
     status.textContent=error instanceof Error?error.message:'The archive explorer could not load.';

@@ -173,3 +173,18 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-week span { display:flex; flex-direction:column; justify-content:flex-end; width:45%; height:4rem; }
   .sev2-week-detail { margin-top:.4rem; text-align:center; }
 }
+
+.stats-explorer-v2 .sev2-distance {
+  border: 1px solid #b8cef9;
+  border-radius: .55rem;
+  padding: .25rem .45rem;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  color: #194bbb;
+  background: #f5f8ff;
+  cursor: pointer;
+}
+.stats-explorer-v2 .sev2-distance[aria-pressed=true] { background: #2055cc; color: white; }
+.stats-explorer-v2 .sev2-distance[hidden], .stats-explorer-v2 .sev2-distance small { display: none; }
+.sev2-toolbar-head:has(.sev2-distance:not([hidden])) { flex-wrap: wrap; }

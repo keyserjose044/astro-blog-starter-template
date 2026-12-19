@@ -1,18 +1,24 @@
 ---
-const metrics = [
-  ['😴', 'Sleep'], ['🧠', 'Work'], ['🎸', 'Guitar'], ['👟', 'Distance'],
-  ['📚', 'Listening'], ['📓', 'Diary'], ['💃', 'Dance'], ['🌍', 'Language'],
+import type { MetricKey } from '../scripts/statsExplorerV2Core';
+
+const metrics: [string, string, MetricKey][] = [
+  ['😴', 'Sleep', 'sleep'], ['🧠', 'Work', 'work'], ['🎸', 'Guitar', 'guitar'], ['👟', 'Distance', 'distance'],
+  ['📚', 'Listening', 'audiobook'], ['📓', 'Diary', 'diary'], ['💃', 'Dance', 'dance'], ['🌍', 'Language', 'language'],
 ];
 ---
 <div class="day-preview" data-mobile-snapshot>
   <div class="entry-line">
     <h2 data-entry-label>Latest entry</h2>
-    <a href="/day/" data-entry-link><time>Loading…</time></a>
+    <a href="/stats/#daily" data-entry-link><time>Loading…</time></a>
   </div>
   <dl>
-    {metrics.map(([icon, label]) => (
+    {metrics.map(([icon, label, key]) => (
       <div>
-        <dt><span aria-hidden="true">{icon}</span> {label}</dt>
+        <dt>
+          <a href={`/stats/?metric=${key}&view=monthly&range=year&chart=timeline#graphs`}>
+            <span aria-hidden="true">{icon}</span> {label}<span class="sr-only"> graph</span>
+          </a>
+        </dt>
         <dd>—</dd>
       </div>
     ))}
@@ -29,7 +35,7 @@ const metrics = [
   </a>
   <div class="record-line">
     <span data-total></span>
-    <a href="/day/" data-random><span aria-hidden="true">🎲</span> Random day</a>
+    <a href="/stats/?date=random#daily" data-random><span aria-hidden="true">🎲</span> Random day</a>
   </div>
 </div>
 
@@ -54,8 +60,16 @@ const metrics = [
     h2 { font-size: .76rem; letter-spacing: .06em; color: #1649c9; margin: 0; text-transform: uppercase; }
     h2::before { display: inline-block; content: ''; width: 7px; height: 7px; margin-right: 7px; background: #215cf5; border-radius: 50%; box-shadow: 0 0 0 3px #215cf51a; vertical-align: 1px; }
     a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 700; gap: 5px; }
-    .entry-line a { text-align: right; }
-    dl { margin: 0 -5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 13px; padding: 12px 0 15px; border-top: 1px solid #dce5f5; text-align: center; }
+    .entry-line a { text-align: right; color: #1748bf; }
+    .entry-line a::after { content: '›'; font-size: 1.15em; }
+    dl > div { position: relative; min-height: 44px; display: grid; align-content: center; }
+    dt a { display: inline; font-weight: 400; }
+    dt a::after { content: ''; position: absolute; inset: 0; border-radius: 7px; }
+    dt a:focus-visible { outline: none; }
+    dt a:focus-visible::after { outline: 2px solid #2050c9; }
+    dl > div:active, dl > div:focus-within { background: #eaf0fc; border-radius: 7px; }
+    @media (hover: hover) { dl > div:hover { color: #1649c9; } }
+    dl { margin: 0 -5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 5px; padding: 7px 0 10px; border-top: 1px solid #dce5f5; text-align: center; }
     dt { color: #4c5c75; font-size: clamp(.69rem, 3.1vw, .82rem); }
     dd { text-wrap: balance; margin: 4px 0 0; font-size: clamp(.88rem, 4vw, 1.07rem); font-weight: 700; }
     .pick { display: grid; grid-template-columns: 1.2fr 1fr 1fr; border-radius: 12px; padding: 3px; background: #eaf0fc; }
@@ -80,7 +94,7 @@ const metrics = [
   }
   @media (max-height: 700px) and (max-width: 700px) {
     .day-preview { margin-top: 10px; }
-    dl { padding-block: 8px; row-gap: 9px; }
+    dl { padding-block: 5px; row-gap: 3px; }
     #media-preview { padding-block: 6px; }
   }
 </style>
