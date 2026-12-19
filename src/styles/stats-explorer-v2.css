@@ -51,7 +51,7 @@ html.dark .sev2-summary article,html.dark .sev2-insights article,html.dark .sev2
 html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-year-label,body.dark .sev2-summary strong,body.dark .sev2-insights strong,body.dark .sev2-year-label{color:#f8fafc;fill:#f8fafc}
 
 .sev2-chart-hint, .sev2-mobile-title, .sev2-tabs, .sev2-pattern,
-.sev2-interval, .sev2-utility, .sev2-metrics small,
+.sev2-interval, .sev2-utility, .sev2-more-stats, .sev2-metrics small,
 .sev2-chart-head .sev2-mobile-total { display:none; }
 .sev2-metric-name { margin-left:.3em; }
 
@@ -105,8 +105,7 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .stats-explorer-v2 .sev2-tabs button[aria-pressed=true] { background:#2563eb; border-color:#2563eb; color:white; }
   .sev2-controls { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .sev2-controls > :is(.sev2-interval,.sev2-field) { grid-column:span 2; }
-  .sev2-controls > .sev2-field.sev2-overlay,
-  .sev2-controls:has([data-sev2-year]:disabled) > :is(.sev2-interval,.sev2-field) { grid-column:span 3; }
+  .sev2-controls:has([data-sev2-year]:disabled) > :is(.sev2-interval,.sev2-field:not(.sev2-overlay)) { grid-column:span 3; }
   .sev2-controls > label:has([data-sev2-year]:disabled) { display:none; }
   .sev2-field { gap:.12rem; font-size:.66rem; }
   .sev2-controls select, .sev2-field input {
@@ -133,14 +132,12 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-chart.is-mobile-fit svg { min-width:0; }
   .sev2-chart .sev2-axis-title { display:none; }
   .sev2-chart-hint:not(:empty) { display:block; margin:.25rem 0 0 !important; font-size:.7rem; }
-  .sev2-utility { order:2; display:block; }
   .stats-explorer-v2 .sev2-more-stats {
-    display:flex; align-items:center; justify-content:space-between;
-    width:100%; min-height:42px; padding:.35rem .2rem;
-    border:0; border-top:1px solid var(--edge); border-radius:0;
-    color:var(--accent); text-align:left;
+    display:flex; grid-column:span 2; align-items:center; justify-content:center; gap:.35rem;
+    min-height:46px; padding:.35rem .12rem; color:var(--stats-ink);
   }
   .sev2-disclosure-chevron { font-size:1.1rem; line-height:1; transition:transform .15s; }
+  .stats-explorer-v2 .sev2-more-stats[aria-expanded=true] { background:var(--tint); border-color:#86adff; color:var(--accent); }
   .sev2-more-stats[aria-expanded=true] .sev2-disclosure-chevron { transform:rotate(180deg); }
   .sev2-summary, .sev2-insights { order:3; padding:0; gap:.25rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .sev2-summary article, .sev2-insights article { padding:.4rem; border-radius:.5rem; }

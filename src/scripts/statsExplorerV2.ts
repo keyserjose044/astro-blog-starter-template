@@ -42,15 +42,13 @@ async function init(){
           <label class="sev2-field"><span class="sev2-control-name">Year</span><select data-sev2-year aria-label="Year">${meta.availableYears.slice().reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}</select></label>
           <label class="sev2-field sev2-overlay"><span>Compare</span><select data-sev2-compare><option value="">None</option><option value="prior">Prior year</option><option value="all">All years</option>${meta.availableYears.slice().reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}</select></label>
           <label class="sev2-field sev2-overlay"><span>Reference</span><select data-sev2-reference><option value="none">None</option><option value="period">Period average</option><option value="lifetime">Lifetime average</option></select></label>
+          <button type="button" class="sev2-more-stats" aria-expanded="false" aria-label="View activity stats" aria-controls="sev2-summary sev2-insights"><span>Stats</span><span class="sev2-disclosure-chevron" aria-hidden="true">⌄</span></button>
         </div>
         <div class="sev2-custom" data-sev2-custom><label class="sev2-field">Start date<input type="date" data-sev2-start></label><label class="sev2-field">End date<input type="date" data-sev2-end></label></div>
         <div data-sev2-chart-style role="group" aria-label="Daily chart style">
           <button class="sev2-button" type="button" data-sev2-style="timeline">Line</button>
           <button class="sev2-button" type="button" data-sev2-style="heatmap">Heatmap</button>
         </div>
-      </div>
-      <div class="sev2-utility">
-        <button type="button" class="sev2-more-stats" aria-expanded="false" aria-controls="sev2-summary sev2-insights"><span>View activity stats</span><span class="sev2-disclosure-chevron" aria-hidden="true">⌄</span></button>
       </div>
       <div class="sev2-pattern" aria-live="polite"></div>
       <div class="sev2-summary" id="sev2-summary"><article><span data-sev2-primary-label>Selected total</span><strong data-sev2-total>—</strong></article><article><span>Average interval</span><strong data-sev2-average>—</strong></article><article><span>Peak interval</span><strong data-sev2-peak>—</strong></article><article><span data-sev2-active-label>Active / measured</span><strong data-sev2-active>—</strong></article></div>
@@ -230,7 +228,7 @@ async function init(){
       const button = event.currentTarget as HTMLButtonElement;
       const open = shell.classList.toggle('show-stats');
       button.setAttribute('aria-expanded', String(open));
-      button.querySelector('span')!.textContent = open ? 'Hide activity stats' : 'View activity stats';
+      button.setAttribute('aria-label', open ? 'Hide activity stats' : 'View activity stats');
     });
     shell.querySelectorAll<HTMLElement>('[data-sev2-metric]').forEach(button=>button.addEventListener('click',()=>{metricKey=button.dataset.sev2Metric as MetricKey;render();}));
     shell.querySelectorAll<HTMLElement>('[data-sev2-view]').forEach(button=>button.addEventListener('click',()=>{view=button.dataset.sev2View as ViewKey;render();}));
