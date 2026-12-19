@@ -46,7 +46,8 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
         </div>
         <p>Eight high-signal measures first. Recorded zeroes, unavailable values, and partial records remain visually distinct.</p>
       </div>
-      <div class="day-metric-grid" data-day-metrics aria-live="polite"></div>
+      <div class="day-metric-grid" data-day-metrics></div>
+      <div class="stats-metric-detail" id="mobile-metric-detail" data-metric-detail aria-live="polite" hidden></div>
       <div class="day-state-legend" aria-label="Data state legend">
         <span><i data-state="recorded"></i>Recorded</span>
         <span><i data-state="zero"></i>Recorded zero</span>
@@ -255,7 +256,18 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-section { margin-bottom:.5rem; padding:.7rem; }
   .stats-day-mobile .day-section__heading h2 { font-size:1.05rem; }
   .stats-day-mobile .day-section__heading > p { display:none; }
-  .stats-day-mobile .day-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; margin-top:.45rem; }
+  .stats-day-mobile .day-metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.3rem; margin-top:.4rem; }
+  .stats-day-mobile .day-metric-tile { position:relative; display:flex; align-items:center; justify-content:center; gap:.14rem; min-width:0; min-height:2.75rem; padding:.35rem .12rem; border:1px solid var(--day-line); border-top:3px solid #2563eb; border-radius:.55rem; background:var(--day-panel); color:var(--day-ink); cursor:pointer; }
+  .stats-day-mobile .day-metric-tile[data-state="zero"] { border-top-color:#94a3b8; }
+  .stats-day-mobile .day-metric-tile[data-state="missing"] { border-top:3px dashed #cbd5e1; }
+  .stats-day-mobile .day-metric-tile[data-state="partial"] { border-top-color:#f59e0b; }
+  .stats-day-mobile .day-metric-tile[aria-expanded="true"] { outline:2px solid var(--day-blue); outline-offset:1px; }
+  .stats-day-mobile .day-metric-tile:focus-visible { outline:2px solid var(--day-blue); outline-offset:2px; }
+  .stats-day-mobile .day-metric-tile > span { font-size:.85rem; line-height:1; }
+  .stats-day-mobile .day-metric-tile strong { font-size:.85rem; line-height:1; }
+  .stats-day-mobile .day-metric-tile small { color:var(--day-muted); font-size:.52rem; white-space:nowrap; }
+  .stats-day-mobile .stats-metric-detail:not([hidden]) { display:grid; gap:.2rem; margin-top:.4rem; padding:.5rem .6rem; border:1px solid var(--day-line); border-radius:.6rem; background:var(--day-panel); font-size:.7rem; }
+  .stats-day-mobile .stats-metric-detail span { color:var(--day-muted); overflow-wrap:anywhere; }
   .stats-day-mobile .day-metric-card { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; align-content:start; align-items:center; gap:.2rem .15rem; min-height:0; padding:.4rem .45rem; border-radius:.65rem; }
   .stats-day-mobile .day-metric-card::before { height:3px; }
   .stats-day-mobile .day-metric-card__top { gap:.18rem; min-width:0; }
