@@ -70,6 +70,7 @@ function initTemporalExplorer() {
   const root = document.querySelector<HTMLElement>('[data-day-explorer]');
   if (!root || root.dataset.temporalRuntimeReady === 'true') return;
   root.dataset.temporalRuntimeReady = 'true';
+  const isMobileStats = Boolean(root.closest('.stats-day-mobile'));
 
   const input = root.querySelector<HTMLInputElement>('#day-date');
   const selectedDate = root.querySelector<HTMLElement>('[data-selected-date]');
@@ -138,9 +139,13 @@ function initTemporalExplorer() {
         if (candidate === date) button.setAttribute('aria-current', 'date');
 
         const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(parseIso(candidate));
+        const accessibleDate = isMobileStats
+          ? new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(parseIso(candidate))
+          : '';
         if (!record) {
           button.disabled = true;
           button.dataset.state = 'missing';
+          if (isMobileStats) button.setAttribute('aria-label', `${accessibleDate}. No public record.`);
           button.innerHTML = `<div class="day-week-card-v2__head"><span>${weekday}</span><strong>${shortDate(candidate)}</strong></div><p>No public record</p>`;
           weekHost.append(button);
           return;
@@ -149,6 +154,19 @@ function initTemporalExplorer() {
         const marker = record.dayEvent === 'positive' ? 'positive' : record.dayEvent === 'negative' ? 'negative' : 'neutral';
         const markerLabel = marker === 'positive' ? 'Positive day marker' : marker === 'negative' ? 'Negative day marker' : 'No day marker';
         const active = activeCount(record);
+        const signals = [
+          { key: 'sleep', initial: 'S', label: 'Sleep', value: record.sleep.hours, max: 10, unit: 'h' },
+          { key: 'work', initial: 'W', label: 'Work', value: record.work.hours, max: 12, unit: 'h' },
+          { key: 'movement', initial: 'M', label: 'Movement', value: record.hobbies.totalDistanceMiles, max: 10, unit: 'mi' },
+          { key: 'active', initial: 'A', label: 'Active categories', value: active, max: 7, unit: '' },
+        ].map((signal) => ({
+          ...signal,
+          display: signal.value === null ? '—' : `${format(signal.value, 1)}${signal.unit}`,
+        }));
+        if (isMobileStats) {
+          const readings = signals.map(({ label, value, display }) => `${label}: ${value === null ? 'unavailable' : display}`);
+          button.setAttribute('aria-label', [accessibleDate, ...readings, markerLabel, record.status === 'partial' ? 'Partial record' : ''].filter(Boolean).join('. '));
+        }
         button.dataset.marker = marker;
         button.dataset.state = record.status;
         button.innerHTML = `
@@ -158,16 +176,37 @@ function initTemporalExplorer() {
             <i class="day-week-marker" title="${markerLabel}" aria-label="${markerLabel}"></i>
           </div>
           <div class="day-week-signals">
-            ${weekSignal('S', record.sleep.hours, 10, record.sleep.hours === null ? '—' : `${format(record.sleep.hours, 1)}h`, 'sleep')}
-            ${weekSignal('W', record.work.hours, 12, record.work.hours === null ? '—' : `${format(record.work.hours, 1)}h`, 'work')}
-            ${weekSignal('M', record.hobbies.totalDistanceMiles, 10, record.hobbies.totalDistanceMiles === null ? '—' : `${format(record.hobbies.totalDistanceMiles, 1)}mi`, 'movement')}
-            ${weekSignal('A', active, 7, String(active), 'active')}
+            ${signals.map(({ initial, value, max, display, key }) => weekSignal(initial, value, max, display, key)).join('')}
           </div>
           <small>${record.status === 'partial' ? 'Partial record' : `${active} active categories`}</small>`;
         button.addEventListener('click', () => navigate(candidate));
         weekHost.append(button);
       });
+
+      const selected = records.get(date);
+      if (isMobileStats && selected) {
+        const values = document.createElement('div');
+        values.className = 'stats-week-values';
+        const selectedReadings = [
+          ['Sleep', selected.sleep.hours, ' hr'],
+          ['Work', selected.work.hours, ' hr'],
+          ['Movement', selected.hobbies.totalDistanceMiles, ' mi'],
+          ['Active', activeCount(selected), ''],
+        ] as const;
+        selectedReadings.forEach(([label, value, unit]) => {
+          const item = document.createElement('span');
+          item.textContent = `${label} ${value === null ? '—' : format(value, 1) + unit}`;
+          values.append(item);
+        });
+        if (selected.status === 'partial') {
+          const status = document.createElement('span');
+          status.textContent = 'Partial record';
+          values.append(status);
+        }
+        weekHost.append(values);
+      }
     } catch (caught) {
+      if (token !== renderToken) return;
       weekHost.textContent = caught instanceof Error ? caught.message : 'Nearby days unavailable.';
     }
   }
@@ -197,6 +236,13 @@ function initTemporalExplorer() {
         if (isLow) button.dataset.rank = 'low';
 
         const rank = isHigh ? '<em>Highest</em>' : isLow ? '<em>Lowest</em>' : '';
+        if (isMobileStats) {
+          button.dataset.state = record.status;
+          const year = record.date.slice(0, 4);
+          const status = record.status === 'partial' ? ', partial record' : '';
+          const ranking = isHigh ? ', highest' : isLow ? ', lowest' : '';
+          button.setAttribute('aria-label', `${year}, ${metric.label}: ${value === null ? 'unavailable' : metric.display(value)}${ranking}${status}`);
+        }
         button.innerHTML = `
           <div class="same-date-card-v2__head">
             <strong>${record.date.slice(0, 4)}</strong>
@@ -216,18 +262,23 @@ function initTemporalExplorer() {
     if (!records.length) sameDateHost.innerHTML = '<p>No same-date records are available.</p>';
   }
 
+  const sameDateKey = (date: string) => date.slice(5);
+
   async function renderSameDate(date: string, token: number) {
     const parsed = parseIso(date);
-    const cacheKey = `${parsed.getMonth() + 1}-${parsed.getDate()}`;
+    const cacheKey = sameDateKey(date);
     sameDateHost.innerHTML = '<p>Loading same-date records…</p>';
     try {
       if (cacheKey !== sameDateCacheKey) {
-        sameDateRecords = await getSameDate(parsed.getMonth() + 1, parsed.getDate());
+        const records = await getSameDate(parsed.getMonth() + 1, parsed.getDate());
+        if (token !== renderToken) return;
+        sameDateRecords = records;
         sameDateCacheKey = cacheKey;
       }
       if (token !== renderToken) return;
       renderSameDateCards(date, sameDateRecords);
     } catch (caught) {
+      if (token !== renderToken) return;
       sameDateHost.textContent = caught instanceof Error ? caught.message : 'Same-date records unavailable.';
     }
   }
@@ -303,7 +354,7 @@ function initTemporalExplorer() {
       if (!metric || !(metric in sameMetrics)) return;
       sameMetric = metric;
       metricButtons.forEach((candidate) => candidate.setAttribute('aria-pressed', String(candidate === button)));
-      if (currentDate) renderSameDateCards(currentDate, sameDateRecords);
+      if (currentDate && sameDateKey(currentDate) === sameDateCacheKey) renderSameDateCards(currentDate, sameDateRecords);
     });
   });
 

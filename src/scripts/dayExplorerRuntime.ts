@@ -24,6 +24,7 @@ function initDayExplorer() {
   const root = document.querySelector<HTMLElement>('[data-day-explorer]');
   if (!root || root.dataset.runtimeReady === 'true') return;
   root.dataset.runtimeReady = 'true';
+  const isMobileStats = Boolean(root.closest('.stats-day-mobile'));
 
   const input = root.querySelector<HTMLInputElement>('#day-date');
   const yearSelect = root.querySelector<HTMLSelectElement>('[data-day-year]');
@@ -146,11 +147,17 @@ function initDayExplorer() {
       ['Sleep window', curated?.sleepTime || curated?.wakeTime ? `${curated?.sleepTime || '—'} to ${curated?.wakeTime || '—'}` : null],
     ].filter((item): item is [string, string] => Boolean(item[1]));
     host.replaceChildren();
-    const title = document.createElement('strong');
-    title.textContent = curated?.summary ? 'Public summary' : 'No curated summary for this date';
-    const paragraph = document.createElement('p');
-    paragraph.textContent = curated?.summary || 'The private Summary of the Day and raw diary remain outside the public feed. Only a separately approved summary can appear here.';
-    host.append(title, paragraph);
+    if (isMobileStats) {
+      host.hidden = !curated?.summary && !details.length;
+      if (host.hidden) return;
+    }
+    if (curated?.summary || !isMobileStats) {
+      const title = document.createElement('strong');
+      title.textContent = curated?.summary ? 'Public summary' : 'No curated summary for this date';
+      const paragraph = document.createElement('p');
+      paragraph.textContent = curated?.summary || 'The private Summary of the Day and raw diary remain outside the public feed. Only a separately approved summary can appear here.';
+      host.append(title, paragraph);
+    }
     if (details.length) {
       const list = document.createElement('dl');
       details.forEach(([label, value]) => {
@@ -179,6 +186,38 @@ function initDayExplorer() {
     const audiobookNote = record.audiobook.minutes === null
       ? 'Listening unavailable'
       : `${format(record.audiobook.minutes)} minutes${record.audiobook.timestamp ? ` · ${record.audiobook.timestamp}` : ''}`;
+    if (isMobileStats) {
+      const { lowF, highF, flags } = record.weather;
+      let temperature = 'Unavailable';
+      if (lowF !== null && highF !== null) temperature = `${format(lowF)}–${format(highF)}°F`;
+      else if (highF !== null) temperature = `High ${format(highF)}°F`;
+      else if (lowF !== null) temperature = `Low ${format(lowF)}°F`;
+
+      const meals = [
+        ['Breakfast', record.food.breakfastType],
+        ['Lunch', record.food.lunchType],
+        ['Dinner', record.food.dinnerType],
+      ];
+      const mealTypes = meals.map(([label, value]) =>
+        `<span><span class="stats-context-note">${label}</span>${escapeHtml(mealLabel(value))}</span>`).join('');
+      const audiobook = record.audiobook;
+      const listening = [
+        audiobook.minutes === null ? '' : `${format(audiobook.minutes)} min`,
+        audiobook.timestamp,
+        audiobook.started ? 'New title started' : '',
+      ].filter(Boolean).join(' · ');
+      const book = audiobook.title
+        ? `${escapeHtml(audiobook.title)}${listening ? `<span class="stats-context-note">${escapeHtml(listening)}</span>` : ''}`
+        : escapeHtml(listening || 'Unavailable');
+
+      host.innerHTML = `
+        <div><dt>Weather</dt><dd>${temperature}${flags.length ? `<span class="stats-context-note">${escapeHtml(weatherFlags)}</span>` : ''}</dd></div>
+        <div class="stats-meal-row"><dt>Meals</dt><dd class="stats-meal-types">${mealTypes}</dd></div>
+        ${record.dayEvent === 'positive' || record.dayEvent === 'negative' ? `<div><dt>Day marker</dt><dd>${event[0]}</dd></div>` : ''}
+        <div><dt>Audiobook</dt><dd>${book}</dd></div>`;
+      return;
+    }
+
     host.innerHTML = `
       <article class="day-context-card"><span>Weather</span><strong>${record.weather.highF === null && record.weather.lowF === null ? 'Unavailable' : `${format(record.weather.lowF)}–${format(record.weather.highF)}°F`}</strong><small>${escapeHtml(weatherFlags)}</small><dl><div><dt>High</dt><dd>${record.weather.highF === null ? '—' : `${format(record.weather.highF)}°F`}</dd></div><div><dt>Low</dt><dd>${record.weather.lowF === null ? '—' : `${format(record.weather.lowF)}°F`}</dd></div></dl></article>
       <article class="day-context-card"><span>Meals</span><strong>Daily pattern</strong><small>Categories only; exact meals stay private.</small><dl><div><dt>Breakfast</dt><dd>${escapeHtml(mealLabel(record.food.breakfastType))}</dd></div><div><dt>Lunch</dt><dd>${escapeHtml(mealLabel(record.food.lunchType))}</dd></div><div><dt>Dinner</dt><dd>${escapeHtml(mealLabel(record.food.dinnerType))}</dd></div></dl></article>
@@ -224,6 +263,37 @@ function initDayExplorer() {
       { icon: '🎧', label: 'Audiobook', raw: record.audiobook.minutes, display: record.audiobook.minutes === null ? '—' : `${format(record.audiobook.minutes)} min` },
     ];
     host.replaceChildren();
+    if (isMobileStats) {
+      const durationDisplay = (miles: number | null, minutes: number | null, estimated = false) => [
+        miles === null ? '' : `${format(miles, 1)} mi`,
+        minutes === null ? '' : `${estimated ? '≈' : ''}${format(minutes)} min`,
+      ].filter(Boolean).join(' · ') || 'Unavailable';
+
+      const { runningMiles, treadmillMiles, treadmillMinutes } = record.hobbies;
+      const work = record.work.hours;
+      const mobileItems = [
+        { icon: '🧠', label: 'Work', raw: work, display: work === null ? 'Unavailable' : `${format(work, 1)} hr` },
+        ...items.map((item) => {
+          if (item.label === 'Running') {
+            const minutes = runningMiles === null ? null : runningMiles * RUN_MINUTES_PER_MILE;
+            return { ...item, display: durationDisplay(runningMiles, minutes, true) };
+          }
+          if (item.label === 'Treadmill') {
+            return { ...item, raw: treadmillMiles ?? treadmillMinutes, display: durationDisplay(treadmillMiles, treadmillMinutes) };
+          }
+          return item;
+        }),
+      ];
+
+      for (const item of mobileItems) {
+        const row = document.createElement('div');
+        const missing = item.raw === null || item.raw === '';
+        if (missing) row.dataset.state = 'missing';
+        row.innerHTML = `<dt><span aria-hidden="true">${item.icon}</span> ${item.label}</dt><dd>${missing ? 'Unavailable' : escapeHtml(item.display)}</dd>`;
+        host.append(row);
+      }
+      return;
+    }
     items.forEach((item) => {
       const state = item.raw === null || item.raw === '' ? 'missing' : typeof item.raw === 'number' && item.raw === 0 ? 'zero' : 'recorded';
       const row = document.createElement('div');
