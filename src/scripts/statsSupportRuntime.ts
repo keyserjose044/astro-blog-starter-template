@@ -16,13 +16,13 @@ const compact = (value: number) => {
   if (absolute >= 1_000) return `${format(value / 1_000, Number.isInteger(value / 1_000) ? 0 : 1)}k`;
   return format(value, Number.isInteger(value) ? 0 : 1);
 };
-const sum = (values: Array<number | null>) => values.reduce((total, value) => total + (value ?? 0), 0);
+const sum = (values: Array<number | null>) => values.reduce<number>((total, value) => total + (value ?? 0), 0);
 const average = (values: Array<number | null>) => {
   const valid = values.filter((value): value is number => value !== null && Number.isFinite(value));
   return valid.length ? sum(valid) / valid.length : null;
 };
 const escapeHtml = (value: unknown) => String(value ?? '').replace(/[&<>'"]/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character] || character));
-const svg = (tag: string, attrs: Record<string, string | number> = {}) => {
+const svg = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
   const node = document.createElementNS(NS, tag);
   Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
   return node;
@@ -88,7 +88,8 @@ function bindTooltip(target: SVGElement, text: string) {
 }
 
 function niceScale(maximumValue: number) {
-  const maximum = Math.max(0, maximumValue);
+  if (maximumValue <= 0) return { maximum: 1, step: 1, intervals: 1 };
+  const maximum = maximumValue;
   const roughStep = Math.max(Number.EPSILON, maximum / 5);
   const magnitude = 10 ** Math.floor(Math.log10(roughStep));
   const normalized = roughStep / magnitude;
@@ -204,6 +205,42 @@ function updatePreview(preview: HTMLElement, record: DailyRecord) {
   if (link instanceof HTMLAnchorElement) link.href = `/day/?date=${record.date}`;
 }
 
+const compactCharts = window.matchMedia('(max-width: 767px)');
+
+function bindCompareViews() {
+  const card = document.querySelector<HTMLElement>('.stats-compare');
+  if (!card) return;
+  const buttons = card.querySelectorAll<HTMLButtonElement>('.compare-switch button');
+  const selectView = (id: string) => {
+    card.dataset.compare = id;
+    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.getAttribute('aria-controls') === id)));
+  };
+  const followAnchor = () => {
+    const id = location.hash.slice(1);
+    if (id !== 'hobby-time' && id !== 'correlations') return;
+    selectView(id);
+    if (compactCharts.matches) card.scrollIntoView({ block: 'start' });
+  };
+  buttons.forEach((button) => button.addEventListener('click', () => {
+    const id = button.getAttribute('aria-controls')!;
+    selectView(id);
+    history.replaceState(history.state, '', '#' + id);
+  }));
+  window.addEventListener('hashchange', followAnchor);
+  followAnchor();
+}
+
+// A panel can become visible without a window resize when the view changes.
+function observeChart(host: HTMLElement, draw: () => void) {
+  let previousWidth = host.clientWidth;
+  new ResizeObserver(() => {
+    if (host.clientWidth === previousWidth) return;
+    previousWidth = host.clientWidth;
+    if (previousWidth) draw();
+  }).observe(host);
+  compactCharts.addEventListener('change', draw);
+}
+
 const HOBBIES = [
   { key: 'guitar', label: 'Guitar', icon: '🎸', color: '#2563eb', value: (record: DailyRecord) => record.hobbies.guitarMinutes === null ? null : record.hobbies.guitarMinutes / 60 },
   { key: 'piano', label: 'Piano', icon: '🎹', color: '#0f766e', value: pianoHours },
@@ -215,15 +252,20 @@ const HOBBIES = [
 ];
 
 function hobbyMonthly(records: DailyRecord[], year: number, value: (record: DailyRecord) => number | null) {
-  const yearRecords = records.filter((record) => Number(record.date.slice(0, 4)) === year);
-  return MONTHS.map((_, month) => sum(yearRecords.filter((record) => parseIso(record.date).getMonth() === month).map(value)));
+  const buckets = MONTHS.map(() => [] as number[]);
+  for (const record of records) {
+    if (!record.date.startsWith(year + '-')) continue;
+    const hours = value(record);
+    if (hours !== null) buckets[Number(record.date.slice(5, 7)) - 1].push(hours);
+  }
+  return buckets.map((hours) => hours.length ? sum(hours) : null);
 }
 
-function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: string; values: number[] }>, year: number) {
-  const mobile = window.matchMedia('(max-width: 620px)').matches;
-  const width = mobile ? Math.max(240, host.clientWidth - 20) : 1000;
-  const height = mobile ? 280 : 405;
-  const margin = mobile ? { left: 44, right: 8, top: 20, bottom: 40 } : { left: 70, right: 24, top: 28, bottom: 58 };
+function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: string; values: Array<number | null> }>, year: number) {
+  const mobile = compactCharts.matches;
+  const width = mobile ? Math.max(240, host.clientWidth) : 1000;
+  const height = mobile ? Math.min(245, Math.round(width * .59)) : 405;
+  const margin = mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const totals = MONTHS.map((_, month) => sum(series.map((item) => item.values[month] || 0)));
@@ -244,33 +286,38 @@ function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: 
       accumulated += heightValue;
     });
     if (!mobile || monthIndex % 3 === 0 || monthIndex === 11) {
-      const label = svg('text', { x: margin.left + slot * monthIndex + slot / 2, y: height - 20, 'text-anchor': 'middle', class: 'stats-support-axis' });
+      const label = svg('text', { x: margin.left + slot * monthIndex + slot / 2, y: height - (mobile ? 6 : 20), 'text-anchor': 'middle', class: 'stats-support-axis' });
       label.textContent = month;
       chart.append(label);
     }
   });
   const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 18, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
   yTitle.textContent = 'Hours';
-  chart.append(yTitle);
+  if (!mobile) chart.append(yTitle);
   host.replaceChildren(chart);
 }
 
-function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color: string; values: number[] }>, year: number) {
-  const mobile = window.matchMedia('(max-width: 620px)').matches;
-  const width = mobile ? Math.max(240, host.clientWidth - 20) : 1000;
-  const height = mobile ? 280 : 405;
-  const margin = mobile ? { left: 44, right: 8, top: 20, bottom: 40 } : { left: 70, right: 24, top: 28, bottom: 58 };
+function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color: string; values: Array<number | null> }>, year: number) {
+  const mobile = compactCharts.matches;
+  const width = mobile ? Math.max(240, host.clientWidth) : 1000;
+  const height = mobile ? Math.min(245, Math.round(width * .59)) : 405;
+  const margin = mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
-  const scale = niceScale(Math.max(0, ...series.flatMap((item) => item.values)));
+  const scale = niceScale(Math.max(0, ...series.flatMap((item) => item.values.map((value) => value ?? 0))));
   const chart = svg('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-label': `Hobby-hour curves in ${year}` });
   appendAxes(chart, scale, margin, width, height);
   const x = (month: number) => margin.left + innerWidth * month / 11;
   const y = (value: number) => margin.top + innerHeight - value / scale.maximum * innerHeight;
   series.forEach((item) => {
-    const points = item.values.map((value, month) => ({ x: x(month), y: y(value) }));
-    chart.append(svg('path', { d: monotonePath(points), fill: 'none', stroke: item.color, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    const runs: Array<Array<{ x: number; y: number }>> = [[]];
     item.values.forEach((value, month) => {
+      if (value === null) runs.push([]);
+      else runs[runs.length - 1].push({ x: x(month), y: y(value) });
+    });
+    chart.append(svg('path', { d: runs.map(monotonePath).join(' '), fill: 'none', stroke: item.color, 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    item.values.forEach((value, month) => {
+      if (value === null) return;
       const circle = svg('circle', { cx: x(month), cy: y(value), r: 4, fill: item.color });
       bindTooltip(circle, `${MONTHS[month]} ${year} · ${item.label}: ${format(value, 1)} hours`);
       chart.append(circle);
@@ -278,13 +325,13 @@ function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color
   });
   MONTHS.forEach((month, index) => {
     if (mobile && index % 3 !== 0 && index !== 11) return;
-    const label = svg('text', { x: x(index), y: height - 20, 'text-anchor': 'middle', class: 'stats-support-axis' });
+    const label = svg('text', { x: x(index), y: height - (mobile ? 6 : 20), 'text-anchor': 'middle', class: 'stats-support-axis' });
     label.textContent = month;
     chart.append(label);
   });
   const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 18, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
   yTitle.textContent = 'Hours';
-  chart.append(yTitle);
+  if (!mobile) chart.append(yTitle);
   host.replaceChildren(chart);
 }
 
@@ -292,54 +339,85 @@ function mountHobby(records: DailyRecord[], meta: DailyMeta) {
   const section = document.querySelector('#hobby-time');
   if (!(section instanceof HTMLElement) || section.querySelector('.stats-hobby-runtime')) return;
   const description = section.querySelector('.section-heading > p:last-child');
-  if (description) description.innerHTML = '<span class="hobby-description-desktop">Compare seven activities on one hour scale. Piano begins November 14, 2026; running uses a 10-minute-per-mile estimate and treadmill uses recorded walking time.</span><span class="hobby-description-mobile">Running time estimated at 10 min/mile; treadmill uses recorded time.</span>';
+  if (description) description.textContent = 'Compare seven activities in hours. Piano tracking began November 14, 2026. Running uses an estimate of 10 minutes per mile. Treadmill time is recorded.';
   const shell = document.createElement('div');
   shell.className = 'stats-hobby-runtime';
-  shell.innerHTML = `<div class="stats-support-controls"><label>Year<select data-hobby-year>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label><div><span class="control-label">Activities shown</span><div class="stats-support-toggles">${HOBBIES.map((item) => `<label class="stats-support-toggle"><input type="checkbox" value="${item.key}" checked><span style="--metric-color:${item.color}">${item.icon} ${item.label}</span></label>`).join('')}</div></div><div><span class="control-label">Chart</span><div class="stats-support-button-row"><button class="stats-support-button is-active" data-hobby-style="bars">Stacked bars</button><button class="stats-support-button" data-hobby-style="curves">Curved lines</button></div></div></div><div class="stats-support-summary"><article><span>Total selected time</span><strong data-hobby-total>—</strong></article><article><span>Largest share</span><strong data-hobby-largest>—</strong></article><article><span>Source</span><strong>Daily archive</strong></article></div><div class="stats-support-chart" data-hobby-chart></div><div class="stats-support-legend" data-hobby-legend></div><div class="stats-support-shares" data-hobby-shares></div><div class="hobby-mobile-list" data-hobby-mobile-list aria-label="Activities shown on the chart"></div>`;
+  shell.innerHTML = `<div class="stats-support-controls"><label><span>Year</span><select data-hobby-year>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label><div><span class="control-label">Activities shown</span><div class="stats-support-toggles">${HOBBIES.map((item) => `<label class="stats-support-toggle"><input type="checkbox" value="${item.key}" checked><span style="--metric-color:${item.color}">${item.icon} ${item.label}</span></label>`).join('')}</div></div><div><span class="control-label">Chart</span><div class="stats-support-button-row"><button class="stats-support-button is-active" data-hobby-style="bars" aria-pressed="true"><span>Stacked </span>Bars</button><button class="stats-support-button" data-hobby-style="curves" aria-pressed="false"><span>Curved </span>Lines</button></div></div></div><div class="stats-support-summary"><article><span>Total selected time</span><strong data-hobby-total>—</strong></article><article><span>Largest share</span><strong data-hobby-largest>—</strong></article><article><span>Source</span><strong>Daily archive</strong></article></div><div class="stats-support-chart" data-hobby-chart></div><div class="stats-support-legend" data-hobby-legend></div><div class="stats-support-shares" data-hobby-shares></div><div class="hobby-mobile-list" data-hobby-mobile-list role="group" aria-label="Activities shown on the chart">
+    ${HOBBIES.map((item) => `<button type="button" class="hobby-mobile-item" data-hobby-mobile-toggle="${item.key}" style="--hue:${item.color}">
+      <span aria-hidden="true">${item.icon}</span><strong></strong><small></small>
+    </button>`).join('')}
+    <button type="button" data-hobby-all>Show all</button>
+  </div>
+  <div class="compare-mobile compare-note">Tap to toggle activities. Running uses 10 min/mi.</div>`;
   section.append(shell);
   const yearSelect = shell.querySelector('[data-hobby-year]') as HTMLSelectElement;
   yearSelect.value = String(Number((meta.dataThrough || '').slice(0, 4)) || meta.availableYears.at(-1));
   let style: 'bars' | 'curves' = 'bars';
+  const card = section.parentElement!;
+  const host = shell.querySelector<HTMLElement>('[data-hobby-chart]')!;
+  const allButton = shell.querySelector<HTMLButtonElement>('[data-hobby-all]')!;
+  const filters = Array.from(shell.querySelectorAll<HTMLInputElement>('.stats-support-toggles input'));
+  const tiles = shell.querySelectorAll<HTMLButtonElement>('[data-hobby-mobile-toggle]');
+  let cachedYear: number;
+  let activities: Array<typeof HOBBIES[number] & { values: Array<number | null>; total: number | null }>;
   const render = () => {
     const year = Number(yearSelect.value);
-    const selected = HOBBIES.filter((item) => (shell.querySelector(`input[value="${item.key}"]`) as HTMLInputElement | null)?.checked);
-    const series = selected.map((item) => ({ label: item.label, color: item.color, values: hobbyMonthly(records, year, item.value) }));
-    const totals = series.map((item) => ({ label: item.label, color: item.color, total: sum(item.values) })).sort((first, second) => second.total - first.total);
+    if (cachedYear !== year) {
+      cachedYear = year;
+      activities = HOBBIES.map((item) => {
+        const values = hobbyMonthly(records, year, item.value);
+        return { ...item, values, total: values.some((v) => v !== null) ? sum(values) : null };
+      });
+    }
+    const series = activities.filter((_, i) => filters[i].checked);
+    const totals = series.filter((item): item is typeof item & { total: number } => item.total !== null)
+      .sort((a, b) => b.total - a.total);
     const total = sum(totals.map((item) => item.total));
-    setText(shell, '[data-hobby-total]', `${format(total, 1)} hours in ${year}`);
-    setText(shell, '[data-hobby-largest]', totals[0] ? `${totals[0].label} · ${format(total ? totals[0].total / total * 100 : 0, 1)}%` : 'No activities');
-    const host = shell.querySelector('[data-hobby-chart]');
-    if (host instanceof HTMLElement) style === 'curves' ? drawHobbyCurves(host, series, year) : drawHobbyBars(host, series, year);
+    const hours = totals.length ? format(total, 1) + ' hours' : '—';
+    setText(card, '[data-hobby-readout]', hours);
+    setText(shell, '[data-hobby-total]', hours + ' in ' + year);
+    setText(shell, '[data-hobby-largest]', total ? `${totals[0].label} · ${format(totals[0].total / total * 100, 1)}%` : '—');
+    if (!total) {
+      host.textContent = !series.length ? 'Select an activity to see its hours.' : totals.length ? '0 hours recorded.' : 'No data for this selection.';
+    } else if (host.clientWidth) {
+      if (style === 'curves') drawHobbyCurves(host, series, year);
+      else drawHobbyBars(host, series, year);
+    }
     const legend = shell.querySelector('[data-hobby-legend]');
     if (legend) legend.innerHTML = totals.map((item) => `<span><i style="--legend-color:${item.color}"></i>${escapeHtml(item.label)}</span>`).join('');
     const shares = shell.querySelector('[data-hobby-shares]');
     if (shares) shares.innerHTML = totals.map((item) => `<article><span><i class="hobby-share-color" style="--legend-color:${item.color}" aria-hidden="true"></i>${escapeHtml(item.label)}</span><strong>${format(item.total, 1)} h · ${format(total ? item.total / total * 100 : 0, 1)}%</strong></article>`).join('');
-    const mobileList = shell.querySelector<HTMLElement>('[data-hobby-mobile-list]');
-    if (mobileList) {
-      mobileList.innerHTML = '<p>Tap an activity to show or hide it</p>' + HOBBIES.map((item) => {
-        const active = selected.some((entry) => entry.key === item.key);
-        const activityTotal = sum(hobbyMonthly(records, year, item.value));
-        const share = total ? activityTotal / total * 100 : 0;
-        return `<button type="button" class="hobby-mobile-item" data-hobby-mobile-toggle="${item.key}" aria-pressed="${active}"><span><i style="--legend-color:${item.color}" aria-hidden="true"></i>${escapeHtml(item.label)}</span><strong>${format(activityTotal, 1)} h · ${active ? `${format(share, 1)}%` : 'Off'}</strong></button>`;
-      }).join('');
-    }
+    tiles.forEach((tile, i) => {
+      const item = activities[i];
+      const active = filters[i].checked;
+      const time = item.total === null ? '—' : format(item.total, 1) + ' h';
+      const share = !active ? 'Off' : item.total === null ? 'No data' : total ? format(item.total / total * 100, 1) + '%' : '—';
+      tile.setAttribute('aria-pressed', String(active));
+      tile.setAttribute('aria-label', [item.label, time, share].join(', '));
+      tile.title = item.label;
+      setText(tile, 'strong', time);
+      setText(tile, 'small', share);
+    });
+    allButton.disabled = series.length === activities.length;
+    allButton.textContent = allButton.disabled ? 'All shown' : 'Show all';
   };
-  shell.querySelector('[data-hobby-mobile-list]')?.addEventListener('click', (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-hobby-mobile-toggle]');
-    const key = button?.dataset.hobbyMobileToggle;
-    if (!key) return;
-    const input = shell.querySelector<HTMLInputElement>(`.stats-support-toggles input[value="${key}"]`);
-    if (!input) return;
-    input.checked = !input.checked;
+  tiles.forEach((tile, i) => tile.addEventListener('click', () => {
+    filters[i].checked = !filters[i].checked;
     render();
-    shell.querySelector<HTMLButtonElement>(`[data-hobby-mobile-toggle="${key}"]`)?.focus();
+  }));
+  allButton.addEventListener('click', () => {
+    filters.forEach((filter) => { filter.checked = true; });
+    render();
   });
   yearSelect.addEventListener('change', render);
-  window.matchMedia('(max-width: 620px)').addEventListener('change', render);
-  shell.querySelectorAll('input').forEach((input) => input.addEventListener('change', render));
+  observeChart(host, render);
+  filters.forEach((input) => input.addEventListener('change', render));
   shell.querySelectorAll<HTMLElement>('[data-hobby-style]').forEach((button) => button.addEventListener('click', () => {
     style = button.dataset.hobbyStyle === 'curves' ? 'curves' : 'bars';
-    shell.querySelectorAll('[data-hobby-style]').forEach((item) => item.classList.toggle('is-active', item === button));
+    shell.querySelectorAll('[data-hobby-style]').forEach((item) => {
+      item.classList.toggle('is-active', item === button);
+      item.setAttribute('aria-pressed', String(item === button));
+    });
     render();
   }));
   render();
@@ -383,11 +461,15 @@ function relationship(value: number | null) {
   return `${strength} ${size < .05 ? '' : value > 0 ? 'positive' : 'negative'} relationship`.replace(/\s+/g, ' ');
 }
 
+function shortName(metric: CorrelationMetric) {
+  return metric.dailyLabel.replace(' hours', '').replace(' word count', '').replace(' study', '');
+}
+
 function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; label: string }>, xMetric: CorrelationMetric, yMetric: CorrelationMetric, granularity: 'daily' | 'monthly') {
-  const mobile = window.matchMedia('(max-width: 620px)').matches;
-  const width = mobile ? Math.max(240, host.clientWidth - 20) : 900;
-  const height = mobile ? 290 : 430;
-  const margin = mobile ? { left: 42, right: 10, top: 20, bottom: 38 } : { left: 82, right: 28, top: 28, bottom: 72 };
+  const mobile = compactCharts.matches;
+  const width = mobile ? Math.max(240, host.clientWidth) : 900;
+  const height = mobile ? Math.min(285, Math.round(width * .73)) : 430;
+  const margin = mobile ? { left: 51, right: 19, top: 12, bottom: 40 } : { left: 82, right: 28, top: 28, bottom: 72 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const xScale = niceScale(Math.max(0, ...pairs.map((pair) => pair.x)));
@@ -398,7 +480,7 @@ function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; lab
     if (mobile && index % 2 !== 0 && index !== xScale.intervals) continue;
     const value = xScale.step * index;
     const x = margin.left + innerWidth * value / xScale.maximum;
-    const label = svg('text', { x, y: height - 36, 'text-anchor': 'middle', class: 'stats-support-axis' });
+    const label = svg('text', { x, y: height - (mobile ? 23 : 36), 'text-anchor': 'middle', class: 'stats-support-axis' });
     label.textContent = compact(value);
     chart.append(label);
   }
@@ -416,12 +498,27 @@ function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; lab
     if (denominator > 0) {
       const slope = sum(pairs.map((pair) => (pair.x - xMean) * (pair.y - yMean))) / denominator;
       const intercept = yMean - slope * xMean;
-      const y1 = Math.max(0, Math.min(yScale.maximum, intercept));
-      const y2 = Math.max(0, Math.min(yScale.maximum, intercept + slope * xScale.maximum));
-      chart.append(svg('line', { x1: margin.left, y1: margin.top + innerHeight - y1 / yScale.maximum * innerHeight, x2: width - margin.right, y2: margin.top + innerHeight - y2 / yScale.maximum * innerHeight, stroke: '#d97706', 'stroke-width': 2 }));
+      // Clip both coordinates together so the trend line keeps its fitted slope.
+      const bounds = slope ? [-intercept / slope, (yScale.maximum - intercept) / slope] : [0, xScale.maximum];
+      const start = Math.max(0, Math.min(...bounds));
+      const end = Math.min(xScale.maximum, Math.max(...bounds));
+      const px = (x: number) => margin.left + x / xScale.maximum * innerWidth;
+      const py = (x: number) => margin.top + innerHeight * (1 - (intercept + slope * x) / yScale.maximum);
+      chart.append(svg('line', { x1: px(start), y1: py(start), x2: px(end), y2: py(end), stroke: '#d97706', 'stroke-width': 2, 'pointer-events': 'none' }));
     }
   }
-  if (!mobile) {
+  if (mobile) {
+    const axisName = (metric: CorrelationMetric) => {
+      const name = shortName(metric);
+      const unit = metric.unit === 'hours' ? 'h' : metric.unit === 'miles' ? 'mi' : 'words';
+      return name + ' (' + unit + (granularity === 'monthly' && metric.monthlyMode === 'average' ? '/day' : '') + ')';
+    };
+    const xTitle = svg('text', { x: margin.left + innerWidth / 2, y: height - 5, 'text-anchor': 'middle', class: 'stats-support-axis-title' });
+    const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 11, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
+    xTitle.textContent = axisName(xMetric);
+    yTitle.textContent = axisName(yMetric);
+    chart.append(xTitle, yTitle);
+  } else {
     const xTitle = svg('text', { x: margin.left + innerWidth / 2, y: height - 8, 'text-anchor': 'middle', class: 'stats-support-axis-title' });
     xTitle.textContent = `${granularity === 'daily' ? xMetric.dailyLabel : xMetric.monthlyLabel} (${xMetric.unit})`;
     chart.append(xTitle);
@@ -436,11 +533,22 @@ function mountCorrelation(records: DailyRecord[], meta: DailyMeta) {
   const section = document.querySelector('#correlations');
   if (!(section instanceof HTMLElement) || section.querySelector('.stats-correlation-runtime')) return;
   const description = section.querySelector('.section-heading > p:last-child');
-  if (description) description.innerHTML = '<span class="correlation-description-desktop">Use daily dots for day-to-day relationships or monthly dots for broader patterns. Correlation describes association, not causation.</span><span class="correlation-description-mobile">Correlation does not mean causation.</span>';
+  if (description) description.textContent = 'Use daily dots for day-to-day relationships or monthly dots for broader patterns. Correlation does not establish causation.';
   const options = CORRELATIONS.map((item) => `<option value="${item.key}">${item.dailyLabel}</option>`).join('');
   const shell = document.createElement('div');
   shell.className = 'stats-correlation-runtime';
-  shell.innerHTML = `<div class="stats-support-controls"><label>Horizontal axis<select data-correlation-x>${options}</select></label><label>Vertical axis<select data-correlation-y>${options}</select></label><label>Granularity<select data-correlation-granularity><option value="daily">Daily dots</option><option value="monthly">Monthly dots</option></select></label><label>Period<select data-correlation-year><option value="all">All paired years</option>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label></div><div class="stats-support-summary"><article><span>Pearson correlation</span><strong data-correlation-r>—</strong></article><article><span>Paired observations</span><strong data-correlation-pairs>—</strong></article><article><span>Relationship</span><strong data-correlation-label>—</strong></article></div><div class="stats-support-chart" data-correlation-chart></div><p class="stats-correlation-note" data-correlation-note></p>`;
+  shell.innerHTML = `<div class="stats-support-controls">
+    <label><span>Horizontal axis</span><select data-correlation-x>${options}</select></label>
+    <button type="button" class="compare-mobile" data-swap-axes aria-label="Swap axes">⇄</button>
+    <label><span>Vertical axis</span><select data-correlation-y>${options}</select></label>
+    <label class="correlation-scale">Granularity<select data-correlation-granularity><option value="daily">Daily dots</option><option value="monthly">Monthly dots</option></select></label>
+    <label class="correlation-period"><span>Period</span><select data-correlation-year><option value="all">All years</option>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label>
+    <div class="compare-mobile correlation-modes" role="group" aria-label="Observations">
+      <button type="button" data-dots="daily">Daily</button>
+      <button type="button" data-dots="monthly">Monthly</button>
+    </div>
+  </div><div class="stats-support-summary"><article><span>Pearson correlation</span><strong data-correlation-r>—</strong></article><article><span>Paired observations</span><strong data-correlation-pairs>—</strong></article><article><span>Relationship</span><strong data-correlation-label>—</strong></article></div><div class="stats-support-chart" data-correlation-chart></div><p class="stats-correlation-note" data-correlation-note></p>
+  <div class="compare-mobile compare-note">Correlation alone cannot establish cause. Only paired values count, including zeroes.</div>`;
   section.append(shell);
   const xSelect = shell.querySelector('[data-correlation-x]') as HTMLSelectElement;
   const ySelect = shell.querySelector('[data-correlation-y]') as HTMLSelectElement;
@@ -448,19 +556,22 @@ function mountCorrelation(records: DailyRecord[], meta: DailyMeta) {
   const yearSelect = shell.querySelector('[data-correlation-year]') as HTMLSelectElement;
   xSelect.value = 'sleep';
   ySelect.value = 'work';
+  const host = shell.querySelector<HTMLElement>('[data-correlation-chart]')!;
+  const modes = shell.querySelectorAll<HTMLButtonElement>('[data-dots]');
   const render = () => {
-    if (xSelect.value === ySelect.value) ySelect.value = CORRELATIONS.find((item) => item.key !== xSelect.value)?.key || 'work';
     const xMetric = CORRELATIONS.find((item) => item.key === xSelect.value)!;
     const yMetric = CORRELATIONS.find((item) => item.key === ySelect.value)!;
     const granularity = granularitySelect.value === 'monthly' ? 'monthly' : 'daily';
-    Array.from(xSelect.options).forEach((option) => {
-      const metric = CORRELATIONS.find((item) => item.key === option.value);
-      if (metric) option.textContent = granularity === 'daily' ? metric.dailyLabel : metric.monthlyLabel;
-    });
-    Array.from(ySelect.options).forEach((option) => {
-      const metric = CORRELATIONS.find((item) => item.key === option.value);
-      if (metric) option.textContent = granularity === 'daily' ? metric.dailyLabel : metric.monthlyLabel;
-    });
+    modes.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.dots === granularity)));
+    for (const select of [xSelect, ySelect]) {
+      Array.from(select.options).forEach((option, i) => {
+        const metric = CORRELATIONS[i];
+        option.disabled = option.value === (select === xSelect ? ySelect : xSelect).value;
+        option.textContent = compactCharts.matches
+          ? shortName(metric)
+          : granularity === 'daily' ? metric.dailyLabel : metric.monthlyLabel;
+      });
+    }
     const selected = yearSelect.value === 'all' ? records : records.filter((record) => record.date.startsWith(`${yearSelect.value}-`));
     let pairs: Array<{ x: number; y: number; label: string }>;
     if (granularity === 'daily') {
@@ -473,15 +584,24 @@ function mountCorrelation(records: DailyRecord[], meta: DailyMeta) {
         .filter((item): item is { x: number; y: number; label: string } => item.x !== null && item.y !== null);
     }
     const r = pearson(pairs);
+    setText(section.parentElement!, '[data-correlation-readout]', 'Pearson r = ' + format(r, 2));
     setText(shell, '[data-correlation-r]', r === null ? 'Not available' : format(r, 2));
-    setText(shell, '[data-correlation-pairs]', `${pairs.length} ${granularity === 'daily' ? 'days' : 'months'}`);
-    setText(shell, '[data-correlation-label]', relationship(r));
+    setText(shell, '[data-correlation-pairs]', `${format(pairs.length)} ${granularity === 'daily' ? 'day' : 'month'}${pairs.length === 1 ? '' : 's'}`);
+    setText(shell, '[data-correlation-label]', r === null ? (pairs.length < 3 ? 'Need at least 3 pairs' : 'No variation') : relationship(r));
     setText(shell, '[data-correlation-note]', pairs.length < 3 ? 'At least three paired observations are required.' : `${granularity === 'daily' ? xMetric.dailyLabel : xMetric.monthlyLabel} and ${granularity === 'daily' ? yMetric.dailyLabel : yMetric.monthlyLabel} share ${pairs.length} paired ${granularity === 'daily' ? 'days' : 'months'}. Zeroes remain real observations; missing values are excluded.`);
-    const host = shell.querySelector('[data-correlation-chart]');
-    if (host instanceof HTMLElement) drawScatter(host, pairs, xMetric, yMetric, granularity);
+    if (!pairs.length) host.textContent = 'No paired data for this period.';
+    else if (host.clientWidth) drawScatter(host, pairs, xMetric, yMetric, granularity);
   };
+  shell.querySelector('[data-swap-axes]')?.addEventListener('click', () => {
+    [xSelect.value, ySelect.value] = [ySelect.value, xSelect.value];
+    render();
+  });
+  modes.forEach((button) => button.addEventListener('click', () => {
+    granularitySelect.value = button.dataset.dots!;
+    render();
+  }));
   [xSelect, ySelect, granularitySelect, yearSelect].forEach((select) => select.addEventListener('change', render));
-  window.matchMedia('(max-width: 620px)').addEventListener('change', render);
+  observeChart(host, render);
   render();
 }
 
@@ -509,6 +629,7 @@ async function init() {
   if (!dashboard || dashboard.dataset.statsSupportReady === 'true') return;
   dashboard.dataset.statsSupportReady = 'true';
   bindArchiveLinks(dashboard);
+  bindCompareViews();
   const preview = mountPreview(dashboard);
   try {
     const meta = await getDailyMeta();
@@ -537,15 +658,25 @@ async function init() {
       }
     }
     const load = async () => {
-      const records = await getYears(meta.availableYears);
-      mountHobby(records, meta);
-      mountCorrelation(records, meta);
+      try {
+        const records = await getYears(meta.availableYears);
+        mountHobby(records, meta);
+        mountCorrelation(records, meta);
+        dashboard.querySelector('[data-compare-status]')?.remove();
+        if (compactCharts.matches && ['#hobby-time', '#correlations'].includes(location.hash)) {
+          document.querySelector('.stats-compare')?.scrollIntoView({ block: 'start' });
+        }
+      } catch (error) {
+        console.error('Chart archive unavailable', error);
+        setText(dashboard, '[data-compare-status]', 'Charts unavailable. Try again later.');
+      }
     };
     if ('requestIdleCallback' in window) {
       (window as Window & { requestIdleCallback: (callback: () => void) => number }).requestIdleCallback(() => void load());
     } else setTimeout(() => void load(), 120);
   } catch (error) {
     console.error('Stats support runtime failed', error);
+    setText(dashboard, '[data-compare-status]', 'Charts unavailable. Try again later.');
     const archiveStatus = document.getElementById('archive-status');
     if (archiveStatus) archiveStatus.textContent = 'Archive unavailable';
     if (preview) setText(preview, '.stats-daily-preview__status', 'Archive unavailable');
