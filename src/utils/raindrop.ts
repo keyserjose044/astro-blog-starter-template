@@ -194,7 +194,7 @@ function parseCalendarDate(rawValue?: string | null): number | null {
   return timestamp;
 }
 
-function getLoggedDate(note?: string | null): number | null {
+export function getLoggedDate(note?: string | null): number | null {
   const firstMetadataField = String(note || '')
     .split(/\s*[·•]\s*/, 1)[0]
     .trim();
@@ -239,7 +239,20 @@ function chooseCoverCandidates(
   return uniqueUrls(candidates);
 }
 
-export async function fetchAllRaindrops({
+// The gallery pages and the snapshot index share the same collection reads in a static build.
+const buildCollections = new Map<string, Promise<RaindropGalleryItem[]>>();
+export function fetchAllRaindrops(options: FetchRaindropsOptions) {
+  if (!import.meta.env.PROD || !options.token) return loadCollection(options);
+  const key = JSON.stringify([options.collectionId, options.label, options.placeholder,
+    options.cleanVideoCovers, options.cleanVideoCoversAfter]);
+  const cached = buildCollections.get(key);
+  if (cached) return cached;
+  const pending = loadCollection(options);
+  buildCollections.set(key, pending);
+  return pending;
+}
+
+async function loadCollection({
   token,
   collectionId,
   label,

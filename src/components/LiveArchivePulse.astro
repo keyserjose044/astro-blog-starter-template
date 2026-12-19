@@ -585,7 +585,7 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
       setText('[data-pulse-record-count]', snapshot.meta.recordCount === null ? '—' : snapshot.meta.recordCount.toLocaleString('en-US'));
       setText('[data-pulse-data-through]', shortDate(snapshot.meta.dataThrough || latestDate));
       setText('[data-pulse-updated]', shortDate(snapshot.meta.updatedAt));
-      mobile?.update(snapshot, movementMiles(snapshot.record));
+      mobile?.update(snapshot);
       root.setAttribute('aria-busy', 'false');
     };
 

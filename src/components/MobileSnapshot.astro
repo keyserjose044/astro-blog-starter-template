@@ -8,10 +8,26 @@ const metrics: [string, string, MetricKey][] = [
 ---
 <div class="day-preview" data-mobile-snapshot>
   <div class="entry-line">
-    <h2 data-entry-label>Latest entry</h2>
-    <a href="/stats/#daily" data-entry-link><time>Loading…</time></a>
+    <h2>Daily snapshot</h2>
+    <span data-total></span>
   </div>
-  <dl>
+  <div class="date-line">
+    <button type="button" data-prev aria-label="Previous recorded day" disabled>‹</button>
+    <label>
+      <time aria-live="polite" aria-atomic="true">Loading…</time>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18" />
+      </svg>
+      <input type="date" aria-label="Choose a day" disabled />
+    </label>
+    <button type="button" data-next aria-label="Next recorded day" disabled>›</button>
+  </div>
+  <div class="scrub">
+    <input type="range" min="0" max="364" value="364" aria-label="Day of the selected year" disabled />
+    <button type="button" data-latest disabled>Latest</button>
+  </div>
+  <div role="status" data-status></div>
+  <dl class="metrics">
     {metrics.map(([icon, label, key]) => (
       <div>
         <dt>
@@ -34,8 +50,13 @@ const metrics: [string, string, MetricKey][] = [
     <span aria-hidden="true">→</span>
   </a>
   <div class="record-line">
-    <span data-total></span>
+    <button type="button" data-toggle aria-expanded="false" aria-controls="snapshot-details" disabled>Day details</button>
     <a href="/stats/?date=random#daily" data-random><span aria-hidden="true">🎲</span> Random day</a>
+  </div>
+  <div id="snapshot-details" hidden>
+    <p data-summary hidden></p>
+    <dl data-context></dl>
+    <a href="/stats/#daily" data-entry-link>Explore this day in Stats →</a>
   </div>
 </div>
 
@@ -60,18 +81,36 @@ const metrics: [string, string, MetricKey][] = [
     h2 { font-size: .76rem; letter-spacing: .06em; color: #1649c9; margin: 0; text-transform: uppercase; }
     h2::before { display: inline-block; content: ''; width: 7px; height: 7px; margin-right: 7px; background: #215cf5; border-radius: 50%; box-shadow: 0 0 0 3px #215cf51a; vertical-align: 1px; }
     a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 700; gap: 5px; }
-    .entry-line a { text-align: right; color: #1748bf; }
-    .entry-line a::after { content: '›'; font-size: 1.15em; }
-    dl > div { position: relative; min-height: 44px; display: grid; align-content: center; }
-    dt a { display: inline; font-weight: 400; }
-    dt a::after { content: ''; position: absolute; inset: 0; border-radius: 7px; }
-    dt a:focus-visible { outline: none; }
-    dt a:focus-visible::after { outline: 2px solid #2050c9; }
-    dl > div:active, dl > div:focus-within { background: #eaf0fc; border-radius: 7px; }
-    @media (hover: hover) { dl > div:hover { color: #1649c9; } }
-    dl { margin: 0 -5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 5px; padding: 7px 0 10px; border-top: 1px solid #dce5f5; text-align: center; }
-    dt { color: #4c5c75; font-size: clamp(.69rem, 3.1vw, .82rem); }
-    dd { text-wrap: balance; margin: 4px 0 0; font-size: clamp(.88rem, 4vw, 1.07rem); font-weight: 700; }
+    .entry-line { padding-top: 12px; color: #53627a; font-size: .79rem; }
+    .date-line, .scrub { display: flex; align-items: center; }
+    .date-line { margin: 3px -8px 0; }
+    .date-line button { color: #1649c9; width: 44px; font: 1.8rem/1 Arial,sans-serif; }
+    .date-line button:disabled { color: #aebedb; cursor: default; }
+    .date-line label { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; height: 44px; font-weight: 700; font-size: clamp(.92rem,4.3vw,1.1rem); }
+    .date-line svg { color: #1649c9; }
+    .date-line input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+    .date-line input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+    .date-line label:focus-within { outline: 2px solid #2050c9; border-radius: 6px; }
+    .scrub { gap: 12px; }
+    .scrub input { flex: 1; min-width: 0; margin: 0; height: 34px; accent-color: #215cf5; cursor: pointer; }
+    .scrub button { font-size: .82rem; min-height: 36px; padding: 0; color: #1649c9; }
+    .scrub button:disabled { color: #526783; cursor: default; }
+    .scrub button:enabled::before { content: '↪ '; }
+    .scrub button { min-width: 60px; }
+    .date-line label { min-width: 0; }
+    .date-line input { min-width: 0; }
+    [data-status]:not(:empty) { color: #475675; font-size: .83rem; padding: 3px 0 8px; text-align: center; }
+    .metrics > div { position: relative; min-height: 44px; display: grid; align-content: center; }
+    .metrics dt a { display: inline; font-weight: 400; }
+    .metrics dt a::after { content: ''; position: absolute; inset: 0; border-radius: 7px; }
+    .metrics dt a:focus-visible { outline: none; }
+    .metrics dt a:focus-visible::after { outline: 2px solid #2050c9; }
+    .metrics > div:active, .metrics > div:focus-within { background: #eaf0fc; border-radius: 7px; }
+    @media (hover: hover) { .metrics > div:hover { color: #1649c9; } }
+    .metrics { margin: 0 -5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 5px; padding: 7px 0 10px; border-top: 1px solid #dce5f5; text-align: center; }
+    .metrics dt { color: #4c5c75; font-size: clamp(.69rem, 3.1vw, .82rem); }
+    .metrics > div:nth-child(6) dd { font-size: clamp(.78rem, 3.5vw, 1rem); }
+    .metrics dd { text-wrap: balance; margin: 4px 0 0; font-size: clamp(.88rem, 4vw, 1.07rem); font-weight: 700; }
     .pick { display: grid; grid-template-columns: 1.2fr 1fr 1fr; border-radius: 12px; padding: 3px; background: #eaf0fc; }
     button { padding: 0 3px; color: #43536e; font: inherit; font-size: .9rem; font-weight: 700; background: transparent; border: 0; border-radius: 9px; cursor: pointer; min-height: 44px; }
     button[aria-pressed="true"] { color: #1249d8; background: white; box-shadow: 0 1px 5px #193e8a25; }
@@ -85,16 +124,26 @@ const metrics: [string, string, MetricKey][] = [
     small { margin-top: 3px; color: #53627a; font-size: .84rem; font-weight: 400; }
     #media-preview > :last-child { color: #1649c9; font-size: 1.25rem; }
     .record-line { border-top: 1px solid #e0e7f2; color: #53627a; font-size: .875rem; }
-    .record-line a { color: #154ad2; }
+    .record-line a, .record-line button, #snapshot-details a { color: #154ad2; padding: 0; font-size: inherit; }
+    .record-line button::after { content: '⌄'; margin-left: 6px; display: inline-block; }
+    .record-line button[aria-expanded="true"]::after { transform: rotate(180deg); }
+    #snapshot-details { border-top: 1px solid #e0e7f2; font-size: .87rem; line-height: 1.45; overflow-wrap: anywhere; }
+    #snapshot-details p { margin: 10px 0; }
+    #snapshot-details dl { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+    #snapshot-details :global(dt) { color: #53627a; }
+    #snapshot-details :global(dd) { margin: 0; text-align: right; }
+    #snapshot-details a { justify-content: center; }
+    button:enabled:active { background: #e1ebff; }
   }
   @media (max-width: 359px) {
     .day-preview { padding: 0 8px; }
-    .entry-line a, .record-line, button { font-size: .82rem; }
+    .entry-line, .record-line, button { font-size: .82rem; }
     h2 { font-size: .68rem; }
   }
   @media (max-height: 700px) and (max-width: 700px) {
     .day-preview { margin-top: 10px; }
-    dl { padding-block: 5px; row-gap: 3px; }
+    .entry-line { padding-top: 8px; }
+    .metrics { padding-block: 5px; row-gap: 3px; }
     #media-preview { padding-block: 6px; }
   }
 </style>
