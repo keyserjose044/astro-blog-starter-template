@@ -145,7 +145,7 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-summary span, .sev2-insights span { font-size:.6rem; }
   .sev2-legend, .sev2-series-legend { gap:.25rem .5rem; font-size:.72rem; }
   .sev2-swatch { width:.6rem; height:.6rem; }
-  .stats-explorer-v2:not(.show-stats) :is(.sev2-summary,.sev2-insights) { display:none; }
+  .stats-explorer-v2:not(.show-stats) .sev2-summary { display:none; }
 
   /* The activity selector stays in place across all four views. */
   .stats-explorer-v2:not([data-activity=timeline]) :is(.sev2-controls,.sev2-custom,.sev2-reset,[data-sev2-chart-style],

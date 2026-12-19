@@ -1,7 +1,7 @@
 import { getDailyMeta, getYears } from '../utils/dailyData';
 import {
   METRICS, YEAR_COLORS, iso, fmt, prettyDate, shortDate, waitFor, setText, sum, average,
-  calendarBounds, seriesFor, measured, streaks,
+  calendarBounds, seriesFor, measured,
   drawTimeline, drawHeatmap, lifetimeReference,
 } from './statsExplorerV2Core';
 import type { MetricKey, ViewKey, RangeKey, Series, Point } from './statsExplorerV2Core';
@@ -42,7 +42,7 @@ async function init(){
           <label class="sev2-field"><span class="sev2-control-name">Year</span><select data-sev2-year aria-label="Year">${meta.availableYears.slice().reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}</select></label>
           <label class="sev2-field sev2-overlay"><span>Compare</span><select data-sev2-compare><option value="">None</option><option value="prior">Prior year</option><option value="all">All years</option>${meta.availableYears.slice().reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}</select></label>
           <label class="sev2-field sev2-overlay"><span>Reference</span><select data-sev2-reference><option value="none">None</option><option value="period">Period average</option><option value="lifetime">Lifetime average</option></select></label>
-          <button type="button" class="sev2-more-stats" aria-expanded="false" aria-label="View activity stats" aria-controls="sev2-summary sev2-insights"><span>Stats</span><span class="sev2-disclosure-chevron" aria-hidden="true">⌄</span></button>
+          <button type="button" class="sev2-more-stats" aria-expanded="false" aria-label="View activity stats" aria-controls="sev2-summary"><span>Stats</span><span class="sev2-disclosure-chevron" aria-hidden="true">⌄</span></button>
         </div>
         <div class="sev2-custom" data-sev2-custom><label class="sev2-field">Start date<input type="date" data-sev2-start></label><label class="sev2-field">End date<input type="date" data-sev2-end></label></div>
         <div data-sev2-chart-style role="group" aria-label="Daily chart style">
@@ -53,7 +53,6 @@ async function init(){
       <div class="sev2-pattern" aria-live="polite"></div>
       <div class="sev2-summary" id="sev2-summary"><article><span data-sev2-average-label>Average month</span><strong data-sev2-average>—</strong></article><article><span data-sev2-peak-label>Best month</span><strong data-sev2-peak>—</strong></article></div>
       <div class="sev2-chart-panel"><div class="sev2-chart-head"><div><strong data-sev2-title>Archive chart</strong><span data-sev2-subtitle></span></div><span data-sev2-unit></span><strong class="sev2-mobile-total"></strong></div><div class="sev2-chart" data-sev2-chart></div><p class="sev2-chart-hint" data-sev2-chart-hint></p><div class="sev2-series-legend" data-sev2-series></div><div class="sev2-legend" hidden><span><i class="sev2-swatch" style="--swatch:#cbd5e1"></i>Before tracking</span><span><i class="sev2-swatch" style="--swatch:#e2e8f0"></i>Missing</span><span><i class="sev2-swatch" style="--swatch:#94a3b8"></i>Recorded zero</span><span><i class="sev2-swatch" style="--swatch:#f59e0b"></i>Partial day</span><span><i class="sev2-swatch" style="--swatch:#f1f5f9"></i>Future</span></div></div>
-      <div class="sev2-insights" id="sev2-insights"><article><span data-sev2-current-label>Current active streak</span><strong data-sev2-current>—</strong></article><article><span data-sev2-longest-label>Longest active streak</span><strong data-sev2-longest>—</strong></article></div>
       `;
     old?.after(shell);
     if(!old)section.append(shell);
@@ -177,8 +176,6 @@ async function init(){
       const intervalName = view === 'daily' ? 'day' : view === 'weekly' ? 'week' : 'month';
       setText(shell,'[data-sev2-average-label]',`Average ${intervalName}`);
       setText(shell,'[data-sev2-peak-label]',`Best ${intervalName}`);
-      setText(shell,'[data-sev2-current-label]',metric.aggregate==='average'?'Current recorded streak':'Current active streak');
-      setText(shell,'[data-sev2-longest-label]',metric.aggregate==='average'?'Longest recorded streak':'Longest active streak');
       setText(shell,'[data-sev2-average]',`${fmt(mean,metric.digits)} ${metric.unit}`);
       setText(shell,'[data-sev2-peak]',peak?`${peak.label} · ${fmt(peak.value,metric.digits)} ${metric.unit}`:'No data');
       setText(shell,'[data-sev2-title]',`${metric.icon} ${metric.label} · ${range==='year'||range==='ytd'?year:'selected range'}`);
@@ -190,9 +187,6 @@ async function init(){
       setText(shell,'[data-sev2-unit]',metric.unit);
 
       const daily=seriesFor(records,metric,'daily',bounds,meta);
-      const streak=streaks(daily);
-      setText(shell,'[data-sev2-current]',`${streak.current} day${streak.current===1?'':'s'}`);
-      setText(shell,'[data-sev2-longest]',`${streak.longest} day${streak.longest===1?'':'s'}`);
 
       let reference:number|null=null,referenceLabel='';
       if(referenceSelect.value==='period'){reference=mean;referenceLabel=`Period avg ${fmt(reference,metric.digits)}`;}
