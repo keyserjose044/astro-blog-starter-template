@@ -4,7 +4,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
 ---
 <div class="stats-day-mobile">
   <section class="day-explorer" data-day-explorer aria-busy="true">
-    <div class="stats-day-heading"><h2>Explore a day</h2><p>Choose a date to see its daily snapshot.</p><div data-day-status data-state="loading" role="status"><strong>Connecting to the daily archive…</strong></div></div>
+    <div class="stats-day-heading"><h2>Explore a day</h2><div data-day-status data-state="loading" role="status"><strong>Connecting…</strong></div></div>
 
     <nav class="day-toolbar" aria-label="Choose an archive day">
       <button class="day-nav-button" type="button" data-day-previous aria-label="Previous day">←</button>
@@ -34,9 +34,9 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </div>
       <output data-scrub-output>—</output>
       <input data-day-scrubber type="range" min="1" max="365" value="1" aria-label="Day of selected year" />
-      <div class="day-year-coverage" data-year-coverage aria-label="Archive coverage by month">
+      <details class="stats-months"><summary>Browse months</summary><div class="day-year-coverage" data-year-coverage aria-label="Archive coverage by month">
         <span>Loading year coverage…</span>
-      </div>
+      </div></details>
     </section>
 
     <div class="day-error" data-day-error role="alert" hidden></div>
@@ -76,7 +76,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </div>
     </section>
 
-    <details class="stats-day-more"><summary>More about this day</summary>
+    <details class="stats-day-more"><summary>Highlights and comparisons</summary>
     <section class="day-section day-section--standouts" aria-labelledby="standouts-heading">
       <div class="day-section__heading">
         <div>
@@ -97,6 +97,8 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </div>
     </section>
 
+    </details>
+    <details class="stats-day-more"><summary>Summary, weather, meals and media</summary>
     <section class="day-section day-grid-two" aria-label="Narrative and context">
       <article class="day-panel day-panel--summary" aria-labelledby="summary-heading">
         <div class="day-panel__heading">
@@ -124,6 +126,8 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </article>
     </section>
 
+    </details>
+    <details class="stats-day-more"><summary>Nearby days</summary>
     <section class="day-section day-grid-two day-temporal-grid" aria-label="Temporal context">
       <article class="day-panel day-panel--week" aria-labelledby="week-heading">
         <div class="day-panel__heading">
@@ -162,6 +166,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </article>
     </section>
 
+    </details>
     <details class="day-details">
       <summary>
         <span>
@@ -196,6 +201,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </div>
     </details>
 
+    <details class="stats-day-more"><summary>Same date in other years</summary>
     <section class="day-section day-section--same-date" aria-labelledby="same-date-heading">
       <div class="day-section__heading day-same-date-heading">
         <div>
@@ -236,4 +242,56 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
     .stats-day-more { margin: 1rem 0; }
     .stats-day-more > summary { cursor: pointer; font-weight: 700; padding: .8rem 0; }
   }
+</style>
+<style is:global>
+@media (max-width: 767px) {
+  .stats-day-mobile .day-explorer { margin: .5rem auto 1.5rem !important; }
+  .stats-day-mobile .stats-day-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; margin-bottom:.4rem; }
+  .stats-day-mobile .stats-day-heading h2 { font-size:1.25rem; margin:0; }
+  .stats-day-mobile [data-day-status] { font-size:.7rem; color:var(--day-muted); text-align:right; }
+  .stats-day-mobile .day-toolbar { position:static; grid-template-columns: 2.75rem minmax(0,1fr) 2.75rem; gap:.35rem; margin:.5rem 0; padding:.55rem; }
+  .stats-day-mobile .day-field--year { grid-column:1 / 2; }
+  .stats-day-mobile .day-field--year select { padding:.35rem .2rem; font-size:.78rem; }
+  .stats-day-mobile .day-field > span { font-size:.6rem; }
+  .stats-day-mobile .day-action-button { grid-column:auto; width:auto; min-width:0; padding:.35rem .15rem; font-size:.68rem; line-height:1.15; }
+  .stats-day-mobile .day-action-button[data-day-latest] { grid-column:2; }
+  .stats-day-mobile .day-action-button[data-day-current] { grid-column:3; }
+  .stats-day-mobile .day-action-button[data-day-random] { grid-column:1 / -1; min-height:2.1rem; }
+  .stats-day-mobile .day-field input, .stats-day-mobile .day-field select, .stats-day-mobile .day-nav-button, .stats-day-mobile .day-action-button { min-height:2.65rem; }
+  .stats-day-mobile .day-scrubber { gap:.35rem; margin-bottom:.5rem; padding:.65rem .75rem; }
+  .stats-day-mobile .day-scrubber .day-eyebrow { display:none; }
+  .stats-day-mobile .day-scrubber h2, .stats-day-mobile .day-scrubber output { font-size:.8rem; }
+  .stats-day-mobile .day-scrubber input { margin:.25rem 0; }
+  .stats-day-mobile .stats-months { grid-column:1 / -1; font-size:.75rem; }
+  .stats-day-mobile .stats-months summary { color:var(--day-blue); cursor:pointer; padding:.2rem 0; }
+  .stats-day-mobile .selected-day { display:block; margin-bottom:.5rem; padding:.65rem .75rem; }
+  .stats-day-mobile .selected-day h2 { font-size:1.2rem; }
+  .stats-day-mobile .selected-day__meta { margin:.15rem 0 0 !important; font-size:.68rem; }
+  .stats-day-mobile .selected-day__facts { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:.3rem; margin-top:.4rem; }
+  .stats-day-mobile .selected-day__facts span { padding:.2rem .4rem; font-size:.62rem; }
+  .stats-day-mobile .day-copy-button { width:auto; min-height:2rem; margin:0; padding:.2rem .6rem; font-size:.65rem; }
+  .stats-day-mobile .day-section { margin-bottom:.5rem; padding:.7rem; }
+  .stats-day-mobile .day-section__heading h2 { font-size:1.05rem; }
+  .stats-day-mobile .day-section__heading > p { display:none; }
+  .stats-day-mobile .day-metric-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.35rem; margin-top:.45rem; }
+  .stats-day-mobile .day-metric-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.25rem; padding:.5rem .55rem; border-radius:.65rem; }
+  .stats-day-mobile .day-metric-card::before { height:3px; }
+  .stats-day-mobile .day-metric-card__top { gap:.25rem; min-width:0; }
+  .stats-day-mobile .day-metric-card__icon { width:1.3rem; height:1.3rem; font-size:.8rem; background:transparent; }
+  .stats-day-mobile .day-metric-card h3 { font-size:.72rem; overflow-wrap:anywhere; }
+  .stats-day-mobile .day-metric-card__value { gap:.15rem; margin:0 !important; white-space:nowrap; }
+  .stats-day-mobile .day-metric-card__value strong { font-size:1rem; }
+  .stats-day-mobile .day-metric-card__value span { font-size:.57rem; }
+  .stats-day-mobile .day-metric-card small { grid-column:1 / -1; min-height:0; font-size:.62rem; line-height:1.2; }
+  .stats-day-mobile .day-state-legend { gap:.45rem; margin-top:.45rem; font-size:.62rem; }
+  .stats-day-mobile .stats-day-more, .stats-day-mobile .day-details { margin:.35rem 0; border:1px solid var(--day-line); border-radius:.7rem; background:var(--day-panel); }
+  .stats-day-mobile .stats-day-more > summary, .stats-day-mobile .day-details > summary { cursor:pointer; padding:.7rem .8rem; font-size:.82rem; font-weight:750; }
+  .stats-day-mobile .stats-day-more > .day-section { margin:.35rem; }
+  .stats-day-mobile .day-highlight-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; }
+  .stats-day-mobile .day-highlight-card { padding:.55rem; }
+  .stats-day-mobile .day-highlight-card p { margin:.35rem 0 !important; }
+  .stats-day-mobile .day-highlight-card p b { font-size:1.2rem; }
+  .stats-day-mobile .day-panel { padding:.7rem; }
+  .stats-day-mobile .day-summary { min-height:0; padding:.65rem; }
+}
 </style>
