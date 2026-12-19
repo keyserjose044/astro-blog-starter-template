@@ -361,7 +361,7 @@ function initDayExplorer() {
     yearSelect.value = record.date.slice(0, 4);
     slider.max = String(yearDays(date.getFullYear()));
     slider.value = String(dayOfYear(date));
-    setText('[data-scrub-label]', `${date.getFullYear()} archive`);
+    setText('[data-scrub-label]', root.closest('.stats-day-mobile') ? String(date.getFullYear()) : `${date.getFullYear()} archive`);
     setText('[data-scrub-output]', `${shortDate(record.date)} · day ${dayOfYear(date)}`);
     if (previousButton) previousButton.disabled = record.date <= minDate;
     if (nextButton) nextButton.disabled = !meta?.dataThrough || record.date >= meta.dataThrough;
