@@ -536,8 +536,13 @@ function initDayExplorer() {
     yearSelect.value = record.date.slice(0, 4);
     slider.max = String(yearDays(date.getFullYear()));
     slider.value = String(dayOfYear(date));
-    setText('[data-scrub-label]', root.closest('.stats-day-mobile') ? String(date.getFullYear()) : `${date.getFullYear()} archive`);
-    setText('[data-scrub-output]', root.closest('.stats-day-mobile') ? `${shortDate(record.date)} · Day ${dayOfYear(date)} of ${date.getFullYear()}` : `${shortDate(record.date)} · day ${dayOfYear(date)}`);
+    if (isMobileStats) {
+      setText('[data-scrub-output]', `Day ${slider.value} of ${slider.max}`);
+      slider.setAttribute('aria-valuetext', longDate(record.date));
+    } else {
+      setText('[data-scrub-label]', `${date.getFullYear()} archive`);
+      setText('[data-scrub-output]', `${shortDate(record.date)} · day ${dayOfYear(date)}`);
+    }
     if (previousButton) previousButton.disabled = record.date <= minDate;
     if (nextButton) nextButton.disabled = !meta?.dataThrough || record.date >= meta.dataThrough;
   }
@@ -684,7 +689,9 @@ function initDayExplorer() {
       });
       slider.addEventListener('input', () => {
         const date = fromDay(Number(yearSelect.value), Number(slider.value));
-        setText('[data-scrub-output]', `${shortDate(toIso(date))} · day ${slider.value}`);
+        const preview = toIso(date);
+        if (isMobileStats) slider.setAttribute('aria-valuetext', longDate(preview));
+        setText('[data-scrub-output]', `${shortDate(preview)} · day ${slider.value}`);
       });
       slider.addEventListener('change', () => void setDate(toIso(fromDay(Number(yearSelect.value), Number(slider.value)))));
       document.addEventListener('keydown', (event) => {

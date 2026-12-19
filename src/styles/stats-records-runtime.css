@@ -71,16 +71,13 @@ body.dark .snapshot-card--personal-record .snapshot-card__facts > div {
 @media (max-width:767px) {
   .stats-lifetime {
     --edge:rgba(148,163,184,.26); --accent:#2563eb; --tint:#eff6ff;
-    display:block; width:calc(100% - 1rem); margin:.5rem auto 0; padding:.7rem;
+    display:block; width:calc(100% - 1rem); margin:var(--stats-gap) auto 0; padding:.7rem;
     border:1px solid var(--edge); border-radius:1.2rem; background:var(--stats-panel);
     color:var(--stats-ink); line-height:1.3; scroll-margin-top:5rem;
   }
   :is(html,body).dark .stats-lifetime { --accent:#93c5fd; --tint:#172a47; }
   .stats-lifetime .lifetime-mobile { display:block; }
-  .stats-lifetime h2 {
-    margin:0 0 .45rem; color:var(--accent); font-size:clamp(.84rem,4.3vw,1.05rem);
-    letter-spacing:.1em; text-transform:uppercase; font-weight:850; line-height:1.3;
-  }
+  .stats-lifetime .lifetime-switch { margin-top:.45rem; }
   .stats-lifetime .dashboard-section { margin:.45rem 0 0; scroll-margin-top:10rem; }
   .stats-lifetime .section-heading,
   .stats-lifetime[data-lifetime-view="milestones"] #personal-records,

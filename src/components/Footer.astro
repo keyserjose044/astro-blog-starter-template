@@ -1,15 +1,17 @@
 ---
 const today = new Date();
+const isStats = Astro.url.pathname.replace(/\/+$/, '') === '/stats';
 ---
 
-<footer>
+<footer class:list={{ 'stats-footer': isStats }}>
   <div class="footer-links">
     <p>
-      Contact:
+      <span>Contact:</span>
       <a class="footer-email" href="mailto:lifeloggerz.official@gmail.com">
         lifeloggerz.official@gmail.com
       </a>
     </p>
+    {isStats && <a class="stats-top" href="#top">↑ Back to top</a>}
     <p class="footer-easter">Track your life. Master your time.</p>
   </div>
 
@@ -87,4 +89,29 @@ const today = new Date();
     width: 100%;
   }
 
+  .stats-footer .footer-links .stats-top { display:none; }
+  @media (max-width:767px) {
+    .stats-footer {
+      padding:.25rem 1rem max(.8rem, env(safe-area-inset-bottom));
+      font-size:.82rem;
+      line-height:1.35;
+    }
+    .stats-footer .footer-links {
+      position:relative; display:flex; align-items:center; justify-content:center;
+      flex-wrap:wrap; column-gap:1rem;
+    }
+    .stats-footer p { margin:0; }
+    .stats-footer .footer-links p > span { display:none; }
+    .stats-footer .footer-links .footer-email, .stats-footer .footer-links .stats-top {
+      display:inline-flex; min-height:44px; align-items:center;
+    }
+    .stats-footer .footer-links .stats-top { font-weight:700; color:#1d4ed8; }
+    .stats-footer .footer-easter { position:absolute; top:100%; pointer-events:none; }
+    @media (hover:hover) {
+      .stats-footer .footer-links:hover + .copyright { visibility:hidden; }
+    }
+    @media (hover:none) {
+      .stats-footer .footer-easter { display:none; }
+    }
+  }
 </style>

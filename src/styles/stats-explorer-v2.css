@@ -38,10 +38,9 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
 .sev2-metric-name { margin-left:.3em; }
 
 @media (max-width:767px) {
-  #graphs { margin:.5rem auto 0; width:calc(100% - 1rem); }
+  #graphs { margin:var(--stats-gap) auto 0; width:calc(100% - 1rem); }
   #graphs > .section-heading { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   #graphs.has-activity-views ~ #patterns { display:none; }
-  .stats-day-mobile:has(+ #graphs) .day-explorer { margin-bottom:.5rem !important; }
   .stats-explorer-v2 {
     --edge:rgba(148,163,184,.26);
     --accent:#2563eb;
@@ -58,10 +57,7 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-toolbar {
     position:relative; grid-template-columns:minmax(0,1fr); gap:.45rem; padding:0; background:none; border:0;
   }
-  .sev2-mobile-title {
-    display:block; min-height:23px; padding-right:2.5rem; color:var(--accent); font-size:clamp(.84rem,4.3vw,1.05rem); font-weight:850;
-    letter-spacing:.1em; text-transform:uppercase;
-  }
+  .sev2-mobile-title { display:block; min-height:23px; padding-right:2.5rem; }
   .sev2-label, .sev2-metric-name, .sev2-controls > div:first-child,
   .sev2-control-name, .sev2-actions, .sev2-field:nth-of-type(n+3),
   .sev2-chart-head span[data-sev2-unit], .sev2-summary article:first-child,

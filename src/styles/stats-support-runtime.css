@@ -148,7 +148,7 @@ html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd
 @media (max-width:767px) {
   .stats-compare {
     --edge:rgba(148,163,184,.26); --accent:#2563eb; --tint:#eff6ff;
-    display:block; width:calc(100% - 1rem); margin:.5rem auto 0; padding:.7rem;
+    display:block; width:calc(100% - 1rem); margin:var(--stats-gap) auto 0; padding:.7rem;
     border:1px solid var(--edge); border-radius:1.2rem; background:var(--stats-panel);
     color:var(--stats-ink); line-height:1.3; scroll-margin-top:5rem;
   }
@@ -163,10 +163,6 @@ html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd
     display:none;
   }
   .compare-header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.25rem; margin-bottom:.45rem; }
-  .compare-header h2 {
-    margin:0; font-size:clamp(.84rem,4.3vw,1.05rem); font-weight:850; letter-spacing:.1em;
-    text-transform:uppercase; color:var(--accent); line-height:1.3;
-  }
   .compare-header strong { font-size:clamp(.74rem,3.6vw,.89rem); }
   .stats-compare .dashboard-section { margin-top:.4rem; scroll-margin-top:10rem; }
   .stats-compare :is(.stats-hobby-runtime,.stats-correlation-runtime,.stats-support-controls) {

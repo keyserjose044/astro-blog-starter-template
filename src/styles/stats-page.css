@@ -91,7 +91,7 @@ article.wrap.prose--wide > .prose {
   --system-accent:#1d4ed8;
   --system-tint:#eff6ff;
   width:calc(100% - 1rem);
-  margin:.5rem auto 0;
+  margin:var(--stats-gap, .5rem) auto 0;
   padding:.7rem .7rem .2rem;
   border:1px solid rgba(148,163,184,.26);
   border-radius:1.2rem;
@@ -110,10 +110,11 @@ article.wrap.prose--wide > .prose {
   font-size:clamp(.68rem,3vw,.8rem);
   color:var(--stats-muted);
 }
-.system-section h2 {
+.system-section h2,
+.stats-dashboard :is(.stats-day-title, .sev2-mobile-title, .compare-header h2, .lifetime-mobile h2) {
   margin:0;
   font-size:clamp(.84rem,4.3vw,1.05rem);
-  color:var(--system-accent);
+  color:var(--stats-heading, var(--system-accent));
   font-weight:850;
   text-transform:uppercase;
   letter-spacing:.1em;
@@ -331,3 +332,16 @@ html.dark .stats-mobile-disclosure, body.dark .stats-mobile-disclosure { color: 
 }
 
 @media(max-width:620px) { .stats-hero { position:absolute; width:1px; height:1px; overflow:hidden; padding:0; border:0; clip-path:inset(50%); } .stats-daily-preview { border-radius:22px 22px 0 0; } }
+
+/* Shared spacing and numerals for the five mobile cards. */
+@media (max-width:767px) {
+  .stats-dashboard {
+    --stats-gap:.5rem;
+    --stats-heading:#2563eb;
+    margin-bottom:var(--stats-gap);
+    font-variant-numeric:tabular-nums;
+  }
+  :is(html,body).dark .stats-dashboard { --stats-heading:#93c5fd; }
+  .stats-dashboard :is(button, select, input) { font-variant-numeric:tabular-nums; }
+  main:has(.stats-dashboard), article.wrap.prose--wide:has(.stats-dashboard) { padding-bottom:0; }
+}
