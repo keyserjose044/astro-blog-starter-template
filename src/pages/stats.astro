@@ -89,7 +89,7 @@ const jsonLd = JSON.stringify({
         </p>
         <div class="stats-hero__actions" aria-label="Stats page shortcuts">
           <a class="button button--primary" href="#graphs">Explore the graphs <span aria-hidden="true">↓</span></a>
-          <a class="button button--secondary" href="#patterns">See the patterns <span aria-hidden="true">↗</span></a>
+          <a class="button button--secondary" href="#patterns">Recent changes <span aria-hidden="true">↗</span></a>
           <a class="button button--secondary" href="#personal-records">Personal records <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -171,7 +171,7 @@ const jsonLd = JSON.stringify({
   <script>
     const durationSource = document.getElementById('tracking-duration');
     const durationTarget = document.querySelector('[data-mobile-duration]');
-    const syncDuration = () => { if (durationSource && durationTarget) durationTarget.textContent = durationSource.textContent; const linkDuration = document.querySelector('[data-explore-duration]'); if (durationSource && linkDuration) linkDuration.textContent = durationSource.textContent; };
+    const syncDuration = () => { if (durationSource && durationTarget) durationTarget.textContent = durationSource.textContent; };
     if (durationSource && durationTarget) { syncDuration(); new MutationObserver(syncDuration).observe(durationSource, { childList: true, subtree: true, characterData: true }); }
     document.addEventListener('click', (event) => {
       const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-mobile-disclosure]');

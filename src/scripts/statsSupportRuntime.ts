@@ -160,28 +160,12 @@ function monthly(records: DailyRecord[], value: (record: DailyRecord) => number 
   })).sort((first, second) => first.key.localeCompare(second.key));
 }
 
-function mountPreview(dashboard: HTMLElement) {
-  const existing = dashboard.querySelector<HTMLElement>('.stats-daily-preview');
-  if (existing) return existing;
-  const hero = dashboard.querySelector('.stats-hero');
-  if (!hero) return null;
-  const section = document.createElement('section');
-  section.className = 'stats-daily-preview';
-  section.setAttribute('aria-labelledby', 'stats-daily-preview-heading');
-  section.innerHTML = `
-    <div class="stats-daily-preview__heading"><div><p class="stats-daily-preview__eyebrow">Latest daily snapshot</p><h2 id="stats-daily-preview-heading">One day at a glance</h2></div><span class="stats-daily-preview__status"><i aria-hidden="true"></i> Connecting…</span></div>
-    <div class="stats-daily-preview__body"><div class="stats-daily-preview__date"><span data-preview-weekday>Archive day</span><strong data-preview-date>Loading date…</strong><p>Loading the latest completed public-safe Archive record.</p></div><div class="stats-daily-preview__metrics" data-preview-metrics></div></div>
-    <div class="stats-daily-preview__footer"><p>No placeholder values are presented as real data.</p><a href="/day/">Open the Day Explorer <span aria-hidden="true">→</span></a></div>`;
-  hero.insertAdjacentElement('afterend', section);
-  return section;
-}
-
-function updatePreview(preview: HTMLElement, record: DailyRecord) {
+function updatePreview(preview: HTMLElement, record: DailyRecord, latestCompleteDate: string | null) {
   const dateParts = longDate(record.date).split(', ');
   setText(preview, '[data-preview-weekday]', dateParts[0] || 'Archive day');
   setText(preview, '[data-preview-date]', dateParts.slice(1).join(', '));
-  setText(preview, '.stats-daily-preview__status', `● Live daily archive: ${longDate(record.date)}`);
-  setText(preview, '.stats-daily-preview__date p', 'Public archive record from two days ago.');
+  setText(preview, '.stats-daily-preview__status', record.status === 'partial'
+    ? 'Partial day' : record.date === latestCompleteDate ? 'Latest complete day' : 'Archive day');
   const metrics = preview.querySelector('[data-preview-metrics]');
   if (!(metrics instanceof HTMLElement)) return;
   const items = [
@@ -630,30 +614,28 @@ async function init() {
   dashboard.dataset.statsSupportReady = 'true';
   bindArchiveLinks(dashboard);
   bindCompareViews();
-  const preview = mountPreview(dashboard);
+  const preview = dashboard.querySelector<HTMLElement>('.stats-daily-preview');
   try {
     const meta = await getDailyMeta();
     const archiveStatus = document.getElementById('archive-status');
     if (archiveStatus) archiveStatus.textContent = meta.dataThrough ? 'Daily archive connected' : 'Archive connected';
     if (preview) {
-      const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-      const part = (type: string) => Number(parts.find((item) => item.type === type)?.value);
-      const target = new Date(Date.UTC(part('year'), part('month') - 1, part('day') - 2));
-      const targetDate = target.toISOString().slice(0, 10);
+      const targetDate = meta.latestCompleteDate || meta.dataThrough;
       try {
-        const records = await getYear(target.getUTCFullYear());
-        const record = records.find((item) => item.date === targetDate);
-        if (record) updatePreview(preview, record);
+        const records = targetDate ? await getYear(Number(targetDate.slice(0, 4))) : [];
+        const record = records.find(item => item.date === targetDate);
+        if (record) updatePreview(preview, record, meta.latestCompleteDate);
         else {
-          setText(preview, '.stats-daily-preview__status', `● Live daily archive: ${longDate(targetDate)}`);
+          setText(preview, '.stats-daily-preview__status', 'No record');
           setText(preview, '[data-preview-weekday]', '');
-          setText(preview, '[data-preview-date]', longDate(targetDate));
-          setText(preview, '[data-preview-metrics]', 'No archive record available for this date.');
-          setText(preview, '.stats-daily-preview__date p', 'No archive record available for this date.');
+          setText(preview, '[data-preview-date]', targetDate ? longDate(targetDate) : '—');
+          setText(preview, '[data-preview-metrics]', 'No daily snapshot available.');
         }
       } catch (error) {
         console.error('Daily snapshot failed', error);
-        setText(preview, '.stats-daily-preview__status', `Archive unavailable for ${longDate(targetDate)}`);
+        setText(preview, '.stats-daily-preview__status', 'Archive unavailable');
+        setText(preview, '[data-preview-weekday]', '');
+        setText(preview, '[data-preview-date]', targetDate ? longDate(targetDate) : '—');
         setText(preview, '[data-preview-metrics]', 'The daily snapshot could not be loaded.');
       }
     }

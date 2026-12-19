@@ -19,7 +19,7 @@
 .stats-daily-preview__date>span{display:block;color:#64748b;font-size:.84rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .stats-daily-preview__date>strong{display:block;margin-top:.2rem;color:#0f172a;font-size:clamp(1.15rem,2vw,1.55rem)}
 .stats-daily-preview__date p,.stats-daily-preview__footer p{margin:.55rem 0 0;color:#64748b;font-size:.92rem;line-height:1.55}
-.stats-daily-preview__metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+.stats-daily-preview__metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}
 .stats-daily-preview__metrics article{min-width:0;padding:.9rem;border:1px solid rgba(148,163,184,.2);border-radius:1rem;background:rgba(255,255,255,.8)}
 .stats-daily-preview__metrics span{display:block;color:#64748b;font-size:.78rem;font-weight:750;letter-spacing:.06em;text-transform:uppercase}
 .stats-daily-preview__metrics strong{display:block;margin:.45rem 0 .1rem;color:#0f172a;font-size:1.6rem;line-height:1}
@@ -45,7 +45,7 @@
 .stats-support-tooltip{position:fixed;z-index:320;max-width:min(330px,calc(100vw - 24px));padding:.55rem .7rem;border:1px solid rgba(255,255,255,.18);border-radius:.72rem;background:rgba(15,23,42,.96);color:#fff;box-shadow:0 12px 32px rgba(15,23,42,.24);font-size:.78rem;font-weight:700;line-height:1.35;pointer-events:none;transform:translate(12px,-110%)}.stats-support-tooltip[hidden]{display:none}
 .stats-records-heading{display:flex;justify-content:space-between;gap:1rem;align-items:end;margin:1.5rem 0 .85rem}.stats-records-heading h3{margin:0}.stats-records-heading p{max-width:620px;margin:0;color:#64748b;font-size:.86rem}.records-grid--daily{margin-top:0}.record-card--daily dl{grid-template-columns:1fr}.record-card--daily dd{font-size:.9rem}
 
-@media(max-width:900px){.stats-daily-preview__body{grid-template-columns:1fr}.stats-daily-preview__metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-support-shares{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.stats-daily-preview__body{grid-template-columns:1fr}.stats-support-shares{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.stats-daily-preview__heading,.stats-daily-preview__footer,.stats-records-heading{align-items:stretch;flex-direction:column}.stats-daily-preview__metrics,.stats-support-summary,.stats-support-shares{grid-template-columns:1fr}.stats-support-controls{align-items:stretch;flex-direction:column}.stats-support-controls select{width:100%}}
 html.dark .stats-daily-preview,body.dark .stats-daily-preview{background:radial-gradient(circle at 90% 0%,rgba(59,130,246,.16),transparent 34%),linear-gradient(135deg,rgba(15,23,42,.96),rgba(17,24,39,.94));border-color:rgba(96,165,250,.28)}
 html.dark .stats-daily-preview h2,html.dark .stats-daily-preview__date>strong,html.dark .stats-daily-preview__metrics strong,body.dark .stats-daily-preview h2,body.dark .stats-daily-preview__date>strong,body.dark .stats-daily-preview__metrics strong{color:#f8fafc}
@@ -136,10 +136,8 @@ html.dark .stats-daily-preview__metrics .preview-metric small,html.dark .stats-d
  .stats-daily-preview__metrics .preview-metric small,.stats-daily-preview__metrics .preview-movement small { display:inline; }
 }
 
-.preview-link-mobile { display:none; }
 .preview-loading { min-height:56px; padding:.35rem !important; }
 .preview-loading strong { font-size:.7rem !important; color:#475569 !important; }
-@media(max-width:620px) { .preview-link-desktop { display:none; } .preview-link-mobile { display:inline; } .stats-daily-preview { border-radius:22px 22px 0 0; } }
 html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd5e1 !important; }
 
 /* One switchable panel on mobile. Keep both full charts visible on desktop. */
@@ -212,5 +210,5 @@ html.dark .preview-loading strong,body.dark .preview-loading strong { color:#cbd
   #correlations .stats-support-summary article { background:none; padding:0; border:0; }
   #correlations .stats-support-summary strong { margin:0; font-size:clamp(.67rem,3vw,.82rem); }
   #correlations [data-correlation-pairs] { color:var(--stats-muted); }
-  @media (max-width:365px) { #hobby-time .stats-support-button span { display:none; } }
+  #hobby-time .stats-support-button span { display:none; }
 }

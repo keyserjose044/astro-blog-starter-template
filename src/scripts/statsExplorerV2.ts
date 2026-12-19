@@ -13,7 +13,7 @@ async function init(){
   if(!section||section.querySelector('.stats-explorer-v2'))return;
   const status=document.createElement('p');
   status.className='sev2-status';
-  status.textContent='Loading the unified archive explorer…';
+  status.textContent='Loading activities…';
   section.append(status);
   try{
     const meta=await getDailyMeta();
@@ -24,8 +24,12 @@ async function init(){
     shell.className='stats-explorer-v2';
     shell.innerHTML=`
       <div class="sev2-toolbar">
-        <div class="sev2-mobile-title">Activity Explorer</div>
-        <div><span class="sev2-label">Metric</span><label class="sev2-metric-picker">Metric<select data-sev2-metric-select>${Object.values(METRICS).map(metric=>`<option value="${metric.key}">${metric.icon} ${metric.label}</option>`).join('')}</select></label><div class="sev2-metrics" role="group" aria-label="Activity">${Object.values(METRICS).map((metric,index)=>`<button class="sev2-button ${index===0?'is-active':''}" data-sev2-metric="${metric.key}" aria-label="${metric.label}" title="${metric.label}" aria-pressed="${index===0}"><span aria-hidden="true">${metric.icon}</span><span class="sev2-metric-name">${metric.label}</span></button>`).join('')}</div></div>
+        <div class="sev2-toolbar-head">
+          <div class="sev2-mobile-title">Activity Explorer</div>
+          <span class="sev2-label">Metric</span>
+          <button type="button" class="sev2-reset" data-sev2-reset aria-label="Reset timeline to defaults"><span aria-hidden="true">↺</span> Reset</button>
+        </div>
+        <div class="sev2-metrics" role="group" aria-label="Activity">${Object.values(METRICS).map((metric,index)=>`<button class="sev2-button ${index===0?'is-active':''}" data-sev2-metric="${metric.key}" aria-label="${metric.label}" title="${metric.label}" aria-pressed="${index===0}"><span aria-hidden="true">${metric.icon}</span><span class="sev2-metric-name">${metric.label}</span></button>`).join('')}</div>
         <div class="sev2-tabs" role="group" aria-label="Activity view">
           ${Object.entries(activityViews).map(([key,label]) => `<button type="button" data-activity-view="${key}">${label}</button>`).join('')}
         </div>
@@ -36,16 +40,14 @@ async function init(){
           </select>
           <label class="sev2-field"><span class="sev2-control-name">Period</span><select data-sev2-range aria-label="Period"><option value="year">Calendar year</option><option value="ytd">Year to date</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="lifetime">Lifetime</option><option value="custom">Custom range</option></select></label>
           <label class="sev2-field"><span class="sev2-control-name">Year</span><select data-sev2-year aria-label="Year">${meta.availableYears.slice().reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}</select></label>
-          <button class="sev2-more" type="button" aria-label="Chart options" aria-expanded="false" title="Chart options">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-              <path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
-            </svg>
-          </button>
-          <label class="sev2-field">Compare<select data-sev2-compare><option value="">No comparison</option><option value="prior">Prior year</option><option value="all">All years</option>${meta.availableYears.slice().reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}</select></label>
-          <label class="sev2-field">Reference<select data-sev2-reference><option value="none">No reference</option><option value="period">Period average</option><option value="lifetime">Lifetime average</option></select></label>
+          <label class="sev2-field sev2-overlay"><span>Compare</span><select data-sev2-compare><option value="">None</option><option value="prior">Prior year</option><option value="all">All years</option>${meta.availableYears.slice().reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}</select></label>
+          <label class="sev2-field sev2-overlay"><span>Reference</span><select data-sev2-reference><option value="none">None</option><option value="period">Period average</option><option value="lifetime">Lifetime average</option></select></label>
         </div>
         <div class="sev2-custom" data-sev2-custom><label class="sev2-field">Start date<input type="date" data-sev2-start></label><label class="sev2-field">End date<input type="date" data-sev2-end></label></div>
-        <div class="sev2-actions"><div data-sev2-chart-style><button class="sev2-button is-active" data-sev2-style="timeline">Timeline</button><button class="sev2-button" data-sev2-style="heatmap">Heatmap</button></div><button class="sev2-button sev2-reset" data-sev2-reset>Reset view</button></div>
+        <div data-sev2-chart-style role="group" aria-label="Daily chart style">
+          <button class="sev2-button" type="button" data-sev2-style="timeline">Line</button>
+          <button class="sev2-button" type="button" data-sev2-style="heatmap">Heatmap</button>
+        </div>
       </div>
       <div class="sev2-utility">
         <button type="button" class="sev2-more-stats" aria-expanded="false">More stats</button>
@@ -53,9 +55,9 @@ async function init(){
       </div>
       <div class="sev2-pattern" aria-live="polite"></div>
       <div class="sev2-summary"><article><span data-sev2-primary-label>Selected total</span><strong data-sev2-total>—</strong></article><article><span>Average interval</span><strong data-sev2-average>—</strong></article><article><span>Peak interval</span><strong data-sev2-peak>—</strong></article><article><span data-sev2-active-label>Active / measured</span><strong data-sev2-active>—</strong></article></div>
-      <div class="sev2-chart-panel"><div class="sev2-chart-head"><div><strong data-sev2-title>Archive chart</strong><span data-sev2-subtitle></span></div><span data-sev2-unit></span><strong class="sev2-mobile-total"></strong></div><div class="sev2-chart" data-sev2-chart></div><p class="sev2-chart-hint" data-sev2-chart-hint></p></div>
+      <div class="sev2-chart-panel"><div class="sev2-chart-head"><div><strong data-sev2-title>Archive chart</strong><span data-sev2-subtitle></span></div><span data-sev2-unit></span><strong class="sev2-mobile-total"></strong></div><div class="sev2-chart" data-sev2-chart></div><p class="sev2-chart-hint" data-sev2-chart-hint></p><div class="sev2-series-legend" data-sev2-series></div></div>
       <div class="sev2-insights"><article><span data-sev2-current-label>Current active streak</span><strong data-sev2-current>—</strong></article><article><span data-sev2-longest-label>Longest active streak</span><strong data-sev2-longest>—</strong></article><article><span data-sev2-best7-label>Best 7-day window</span><strong data-sev2-best7>—</strong></article><article><span data-sev2-best30-label>Best 30-day window</span><strong data-sev2-best30>—</strong></article></div>
-      <div class="sev2-footer"><div class="sev2-series-legend" data-sev2-series></div><div class="sev2-legend"><span><i class="sev2-swatch" style="--swatch:#cbd5e1"></i>Before tracking</span><span><i class="sev2-swatch" style="--swatch:#e2e8f0"></i>Missing</span><span><i class="sev2-swatch" style="--swatch:#94a3b8"></i>Recorded zero</span><span><i class="sev2-swatch" style="--swatch:#f59e0b"></i>Partial day/period</span><span><i class="sev2-swatch" style="--swatch:#f1f5f9"></i>Future</span></div><div data-sev2-coverage></div><details class="sev2-details"><summary>How to read this graph</summary><p>Daily values are the source of truth. Weekly and monthly activity values are totaled, while average-based metrics such as sleep are averaged. Cumulative is a running total for activity metrics and a running average for average-based metrics. Recorded zero remains distinct from missing data, and dates before a metric began are not treated as zero.</p></details></div>`;
+      <div class="sev2-footer"><div class="sev2-legend"><span><i class="sev2-swatch" style="--swatch:#cbd5e1"></i>Before tracking</span><span><i class="sev2-swatch" style="--swatch:#e2e8f0"></i>Missing</span><span><i class="sev2-swatch" style="--swatch:#94a3b8"></i>Recorded zero</span><span><i class="sev2-swatch" style="--swatch:#f59e0b"></i>Partial day/period</span><span><i class="sev2-swatch" style="--swatch:#f1f5f9"></i>Future</span></div><div data-sev2-coverage></div><details class="sev2-details"><summary>How to read this graph</summary><p>Weekly and monthly charts total activities and average sleep. Cumulative charts show a running total or a running average. Compare overlays years for Year and YTD. Reference shows the average for the selected period or the full archive, using the current interval. Recorded zeros count. Missing days and dates before tracking began are excluded.</p></details></div>`;
     old?.after(shell);
     if(!old)section.append(shell);
 
@@ -75,7 +77,6 @@ async function init(){
     if(!['year','ytd','30','90','lifetime','custom'].includes(range))range='year';
     let style=params.get('chart')==='heatmap'?'heatmap':'timeline';
 
-    const metricSelect=shell.querySelector('[data-sev2-metric-select]') as HTMLSelectElement;
     const yearSelect=shell.querySelector('[data-sev2-year]') as HTMLSelectElement;
     const rangeSelect=shell.querySelector('[data-sev2-range]') as HTMLSelectElement;
     const compareSelect=shell.querySelector('[data-sev2-compare]') as HTMLSelectElement;
@@ -96,25 +97,44 @@ async function init(){
 
     const rangeNames = Array.from(rangeSelect.options, option => option.text);
     const compactNames = ['Year', 'YTD', '30 days', '90 days', 'Lifetime', 'Custom'];
+    // Keep the user's selections when a different range or chart temporarily disables them.
+    let comparisonChoice = compareSelect.value;
+    let referenceChoice = referenceSelect.value;
     const updateButtons=()=>{
       Array.from(rangeSelect.options).forEach((option, i) => {
         option.text = mobile.matches ? compactNames[i] : rangeNames[i];
       });
-      metricSelect.value=metricKey;
       interval.value = view;
       renderActivity(mobile.matches ? activity : 'timeline', METRICS[metricKey]);
       shell.querySelectorAll<HTMLElement>('[data-sev2-metric]').forEach(button=>{const active=button.dataset.sev2Metric===metricKey;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       shell.querySelectorAll<HTMLElement>('[data-sev2-view]').forEach(button=>{const active=button.dataset.sev2View===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       custom.classList.toggle('is-visible',range==='custom');
       const comparable=['year','ytd'].includes(range);
-      compareSelect.disabled=!comparable;
-      yearSelect.disabled=!['year','ytd'].includes(range);
-      const heatmapAllowed=view==='daily'&&['year','ytd'].includes(range)&&!compareSelect.value;
-      if(!heatmapAllowed)style='timeline';
-      shell.classList.toggle('has-options', !!(!compareSelect.disabled && compareSelect.value) || style==='heatmap' || referenceSelect.value!=='none');
-      shell.querySelectorAll<HTMLElement>('[data-sev2-style]').forEach(button=>button.classList.toggle('is-active',button.dataset.sev2Style===style));
-      (shell.querySelector('[data-sev2-chart-style]') as HTMLElement).style.display=heatmapAllowed?'flex':'none';
-      referenceSelect.disabled=view==='cumulative'||style==='heatmap';
+      yearSelect.disabled = !comparable;
+      compareSelect.disabled = !comparable || meta.availableYears.length < 2;
+      compareSelect.options[0].text = !comparable ? 'Year or YTD only' : 'None';
+      for (const option of Array.from(compareSelect.options)) {
+        option.disabled = option.value === yearSelect.value ||
+          (option.value === 'prior' && !meta.availableYears.includes(Number(yearSelect.value) - 1));
+      }
+      compareSelect.value = comparisonChoice;
+      if (compareSelect.disabled || !compareSelect.value || compareSelect.selectedOptions[0]?.disabled) {
+        compareSelect.value = '';
+      }
+      const heatmapAllowed = view === 'daily' && comparable && !compareSelect.value;
+      if (!heatmapAllowed) style = 'timeline';
+      shell.querySelector<HTMLElement>('[data-sev2-chart-style]')!.hidden = !heatmapAllowed;
+      shell.querySelectorAll<HTMLButtonElement>('[data-sev2-style]').forEach(button => {
+        const active = button.dataset.sev2Style === style;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      referenceSelect.disabled = view === 'cumulative' || style === 'heatmap';
+      referenceSelect.options[0].text = referenceSelect.disabled ? 'Unavailable' : 'None';
+      referenceSelect.value = referenceChoice;
+      if (referenceSelect.disabled || !referenceSelect.value) referenceSelect.value = 'none';
+      compareSelect.classList.toggle('is-active', !!compareSelect.value);
+      referenceSelect.classList.toggle('is-active', referenceSelect.value !== 'none');
     };
 
     const render=()=>{
@@ -190,9 +210,7 @@ async function init(){
       chartHost.scrollLeft=needsSwipe?chartHost.scrollWidth-chartHost.clientWidth:0;
       setText(shell,'[data-sev2-chart-hint]',needsSwipe?'Swipe chart to see earlier dates.':'');
       const legend=shell.querySelector('[data-sev2-series]');
-      if(legend)legend.innerHTML=series.map(item=>`<span><i class="sev2-swatch" style="--swatch:${item.color}"></i>${item.year??'Range'}${item.selected?' selected':''}</span>`).join('');
-
-      shell.classList.toggle('has-comparison', comparison);
+      if(legend)legend.innerHTML=comparison ? series.map(item=>`<span><i class="sev2-swatch" style="--swatch:${item.color}"></i>${item.year??'Range'}${item.selected?' selected':''}</span>`).join('') : '';
       url.searchParams.set('view',view);url.searchParams.set('range',range);url.searchParams.set('year',String(year));url.searchParams.set('chart',style);
       if(compareSelect.value&&!compareSelect.disabled)url.searchParams.set('compare',compareSelect.value);else url.searchParams.delete('compare');
       if(referenceSelect.value!=='none')url.searchParams.set('ref',referenceSelect.value);else url.searchParams.delete('ref');
@@ -215,19 +233,14 @@ async function init(){
       button.setAttribute('aria-expanded', String(open));
       button.textContent = open ? 'Fewer stats' : 'More stats';
     });
-    shell.querySelector<HTMLButtonElement>('.sev2-more')?.addEventListener('click', (event) => {
-      const button = event.currentTarget as HTMLButtonElement;
-      const open = shell.classList.toggle('show-options');
-      button.setAttribute('aria-expanded', String(open));
-      button.title = open ? 'Hide chart options' : 'Chart options';
-    });
     shell.querySelectorAll<HTMLElement>('[data-sev2-metric]').forEach(button=>button.addEventListener('click',()=>{metricKey=button.dataset.sev2Metric as MetricKey;render();}));
-    metricSelect.addEventListener('change',()=>{metricKey=metricSelect.value as MetricKey;render();});
     shell.querySelectorAll<HTMLElement>('[data-sev2-view]').forEach(button=>button.addEventListener('click',()=>{view=button.dataset.sev2View as ViewKey;render();}));
     shell.querySelectorAll<HTMLElement>('[data-sev2-style]').forEach(button=>button.addEventListener('click',()=>{style=button.dataset.sev2Style==='heatmap'?'heatmap':'timeline';render();}));
     rangeSelect.addEventListener('change',()=>{range=rangeSelect.value as RangeKey;render();});
-    [yearSelect,compareSelect,referenceSelect,startInput,endInput].forEach(control=>control.addEventListener('change',render));
-    shell.querySelector('[data-sev2-reset]')?.addEventListener('click',()=>{metricKey='guitar';view='monthly';range='year';style='timeline';yearSelect.value=String(latestYear);rangeSelect.value='year';compareSelect.value='';referenceSelect.value='none';startInput.value=first;endInput.value=last;render();});
+    compareSelect.addEventListener('change', () => { comparisonChoice = compareSelect.value; render(); });
+    referenceSelect.addEventListener('change', () => { referenceChoice = referenceSelect.value; render(); });
+    [yearSelect,startInput,endInput].forEach(control=>control.addEventListener('change',render));
+    shell.querySelector('[data-sev2-reset]')?.addEventListener('click',()=>{metricKey='guitar';view='monthly';range='year';style='timeline';yearSelect.value=String(latestYear);rangeSelect.value='year';comparisonChoice='';referenceChoice='none';startInput.value=first;endInput.value=last;render();});
     interval.addEventListener('change', () => { view = interval.value as ViewKey; render(); });
     shell.querySelectorAll<HTMLButtonElement>('[data-activity-view]').forEach(button => {
       button.addEventListener('click', () => {

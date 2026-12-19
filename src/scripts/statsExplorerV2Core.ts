@@ -103,7 +103,7 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   const margin=mobileFit?{left:40,right:12,top:20,bottom:38}:{left:76,right:24,top:30,bottom:multiYear?86:64};
   const innerW=width-margin.left-margin.right,innerH=height-margin.top-margin.bottom;
   const all=series.flatMap(item=>item.points).map(point=>point.value).filter((value):value is number=>value!==null);
-  const scale=niceScale(Math.max(0,...all));
+  const scale=niceScale(Math.max(0,reference ?? 0,...all));
   const chart=svg('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`${metric.label} ${view} chart`}) as SVGSVGElement;
   drawAxes(chart,scale,margin,width,height);
   drawReference(chart,reference,scale,margin,width,height,referenceLabel);
