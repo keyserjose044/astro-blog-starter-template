@@ -250,17 +250,100 @@ function initDayExplorer() {
     ];
   }
 
+type DayComparison = ReturnType<typeof comparisonMetrics>[number] & {
+    difference: number | null;
+    percentile: number | null;
+    sampleSize: number;
+  };
+
+  function comparisonStandouts(comparisons: DayComparison[]) {
+    return comparisons
+      .filter((metric) => metric.value !== null && metric.percentile !== null && metric.sampleSize >= 5)
+      .sort((first, second) => Math.abs(second.percentile! - 50) - Math.abs(first.percentile! - 50))
+      .slice(0, 3);
+  }
+
+  function renderComparisonTiles(host: HTMLElement, detail: HTMLElement, comparisons: DayComparison[]) {
+    const standouts = comparisonStandouts(comparisons);
+    for (const metric of comparisons) {
+      const icon = comparisonMetricIcons[metric.label];
+      const percentile = metric.percentile === null ? null : Math.round(metric.percentile);
+      const isStandout = standouts.includes(metric);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'day-metric-tile';
+      if (percentile === null) button.dataset.state = 'missing';
+      button.setAttribute('aria-controls', detail.id);
+      button.setAttribute('aria-expanded', 'false');
+      const rank = percentile === null ? 'No comparison available' : `Percentile ${percentile}`;
+      button.setAttribute('aria-label', `${metric.label}, ${rank}${isStandout ? ', standout' : ''}`);
+      button.innerHTML = `<span aria-hidden="true">${icon}</span><strong>${percentile === null ? '—' : `P${percentile}`}</strong>`;
+      if (isStandout) {
+        const star = document.createElement('span');
+        star.className = 'stats-comparison-star';
+        star.setAttribute('aria-hidden', 'true');
+        star.textContent = '★';
+        button.append(star);
+      }
+      button.addEventListener('click', () => {
+        const wasOpen = button.getAttribute('aria-expanded') === 'true';
+        host.querySelector('[aria-expanded="true"]')?.setAttribute('aria-expanded', 'false');
+        detail.replaceChildren();
+        detail.hidden = wasOpen;
+        if (wasOpen) return;
+        button.setAttribute('aria-expanded', 'true');
+
+        const title = document.createElement('strong');
+        title.textContent = metric.value === null
+          ? `${icon} ${metric.label}`
+          : `${icon} ${metric.label} · ${format(metric.value, metric.digits)} ${metric.unit}`;
+        const note = document.createElement('span');
+        if (metric.difference === null || percentile === null) {
+          note.textContent = rank;
+          detail.append(title, note);
+          return;
+        }
+
+        const magnitude = format(Math.abs(metric.difference), metric.digits);
+        const difference = magnitude === '0'
+          ? 'Near the year average'
+          : `${magnitude} ${metric.unit} ${metric.difference > 0 ? 'above' : 'below'} the year average`;
+        note.textContent = `${difference} · ${rank}`;
+        const bar = document.createElement('div');
+        bar.className = 'day-percentile';
+        bar.setAttribute('aria-hidden', 'true');
+        const fill = document.createElement('i');
+        fill.style.setProperty('--percentile', `${metric.percentile}%`);
+        bar.append(fill);
+        detail.append(title, note, bar);
+      });
+      host.append(button);
+    }
+  }
+
   async function renderComparison(record: DailyRecord, token: number) {
     const host = root.querySelector<HTMLElement>('[data-day-comparison]');
     const highlightHost = root.querySelector<HTMLElement>('[data-day-highlights]');
     if (!host) return;
-    host.textContent = 'Loading selected-year baseline…';
+    const detail = root.querySelector<HTMLElement>('#mobile-comparison-detail');
+    const showMessage = (message: string) => {
+      const status = document.createElement('span');
+      status.className = 'stats-comparison-message';
+      status.setAttribute('role', 'status');
+      status.textContent = message;
+      host.replaceChildren(status);
+    };
+    if (detail) {
+      detail.hidden = true;
+      detail.replaceChildren();
+    }
+    const year = Number(record.date.slice(0, 4));
+    setText('[data-baseline-year]', String(year));
+    showMessage('Loading selected-year baseline…');
     if (highlightHost) highlightHost.innerHTML = '<p>Loading what stood out…</p>';
     try {
-      const year = Number(record.date.slice(0, 4));
       const records = await loadYear(year);
       if (token !== requestToken) return;
-      setText('[data-baseline-year]', String(year));
 
       const comparisons = comparisonMetrics(record).map((metric) => {
         const valid = metric.values(records).filter((value): value is number => value !== null && Number.isFinite(value));
@@ -271,6 +354,10 @@ function initDayExplorer() {
       });
 
       host.replaceChildren();
+      if (detail) {
+        renderComparisonTiles(host, detail, comparisons);
+        return;
+      }
       comparisons.forEach((metric) => {
         const row = document.createElement('div');
         row.className = 'day-comparison-row';
@@ -284,10 +371,7 @@ function initDayExplorer() {
       });
 
       if (highlightHost) {
-        const candidates = comparisons
-          .filter((metric) => metric.value !== null && metric.percentile !== null && metric.sampleSize >= 5)
-          .sort((first, second) => Math.abs(second.percentile! - 50) - Math.abs(first.percentile! - 50))
-          .slice(0, 3);
+        const candidates = comparisonStandouts(comparisons);
         highlightHost.replaceChildren();
         candidates.forEach((metric) => {
           const percentile = Math.round(metric.percentile!);
@@ -309,8 +393,9 @@ function initDayExplorer() {
         }
       }
     } catch (caught) {
+      if (token !== requestToken) return;
       const message = caught instanceof Error ? caught.message : 'Year comparison unavailable.';
-      host.textContent = message;
+      showMessage(message);
       if (highlightHost) highlightHost.textContent = message;
     }
   }

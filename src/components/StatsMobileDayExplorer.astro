@@ -56,27 +56,16 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
       </div>
     </section>
 
-    <details class="stats-day-more"><summary>Highlights and comparisons</summary>
-    <section class="day-section day-section--standouts" aria-labelledby="standouts-heading">
-      <div class="day-section__heading">
-        <div>
-          <p class="day-eyebrow">Selected-year context</p>
-          <h2 id="standouts-heading">What stood out about this day?</h2>
+    <details class="stats-day-more">
+      <summary>Highlights and comparisons</summary>
+      <div class="day-section day-section--standouts">
+        <div class="stats-comparison-key">
+          <span>Percentiles in <strong data-baseline-year>the selected year</strong></span>
+          <span><span class="stats-comparison-star" aria-hidden="true">★</span> Standout</span>
         </div>
-        <p>Deterministic comparisons against the recorded portion of the selected year—not generated commentary.</p>
+        <div class="day-metric-grid" data-day-comparison role="group" aria-label="Metric comparisons"></div>
+        <div class="stats-metric-detail" id="mobile-comparison-detail" aria-live="polite" hidden></div>
       </div>
-      <div class="day-highlight-grid" data-day-highlights aria-live="polite">
-        <p>Loading what stood out…</p>
-      </div>
-      <div class="day-comparison-wrap">
-        <div class="day-comparison-heading">
-          <strong>All tracked comparisons</strong>
-          <span data-baseline-year>Year</span>
-        </div>
-        <div class="day-comparison" data-day-comparison aria-live="polite"></div>
-      </div>
-    </section>
-
     </details>
     <details class="stats-day-more"><summary>Summary, weather, meals and media</summary>
     <section class="day-section day-grid-two" aria-label="Narrative and context">
@@ -257,7 +246,8 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .day-section__heading h2 { font-size:1.05rem; }
   .stats-day-mobile .day-section__heading > p { display:none; }
   .stats-day-mobile .day-metric-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:2.75rem; align-content:start; gap:.3rem; margin-top:.4rem; }
-  .stats-day-mobile .day-explorer [data-day-metrics] { min-height:0; }
+  .stats-day-mobile .day-explorer [data-day-metrics],
+  .stats-day-mobile .day-explorer [data-day-comparison] { min-height:0; }
   .stats-day-mobile .day-metric-tile { position:relative; display:flex; align-items:center; justify-content:center; gap:.14rem; width:100%; height:2.75rem; min-width:0; min-height:2.75rem; max-height:2.75rem; padding:.35rem .12rem; border:1px solid var(--day-line); border-top:3px solid #2563eb; border-radius:.55rem; background:var(--day-panel); color:var(--day-ink); cursor:pointer; }
   .stats-day-mobile .day-metric-tile[data-state="zero"] { border-top-color:#94a3b8; }
   .stats-day-mobile .day-metric-tile[data-state="missing"] { border-top:3px dashed #cbd5e1; }
@@ -282,10 +272,23 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
   .stats-day-mobile .stats-day-more, .stats-day-mobile .day-details { margin:.35rem 0; border:1px solid var(--day-line); border-radius:.7rem; background:var(--day-panel); }
   .stats-day-mobile .stats-day-more > summary, .stats-day-mobile .day-details > summary { cursor:pointer; padding:.7rem .8rem; font-size:.82rem; font-weight:750; }
   .stats-day-mobile .stats-day-more > .day-section { margin:.35rem; }
-  .stats-day-mobile .day-highlight-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem; }
-  .stats-day-mobile .day-highlight-card { padding:.55rem; }
-  .stats-day-mobile .day-highlight-card p { margin:.35rem 0 !important; }
-  .stats-day-mobile .day-highlight-card p b { font-size:1.2rem; }
+  .stats-day-mobile .stats-comparison-key {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:.2rem .5rem;
+    color:var(--day-muted);
+    font-size:.68rem;
+  }
+  .stats-day-mobile .day-metric-tile > .stats-comparison-star {
+    position:absolute;
+    top:.2rem;
+    right:.25rem;
+    font-size:.62rem;
+  }
+  .stats-day-mobile .stats-comparison-star { color:var(--day-blue); }
+  .stats-day-mobile .stats-comparison-message { grid-column:1 / -1; align-self:center; font-size:.72rem; }
+  .stats-day-mobile .stats-metric-detail .day-percentile { width:100%; height:.3rem; }
   .stats-day-mobile .day-panel { padding:.7rem; }
   .stats-day-mobile .day-summary { min-height:0; padding:.65rem; }
 }
