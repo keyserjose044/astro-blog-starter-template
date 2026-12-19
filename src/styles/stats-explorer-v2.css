@@ -28,7 +28,7 @@
 .sev2-reference-key { width:1.2rem; border-top:2px dashed #d97706; }
 .sev2-series-legend { margin-top:.45rem; font-size:.82rem; color:var(--stats-muted,#475467); }
 :is(html,body).dark .sev2-reset { color:#93c5fd; }
-.sev2-summary,.sev2-insights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;padding:1rem 1.25rem}
+.sev2-summary,.sev2-insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;padding:1rem 1.25rem}
 .sev2-summary article,.sev2-insights article{padding:.85rem;border:1px solid rgba(148,163,184,.22);border-radius:.95rem;background:#f8fafc}
 .sev2-summary span,.sev2-insights span{display:block;color:#64748b;font-size:.69rem;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
 .sev2-summary strong,.sev2-insights strong{display:block;margin-top:.34rem;color:#0f172a;font-size:1.12rem;line-height:1.25}
@@ -80,7 +80,7 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .stats-explorer-v2 .sev2-toolbar-head .sev2-reset { color:var(--accent); border:0; padding:0 .25rem; font-size:.78rem; }
   .sev2-label, .sev2-metric-name, .sev2-controls > div:first-child,
   .sev2-control-name,
-  .sev2-chart-head span[data-sev2-unit], .sev2-summary article:first-child,
+  .sev2-chart-head span[data-sev2-unit],
   .sev2-chart-hint:empty { display:none; }
   .sev2-metrics, .sev2-tabs, .sev2-utility, .sev2-controls {
     display:grid; gap:.28rem; grid-template-columns:repeat(5,minmax(0,1fr));
@@ -141,7 +141,6 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-more-stats[aria-expanded=true] .sev2-disclosure-chevron { transform:rotate(180deg); }
   .sev2-summary, .sev2-insights { order:3; padding:0; gap:.25rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .sev2-summary article, .sev2-insights article { padding:.4rem; border-radius:.5rem; }
-  .sev2-summary article:last-child { grid-column:1/-1; }
   .sev2-summary strong, .sev2-insights strong { margin-top:.1rem; font-size:.76rem; }
   .sev2-summary span, .sev2-insights span { font-size:.6rem; }
   .sev2-legend, .sev2-series-legend { gap:.25rem .5rem; font-size:.72rem; }

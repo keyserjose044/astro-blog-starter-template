@@ -1,7 +1,7 @@
 import { getDailyMeta, getYears } from '../utils/dailyData';
 import {
   METRICS, YEAR_COLORS, iso, fmt, prettyDate, shortDate, waitFor, setText, sum, average,
-  calendarBounds, seriesFor, measured, rollingBest, streaks,
+  calendarBounds, seriesFor, measured, streaks,
   drawTimeline, drawHeatmap, lifetimeReference,
 } from './statsExplorerV2Core';
 import type { MetricKey, ViewKey, RangeKey, Series, Point } from './statsExplorerV2Core';
@@ -51,9 +51,9 @@ async function init(){
         </div>
       </div>
       <div class="sev2-pattern" aria-live="polite"></div>
-      <div class="sev2-summary" id="sev2-summary"><article><span data-sev2-primary-label>Selected total</span><strong data-sev2-total>—</strong></article><article><span>Average interval</span><strong data-sev2-average>—</strong></article><article><span>Peak interval</span><strong data-sev2-peak>—</strong></article><article><span data-sev2-active-label>Active / measured</span><strong data-sev2-active>—</strong></article></div>
+      <div class="sev2-summary" id="sev2-summary"><article><span data-sev2-average-label>Average month</span><strong data-sev2-average>—</strong></article><article><span data-sev2-peak-label>Best month</span><strong data-sev2-peak>—</strong></article></div>
       <div class="sev2-chart-panel"><div class="sev2-chart-head"><div><strong data-sev2-title>Archive chart</strong><span data-sev2-subtitle></span></div><span data-sev2-unit></span><strong class="sev2-mobile-total"></strong></div><div class="sev2-chart" data-sev2-chart></div><p class="sev2-chart-hint" data-sev2-chart-hint></p><div class="sev2-series-legend" data-sev2-series></div><div class="sev2-legend" hidden><span><i class="sev2-swatch" style="--swatch:#cbd5e1"></i>Before tracking</span><span><i class="sev2-swatch" style="--swatch:#e2e8f0"></i>Missing</span><span><i class="sev2-swatch" style="--swatch:#94a3b8"></i>Recorded zero</span><span><i class="sev2-swatch" style="--swatch:#f59e0b"></i>Partial day</span><span><i class="sev2-swatch" style="--swatch:#f1f5f9"></i>Future</span></div></div>
-      <div class="sev2-insights" id="sev2-insights"><article><span data-sev2-current-label>Current active streak</span><strong data-sev2-current>—</strong></article><article><span data-sev2-longest-label>Longest active streak</span><strong data-sev2-longest>—</strong></article><article><span data-sev2-best7-label>Best 7-day window</span><strong data-sev2-best7>—</strong></article><article><span data-sev2-best30-label>Best 30-day window</span><strong data-sev2-best30>—</strong></article></div>
+      <div class="sev2-insights" id="sev2-insights"><article><span data-sev2-current-label>Current active streak</span><strong data-sev2-current>—</strong></article><article><span data-sev2-longest-label>Longest active streak</span><strong data-sev2-longest>—</strong></article></div>
       `;
     old?.after(shell);
     if(!old)section.append(shell);
@@ -169,18 +169,18 @@ async function init(){
         :metric.aggregate==='average'
           ?average(selectedRaw)
           :selectedMeasured.length?sum(selectedMeasured.map(point=>point.value)):null;
-      const mean=average(selectedMeasured.map(point=>point.value));
-      const peak=selectedMeasured.reduce<Point|null>((winner,point)=>!winner||(point.value??-Infinity)>(winner.value??-Infinity)?point:winner,null);
-      setText(shell,'[data-sev2-primary-label]',metric.aggregate==='average'?(view==='cumulative'?'Running average':'Selected average'):'Selected total');
-      setText(shell,'[data-sev2-active-label]',metric.aggregate==='average'?'Measured intervals':'Active / measured');
+      const intervalPoints = view === 'cumulative'
+        ? measured(seriesFor(records,metric,'monthly',bounds,meta))
+        : selectedMeasured;
+      const mean=average(intervalPoints.map(point=>point.value));
+      const peak=intervalPoints.reduce<Point|null>((winner,point)=>!winner||(point.value??-Infinity)>(winner.value??-Infinity)?point:winner,null);
+      const intervalName = view === 'daily' ? 'day' : view === 'weekly' ? 'week' : 'month';
+      setText(shell,'[data-sev2-average-label]',`Average ${intervalName}`);
+      setText(shell,'[data-sev2-peak-label]',`Best ${intervalName}`);
       setText(shell,'[data-sev2-current-label]',metric.aggregate==='average'?'Current recorded streak':'Current active streak');
       setText(shell,'[data-sev2-longest-label]',metric.aggregate==='average'?'Longest recorded streak':'Longest active streak');
-      setText(shell,'[data-sev2-best7-label]',metric.aggregate==='average'?'Best 7-day average':'Best 7-day window');
-      setText(shell,'[data-sev2-best30-label]',metric.aggregate==='average'?'Best 30-day average':'Best 30-day window');
-      setText(shell,'[data-sev2-total]',`${fmt(total,metric.digits)} ${metric.unit}`);
       setText(shell,'[data-sev2-average]',`${fmt(mean,metric.digits)} ${metric.unit}`);
       setText(shell,'[data-sev2-peak]',peak?`${peak.label} · ${fmt(peak.value,metric.digits)} ${metric.unit}`:'No data');
-      setText(shell,'[data-sev2-active]',metric.aggregate==='average'?`${selectedMeasured.length}`:`${selectedMeasured.filter(point=>(point.value??0)>0).length} / ${selectedMeasured.length}`);
       setText(shell,'[data-sev2-title]',`${metric.icon} ${metric.label} · ${range==='year'||range==='ytd'?year:'selected range'}`);
       const period = range === 'year' ? String(year) : range === 'ytd' ? year+' YTD' :
         range === 'lifetime' ? 'Lifetime' : range === 'custom' ? 'Custom' : `Last ${range} days`;
@@ -191,11 +191,8 @@ async function init(){
 
       const daily=seriesFor(records,metric,'daily',bounds,meta);
       const streak=streaks(daily);
-      const best7=rollingBest(daily,7,metric),best30=rollingBest(daily,30,metric);
       setText(shell,'[data-sev2-current]',`${streak.current} day${streak.current===1?'':'s'}`);
       setText(shell,'[data-sev2-longest]',`${streak.longest} day${streak.longest===1?'':'s'}`);
-      setText(shell,'[data-sev2-best7]',best7.value===null?'No data':`${fmt(best7.value,metric.digits)} ${metric.unit}${best7.start?` · ${shortDate(best7.start)}`:''}`);
-      setText(shell,'[data-sev2-best30]',best30.value===null?'No data':`${fmt(best30.value,metric.digits)} ${metric.unit}${best30.start?` · ${shortDate(best30.start)}`:''}`);
 
       let reference:number|null=null,referenceLabel='';
       if(referenceSelect.value==='period'){reference=mean;referenceLabel=`Period avg ${fmt(reference,metric.digits)}`;}
