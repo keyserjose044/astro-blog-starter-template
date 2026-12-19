@@ -133,8 +133,15 @@ html.dark .sev2-summary strong,html.dark .sev2-insights strong,html.dark .sev2-y
   .sev2-chart.is-mobile-fit svg { min-width:0; }
   .sev2-chart .sev2-axis-title { display:none; }
   .sev2-chart-hint:not(:empty) { display:block; margin:.25rem 0 0 !important; font-size:.7rem; }
-  .sev2-utility { order:2; display:flex; justify-content:center; }
-  .stats-explorer-v2 .sev2-more-stats { min-width:9rem; padding-inline:.65rem; }
+  .sev2-utility { order:2; display:block; }
+  .stats-explorer-v2 .sev2-more-stats {
+    display:flex; align-items:center; justify-content:space-between;
+    width:100%; min-height:42px; padding:.35rem .2rem;
+    border:0; border-top:1px solid var(--edge); border-radius:0;
+    color:var(--accent); text-align:left;
+  }
+  .sev2-disclosure-chevron { font-size:1.1rem; line-height:1; transition:transform .15s; }
+  .sev2-more-stats[aria-expanded=true] .sev2-disclosure-chevron { transform:rotate(180deg); }
   .sev2-summary, .sev2-insights { order:3; padding:0; gap:.25rem; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .sev2-summary article, .sev2-insights article { padding:.4rem; border-radius:.5rem; }
   .sev2-summary article:last-child { grid-column:1/-1; }
