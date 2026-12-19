@@ -37,10 +37,22 @@ function formatDuration(parts: { years: number; months: number; days: number }) 
 
 const trackingDuration = formatDuration(durationParts(TRACKING_START));
 const systemSteps = [
-  { number: '01', icon: '✍️', title: 'Daily entry', text: 'A compact Google Sheets routine captures the details worth preserving.' },
-  { number: '02', icon: '⚙️', title: 'Automation', text: 'Formulas and Apps Script clean, classify, total, and archive the entries.' },
-  { number: '03', icon: '🗂️', title: 'Long-term archive', text: 'Monthly and yearly records make separate days comparable across time.' },
-  { number: '04', icon: '📈', title: 'Public dashboard', text: 'A small API sends selected, public-safe summaries to this Astro page.' },
+  {
+    number: '01', icon: '✍️', label: 'Log',
+    detail: 'Each day I log my guitar practice, sleep, work, and other activities in Google Sheets.',
+  },
+  {
+    number: '02', icon: '⚙️', label: 'Process',
+    detail: 'Formulas and Google Apps Script group my entries by activity and total my practice minutes.',
+  },
+  {
+    number: '03', icon: '🗂️', label: 'Archive',
+    detail: 'I can look up one day’s practice or compare my guitar hours across months and years.',
+  },
+  {
+    number: '04', icon: '📈', label: 'Share',
+    detail: 'An API sends my practice totals to the charts here. My diary entries stay private.',
+  },
 ];
 
 const jsonLd = JSON.stringify({
@@ -128,43 +140,31 @@ const jsonLd = JSON.stringify({
     </div>
 
     <section id="system" class="dashboard-section system-section" aria-labelledby="system-heading">
-      <div class="section-heading">
-        <p class="eyebrow">Stats and systems</p>
-        <h2 id="system-heading">How the numbers reach this page</h2>
-        <p>The public dashboard is the final layer. The real system is the quiet chain that turns a five-minute daily habit into years of searchable information.</p>
+      <div class="system-heading">
+        <h2 id="system-heading">How it works</h2>
+        <span>≈ 5 min a day</span>
       </div>
-      <button class="stats-mobile-disclosure" type="button" data-mobile-disclosure data-label-open="See how the system works" data-label-close="Hide system details" aria-controls="stats-system-details" aria-expanded="false">See how the system works</button>
-      <div id="stats-system-details" class="stats-mobile-collapsible">
-      <div class="system-flow">
+      <div class="system-steps" role="radiogroup" aria-labelledby="system-heading">
         {systemSteps.map((step, index) => (
-          <article class="system-step">
-            <div class="system-step__heading">
-              <span class="system-step__number">{step.number}</span>
-              <span class="system-step__icon" aria-hidden="true">{step.icon}</span>
-            </div>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-            {index < systemSteps.length - 1 ? <span class="system-step__arrow" aria-hidden="true">→</span> : null}
-          </article>
+          <>
+            <input type="radio" name="stats-system-step" id={`system-${step.number}`}
+              aria-describedby={`system-detail-${step.number}`} checked={index === 0} />
+            <label for={`system-${step.number}`}>
+              <span aria-hidden="true">{step.icon}</span>
+              {step.label}
+            </label>
+            <p id={`system-detail-${step.number}`}>{step.detail}</p>
+          </>
         ))}
       </div>
-      <div class="system-links">
-        <a href="/blog/rawdatapost2025/">Read the raw-data story <span aria-hidden="true">→</span></a>
-        <a href="/templates/">Use the templates <span aria-hidden="true">→</span></a>
-        <a href="/faq/">Read the FAQ <span aria-hidden="true">→</span></a>
-      </div>
-      </div>
-    </section>
-
-    <section class="stats-cta" aria-labelledby="stats-cta-heading">
-      <div>
-        <p class="eyebrow">The numbers are not the destination</p>
-        <h2 id="stats-cta-heading">Build a system that returns attention to your life</h2>
-        <p>Start with one question worth answering. Track only what helps. Automate the repetition. Let the archive grow without allowing it to become the point of living.</p>
-      </div>
-      <div class="stats-cta__actions">
-        <a class="button button--primary" href="/templates/">Browse the templates</a>
-        <a class="button button--secondary" href="/about/">About LifeLoggerz</a>
+      <div class="system-footer">
+        <p>Start small. Track one habit for a week.</p>
+        <div class="system-resources" role="navigation" aria-label="LifeLoggerz resources">
+          <a href="/blog/rawdatapost2025/">My setup</a>
+          <a href="/templates/">Templates</a>
+          <a href="/faq/">FAQ</a>
+          <a href="/about/">About</a>
+        </div>
       </div>
     </section>
   </div>
