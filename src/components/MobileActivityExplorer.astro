@@ -1,0 +1,95 @@
+<details class="home-activity" data-home-activity>
+  <summary>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 4v16h18" opacity=".55" />
+      <path d="m6 14 5-6 4 3 6-7" />
+    </svg>
+    Activity Explorer
+    <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+  </summary>
+  <div data-chart-host></div>
+  <div class="chart-actions">
+    <button type="button" data-retry hidden>Try again</button>
+    <button type="button" data-collapse>Close graph</button>
+    <a data-stats-link href="/stats/#graphs">Full Stats →</a>
+  </div>
+</details>
+
+<script>
+  import { initHomeActivity } from '../scripts/homeActivity';
+  const activity = document.querySelector<HTMLDetailsElement>('[data-home-activity]');
+  const snapshot = document.querySelector<HTMLElement>('[data-mobile-snapshot]');
+  if (activity && snapshot) initHomeActivity(activity, snapshot);
+</script>
+
+<style>
+  .home-activity { display: none; }
+  @media (max-width: 700px) {
+    .home-activity {
+      --stats-panel: white;
+      --stats-ink: #122343;
+      --stats-muted: #53627a;
+      display: block;
+      margin: 10px 0 0;
+      background: white;
+      border: 1px solid #d8e2f5;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px #1b37780c;
+      color: var(--stats-ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      scroll-margin-top: 4rem;
+    }
+    summary {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 0 13px;
+      min-height: 48px;
+      font-size: 1rem;
+      color: #1649c9;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      border-radius: 16px;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .chevron { margin-left: auto; }
+    [open] .chevron { transform: rotate(180deg); }
+    [open] summary { border-radius: 16px 16px 0 0; background: #f3f7ff; }
+    .home-activity :global(.stats-explorer-v2) {
+      padding: 9px 10px 8px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    .home-activity :global(.sev2-mobile-title) { display: none; }
+    .home-activity :global(.sev2-toolbar-head) { margin: 0 0 -5px; min-height: 0; }
+    .home-activity :global(.sev2-toolbar-head:has(.sev2-distance[hidden])) { display: none; }
+    .home-activity :global(.sev2-distance) { flex: 1; }
+    .home-activity :global(.sev2-summary article) { padding-inline: .45rem !important; }
+    .home-activity :global(.sev2-controls select) {
+      text-align: center;
+      text-align-last: center;
+      padding-inline: 2px;
+    }
+    .home-activity :global(.sev2-chart-panel) { min-width: 0; }
+    .home-activity :global(.sev2-status) { color: #53627a; margin: 0; padding: 16px 12px; font-size: .9rem; }
+    .chart-actions { display: flex; align-items: center; justify-content: space-between; gap: 4px; border-top: 1px solid #e0e7f2; padding: 0 12px; }
+    .chart-actions :global(button), .chart-actions a {
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 700;
+      color: #1649c9;
+      text-decoration: none;
+      padding: 0;
+      min-height: 44px;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .chart-actions a { display: inline-flex; align-items: center; }
+    .chart-actions button[hidden] { display: none; }
+    .chart-actions:has([data-retry]:not([hidden])) [data-collapse] { display: none; }
+  }
+</style>

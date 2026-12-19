@@ -1,6 +1,6 @@
 import { getDailyMeta, getYears } from '../utils/dailyData';
 import {
-  METRICS, YEAR_COLORS, iso, fmt, prettyDate, shortDate, waitFor, setText, sum, average,
+  METRICS, YEAR_COLORS, iso, fmt, prettyDate, setText, sum, average,
   calendarBounds, seriesFor, measured,
   drawTimeline, drawHeatmap, lifetimeReference,
 } from './statsExplorerV2Core';
@@ -8,11 +8,22 @@ import type { MetricKey, ViewKey, RangeKey, Series, Point } from './statsExplore
 
 import { activityViews, mountActivityViews, type ActivityView } from './statsActivityViews';
 
-async function init(){
-  const section=await waitFor('#graphs');
-  if(!section||section.querySelector('.stats-explorer-v2'))return;
+type EmbeddedExplorer = {
+  initial: URL;
+  onChange: (url: URL) => void;
+  onDay: (date: string) => void;
+};
+
+// Only the standalone Stats page owns the browser URL and its fragment navigation.
+export async function mountActivityExplorer(section: HTMLElement, embed?: EmbeddedExplorer) {
+  if (section.querySelector('.stats-explorer-v2')) return;
+  const save = (url: URL) => {
+    if (embed) embed.onChange(url);
+    else history.replaceState({}, '', url);
+  };
   const status=document.createElement('p');
   status.className='sev2-status';
+  status.setAttribute('role', 'status');
   status.textContent='Loading activities…';
   section.append(status);
   try{
@@ -58,7 +69,7 @@ async function init(){
     old?.after(shell);
     if(!old)section.append(shell);
 
-    const params=new URL(location.href).searchParams;
+    const params=(embed?.initial ?? new URL(location.href)).searchParams;
     let metricKey=(params.get('metric') as MetricKey)||'guitar';
     if(params.get('metric')==='audiobooks')metricKey='audiobook';
     if(!Object.hasOwn(METRICS, metricKey))metricKey='guitar';
@@ -67,7 +78,7 @@ async function init(){
     const renderActivity = mountActivityViews(shell, records, meta);
     const requested = params.get('activityView') as ActivityView;
     let activity: ActivityView = Object.hasOwn(activityViews, requested) ? requested :
-      location.hash === '#patterns' ? 'changes' : 'timeline';
+      !embed && location.hash === '#patterns' ? 'changes' : 'timeline';
     let view=(params.get('view') as ViewKey)||'monthly';
     if(!['daily','weekly','monthly','cumulative'].includes(view))view='monthly';
     let range=(params.get('range') as RangeKey)||'year';
@@ -140,11 +151,11 @@ async function init(){
       updateButtons();
       const metric=METRICS[metricKey];
       const year=Number(yearSelect.value);
-      const url=new URL(location.href);
+      const url=new URL(embed ? '/stats/#graphs' : location.href, location.origin);
       url.searchParams.set('metric',metricKey);
       if (mobile.matches && activity !== 'timeline') {
         url.searchParams.set('activityView', activity);
-        history.replaceState({},'',url);
+        save(url);
         return;
       }
       if (mobile.matches) url.searchParams.delete('activityView');
@@ -189,14 +200,12 @@ async function init(){
       setText(shell,'[data-sev2-subtitle]',`${view[0].toUpperCase()+view.slice(1)} values · ${prettyDate(bounds.start)}–${prettyDate(bounds.end)}`);
       setText(shell,'[data-sev2-unit]',metric.unit);
 
-      const daily=seriesFor(records,metric,'daily',bounds,meta);
-
       let reference:number|null=null,referenceLabel='';
       if(referenceSelect.value==='period'){reference=mean;referenceLabel=`Period avg ${fmt(reference,metric.digits)}`;}
       else if(referenceSelect.value==='lifetime'){reference=lifetimeReference(records,metric,view,meta);referenceLabel=`Lifetime avg ${fmt(reference,metric.digits)}`;}
       shell.querySelector<HTMLElement>('.sev2-legend')!.hidden = style !== 'heatmap';
-      if(style==='heatmap')drawHeatmap(chartHost,daily,metric,year);
-      else drawTimeline(chartHost,series,metric,view,reference,referenceLabel);
+      if(style==='heatmap')drawHeatmap(chartHost,selected.points,metric,year,embed?.onDay);
+      else drawTimeline(chartHost,series,metric,view,reference,referenceLabel,embed?.onDay);
       const needsSwipe=mobile.matches&&!chartHost.classList.contains('is-mobile-fit')&&chartHost.scrollWidth>chartHost.clientWidth;
       chartHost.scrollLeft=needsSwipe?chartHost.scrollWidth-chartHost.clientWidth:0;
       setText(shell,'[data-sev2-chart-hint]',needsSwipe?'Swipe chart to see earlier dates.':'');
@@ -214,7 +223,7 @@ async function init(){
       if(compareSelect.value&&!compareSelect.disabled)url.searchParams.set('compare',compareSelect.value);else url.searchParams.delete('compare');
       if(referenceSelect.value!=='none')url.searchParams.set('ref',referenceSelect.value);else url.searchParams.delete('ref');
       if(range==='custom'){url.searchParams.set('start',startInput.value);url.searchParams.set('end',endInput.value);}else{url.searchParams.delete('start');url.searchParams.delete('end');}
-      history.replaceState({},'',url);
+      save(url);
     };
 
     const statsButton = shell.querySelector<HTMLButtonElement>('.sev2-more-stats')!;
@@ -231,31 +240,48 @@ async function init(){
     compareSelect.addEventListener('change', () => { comparisonChoice = compareSelect.value; render(); });
     referenceSelect.addEventListener('change', () => { referenceChoice = referenceSelect.value; render(); });
     [yearSelect,startInput,endInput].forEach(control=>control.addEventListener('change',render));
-    shell.querySelector('[data-sev2-reset]')?.addEventListener('click',()=>{metricKey='guitar';view='monthly';range='year';style='timeline';yearSelect.value=String(latestYear);rangeSelect.value='year';comparisonChoice='';referenceChoice='none';startInput.value=first;endInput.value=last;render();});
+    function selectMetric(metric: string, year: number) {
+      if (!Object.hasOwn(METRICS, metric)) return;
+      metricKey = metric as MetricKey;
+      yearSelect.value = String(meta.availableYears.includes(year) ? year : latestYear);
+      if (embed) activity = 'timeline';
+      range = 'year';
+      rangeSelect.value = range;
+      view = 'monthly';
+      style = 'timeline';
+      comparisonChoice = '';
+      referenceChoice = 'none';
+      startInput.value = first;
+      endInput.value = last;
+      render();
+    }
+    shell.querySelector('[data-sev2-reset]')?.addEventListener('click', () => selectMetric('guitar', latestYear));
     interval.addEventListener('change', () => { view = interval.value as ViewKey; render(); });
     shell.querySelectorAll<HTMLButtonElement>('[data-activity-view]').forEach(button => {
       button.addEventListener('click', () => {
         activity = button.dataset.activityView as ActivityView;
-        if (location.hash === '#patterns') history.replaceState({}, '', '#graphs');
+        if (!embed && location.hash === '#patterns') history.replaceState({}, '', '#graphs');
         render();
       });
     });
-    mobile.addEventListener('change',render);
-    window.addEventListener('hashchange', () => {
-      if (!mobile.matches || !['#patterns', '#graphs'].includes(location.hash)) return;
-      activity = location.hash === '#patterns' ? 'changes' : 'timeline';
-      render();
-      section.scrollIntoView();
-    });
+    if (!embed) {
+      mobile.addEventListener('change',render);
+      window.addEventListener('hashchange', () => {
+        if (!mobile.matches || !['#patterns', '#graphs'].includes(location.hash)) return;
+        activity = location.hash === '#patterns' ? 'changes' : 'timeline';
+        render();
+        section.scrollIntoView();
+      });
+    }
     render();
     section.classList.add('has-activity-views');
-    if (location.hash === '#graphs' || (mobile.matches && location.hash === '#patterns')) {
+    if (!embed && (location.hash === '#graphs' || (mobile.matches && location.hash === '#patterns'))) {
       section.scrollIntoView({ block: 'start' });
     }
+    return { render, select: selectMetric };
   }catch(error){
+    if (embed) throw error;
     if (!status.isConnected) section.append(status);
     status.textContent=error instanceof Error?error.message:'The archive explorer could not load.';
   }
 }
-
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else void init();

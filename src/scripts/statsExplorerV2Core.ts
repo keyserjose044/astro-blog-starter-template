@@ -46,8 +46,11 @@ export const average=(values:Array<number|null>)=>{const valid=values.filter((va
 export const aggregateValues=(values:Array<number|null>,mode:AggregateMode)=>mode==='average'?average(values):sum(values);
 export const fmt=(value:number|null,digits=0)=>value===null||!Number.isFinite(value)?'—':new Intl.NumberFormat('en-US',{maximumFractionDigits:digits}).format(value);
 const compact=(value:number)=>{const abs=Math.abs(value);if(abs>=1000000)return `${fmt(value/1000000,Number.isInteger(value/1000000)?0:1)}m`;if(abs>=1000)return `${fmt(value/1000,Number.isInteger(value/1000)?0:1)}k`;return fmt(value,Number.isInteger(value)?0:1);};
-export const prettyDate=(value:string)=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).format(parseIso(value));
-export const shortDate=(value:string)=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}).format(parseIso(value));
+// Reuse the formatters across hundreds of points when changing an interval or year.
+const fullDateFormat = new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric', year:'numeric' });
+const shortDateFormat = new Intl.DateTimeFormat('en-US', { month:'short', day:'numeric' });
+export const prettyDate = (value: string) => fullDateFormat.format(parseIso(value));
+export const shortDate = (value: string) => shortDateFormat.format(parseIso(value));
 const svg=(tag:string,attrs:Record<string,string|number>={})=>{const node=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,String(value)));return node;};
 export const waitFor=async(selector:string,attempts=500)=>{for(let i=0;i<attempts;i+=1){const node=document.querySelector(selector);if(node instanceof HTMLElement)return node;await new Promise(resolve=>setTimeout(resolve,25));}return null;};
 export const setText=(root:ParentNode,selector:string,value:string)=>{const node=root.querySelector(selector);if(node)node.textContent=value;};
@@ -102,7 +105,23 @@ function drawReference(chart:SVGSVGElement,value:number|null,scale:{maximum:numb
   }));
 }
 
-export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view:ViewKey,reference:number|null,referenceLabel:string){
+function linkDay(node: SVGElement, point: Point, onDay?: (date: string) => void) {
+  const date = point.date;
+  if (!date || (onDay && !point.records.length)) return;
+  const open = () => {
+    if (onDay) onDay(date);
+    else location.href = '/stats/?date=' + date + '#daily';
+  };
+  node.addEventListener('click', open);
+  node.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      open();
+    }
+  });
+}
+
+export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view:ViewKey,reference:number|null,referenceLabel:string,onDay?: (date: string) => void){
   const labels=series[0]?.points||[];
   const years=Array.from(new Set(labels.map(point=>point.date?.slice(0,4)).filter((value):value is string=>Boolean(value))));
   const multiYear=years.length>1;
@@ -128,9 +147,9 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   if(series.length===1&&view==='daily'){
     const points=series[0].points;
     const barWidth=Math.max(.35,innerW/Math.max(1,points.length)*.72);
-    points.forEach((point,index)=>{const heightValue=point.value===null?3:Math.max(point.value===0?2:3,(point.value/scale.maximum)*innerH);const rect=svg('rect',{x:x(index)-barWidth/2,y:margin.top+innerH-heightValue,width:barWidth,height:heightValue,rx:Math.min(2,barWidth/2),fill:stateColor(point.state,point.value,scale.maximum)});bindTooltip(rect,`${point.date?prettyDate(point.date):point.label} · ${point.state==='before'?'Before tracking began':point.state==='missing'?'Not logged':point.state==='future'?'Future date':`${fmt(point.value,metric.digits)} ${metric.unit}${point.state==='partial'?' · partial day':''}`}`);if(point.date)rect.addEventListener('click',()=>location.href=`/stats/?date=${point.date}#daily`);chart.append(rect);});
+    points.forEach((point,index)=>{const heightValue=point.value===null?3:Math.max(point.value===0?2:3,(point.value/scale.maximum)*innerH);const rect=svg('rect',{x:x(index)-barWidth/2,y:margin.top+innerH-heightValue,width:barWidth,height:heightValue,rx:Math.min(2,barWidth/2),fill:stateColor(point.state,point.value,scale.maximum)});bindTooltip(rect,`${point.date?prettyDate(point.date):point.label} · ${point.state==='before'?'Before tracking began':point.state==='missing'?'Not logged':point.state==='future'?'Future date':`${fmt(point.value,metric.digits)} ${metric.unit}${point.state==='partial'?' · partial day':''}`}`);linkDay(rect,point,onDay);chart.append(rect);});
   }else{
-    [...series].sort((a,b)=>Number(a.selected)-Number(b.selected)).forEach(item=>{let segment:Array<{x:number;y:number}>=[];const flush=()=>{if(segment.length>1){chart.append(svg('path',{d:segment.map((point,index)=>`${index?'L':'M'} ${point.x} ${point.y}`).join(' '),fill:'none',stroke:item.color,'stroke-width':item.selected?3.4:2,'stroke-linecap':'round','stroke-linejoin':'round',opacity:item.selected?1:.72,...(item.dashed?{'stroke-dasharray':'8 7'}:{})}));}segment=[];};item.points.forEach((point,index)=>{if(point.value===null){flush();return;}segment.push({x:x(index),y:y(point.value)});});flush();item.points.forEach((point,index)=>{if(point.value===null)return;const circle=svg('circle',{cx:x(index),cy:y(point.value),r:item.selected?4:3,fill:item.color,opacity:item.selected?1:.8});const pointLabel=view==='daily'&&point.date?prettyDate(point.date):view==='weekly'&&point.date?`${point.label}, ${point.date.slice(0,4)}`:point.label;bindTooltip(circle,`${pointLabel} · ${fmt(point.value,metric.digits)} ${metric.unit}`);chart.append(circle);});});
+    [...series].sort((a,b)=>Number(a.selected)-Number(b.selected)).forEach(item=>{let segment:Array<{x:number;y:number}>=[];const flush=()=>{if(segment.length>1){chart.append(svg('path',{d:segment.map((point,index)=>`${index?'L':'M'} ${point.x} ${point.y}`).join(' '),fill:'none',stroke:item.color,'stroke-width':item.selected?3.4:2,'stroke-linecap':'round','stroke-linejoin':'round',opacity:item.selected?1:.72,...(item.dashed?{'stroke-dasharray':'8 7'}:{})}));}segment=[];};item.points.forEach((point,index)=>{if(point.value===null){flush();return;}segment.push({x:x(index),y:y(point.value)});});flush();item.points.forEach((point,index)=>{if(point.value===null)return;const circle=svg('circle',{cx:x(index),cy:y(point.value),r:item.selected?4:3,fill:item.color,opacity:item.selected?1:.8});const pointLabel=view==='daily'&&point.date?prettyDate(point.date):view==='weekly'&&point.date?`${point.label}, ${point.date.slice(0,4)}`:point.label;bindTooltip(circle,`${pointLabel} · ${fmt(point.value,metric.digits)} ${metric.unit}`);if (onDay && view === 'daily') linkDay(circle,point,onDay);chart.append(circle);});});
   }
 
   if(multiYear){
@@ -158,6 +177,6 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   const yTitle=svg('text',{x:-(margin.top+innerH/2),y:18,transform:'rotate(-90)','text-anchor':'middle',class:'sev2-axis-title'});yTitle.textContent=metric.unit;chart.append(yTitle);host.classList.toggle('is-mobile-fit',mobileFit);host.replaceChildren(chart);
 }
 
-export function drawHeatmap(host:HTMLElement,points:Point[],metric:Metric,year:number){const width=1050,height=250,margin={left:70,right:25,top:30,bottom:45};const cell=Math.min(17,(width-margin.left-margin.right)/54);const chart=svg('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`${metric.label} calendar heatmap for ${year}`});const max=Math.max(0,...points.map(point=>point.value??0));const first=new Date(year,0,1,12);const mondayOffset=(first.getDay()+6)%7;points.forEach((point,index)=>{const position=index+mondayOffset;const week=Math.floor(position/7),day=position%7;const rect=svg('rect',{x:margin.left+week*cell,y:margin.top+day*cell,width:cell-2,height:cell-2,rx:2,fill:stateColor(point.state,point.value,max)});bindTooltip(rect,`${point.label}, ${year} · ${point.state==='before'?'Before tracking began':point.state==='missing'?'Not logged':point.state==='future'?'Future date':`${fmt(point.value,metric.digits)} ${metric.unit}${point.state==='partial'?' · partial day':''}`}`);if(point.date)rect.addEventListener('click',()=>location.href=`/stats/?date=${point.date}#daily`);chart.append(rect);});['Mon','Wed','Fri','Sun'].forEach((label,i)=>{const day=[0,2,4,6][i];const text=svg('text',{x:margin.left-8,y:margin.top+day*cell+cell*.65,'text-anchor':'end',class:'sev2-axis'});text.textContent=label;chart.append(text);});for(let month=0;month<12;month+=1){const date=new Date(year,month,1,12);const dayIndex=Math.floor((date.getTime()-first.getTime())/DAY_MS)+mondayOffset;const text=svg('text',{x:margin.left+Math.floor(dayIndex/7)*cell,y:height-20,class:'sev2-axis'});text.textContent=MONTHS[month];chart.append(text);}host.classList.remove('is-mobile-fit');host.replaceChildren(chart);}
+export function drawHeatmap(host:HTMLElement,points:Point[],metric:Metric,year:number,onDay?: (date: string) => void){const width=1050,height=250,margin={left:70,right:25,top:30,bottom:45};const cell=Math.min(17,(width-margin.left-margin.right)/54);const chart=svg('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':`${metric.label} calendar heatmap for ${year}`});const max=Math.max(0,...points.map(point=>point.value??0));const first=new Date(year,0,1,12);const mondayOffset=(first.getDay()+6)%7;points.forEach((point,index)=>{const position=index+mondayOffset;const week=Math.floor(position/7),day=position%7;const rect=svg('rect',{x:margin.left+week*cell,y:margin.top+day*cell,width:cell-2,height:cell-2,rx:2,fill:stateColor(point.state,point.value,max)});bindTooltip(rect,`${point.label}, ${year} · ${point.state==='before'?'Before tracking began':point.state==='missing'?'Not logged':point.state==='future'?'Future date':`${fmt(point.value,metric.digits)} ${metric.unit}${point.state==='partial'?' · partial day':''}`}`);linkDay(rect,point,onDay);chart.append(rect);});['Mon','Wed','Fri','Sun'].forEach((label,i)=>{const day=[0,2,4,6][i];const text=svg('text',{x:margin.left-8,y:margin.top+day*cell+cell*.65,'text-anchor':'end',class:'sev2-axis'});text.textContent=label;chart.append(text);});for(let month=0;month<12;month+=1){const date=new Date(year,month,1,12);const dayIndex=Math.floor((date.getTime()-first.getTime())/DAY_MS)+mondayOffset;const text=svg('text',{x:margin.left+Math.floor(dayIndex/7)*cell,y:height-20,class:'sev2-axis'});text.textContent=MONTHS[month];chart.append(text);}host.classList.remove('is-mobile-fit');host.replaceChildren(chart);}
 
 export function lifetimeReference(records:DailyRecord[],metric:Metric,view:ViewKey,meta:DailyMeta){const start=metric.start<`${Math.min(...meta.availableYears)}-01-01`?`${Math.min(...meta.availableYears)}-01-01`:metric.start;const points=seriesFor(records,metric,view,{start,end:meta.dataThrough||iso(new Date())},meta);return average(measured(points).map(point=>point.value));}

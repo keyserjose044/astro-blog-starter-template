@@ -91,6 +91,7 @@ export function mountSnapshotBrowser(panel: HTMLElement, render: (row: DailyReco
     }
   }
 
+  panel.addEventListener('snapshot-date', event => void browse((event as CustomEvent<string>).detail));
   prev.addEventListener('click', () => browse(-1));
   next.addEventListener('click', () => browse(1));
   reset.addEventListener('click', () => browse(latest.date));

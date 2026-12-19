@@ -3,5 +3,7 @@ import '../styles/stats-explorer-v2.css';
 ---
 
 <script>
-  import '../scripts/statsExplorerV2';
+  import { mountActivityExplorer } from '../scripts/statsExplorerV2';
+  const section = document.querySelector<HTMLElement>('#graphs');
+  if (section) void mountActivityExplorer(section);
 </script>
