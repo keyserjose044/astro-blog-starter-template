@@ -51,13 +51,12 @@ async function init(){
       </div>
       <div class="sev2-utility">
         <button type="button" class="sev2-more-stats" aria-expanded="false">More stats</button>
-        <button type="button" class="sev2-guide" aria-expanded="false">ⓘ Chart guide</button>
       </div>
       <div class="sev2-pattern" aria-live="polite"></div>
       <div class="sev2-summary"><article><span data-sev2-primary-label>Selected total</span><strong data-sev2-total>—</strong></article><article><span>Average interval</span><strong data-sev2-average>—</strong></article><article><span>Peak interval</span><strong data-sev2-peak>—</strong></article><article><span data-sev2-active-label>Active / measured</span><strong data-sev2-active>—</strong></article></div>
-      <div class="sev2-chart-panel"><div class="sev2-chart-head"><div><strong data-sev2-title>Archive chart</strong><span data-sev2-subtitle></span></div><span data-sev2-unit></span><strong class="sev2-mobile-total"></strong></div><div class="sev2-chart" data-sev2-chart></div><p class="sev2-chart-hint" data-sev2-chart-hint></p><div class="sev2-series-legend" data-sev2-series></div></div>
+      <div class="sev2-chart-panel"><div class="sev2-chart-head"><div><strong data-sev2-title>Archive chart</strong><span data-sev2-subtitle></span></div><span data-sev2-unit></span><strong class="sev2-mobile-total"></strong></div><div class="sev2-chart" data-sev2-chart></div><p class="sev2-chart-hint" data-sev2-chart-hint></p><div class="sev2-series-legend" data-sev2-series></div><div class="sev2-legend" hidden><span><i class="sev2-swatch" style="--swatch:#cbd5e1"></i>Before tracking</span><span><i class="sev2-swatch" style="--swatch:#e2e8f0"></i>Missing</span><span><i class="sev2-swatch" style="--swatch:#94a3b8"></i>Recorded zero</span><span><i class="sev2-swatch" style="--swatch:#f59e0b"></i>Partial day</span><span><i class="sev2-swatch" style="--swatch:#f1f5f9"></i>Future</span></div></div>
       <div class="sev2-insights"><article><span data-sev2-current-label>Current active streak</span><strong data-sev2-current>—</strong></article><article><span data-sev2-longest-label>Longest active streak</span><strong data-sev2-longest>—</strong></article><article><span data-sev2-best7-label>Best 7-day window</span><strong data-sev2-best7>—</strong></article><article><span data-sev2-best30-label>Best 30-day window</span><strong data-sev2-best30>—</strong></article></div>
-      <div class="sev2-footer"><div class="sev2-legend"><span><i class="sev2-swatch" style="--swatch:#cbd5e1"></i>Before tracking</span><span><i class="sev2-swatch" style="--swatch:#e2e8f0"></i>Missing</span><span><i class="sev2-swatch" style="--swatch:#94a3b8"></i>Recorded zero</span><span><i class="sev2-swatch" style="--swatch:#f59e0b"></i>Partial day/period</span><span><i class="sev2-swatch" style="--swatch:#f1f5f9"></i>Future</span></div><div data-sev2-coverage></div><details class="sev2-details"><summary>How to read this graph</summary><p>Weekly and monthly charts total activities and average sleep. Cumulative charts show a running total or a running average. Compare overlays years for Year and YTD. Reference shows the average for the selected period or the full archive, using the current interval. Recorded zeros count. Missing days and dates before tracking began are excluded.</p></details></div>`;
+      `;
     old?.after(shell);
     if(!old)section.append(shell);
 
@@ -191,7 +190,6 @@ async function init(){
       if (mobile.matches) setText(shell,'[data-sev2-title]',`${metric.icon} ${metric.label} · ${period}`);
       setText(shell,'[data-sev2-subtitle]',`${view[0].toUpperCase()+view.slice(1)} values · ${prettyDate(bounds.start)}–${prettyDate(bounds.end)}`);
       setText(shell,'[data-sev2-unit]',metric.unit);
-      setText(shell,'[data-sev2-coverage]',`Tracked since ${prettyDate(metric.start)}. Public daily coverage currently begins ${prettyDate(first)}; dates before that may require a historical baseline.`);
 
       const daily=seriesFor(records,metric,'daily',bounds,meta);
       const streak=streaks(daily);
@@ -204,6 +202,7 @@ async function init(){
       let reference:number|null=null,referenceLabel='';
       if(referenceSelect.value==='period'){reference=mean;referenceLabel=`Period avg ${fmt(reference,metric.digits)}`;}
       else if(referenceSelect.value==='lifetime'){reference=lifetimeReference(records,metric,view,meta);referenceLabel=`Lifetime avg ${fmt(reference,metric.digits)}`;}
+      shell.querySelector<HTMLElement>('.sev2-legend')!.hidden = style !== 'heatmap';
       if(style==='heatmap')drawHeatmap(chartHost,daily,metric,year);
       else drawTimeline(chartHost,series,metric,view,reference,referenceLabel);
       const needsSwipe=mobile.matches&&!chartHost.classList.contains('is-mobile-fit')&&chartHost.scrollWidth>chartHost.clientWidth;
@@ -226,17 +225,9 @@ async function init(){
       history.replaceState({},'',url);
     };
 
-    const guide = shell.querySelector<HTMLDetailsElement>('.sev2-details')!;
-    const guideButton = shell.querySelector<HTMLButtonElement>('.sev2-guide')!;
     const statsButton = shell.querySelector<HTMLButtonElement>('.sev2-more-stats')!;
-    guide.addEventListener('toggle', () => guideButton.setAttribute('aria-expanded', String(guide.open)));
-    guideButton.addEventListener('click', () => {
-      if (shell.classList.contains('show-stats')) statsButton.click();
-      guide.open = !guide.open;
-    });
-    statsButton?.addEventListener('click', (event) => {
+    statsButton.addEventListener('click', (event) => {
       const button = event.currentTarget as HTMLButtonElement;
-      guide.open = false;
       const open = shell.classList.toggle('show-stats');
       button.setAttribute('aria-expanded', String(open));
       button.textContent = open ? 'Fewer stats' : 'More stats';
