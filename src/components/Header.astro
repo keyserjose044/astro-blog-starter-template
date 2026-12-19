@@ -8,6 +8,8 @@ type NavChild = {
   icon: string;
   label: string;
   description: string;
+  mobileLabel?: string;
+  mobileHref?: string;
 };
 
 const rawBase = import.meta.env.BASE_URL || '/';
@@ -130,6 +132,7 @@ const aboutItems: NavChild[] = [
     href: 'about/lifeloggerz/',
     icon: '◉',
     label: 'About LifeLoggerz',
+    mobileLabel: 'LifeLoggerz',
     description: 'The project, system, philosophy, privacy, and origin story',
   },
   {
@@ -148,8 +151,27 @@ const aboutItems: NavChild[] = [
     href: 'about/me/',
     icon: '🌎',
     label: 'Family Roots',
+    mobileHref: 'about/me/#family-roots',
     description: 'Family origins, places, maps, photographs, and the story behind them',
   },
+];
+
+// Mobile shows every destination at once. Keep the desktop dropdowns separate.
+const mobileShortcuts = [
+  { label: 'Home', href: '', path: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z' },
+  { label: 'Stats', href: 'stats/', path: 'M3 3v18h18M7 16v-4m6 4V5m6 11V9' },
+  { label: 'Templates', href: 'templates/', path: 'M4 3h16v18H4zM4 9h16M10 9v12M4 15h16' },
+  { label: 'Blog', href: 'blog/', path: 'M14 5H4v16h16V11M9 16l1-4L19 3l3 3-9 9Z' },
+];
+
+const [pursuitsOverview, ...mobilePursuits] = pursuitExploreItems;
+const mobileSections: { title: string; overview?: NavChild; items: NavChild[] }[] = [
+  { title: 'Culture', items: cultureItems },
+  { title: 'Pursuits', overview: pursuitsOverview, items: mobilePursuits },
+  { title: 'About', items: [
+    ...aboutItems,
+    { href: 'faq/', label: 'FAQ', icon: '❓', description: 'Frequently asked questions' },
+  ] },
 ];
 
 const statsExploreActive = isWithin('stats', 'pursuits');
@@ -282,101 +304,62 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
     </h2>
 
     <details class="nav-toggle">
-      <summary aria-label="Open menu">
-        <span aria-hidden="true">☰</span>
-        <span class="sr-only">Menu</span>
+      <summary aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path class="menu-open-icon" d="M3 5h18M3 12h18M3 19h18" />
+          <path class="menu-close-icon" d="M5 5l14 14M19 5 5 19" />
+        </svg>
       </summary>
 
       <div class="menu-panel">
-        <div class="mobile-direct-links">
-          <HeaderLink href={base} exact={true}>Home</HeaderLink>
-          <HeaderLink href={link('blog/')}>Blog</HeaderLink>
-          <HeaderLink href={link('templates/')}>Templates</HeaderLink>
-        </div>
-
-        <div class="mobile-groups">
-          <details class:list={['mobile-group', { 'section-active': statsExploreActive }]}> 
-            <summary>
-              <span>Stats &amp; Explore</span>
-              <span class="chevron" aria-hidden="true">⌄</span>
-            </summary>
-            <div class="mobile-submenu">
-              {statsExploreItems.map((item) => (
-                <HeaderLink href={link(item.href)} class="mobile-submenu-link">
-                  <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
-                  <span>{item.label}</span>
-                </HeaderLink>
-              ))}
-              <p class="mobile-submenu-label">Pursuits</p>
-              {pursuitExploreItems.map((item) => (
-                <HeaderLink href={link(item.href)} class="mobile-submenu-link">
-                  <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
-                  <span>{item.label}</span>
-                </HeaderLink>
-              ))}
-            </div>
-          </details>
-
-          <details class:list={['mobile-group', { 'section-active': cultureActive }]}> 
-            <summary>
-              <span>Culture</span>
-              <span class="chevron" aria-hidden="true">⌄</span>
-            </summary>
-            <div class="mobile-submenu">
-              {cultureItems.map((item) => (
-                <HeaderLink href={link(item.href)} class="mobile-submenu-link">
-                  <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
-                  <span>{item.label}</span>
-                </HeaderLink>
-              ))}
-            </div>
-          </details>
-
-          <details class:list={['mobile-group', { 'section-active': buildActive }]}> 
-            <summary>
-              <span>Build</span>
-              <span class="chevron" aria-hidden="true">⌄</span>
-            </summary>
-            <div class="mobile-submenu">
-              {buildItems.map((item) => (
-                <HeaderLink href={link(item.href)} class="mobile-submenu-link">
-                  <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
-                  <span>{item.label}</span>
-                </HeaderLink>
-              ))}
-            </div>
-          </details>
-
-          <details class:list={['mobile-group', { 'section-active': aboutActive }]}> 
-            <summary>
-              <span>About</span>
-              <span class="chevron" aria-hidden="true">⌄</span>
-            </summary>
-            <div class="mobile-submenu">
-              {aboutItems.map((item) => (
-                <HeaderLink href={link(item.href)} class="mobile-submenu-link">
-                  <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
-                  <span>{item.label}</span>
-                </HeaderLink>
-              ))}
-            </div>
-          </details>
-        </div>
-
-        <div class="mobile-direct-links mobile-direct-links-bottom">
-          <HeaderLink href={link('faq/')}>FAQ</HeaderLink>
-        </div>
-
-        <div class="mobile-footer">
-          <div class="social-row">
-            <a class="social reddit" href="https://www.reddit.com/user/LifeLoggerz/" aria-label="LifeLoggerz on Reddit" target="_blank" rel="noopener noreferrer">
-              <img src="/reddit.svg" width="22" height="22" alt="Reddit" />
-            </a>
-            <a class="social youtube" href="https://www.youtube.com/@LifeLoggerz" aria-label="LifeLoggerz on YouTube" target="_blank" rel="noopener noreferrer">
-              <img src="/youtube.svg" width="22" height="22" alt="YouTube" />
-            </a>
+        <div class="menu-sheet">
+          <div class="menu-shortcuts">
+            {mobileShortcuts.map(item => (
+              <HeaderLink href={link(item.href)} exact={!item.href}>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d={item.path} />
+                </svg>
+                {item.label}
+              </HeaderLink>
+            ))}
           </div>
-          <a class="contact-btn" href="mailto:lifeloggerz.official@gmail.com">Contact</a>
+
+          {mobileSections.map(group => (
+            <div class="menu-section" role="group" aria-label={group.title}>
+              <div class="menu-heading">
+                <span>{group.title}</span>
+                {group.overview && (
+                  <HeaderLink href={link(group.overview.href)} exact={true} aria-label={group.overview.label}>
+                    Overview <span aria-hidden="true">→</span>
+                  </HeaderLink>
+                )}
+              </div>
+              <div class="menu-links">
+                {group.items.map(item => (
+                  <HeaderLink href={link(item.mobileHref ?? item.href)}>
+                    <span class="menu-icon" aria-hidden="true">
+                      {item.href === 'about/lifeloggerz/'
+                        ? <img src={iconSrc} width="20" height="20" alt="" />
+                        : item.icon}
+                    </span>
+                    <span>{item.mobileLabel ?? item.label}</span>
+                  </HeaderLink>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <div class="mobile-footer">
+            <div class="social-row">
+              <a class="social reddit" href="https://www.reddit.com/user/LifeLoggerz/" aria-label="LifeLoggerz on Reddit" target="_blank" rel="noopener noreferrer">
+                <img src="/reddit.svg" width="22" height="22" alt="Reddit" />
+              </a>
+              <a class="social youtube" href="https://www.youtube.com/@LifeLoggerz" aria-label="LifeLoggerz on YouTube" target="_blank" rel="noopener noreferrer">
+                <img src="/youtube.svg" width="22" height="22" alt="YouTube" />
+              </a>
+            </div>
+            <a class="contact-btn" href="mailto:lifeloggerz.official@gmail.com">Contact</a>
+          </div>
         </div>
       </div>
     </details>
@@ -437,16 +420,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeDesktopDropdowns();
   });
-
-  const mobileGroups = Array.from(document.querySelectorAll<HTMLDetailsElement>('.mobile-group'));
-  mobileGroups.forEach((group) => {
-    group.addEventListener('toggle', () => {
-      if (!group.open) return;
-      mobileGroups.forEach((other) => {
-        if (other !== group) other.open = false;
-      });
-    });
-  });
 </script>
 
 <style>
@@ -466,7 +439,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
   .desktop-dropdown > summary { list-style:none; user-select:none; }
   .desktop-dropdown > summary::-webkit-details-marker { display:none; }
   .chevron { margin-left:.3rem; font-size:.78rem; transform:translateY(-1px); transition:transform .16s ease-out; }
-  .desktop-dropdown[open] > summary .chevron,.mobile-group[open] > summary .chevron { transform:rotate(180deg) translateY(1px); }
+  .desktop-dropdown[open] > summary .chevron { transform:rotate(180deg) translateY(1px); }
   .dropdown-panel { position:absolute; top:calc(100% - .12rem); left:50%; width:min(300px,82vw); padding:.45rem; border:1px solid rgba(15,23,42,.08); border-radius:.85rem; background:rgba(255,255,255,.985); box-shadow:0 18px 45px rgba(15,23,42,.14); opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,.45rem); transition:opacity .14s ease-out,transform .14s ease-out,visibility .14s ease-out; z-index:70; }
   .desktop-dropdown[open] > .dropdown-panel { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,0); }
   .stats-explore-panel { width:min(340px,86vw); max-height:calc(100vh - 82px); overflow-y:auto; }
@@ -492,31 +465,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
   .social.reddit:hover { background:rgba(255,69,0,.1); }
   .social.youtube:hover { background:rgba(255,0,0,.1); }
   .mobile-nav { display:none; min-height:56px; align-items:center; justify-content:space-between; gap:.5rem; position:relative; }
-  .mobile-nav .nav-toggle > summary { display:inline-flex; align-items:center; justify-content:center; width:42px; height:38px; border:1px solid rgba(0,0,0,.12); background:#fff; border-radius:.65rem; font-size:1.15rem; line-height:1; cursor:pointer; list-style:none; user-select:none; }
-  .mobile-nav .nav-toggle > summary::-webkit-details-marker,.mobile-group > summary::-webkit-details-marker { display:none; }
-  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-  .mobile-nav .menu-panel { position:absolute; left:-1rem; right:-1rem; top:calc(100% + 1px); max-height:calc(100vh - 58px); overflow-y:auto; background:#fff; border-top:1px solid rgba(15,23,42,.06); box-shadow:0 18px 38px rgba(15,23,42,.13); display:none; z-index:40; }
-  .mobile-nav .nav-toggle[open] .menu-panel { display:block; }
-  .mobile-direct-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1px solid rgba(15,23,42,.06); }
-  .mobile-direct-links-bottom { grid-template-columns:1fr; border-top:1px solid rgba(15,23,42,.06); }
-  .mobile-direct-links :global(a) { padding:.95rem .85rem; color:#0f172a; font-weight:650; text-align:center; text-decoration:none!important; transition:color .14s ease-out,background .14s ease-out,transform .12s ease-out; }
-  .mobile-direct-links :global(a + a) { border-left:1px solid rgba(15,23,42,.06); }
-  .mobile-direct-links :global(a:hover),.mobile-direct-links :global(a:focus-visible),.mobile-direct-links :global(a.active) { color:#1d4ed8; background:#f8faff; }
-  .mobile-direct-links :global(a:active) { transform:scale(.98); }
-  .mobile-groups { padding:.45rem .8rem; }
-  .mobile-group { border-bottom:1px solid rgba(15,23,42,.07); }
-  .mobile-group:last-child { border-bottom:0; }
-  .mobile-group > summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.9rem .35rem; color:#0f172a; font-weight:650; list-style:none; cursor:pointer; }
-  .mobile-group.section-active > summary { color:#1d4ed8; }
-  .mobile-submenu { display:grid; gap:.12rem; padding:0 0 .65rem; }
-  .mobile-submenu-label { margin:.38rem .65rem .12rem; padding:.58rem .05rem .18rem; border-top:1px solid rgba(148,163,184,.18); color:#7c8595; font-size:.63rem; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
-  :global(a.mobile-submenu-link) { display:grid; grid-template-columns:1.7rem minmax(0,1fr); gap:.55rem; align-items:center; padding:.68rem .7rem; border-radius:.6rem; color:#334155; text-decoration:none!important; transition:color .14s ease-out,background .14s ease-out,transform .12s ease-out; }
-  :global(a.mobile-submenu-link:hover),:global(a.mobile-submenu-link:focus-visible),:global(a.mobile-submenu-link.active) { color:#1d4ed8; background:#f1f5ff; }
-  :global(a.mobile-submenu-link:active) { transform:scale(.985); }
-  .mobile-footer { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem 1rem; border-top:1px solid rgba(15,23,42,.06); }
-  .mobile-nav .social-row { display:flex; gap:.6rem; }
-  .mobile-nav .contact-btn { padding:.42rem .9rem; text-align:center; }
   @media(max-width:1180px){.site-header{padding-inline:.7rem}.desktop-nav{gap:.35rem}.desktop-links :global(.nav-tooltip-wrapper > a),.desktop-dropdown > summary{padding-inline:.38rem;font-size:.96rem}.right-rail{gap:.25rem}.contact-button a{padding-inline:.65rem;font-size:.9rem}}
   @media(max-width:1000px){.desktop-nav{display:none}.mobile-nav{display:flex}}
-  @media(max-width:520px){.mobile-direct-links :global(a){padding-inline:.5rem;font-size:.92rem}}
 </style>
