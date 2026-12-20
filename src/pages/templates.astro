@@ -4,7 +4,13 @@ import Footer from '../components/Footer.astro';
 import BaseHead from '../components/BaseHead.astro';
 import DownloadMeta from '../components/DownloadMeta.astro';
 import VideoBg from '../components/VideoBg.astro';
+import MobileSheetViewer from '../components/MobileSheetViewer.astro';
 import { templates } from '../utils/templates';
+import '../styles/mobile-templates.css';
+
+const sharedUpdate = templates.every(item => item.updated === templates[0]?.updated)
+  ? templates[0]?.updated
+  : undefined;
 ---
 
 <!doctype html>
@@ -122,7 +128,13 @@ import { templates } from '../utils/templates';
         filter: brightness(0.94);
       }
 
-      .thumb:focus-visible {
+      .thumb-guide {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+      }
+
+      .thumb-guide:focus-visible {
         outline: 4px solid var(--ring);
         outline-offset: -4px;
       }
@@ -212,41 +224,6 @@ import { templates } from '../utils/templates';
         justify-content: center;
       }
 
-      @media (max-width: 768px) {
-        .templates-page {
-          padding-inline: clamp(1rem, 4vw, 2rem);
-        }
-
-        .grid {
-          grid-template-columns: 1fr !important;
-          justify-items: center;
-        }
-
-        .card {
-          max-width: 520px;
-          margin-inline: auto;
-        }
-
-        .card h3 {
-          font-size: clamp(1rem, 4.5vw, 1.15rem);
-        }
-
-        .thumb {
-          block-size: 280px;
-        }
-      }
-
-      @media (max-width: 420px) {
-        .thumb {
-          block-size: 240px;
-        }
-
-        .guide-badge {
-          top: 0.6rem;
-          left: 0.6rem;
-        }
-      }
-
       @media (prefers-reduced-motion: reduce) {
         .card,
         .thumb img {
@@ -264,37 +241,64 @@ import { templates } from '../utils/templates';
   <body>
     <VideoBg>
       <Header />
-      <main class="templates-page">
-        <h1 class="page-title">Templates & Downloads</h1>
+      <main class="templates-page" id="top" data-shared-update={sharedUpdate}>
+        <div class="template-heading">
+          <h1 class="page-title">Templates<span class="wide-copy"> &amp; Downloads</span></h1>
+          {sharedUpdate && <span class="phone-copy">Updated {sharedUpdate}</span>}
+        </div>
         <p class="subtitle">
           Ready-to-use files for time-tracking, research, and productivity. Each template includes a short guide explaining how I use it.
         </p>
 
         <section class="grid" aria-label="Available templates">
           {templates.map((t) => (
-            <article class="card">
+            <article aria-label={t.title} class:list={['card', 'guide-card', { 'wide-preview': t.imageOrientation === 'landscape' }]}>
               {t.imageSrc && (
-                <a
-                  class:list={[
-                    'thumb',
-                    (t.imageOrientation ?? 'portrait') === 'landscape'
-                      ? 'landscape'
-                      : 'portrait',
-                  ]}
-                  href={t.postUrl ?? t.href}
-                  aria-label={t.postUrl ? `Read the guide for ${t.title}` : `Open ${t.title}`}
-                >
-                  <img src={t.imageSrc} alt={t.imageAlt ?? t.title} loading="lazy" />
-                  {t.postUrl && <span class="guide-badge">Guide included</span>}
-                </a>
+                <div class:list={['thumb', t.imageOrientation ?? 'portrait']}>
+                  <img src={t.imageSrc} alt={t.imageAlt ?? t.title} loading="lazy" decoding="async" />
+                  <a
+                    class="thumb-guide"
+                    href={t.postUrl ?? t.href}
+                    aria-label={t.postUrl ? `Read the guide for ${t.title}` : `Open ${t.title}`}
+                  >
+                    {t.postUrl && <span class="guide-badge">Guide included</span>}
+                  </a>
+                  {t.postUrl && (
+                    <button type="button" class="sheet-zoom" hidden data-title={t.compactTitle ?? t.title}
+                      data-fit-preview={t.imageOrientation === 'portrait' ? 'true' : undefined}
+                      aria-label={`Enlarge ${t.compactTitle ?? t.title}`} aria-haspopup="dialog" aria-controls="sheet-viewer">
+                      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6m-3-3v6" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
               )}
 
               <div class="content">
-                <div class="eyebrow">{t.filetype}</div>
+                <div class="eyebrow">
+                  {t.filetype === 'Google Sheet' ? (
+                    <svg class="phone-copy" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                      <rect x="2" y="2" width="16" height="16" rx="2" /><path d="M2 7h16M2 12.5h16M8 7v11" />
+                    </svg>
+                  ) : t.filetype === 'Word' && <span class="phone-copy word-mark" aria-hidden="true">W</span>}
+                  <span class="wide-copy">{t.filetype}</span>
+                  <span class="phone-copy">{t.filetype === 'Google Sheet' ? 'Google Sheets' : t.filetype}</span>
+                </div>
                 <h3>
-                  {t.postUrl ? <a href={t.postUrl}>{t.title}</a> : t.title}
+                  {t.postUrl ? (
+                    <a class="guide-link" href={t.postUrl}>
+                      <span class="wide-copy">{t.title}</span>
+                      <span class="phone-copy">{t.compactTitle ?? t.title}</span>
+                    </a>
+                  ) : t.title}
                 </h3>
-                {t.description && <p class="desc">{t.description}</p>}
+                {t.description && (
+                  <p class="desc">
+                    <span class="wide-copy">{t.description}</span>
+                    <span class="phone-copy">{t.compactDescription ?? t.description}</span>
+                  </p>
+                )}
 
                 <div class="download-block">
                   <DownloadMeta
@@ -312,7 +316,8 @@ import { templates } from '../utils/templates';
           ))}
         </section>
       </main>
-      <Footer />
+      <Footer compactStats />
+      <MobileSheetViewer previewLabel="Template preview" />
     </VideoBg>
   </body>
 </html>

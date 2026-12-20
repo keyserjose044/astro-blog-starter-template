@@ -3,7 +3,7 @@
     <strong id="sheet-title"></strong>
     <button type="button" data-close aria-label="Close preview" autofocus>×</button>
   </div>
-  <div class="sheet-stage" tabindex="0" role="region" aria-label="Spreadsheet preview">
+  <div class="sheet-stage" tabindex="0" role="region" aria-label={Astro.props.previewLabel ?? "Spreadsheet preview"}>
     <img alt="" />
   </div>
   <div class="bar controls">
@@ -25,6 +25,7 @@
     const larger = viewer.querySelector<HTMLButtonElement>('[data-in]')!;
     const fit = viewer.querySelector<HTMLButtonElement>('[data-fit]')!;
     let scale = 1;
+    let initialScale = 1;
 
     function zoom(next: number, reset = false) {
       if (!viewer.open || !image.naturalWidth) return;
@@ -45,7 +46,7 @@
     smaller.onclick = () => zoom(scale / 1.5);
     larger.onclick = () => zoom(scale * 1.5);
     fit.onclick = () => zoom(smaller.disabled ? 1 : 0, true);
-    image.onload = () => zoom(1, true);
+    image.onload = () => zoom(initialScale, true);
     viewer.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => viewer.close();
     new ResizeObserver(() => zoom(smaller.disabled ? 0 : scale)).observe(stage);
 
@@ -55,11 +56,12 @@
       const link = card.querySelector<HTMLAnchorElement>('.guide-link')!;
       button.hidden = false;
       button.onclick = () => {
+        initialScale = button.dataset.fitPreview === 'true' ? 0 : 1;
         image.alt = title.textContent = button.dataset.title!;
         guide.href = link.href;
         image.src = preview.currentSrc || preview.src;
         viewer.showModal();
-        if (image.complete) zoom(1, true);
+        if (image.complete) zoom(initialScale, true);
       };
     });
   }

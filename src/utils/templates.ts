@@ -3,6 +3,8 @@ const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
 type Template = {
   mobileLabel: string;
+  compactTitle?: string;
+  compactDescription?: string;
   title: string;
   description?: string;
   href: string;
@@ -19,6 +21,8 @@ type Template = {
 export const templates: Template[] = [
   {
     mobileLabel: 'Copy sheet',
+    compactTitle: '2026 Raw Data Template',
+    compactDescription: 'Log sleep, work and habits in one daily spreadsheet.',
     title: '2026 Raw Data Template (Google Sheets)',
     description: 'My 2026 life-tracking template: cleaner visuals, smarter formulas, and script-ready.',
     href: 'https://docs.google.com/spreadsheets/d/1bSoK1QHIGkvxMBjmG478fghTF-sZX2KH99Wd-KS7WVI/copy',
@@ -34,6 +38,8 @@ export const templates: Template[] = [
   },
   {
     mobileLabel: 'Weekly to-do',
+    compactTitle: 'Weekly To-Do List',
+    compactDescription: 'Plan tasks for each day of the week.',
     title: 'Weekly To-Do List Template',
     description: 'Simple, customizable weekly list with weekday blocks.',
     href: `${base}templates/Original-To-Do-List-Template.docx`,
@@ -46,6 +52,8 @@ export const templates: Template[] = [
   },
   {
     mobileLabel: 'Research notes',
+    compactTitle: 'Research Paper Notes',
+    compactDescription: 'Keep a consistent set of notes for each paper.',
     title: 'Research Paper Fill-In Template',
     description: 'Structured template for organized paper notes.',
     href: `${base}templates/Research-Paper-Fill-In-Template.docx`,
