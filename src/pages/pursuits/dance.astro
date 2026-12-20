@@ -1,6 +1,10 @@
 ---
+import '../../styles/mobile-dance.css';
 import PursuitStarter from '../../components/PursuitStarter.astro';
 
+const started = 'June 2026';
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const stages = { developing: 'Practicing', next: 'Next up', future: 'Later' };
 const roadmap = [
   { title: 'Basic steps and weight transfer', status: 'developing', note: 'Make the foundational patterns feel natural instead of mentally counted.' },
   { title: 'Timing and musical pulse', status: 'developing', note: 'Stay connected to the beat through turns, transitions, and unfamiliar songs.' },
@@ -23,11 +27,72 @@ const chapters = [
   icon="💃"
   kicker="Cumbia · Bachata · Salsa"
   description="A record of learning to move with rhythm, connect with partners, and become comfortable on a social dance floor."
-  started="June 2026"
+  started={started}
   currentState="Early social-dance foundation"
   currentFocus="Timing, turns, and connection"
   nextMilestone="Complete songs with growing confidence"
   roadmap={roadmap}
   chapters={chapters}
   archiveNote="The future feed can combine class dates, minutes, style, venue, instructor, free-practice time, and milestone notes. The goal is to preserve real development without turning every class into paperwork."
-/>
+>
+  <div slot="mobile" class="dance-mobile" hidden>
+    <div class="dance-switch" role="group" aria-label="Dance views">
+      {[
+        ['calendar', 'Calendar', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2'],
+        ['progress', 'Progress', 'M3 3v18h18M8 16v-5m5 5V5m5 11V8'],
+        ['skills', 'Skills', 'M3 20h6v-6h6V8h6V3M4 10l6-6M4 4h6v6'],
+      ].map(([key, label, path]) => (
+        <button type="button" data-dance-tab={key} aria-pressed={key === 'calendar' ? 'true' : 'false'}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path} /></svg>
+          {label}
+        </button>
+      ))}
+    </div>
+
+    <div class="dance-log">
+      <section class="dance-month" aria-label="Dance practice calendar" data-stats={base + 'stats/'}>
+        <p role="status" data-loading>Loading dance practice…</p>
+        <div data-month-body hidden>
+          <div class="month-nav">
+            <button type="button" data-prev aria-label="Previous month">‹</button>
+            <div aria-live="polite">
+              <h2 data-month></h2>
+              <p data-total></p>
+            </div>
+            <button type="button" data-next aria-label="Next month">›</button>
+          </div>
+          <div class="dance-weekdays" aria-hidden="true">
+            {['Su','Mo','Tu','We','Th','Fr','Sa'].map(day => <span>{day}</span>)}
+          </div>
+          <div data-days></div>
+          <div class="dance-readout" aria-live="polite">
+            <span data-selection></span>
+            <a data-open-day hidden>Open day →</a>
+          </div>
+        </div>
+      </section>
+      <div class="dance-week">
+        <h2>My weekly classes</h2>
+        <a href={base + 'pursuits/?pursuits=dance#calendar'} data-calendar-link>Full calendar →</a>
+      </div>
+    </div>
+
+    <section class="dance-skills" aria-label="Dance skills">
+      <h2>What I’m learning</h2>
+      <p>I started taking classes in {started}. I’m working on staying on beat through a whole song, even with a new partner.</p>
+      <div class="dance-steps">
+        {roadmap.map((item) => (
+          <details data-stage={item.status}>
+            <summary>{item.title}<span>{stages[item.status]}</span></summary>
+            <p>{item.note}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</PursuitStarter>
+
+<script>
+  import { initMobileDance } from '../../scripts/mobileDance';
+  initMobileDance();
+</script>

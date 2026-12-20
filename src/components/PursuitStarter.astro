@@ -70,7 +70,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
 
 <VideoBg>
   <Header />
-  <main class:list={['pursuit-page', `pursuit-page--${active}`]}>
+  <main id={active === 'dance' ? 'top' : undefined} class:list={['pursuit-page', `pursuit-page--${active}`]}>
     <PursuitsNav active={active} />
 
     <section class="hero" aria-labelledby="pursuit-title">
@@ -96,6 +96,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
     </section>
 
     <PursuitsLiveRuntime active={active} />
+    <slot name="mobile" />
 
     <section class="page-section" id="roadmap" aria-labelledby="roadmap-title">
       <div class="section-heading">
@@ -147,7 +148,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
       </div>
     </section>
   </main>
-  <Footer />
+  <Footer compactStats={active === 'dance'} />
 </VideoBg>
 
 <style>
