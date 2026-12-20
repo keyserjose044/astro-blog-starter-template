@@ -28,8 +28,8 @@ function bootBooksExpansion(attempt = 0) {
   const monthSelect = calendar.querySelector('[data-calendar-month]');
   const monthBooksSection = document.querySelector('.books-calendar-month-books');
   const monthBooksGrid = monthBooksSection?.querySelector('[data-month-books-grid]');
-  const mobileQuery = window.matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)');
-  const desktopPreviewQuery = window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
+  const mobileQuery = window.matchMedia('(max-width: 900px), (hover: none), (pointer: coarse)');
+  const desktopPreviewQuery = window.matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)');
 
   const state = {
     customView: '',
@@ -247,6 +247,82 @@ function bootBooksExpansion(attempt = 0) {
     else state.previewTimer = window.setTimeout(hide, 150);
   }
 
+  // Only shelf and random selections share a sequence. Other views also
+  // use this dialog but have their own collections and ordering.
+  const phone = window.matchMedia('(max-width: 900px)');
+  const shell = sheet.querySelector('.books-calendar-book-sheet-shell');
+  const pager = document.createElement('div');
+  pager.className = 'shelf-pager';
+  pager.hidden = true;
+  pager.innerHTML = `
+    <button type="button" aria-label="Previous book">←</button>
+    <span aria-live="polite" aria-atomic="true"></span>
+    <button type="button" aria-label="Next book">→</button>`;
+  shell.prepend(pager);
+  const [previous, next] = pager.querySelectorAll('button');
+  let sequence = [], position = -1, start = null;
+
+  function showPosition(index) {
+    if (!sequence[index]) return;
+    position = index;
+    const book = getBook(sequence[index]);
+    state.activeBook = book;
+    fillPanel(sheet, 'rich-sheet', book);
+    pager.querySelector('span').textContent = `${index + 1} of ${sequence.length}`;
+    previous.disabled = index === 0;
+    next.disabled = index === sequence.length - 1;
+    shell.scrollTop = 0;
+  }
+
+  function browseShelf(card, trigger) {
+    // Follow the current sort, including results beyond the loaded batch.
+    sequence = Array.from(grid.querySelectorAll('.card')).filter(item =>
+      item.style.display !== 'none' && !item.hidden && !item.classList.contains('atlas-country-hidden'));
+    const index = sequence.indexOf(card);
+    if (index < 0) return;
+    sheet.setAttribute('aria-labelledby', 'books-detail-title');
+    sheet.querySelector('[data-rich-sheet-title]').id = 'books-detail-title';
+    pager.hidden = sequence.length < 2;
+    showPosition(index);
+    sheet._booksExpansionTrigger = trigger;
+    if (!sheet.open) sheet.showModal();
+  }
+
+  previous.addEventListener('click', () => showPosition(position - 1));
+  next.addEventListener('click', () => showPosition(position + 1));
+  sheet.addEventListener('keydown', event => {
+    if (phone.matches && sequence.length) event.stopPropagation?.();
+    if (pager.hidden || !phone.matches || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    showPosition(position + (event.key === 'ArrowLeft' ? -1 : 1));
+  });
+  sheet.addEventListener('touchstart', event => {
+    start = phone.matches && !pager.hidden && event.touches.length === 1
+      ? event.touches[0] : null;
+  }, { passive: true });
+  sheet.addEventListener('touchcancel', () => { start = null; });
+  sheet.addEventListener('touchend', event => {
+    const from = start;
+    start = null;
+    if (!from || event.touches.length || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - from.clientX;
+    const dy = event.changedTouches[0].clientY - from.clientY;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      showPosition(position + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: true });
+  sheet.addEventListener('close', () => {
+    pager.hidden = true;
+    sequence = [];
+    start = null;
+    position = -1;
+  });
+  document.addEventListener('books:preview', event => {
+    if (!phone.matches || !grid.contains(event.detail)) return;
+    event.preventDefault();
+    browseShelf(event.detail, event.target);
+  });
+
   function openSheet(book, trigger) {
     if (!book) return;
     state.activeBook = book;
@@ -303,7 +379,8 @@ function bootBooksExpansion(attempt = 0) {
     if (!card) return;
     event.preventDefault();
     hidePreview(true);
-    openSheet(getBook(card), card);
+    if (phone.matches) browseShelf(card, card);
+    else openSheet(getBook(card), card);
   });
 
   function createViewButton(view, icon, label) {
@@ -420,8 +497,12 @@ function bootBooksExpansion(attempt = 0) {
     window.setTimeout(renderExplorerBottomLists, 80);
   });
 
-  authorsView.querySelector('[data-close-books-expansion]').addEventListener('click', () => viewToggle.querySelector('[data-book-view="list"]')?.click());
-  insightsView.querySelector('[data-close-books-expansion]').addEventListener('click', () => viewToggle.querySelector('[data-book-view="list"]')?.click());
+  function returnToCollection() {
+    const layout = phone.matches && grid.dataset.bookView === 'quilt' ? 'quilt' : 'list';
+    viewToggle.querySelector(`[data-book-view="${layout}"]`)?.click();
+  }
+  authorsView.querySelector('[data-close-books-expansion]').addEventListener('click', returnToCollection);
+  insightsView.querySelector('[data-close-books-expansion]').addEventListener('click', returnToCollection);
 
   function metric(label, value, note = '') {
     return `<div class="books-atlas-metric"><span class="books-atlas-metric-label">${escapeHtml(label)}</span><strong class="books-atlas-metric-value">${escapeHtml(value)}</strong>${note ? `<span class="books-atlas-metric-note">${escapeHtml(note)}</span>` : ''}</div>`;
@@ -892,15 +973,15 @@ function bootBooksExpansion(attempt = 0) {
   const gridObserver = new MutationObserver(() => scheduleRender(90));
   gridObserver.observe(grid, { attributes: true, subtree: true, attributeFilter: ['style', 'class', 'data-book-view'] });
 
-  try {
-    localStorage.setItem('lifeloggerz-books-mobile-view', 'list');
-    localStorage.setItem('lifeloggerz-books-desktop-view', 'list');
-  } catch (_error) {}
-  window.setTimeout(() => {
-    const listButton = viewToggle.querySelector('[data-book-view="list"]');
-    if (listButton && !viewToggle.querySelector('.view-button[aria-pressed="true"]:not([data-book-view="list"])')) listButton.click();
-    else if (listButton && grid.dataset.bookView !== 'list' && !document.body.classList.contains('books-explorer-open') && !document.body.classList.contains('books-calendar-open')) listButton.click();
-  }, 80);
+  if (!phone.matches) {
+    try { localStorage.setItem('lifeloggerz-books-desktop-view', 'list'); } catch (_error) {}
+    window.setTimeout(() => {
+      if (phone.matches) return;
+      const listButton = viewToggle.querySelector('[data-book-view="list"]');
+      if (listButton && !viewToggle.querySelector('.view-button[aria-pressed="true"]:not([data-book-view="list"])')) listButton.click();
+      else if (listButton && grid.dataset.bookView !== 'list' && !document.body.classList.contains('books-explorer-open') && !document.body.classList.contains('books-calendar-open')) listButton.click();
+    }, 80);
+  }
 
   enableActivityByDefault();
   enhanceMonthCollection();

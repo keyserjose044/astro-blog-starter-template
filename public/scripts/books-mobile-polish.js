@@ -10,7 +10,7 @@ function startBooksMobilePolish() {
   if (!grid || !viewToggle || document.body.dataset.booksMobilePolishReady) return;
   document.body.dataset.booksMobilePolishReady = 'true';
 
-  const sheetQuery = window.matchMedia('(max-width: 760px), (hover: none), (pointer: coarse)');
+  const sheetQuery = window.matchMedia('(max-width: 900px), (hover: none), (pointer: coarse)');
   const cards = Array.from(grid.querySelectorAll('.card'));
   const particles = new Set(['da', 'das', 'de', 'del', 'della', 'di', 'dos', 'du', 'la', 'le', 'van', 'von', 'y', 'e', 'of', 'the']);
 
@@ -55,7 +55,8 @@ function startBooksMobilePolish() {
       const title = cleanTitle(card);
       if (opensDetails) {
         card.setAttribute('title', `${title} — open book details`);
-        card.setAttribute('aria-label', `${title} — open book details`);
+        const date = card.dataset.shelfDate;
+        card.setAttribute('aria-label', `${title}${date ? ', finished ' + date : ''} — open book details`);
       } else {
         card.setAttribute('title', title);
         card.setAttribute('aria-label', `${title} — open Goodreads in a new tab`);

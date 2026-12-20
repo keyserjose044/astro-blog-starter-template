@@ -112,7 +112,7 @@
       if (event.target?.matches?.(resetSelectors.join(','))) resetLimit();
     });
     document.addEventListener('click', (event) => {
-      if (event.target?.closest?.('#clear-filters,[data-book-view],.books-view-button')) {
+      if (event.target?.closest?.('#clear-filters,#book-view-toggle [data-book-view]')) {
         window.setTimeout(resetLimit, 0);
       }
     });

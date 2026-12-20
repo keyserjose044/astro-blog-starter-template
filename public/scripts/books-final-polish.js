@@ -198,13 +198,18 @@ function installSurprise(cards) {
     const current = visibleCards(cards);
 
     if (action === 'book') {
-      const choices = current.length ? current : cards;
+      const mobile = window.matchMedia('(max-width: 900px)').matches;
+      const choices = mobile || current.length ? current : cards;
       const choice = randomChoice(choices, last.book);
       if (!choice) {
         showToast('No books match the current filters.');
         return;
       }
       last.book = choice;
+      if (mobile) {
+        const request = new CustomEvent('books:preview', { detail: choice, cancelable: true, bubbles: true });
+        if (!trigger.dispatchEvent(request)) return;
+      }
       const title = choice.querySelector('.title')?.textContent?.replace('↗', '').trim() || 'Selected book';
       window.open(choice.getAttribute('href') || '#', '_blank', 'noopener,noreferrer');
       showToast(`Opening: ${title}`);

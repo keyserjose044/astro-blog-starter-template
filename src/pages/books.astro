@@ -1,6 +1,7 @@
 ---
 // src/pages/books.astro
 // Revision: restored reliable page styling, unified filters, and five-line metadata — July 22, 2026
+import '../styles/mobile-books.css';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -653,12 +654,12 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
 
 <VideoBg>
   <Header />
-  <main class="wrap wrap--wide">
-    <div class="intro" role="region" aria-label="books header">
+  <main id="top" class="wrap wrap--wide books-shelf">
+    <div id="shelf-head" class="intro" role="region" aria-label="books header">
       <h1>📚 Books</h1>
       <p class="hint">
         {(books.length).toLocaleString('en-US')} audiobooks · {totalListeningHours.toLocaleString('en-US')} listening hours
-        since February 9, 2023—mostly while driving, running, washing, or doing other routine tasks.
+        <span class="shelf-context">since February 9, 2023—mostly while driving, running, washing, or doing other routine tasks.</span>
       </p>
 
       <div class="toolbar">
@@ -684,6 +685,9 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
           <option value="length-desc">Longest</option>
           <option value="length-asc">Shortest</option>
         </select>
+        <button type="button" id="shelf-views" aria-haspopup="dialog" aria-controls="shelf-picker">
+          Views <span aria-hidden="true">⌄</span>
+        </button>
         <button
           type="button"
           id="info-toggle"
@@ -803,6 +807,8 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
           weaving books into otherwise ordinary parts of everyday life.
         </p>
 
+        <p class="shelf-help">Tap a cover for details. Swipe to browse the other books in your results, or choose List to open Goodreads directly.</p>
+        <div class="shelf-context">
         <h2>Notes</h2>
         <p>In Quilt view on desktop, hover over any book cover to see this complete structure:</p>
 
@@ -818,6 +824,7 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
           In List view on any screen, the key details are already visible and one click or tap opens the book.
         </p>
 
+        </div>
         <p>
           <a href="/stats/?metric=audiobooks&amp;year=current#graphs">View my audiobook statistics</a>
           for listening hours, yearly totals, records, and trends powered by my Google Sheets logs.
@@ -869,7 +876,7 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
                 alt={a.title}
                 loading="lazy"
                 decoding="async"
-                sizes="(max-width: 559px) 46vw, (max-width: 900px) 31vw, (min-width: 1800px) 300px, 25vw"
+                sizes="(max-width: 900px) 31vw, (min-width: 1800px) 300px, 25vw"
               />
               <div class="title">
                 {a.title}<span class="external-link-cue" aria-hidden="true">↗</span>
@@ -900,7 +907,15 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
       </>
     )}
   </main>
-  <Footer />
+  <dialog id="shelf-picker" aria-labelledby="shelf-picker-title">
+    <div class="shelf-picker-content">
+      <header><h2 id="shelf-picker-title">Book views</h2>
+        <button type="button" aria-label="Close views" data-close-picker>×</button>
+      </header>
+      <div class="shelf-choices"></div>
+    </div>
+  </dialog>
+  <Footer compactStats />
 </VideoBg>
 
 <script>
@@ -940,18 +955,16 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
     // Quilt/List layout switcher with separate defaults and saved choices by screen size.
     const MOBILE_VIEW_QUERY = window.matchMedia('(max-width: 900px)');
     const VIEW_STORAGE_KEYS = {
-      mobile: 'lifeloggerz-books-mobile-view',
+      mobile: 'lifeloggerz-books-mobile-shelf-v1',
       desktop: 'lifeloggerz-books-desktop-view',
     };
-    const viewButtons = $$('[data-book-view]');
+    const viewButtons = $$('#book-view-toggle [data-book-view]');
 
     function viewMode(){
       return MOBILE_VIEW_QUERY.matches ? 'mobile' : 'desktop';
     }
 
-    function defaultView(){
-      return viewMode() === 'mobile' ? 'list' : 'quilt';
-    }
+    const defaultView = 'quilt';
 
     function setBookView(view, persist = true){
       const nextView = view === 'list' ? 'list' : 'quilt';
@@ -974,15 +987,80 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
     }
 
     function restoreViewForCurrentScreen(){
-      let savedView = defaultView();
+      let savedView = defaultView;
       try {
-        savedView = localStorage.getItem(VIEW_STORAGE_KEYS[viewMode()]) || defaultView();
+        savedView = localStorage.getItem(VIEW_STORAGE_KEYS[viewMode()]) || defaultView;
       } catch (_err) {
-        savedView = defaultView();
+        savedView = defaultView;
       }
       setBookView(savedView, false);
     }
 
+    // Forward to the archive controls so URL state and filters stay shared.
+    // Records replaces its button during startup, so resolve targets on each open.
+    const toggle = $('#book-view-toggle');
+    const picker = $('#shelf-picker');
+    const views = $('#shelf-views');
+    const layouts = [
+      ['Covers', '[data-book-view="quilt"]'],
+      ['List', '[data-book-view="list"]'],
+      ['Authors', '[data-books-expansion-view="authors"]'],
+      ['World', '[data-atlas-view="map"]'],
+      ['Calendar', '[data-calendar-view="completion"]'],
+      ['Timeline', '[data-atlas-view="timeline"]'],
+      ['Records', '[data-books-expansion-view="records"],[data-books-expansion-view="insights"]'],
+    ];
+    if (toggle && picker?.showModal && views) {
+      $('#shelf-head').classList.add('shelf-ready');
+      views.addEventListener('click', () => {
+        const choices = $('.shelf-choices', picker);
+        choices.replaceChildren();
+        for (const [label, selector] of layouts) {
+          const target = $(selector, toggle);
+          if (!target) continue;
+          const choice = document.createElement('button');
+          choice.type = 'button';
+          choice.textContent = label;
+          choice.setAttribute('aria-pressed', target.getAttribute('aria-pressed') || 'false');
+          choice.addEventListener('click', () => {
+            picker.close();
+            $(selector, toggle)?.click();
+          });
+          choices.append(choice);
+        }
+        picker.showModal();
+        $('button[aria-pressed="true"]', picker)?.focus();
+      });
+      $('[data-close-picker]', picker).addEventListener('click', () => picker.close());
+      picker.addEventListener('keydown', event => event.stopPropagation());
+      picker.addEventListener('click', event => {
+        if (event.target === picker) picker.close();
+      });
+    }
+
+    // Keep the full desktop labels and native sort values for shared links.
+    const shortLabels = ['Newest', 'Oldest', 'Title A–Z', 'Author A–Z', 'Published ↓', 'Published ↑', 'Longest', 'Shortest'];
+    const longLabels = Array.from(sortSelect.options, option => option.label);
+    function syncShelf() {
+      const mobile = MOBILE_VIEW_QUERY.matches;
+      if (!mobile && picker?.open) picker.close();
+      Array.from(sortSelect.options).forEach((option, index) => {
+        option.label = (mobile && shortLabels[index]) || longLabels[index];
+      });
+      if (!mobile || grid.hasAttribute('data-shelf-dated')) return;
+      const format = new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+      let newest = -Infinity, latest;
+      for (const card of cards) {
+        const time = parseFinishedDate(card.dataset.dateFinished);
+        if (time === null) continue;
+        card.dataset.shelfDate = format.format(time);
+        if (time > newest) { newest = time; latest = card; }
+      }
+      if (latest) latest.dataset.shelfLatest = '';
+      grid.dataset.shelfDated = '';
+    }
+    syncShelf();
+    MOBILE_VIEW_QUERY.addEventListener?.('change', syncShelf);
     restoreViewForCurrentScreen();
 
     viewButtons.forEach(button => {
@@ -1333,8 +1411,9 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
     if (sortSelect) sortSelect.addEventListener('change', sortBooks);
     if (clearFiltersButton) clearFiltersButton.addEventListener('click', clearFilters);
 
-    // Keyboard shortcuts (unchanged)
+    // Do not clear the archive filters when dismissing a dialog.
     window.addEventListener('keydown', e=>{
+      if (MOBILE_VIEW_QUERY.matches && (e.target.closest?.('dialog,.books-surprise') || document.querySelector('dialog[open]'))) return;
       if (e.key==='Escape'){
         if (sortSelect) sortSelect.value = 'date-desc';
         if (filtersPanel && filtersButton){

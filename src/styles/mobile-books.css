@@ -1,0 +1,236 @@
+#shelf-views, #shelf-head .shelf-help, .books-calendar-book-sheet .shelf-pager { display: none; }
+
+@media (max-width: 900px) {
+  #top.books-shelf {
+    --shelf-blue: #174ad8;
+    --shelf-border: #d7e1fa;
+    width: 100%;
+    margin-inline: auto;
+    padding: 10px clamp(12px, 3.8vw, 22px) 20px;
+  }
+  #top #shelf-head {
+    display: grid;
+    position: relative;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);
+    gap: 7px;
+    align-items: center;
+    padding: 0;
+    margin: 0 auto 14px;
+    text-align: left;
+  }
+  #shelf-head > * { grid-column: 1 / -1; min-width: 0; }
+  #shelf-head h1 {
+    grid-row: 1;
+    min-height: 44px;
+    margin: 0;
+    padding-inline-end: 96px;
+    justify-content: flex-start;
+    font-size: clamp(26px, 7vw, 32px);
+    line-height: 1.15;
+  }
+  #shelf-head .hint {
+    grid-row: 2;
+    margin: -5px 0 3px;
+    color: #465978;
+    max-width: none;
+    font-size: .9rem;
+    line-height: 1.35;
+  }
+  #shelf-head .shelf-context,
+  #shelf-head.shelf-ready #book-view-toggle .view-button,
+  #shelf-head .books-surprise-trigger > span:not(:first-child),
+  #shelf-head #filters-count[hidden],
+  #shelf-head .has-active-filters .filters-chevron,
+  #shelf-head .results-row:has(#clear-filters[hidden]) { display: none !important; }
+  #shelf-head .shelf-help { display: block; }
+  /* One grid accommodates the existing toolbar and the dynamically moved dice. */
+  #shelf-head .toolbar, #shelf-head.shelf-ready #book-view-toggle { display: contents !important; }
+  #shelf-head .toolbar .info-toggle {
+    position: absolute;
+    grid-area: auto !important;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border-radius: 13px;
+    background: white;
+    border: 1px solid var(--shelf-border);
+    color: var(--shelf-blue);
+    text-decoration: none;
+  }
+  #shelf-head #info-toggle { right: 51px; }
+  #shelf-head #info-toggle[aria-expanded="true"] { background: #eaf1ff; }
+  #shelf-head .toolbar #q {
+    grid-area: 3 / 1 / 4 / -1;
+    width: calc(100% - 51px);
+    max-width: none;
+    min-width: 0;
+    height: 44px;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 1rem;
+    border-color: var(--shelf-border);
+  }
+  #shelf-head .books-surprise {
+    grid-column: 3 !important;
+    grid-row: 3 !important;
+    justify-self: end !important;
+    width: 44px;
+    z-index: 5;
+  }
+  #shelf-head .books-surprise-trigger {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    font-size: 1.2rem;
+    border-radius: 12px;
+    padding: 0;
+    justify-content: center;
+  }
+  #shelf-head .books-surprise-menu {
+    position: fixed;
+    inset: auto 0 max(12px, env(safe-area-inset-bottom));
+    width: min(24rem, calc(100vw - 24px));
+    max-height: 80dvh;
+    margin: auto;
+    overflow-y: auto;
+    transform: none;
+  }
+  #shelf-head #filters-toggle, #shelf-head .toolbar #sort-books, #shelf-head #shelf-views {
+    grid-row: 4 !important;
+    width: 100%;
+    height: 44px;
+    min-width: 0;
+    margin: 0;
+    padding: 4px;
+    gap: 4px;
+    border: 1px solid var(--shelf-border);
+    border-radius: 12px;
+    color: var(--shelf-blue);
+    background-color: white;
+    font-family: inherit;
+    font-size: clamp(13px, 3.7vw, 15px);
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+  }
+  #shelf-head #filters-toggle { grid-column: 1 !important; }
+  #shelf-head #filters-toggle:is([aria-expanded="true"],.has-active-filters) { background: #edf3ff; }
+  #shelf-head .toolbar #sort-books { grid-column: 2 !important; text-align-last: center; }
+  #shelf-head.shelf-ready #shelf-views {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 3;
+    background: #edf3ff;
+  }
+  #shelf-head #filters-panel, #shelf-head .results-row, #shelf-head #reading-info {
+    width: 100%;
+    margin: 0;
+  }
+  #shelf-head #clear-filters { min-height: 44px; }
+  #shelf-head #filters-panel { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  #shelf-head #filters-panel .filter-field:last-child { grid-column: 1 / -1; }
+  #shelf-head #filters-panel select { min-height: 44px; padding-inline: 6px; }
+  #top #grid { padding-inline: 0; }
+  #top #grid[data-book-view="quilt"] {
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+    gap: 14px clamp(9px, 3vw, 16px) !important;
+  }
+  #top #grid[data-book-view="quilt"] .card { gap: 6px; content-visibility: visible; }
+  #top #grid[data-book-view="quilt"] .thumb {
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    border-radius: 7px;
+    box-shadow: 0 3px 9px #13254c20;
+  }
+  #top #grid[data-book-view="quilt"] .card[data-shelf-date]:not(:has(.thumb[src*="books-placeholder"])) .title,
+  #top #grid[data-book-view="quilt"] .card-meta { display: none; }
+  #top #grid[data-book-view="quilt"] .card[data-shelf-date]::after {
+    content: attr(data-shelf-date);
+    text-align: center;
+    color: #465978;
+    font-size: clamp(12px, 3.3vw, 14px);
+    line-height: 1.25;
+  }
+  #top #grid[data-book-view="quilt"] [data-shelf-latest] .thumb {
+    outline: 2px solid var(--shelf-blue);
+    outline-offset: -2px;
+  }
+  #top #grid[data-book-view="quilt"] .card[data-shelf-latest]::after { color: var(--shelf-blue); font-weight: 700; }
+  #top #grid[data-book-view="list"] { grid-auto-rows: auto; }
+  #top #grid[data-book-view="list"] .card {
+    grid-template-columns: 78px minmax(0,1fr);
+    min-height: 0;
+    height: auto;
+    padding: 9px;
+    gap: 4px 10px;
+  }
+  #top #grid[data-book-view="list"] .thumb { width: 78px; height: 117px; }
+  #top #grid[data-book-view="list"] .title { min-height: 0; display: block; overflow-wrap: anywhere; }
+  #top #grid[data-book-view="list"] .card-meta { gap: 2px; font-size: .82rem; overflow-wrap: anywhere; }
+
+  #shelf-picker {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100%, 480px);
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: auto auto 0;
+    padding: 0;
+    border: 0;
+    background: white;
+    color: #142544;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -8px 30px #13254c18;
+  }
+  #shelf-picker::backdrop { background: #0c193964; }
+  body:has(:is(#shelf-picker,.books-calendar-book-sheet)[open]) { overflow: hidden; }
+  #shelf-picker .shelf-picker-content { padding: 12px 16px max(18px,env(safe-area-inset-bottom)); }
+  #shelf-picker header, .books-calendar-book-sheet .shelf-pager:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 10px;
+  }
+  #shelf-picker h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+  #shelf-picker .shelf-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #shelf-picker button, .books-calendar-book-sheet .shelf-pager button {
+    min-height: 46px;
+    min-width: 46px;
+    border: 1px solid #d7e1fa;
+    border-radius: 12px;
+    background: #f6f9ff;
+    color: #174ad8;
+    font: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #shelf-picker .shelf-choices button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #shelf-picker button[aria-pressed="true"] { background: #174ad8; color: white; }
+  #shelf-picker [data-close-picker], .books-calendar-book-sheet .shelf-pager button { font-size: 1.4rem; }
+  .books-calendar-book-sheet .shelf-pager:not([hidden]) {
+    grid-column: 1 / -1;
+    margin: 0 54px 0 0;
+    font-size: .94rem;
+    font-weight: 700;
+    color: #465978;
+    touch-action: pan-y pinch-zoom;
+  }
+  .books-calendar-book-sheet .shelf-pager button:disabled { opacity: .4; cursor: default; }
+  .books-calendar-book-sheet .books-calendar-book-sheet-shell:has(.shelf-pager:not([hidden])) {
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior: contain;
+    padding: 12px 16px max(16px,env(safe-area-inset-bottom));
+  }
+  .books-calendar-book-sheet .shelf-pager:not([hidden]) ~ img {
+    max-height: min(30dvh, 230px);
+    width: auto;
+    object-fit: contain;
+  }
+}
