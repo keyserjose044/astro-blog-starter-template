@@ -65,7 +65,7 @@ const metrics: [string, string, MetricKey][] = [
   @media (max-width: 700px) {
     .day-preview {
       display: block;
-      margin: 16px auto 0;
+      margin: 8px auto 0;
       scroll-margin-top: 4rem;
       border: 1px solid #d8e2f5;
       background: linear-gradient(160deg, #f1f6ff, #fff 46%);
@@ -82,9 +82,9 @@ const metrics: [string, string, MetricKey][] = [
     h2 { font-size: .76rem; letter-spacing: .06em; color: #1649c9; margin: 0; text-transform: uppercase; }
     h2::before { display: inline-block; content: ''; width: 7px; height: 7px; margin-right: 7px; background: #215cf5; border-radius: 50%; box-shadow: 0 0 0 3px #215cf51a; vertical-align: 1px; }
     a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 700; gap: 5px; }
-    .entry-line { padding-top: 12px; color: #53627a; font-size: .79rem; }
+    .entry-line { padding-top: 8px; color: #53627a; font-size: .79rem; }
     .date-line, .scrub { display: flex; align-items: center; }
-    .date-line { margin: 3px -8px 0; }
+    .date-line { margin: 0 -8px; }
     .date-line button { color: #1649c9; width: 44px; font: 1.8rem/1 Arial,sans-serif; }
     .date-line button:disabled { color: #aebedb; cursor: default; }
     .date-line label { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; flex: 1; height: 44px; font-weight: 700; font-size: clamp(.92rem,4.3vw,1.1rem); }
@@ -108,14 +108,14 @@ const metrics: [string, string, MetricKey][] = [
     .metrics dt a:focus-visible::after { outline: 2px solid #2050c9; }
     .metrics > div:active, .metrics > div:focus-within { background: #eaf0fc; border-radius: 7px; }
     @media (hover: hover) { .metrics > div:hover { color: #1649c9; } }
-    .metrics { margin: 0 -5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 5px; padding: 7px 0 10px; border-top: 1px solid #dce5f5; text-align: center; }
+    .metrics { margin: 0 -5px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 3px; padding: 4px 0 6px; border-top: 1px solid #dce5f5; text-align: center; }
     .metrics dt { color: #4c5c75; font-size: clamp(.69rem, 3.1vw, .82rem); }
     .metrics > div:nth-child(6) dd { font-size: clamp(.78rem, 3.5vw, 1rem); }
     .metrics dd { text-wrap: balance; margin: 4px 0 0; font-size: clamp(.88rem, 4vw, 1.07rem); font-weight: 700; }
     .pick { display: grid; grid-template-columns: 1.2fr 1fr 1fr; border-radius: 12px; padding: 3px; background: #eaf0fc; }
     button { padding: 0 3px; color: #43536e; font: inherit; font-size: .9rem; font-weight: 700; background: transparent; border: 0; border-radius: 9px; cursor: pointer; min-height: 44px; }
     button[aria-pressed="true"] { color: #1249d8; background: white; box-shadow: 0 1px 5px #193e8a25; }
-    #media-preview { gap: 11px; padding: 10px 3px; }
+    #media-preview { gap: 11px; padding: 6px 3px; }
     .cover { display: grid; place-items: center; flex: none; width: 50px; height: 54px; font-size: 1.5rem; }
     .cover > * { grid-area: 1 / 1; }
     .cover img { width: 50px; height: 54px; object-fit: contain; border-radius: 4px; }
@@ -140,11 +140,5 @@ const metrics: [string, string, MetricKey][] = [
     .day-preview { padding: 0 8px; }
     .entry-line, .record-line, button { font-size: .82rem; }
     h2 { font-size: .68rem; }
-  }
-  @media (max-height: 700px) and (max-width: 700px) {
-    .day-preview { margin-top: 10px; }
-    .entry-line { padding-top: 8px; }
-    .metrics { padding-block: 5px; row-gap: 3px; }
-    #media-preview { padding-block: 6px; }
   }
 </style>

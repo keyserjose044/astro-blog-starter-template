@@ -44,18 +44,24 @@ import AboutPhotoBubble from './AboutPhotoBubble.astro';
   </div>
 </section>
 <section class="phone-family" aria-labelledby="behind-title">
-  <h2 id="behind-title">Behind the archive</h2>
-  <p class="hint">Tap someone in the photograph.</p>
+  <h2 id="behind-title">Hi, I’m José.</h2>
+  <p class="hint">I’m the kid writing at the table while everyone else poses.</p>
   <AboutPhotoBubble compact src="/images/about-lifeloggerz.gif"
     alt="My family posing for a photo while I write at the table."
-    bubbleText="Déjenme terminar esto..." />
-  <p>I track my life to remember it more clearly, understand myself better, and help others build something of their own.</p>
+    bubbleText="Déjenme terminar esto...">
+    <figcaption class="family-tools">
+      <span>Tap anyone in the photo.</span>
+      <button type="button" data-whos-who aria-controls="family-whos-who-layer" aria-pressed="false">Who’s who?</button>
+    </figcaption>
+  </AboutPhotoBubble>
+  <p>I built LifeLoggerz to remember the little things and see how my habits change. I share my <a href="#templates">templates</a> so you can start your own log.</p>
   <a href="/about/me/">More about me →</a>
 </section>
 
 <style>
   .phone-explore, .phone-family { display: none; }
   @media (max-width: 700px) {
+    section.phone-explore { margin-top: 22px; }
     section.phone-explore, section.phone-family { display: block; }
     h2 { margin: 0 0 12px; font-size: clamp(1.24rem, 5.6vw, 1.5rem); letter-spacing: -.025em; line-height: 1.15; }
     .destinations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; }
@@ -89,6 +95,30 @@ import AboutPhotoBubble from './AboutPhotoBubble.astro';
     .phone-family :global(.about-photo-img) { width: 100%; aspect-ratio: 985 / 551; border-radius: 16px; }
     p { margin: 13px auto 4px; font-size: .99rem; line-height: 1.38; max-width: 38ch; text-wrap: balance; }
     .hint { margin: 4px auto 12px; color: #4d5b73; font-size: .93rem; }
-    .phone-family a { display: inline-flex; align-items: center; min-height: 44px; color: #1649c9; font-size: 1rem; }
+    .family-tools {
+      order: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 6px;
+      font-size: clamp(.8rem, 3.55vw, .92rem);
+      color: #4d5b73;
+    }
+    .family-tools button {
+      min-height: 44px;
+      padding: 0 10px;
+      font: inherit;
+      font-weight: 700;
+      color: #1649c9;
+      background: #edf3ff;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .family-tools button[aria-pressed="true"] { color: white; background: #1649c9; }
+    .phone-family p a { display: inline; color: #1649c9; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .phone-family > a { display: inline-flex; align-items: center; min-height: 44px; color: #1649c9; font-size: 1rem; }
   }
 </style>
