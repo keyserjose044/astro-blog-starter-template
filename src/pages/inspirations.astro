@@ -12,6 +12,7 @@ const chapters = [
     items: [
       {
         id: 'phil-von-stade',
+        brief: 'I thought I was the only one keeping a life log in a spreadsheet. Then I saw Phil walk through his own log in a 2012 video.',
         number: '01',
         category: 'Video',
         title: 'Phil Von Stade',
@@ -33,6 +34,7 @@ const chapters = [
       },
       {
         id: 'michael-phelps',
+        brief: 'Reading about Phelps’s journals made me think about what a number leaves out. My spreadsheet tells me how long I practiced. My diary tells me how it felt.',
         number: '02',
         category: 'Article',
         title: 'Michael Phelps',
@@ -54,6 +56,7 @@ const chapters = [
       },
       {
         id: 'quantified-self',
+        brief: 'This community helped me decide what belongs in my spreadsheet. Before I add a column, I ask myself what question I could answer with it.',
         number: '03',
         category: 'Community',
         title: 'Quantified Self',
@@ -75,6 +78,7 @@ const chapters = [
       },
       {
         id: 'perfice',
+        brief: 'I like how easy Perfice makes it to log a day. I’ve kept my formulas in Google Sheets, but I want LifeLoggerz to feel just as easy to use.',
         number: '04',
         category: 'App',
         title: 'Perfice',
@@ -96,6 +100,7 @@ const chapters = [
       },
       {
         id: 'vegantechnomad',
+        brief: 'Her videos reminded me how much you can learn from a few simple habits. That’s why I encourage people to start with just one thing they want to remember.',
         number: '05',
         category: 'YouTube',
         title: 'VeganTechNomad',
@@ -126,6 +131,7 @@ const chapters = [
     items: [
       {
         id: 'efficiency-is-everything',
+        brief: 'Seeing how minutes add up over hundreds of repetitions made me look at my spreadsheets. Which steps was I doing every day that a script could handle?',
         number: '06',
         category: 'Blog',
         title: 'Efficiency Is Everything',
@@ -147,6 +153,7 @@ const chapters = [
       },
       {
         id: 'raptitude',
+        brief: 'Raptitude gave me permission to try a routine for a while and then drop it. I can still look back at the experiment and see what I learned.',
         number: '07',
         category: 'Blog',
         title: 'Raptitude',
@@ -177,6 +184,7 @@ const chapters = [
     items: [
       {
         id: 'feltron',
+        brief: 'Nicholas Felton made a year of his life something I wanted to leaf through. His 2014 report helped me imagine what my spreadsheets could look like as graphs.',
         number: '08',
         category: 'Annual report',
         title: 'Feltron’s 2014 Annual Report',
@@ -198,6 +206,7 @@ const chapters = [
       },
       {
         id: 'ryot',
+        brief: 'RYOT gave me the idea for my Books, Albums and Art galleries. Seeing the covers together brings back what I was reading and listening to at a particular time.',
         number: '09',
         category: 'GitHub project',
         title: 'RYOT',
@@ -260,11 +269,16 @@ const structuredData = {
   description="The people, projects, and ideas that shaped LifeLoggerz: personal data, experimentation, automation, and visual archives."
   wide
   hideTitle
+  compactFooter
   showViews={false}
 >
   <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}></script>
 
-  <main class="inspirations-page">
+  <main class="inspirations-page" id="top">
+    <div class="inspiration-intro">
+      <h1>Inspirations</h1>
+      <p>Tap an image to see what I borrowed.</p>
+    </div>
     <header class="page-hero">
       <p class="page-eyebrow">The people, projects, and ideas behind the system</p>
       <h1>Ideas that shaped <span>LifeLoggerz</span></h1>
@@ -280,6 +294,12 @@ const structuredData = {
     </header>
 
     <InspirationCollage />
+
+    <div class="story-pager">
+      <button type="button" aria-label="Previous inspiration" data-step="-1">‹</button>
+      <h2 aria-live="polite" aria-atomic="true"></h2>
+      <button type="button" aria-label="Next inspiration" data-step="1">›</button>
+    </div>
 
     <div class="chapters">
       {chapters.map((chapter) => (
@@ -313,22 +333,34 @@ const structuredData = {
                   <h3>{item.title}</h3>
                   <p class="card-subtitle">{item.subtitle}</p>
 
-                  <div class="card-paragraphs">
-                    {item.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                  <div class="story-preview">
+                    <p>{item.brief}</p>
+                    <div class="story-actions">
+                      <a href={item.href} target="_blank" rel="noopener noreferrer">
+                        {item.cta} <span aria-hidden="true">↗</span>
+                      </a>
+                      <button type="button" aria-expanded="false" aria-controls={`${item.id}-story`}>Full story</button>
+                    </div>
                   </div>
 
-                  <aside class="takeaway">
-                    <span>What I carried forward</span>
-                    <p>{item.takeaway}</p>
-                  </aside>
+                  <div class="story-body" id={`${item.id}-story`}>
+                    <div class="card-paragraphs">
+                      {item.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+                    </div>
 
-                  <div class="card-actions">
-                    <a class="external-link" href={item.href} target="_blank" rel="noopener noreferrer">
-                      {item.cta} <span aria-hidden="true">↗</span>
-                    </a>
-                    {item.internalLinks.map((link) => (
-                      <a class="internal-link" href={link.href}>{link.label} <span aria-hidden="true">→</span></a>
-                    ))}
+                    <aside class="takeaway">
+                      <span>What I carried forward</span>
+                      <p>{item.takeaway}</p>
+                    </aside>
+
+                    <div class="card-actions">
+                      <a class="external-link" href={item.href} target="_blank" rel="noopener noreferrer">
+                        {item.cta} <span aria-hidden="true">↗</span>
+                      </a>
+                      {item.internalLinks.map((link) => (
+                        <a class="internal-link" href={link.href} data-story-link={link.href === '/about/' ? '/about/lifeloggerz/' : undefined}>{link.label} <span aria-hidden="true">→</span></a>
+                      ))}
+                    </div>
                   </div>
 
                   <a class="back-to-map" href="#idea-map">Back to the idea map <span aria-hidden="true">↑</span></a>
@@ -356,6 +388,90 @@ const structuredData = {
     </section>
   </main>
 </Layout>
+
+<script>
+  const page = document.querySelector<HTMLElement>('.inspirations-page')!;
+  const compact = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
+  const pager = page.querySelector<HTMLElement>('.story-pager')!;
+  const heading = pager.querySelector('h2')!;
+  const tiles = Array.from(page.querySelectorAll<HTMLAnchorElement>('.inspiration-tile'));
+  const cards = Array.from(page.querySelectorAll<HTMLElement>('.inspiration-card'));
+  let current = 0;
+
+  function showStory(index: number, reveal = false) {
+    current = (index + cards.length) % cards.length;
+    const active = cards[current];
+    for (const card of cards) {
+      card.toggleAttribute('data-selected', card === active);
+      card.removeAttribute('data-expanded');
+      const toggle = card.querySelector<HTMLButtonElement>('.story-actions button')!;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.textContent = 'Full story';
+    }
+    for (const tile of tiles) {
+      if (tile.hash === '#' + active.id && compact.matches) tile.setAttribute('aria-current', 'true');
+      else tile.removeAttribute('aria-current');
+    }
+    heading.textContent = active.querySelector('h3')!.textContent;
+    if (reveal) {
+      // Keep the grid in reach when the preview already fits on the screen.
+      const start = pager.getBoundingClientRect().top;
+      const end = active.getBoundingClientRect().bottom;
+      if (start < 0 || end > window.innerHeight) {
+        if (start < 0 || end - start > window.innerHeight) pager.scrollIntoView({ block: 'start' });
+        else active.scrollIntoView({ block: 'nearest' });
+      }
+    }
+  }
+
+  function selectStory(index: number) {
+    showStory(index, true);
+    history.replaceState(history.state, '', '#' + cards[current].id);
+  }
+
+  for (const tile of tiles) {
+    tile.addEventListener('click', (event) => {
+      if (!compact.matches || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const index = cards.findIndex((card) => '#' + card.id === tile.hash);
+      if (index < 0) return;
+      event.preventDefault();
+      selectStory(index);
+    });
+  }
+  pager.querySelectorAll<HTMLButtonElement>('button').forEach((button) => {
+    button.addEventListener('click', () => selectStory(current + Number(button.dataset.step)));
+  });
+  page.querySelectorAll<HTMLButtonElement>('.story-actions button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const opening = button.getAttribute('aria-expanded') !== 'true';
+      cards[current].toggleAttribute('data-expanded', opening);
+      button.setAttribute('aria-expanded', String(opening));
+      button.textContent = opening ? 'Close story' : 'Full story';
+      if (opening) button.scrollIntoView({ block: 'start' });
+    });
+  });
+
+  function syncStory() {
+    page.querySelectorAll<HTMLAnchorElement>('[data-story-link]').forEach((link) => {
+      link.href = compact.matches ? link.dataset.storyLink! : '/about/';
+    });
+    if (!compact.matches) {
+      page.removeAttribute('data-reader');
+      tiles.forEach((tile) => tile.removeAttribute('aria-current'));
+      return;
+    }
+    const target = document.getElementById(location.hash.slice(1));
+    const card = target?.closest('.inspiration-card') ?? target?.closest('.chapter')?.querySelector('.inspiration-card');
+    const index = cards.findIndex((item) => item === card);
+    page.setAttribute('data-reader', '');
+    showStory(index < 0 ? current : index, index >= 0);
+    if (target?.id === 'inspiration-collage-title') page.scrollIntoView();
+    if (target?.id === 'closing-title') pager.scrollIntoView();
+  }
+  compact.addEventListener('change', syncStory);
+  window.addEventListener('hashchange', syncStory);
+  syncStory();
+</script>
 
 <style is:global>
   /* This page is intentionally wider than a normal article.
@@ -1065,6 +1181,239 @@ const structuredData = {
     .closing-panel {
       border-radius: 18px;
     }
+  }
+
+  .inspiration-intro, .story-pager, .story-preview { display: none; }
+  .inspiration-copy .story-body { display: contents; }
+
+  /* Without scripting the original linked gallery and all nine stories still work. */
+  @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+    .page-with-video-bg__content > main { padding: 0; max-width: 100%; }
+    article.wrap.prose--wide {
+      width: 100% !important;
+      max-width: 560px !important;
+      padding: 0 clamp(12px, 4vw, 20px) 14px !important;
+    }
+    .inspirations-page {
+      --ink: #122343;
+      --blue: #1649d8;
+      --tint: #edf3ff;
+      --line: #d6e1f8;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1.4;
+    }
+    .inspirations-page .page-hero,
+    .inspirations-page .collage-heading,
+    .inspirations-page .tile-number,
+    .inspirations-page .tile-copy small,
+    .inspirations-page .inspiration-tile::after,
+    .long-page-jump { display: none; }
+    .inspiration-intro { display: block; text-align: center; padding: 13px 0 14px; }
+    .inspiration-intro h1 {
+      font-size: clamp(1.8rem, 8vw, 2.25rem);
+      letter-spacing: -.025em;
+      margin: 0;
+    }
+    .inspiration-intro p {
+      font-size: .96rem;
+      color: #445671;
+      margin: 3px 0 0;
+      text-wrap: balance;
+    }
+    .inspirations-page #idea-map { margin: 0; }
+    .inspirations-page .inspiration-collage-block .inspiration-collage {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 8px;
+    }
+    .inspirations-page .inspiration-collage .inspiration-tile {
+      display: flex;
+      flex-direction: column;
+      grid-column: auto;
+      gap: 5px;
+      min-height: 0;
+      aspect-ratio: auto;
+      overflow: visible;
+      background: none;
+      box-shadow: none;
+      border: 0;
+      border-radius: 11px;
+      color: var(--ink);
+      transform: none;
+    }
+    .inspirations-page .inspiration-collage .inspiration-tile img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1.85;
+      object-fit: cover;
+      border-radius: 11px;
+      border: 1px solid #dbe3f1;
+      box-shadow: 0 2px 6px rgb(18 35 67 / 9%);
+      transform: none;
+    }
+    .inspirations-page .inspiration-tile[href="#phil-von-stade"] img { object-position: center 30%; }
+    .inspirations-page .inspiration-tile[href="#vegantechnomad"] img { object-position: center 18%; }
+    .inspirations-page .inspiration-tile .tile-copy {
+      position: static;
+      text-shadow: none;
+      color: inherit;
+      text-align: center;
+    }
+    .inspirations-page .inspiration-tile .tile-copy strong {
+      font-size: clamp(.80rem, 3.48vw, .97rem);
+      line-height: 1.16;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .inspirations-page .inspiration-collage .inspiration-tile[aria-current] {
+      color: var(--blue);
+    }
+    .inspirations-page .inspiration-collage .inspiration-tile[aria-current] img {
+      border-color: white;
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+    .inspirations-page .inspiration-tile[aria-current]::before {
+      content: '✓';
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: var(--blue);
+      color: white;
+      border-radius: 50%;
+      width: 19px;
+      height: 19px;
+      font: bold 13px/19px sans-serif;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .inspirations-page[data-reader] .chapter-heading,
+    .inspirations-page[data-reader] .closing-panel,
+    .inspirations-page[data-reader] .inspiration-card:not([data-selected]),
+    .inspirations-page[data-reader] .card-meta,
+    .inspirations-page[data-reader] .card-subtitle,
+    .inspirations-page[data-reader] .inspiration-copy h3,
+    .inspirations-page[data-reader] .media-number,
+    .inspirations-page[data-reader] .media-action,
+    .inspirations-page[data-reader] .inspiration-media::after,
+    .inspirations-page[data-reader] .external-link,
+    .inspirations-page[data-reader] .back-to-map,
+    .inspirations-page[data-reader] .story-body { display: none; }
+    .inspirations-page[data-reader] .chapters,
+    .inspirations-page[data-reader] .chapter,
+    .inspirations-page[data-reader] .chapter-cards,
+    .inspirations-page[data-reader] .story-preview { display: block; }
+    .inspirations-page[data-reader] .story-pager {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 13px;
+      border: 1px solid var(--line);
+      border-radius: 16px 16px 0 0;
+      background: white;
+      padding: 2px 3px;
+      scroll-margin-top: 8px;
+    }
+    .story-pager h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(1.06rem, 4.8vw, 1.36rem);
+      letter-spacing: -.015em;
+      line-height: 1.2;
+      text-align: center;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    .story-pager button {
+      min-height: 44px;
+      background: transparent;
+      border: 0;
+      color: var(--blue);
+      font-weight: 700;
+      font-family: inherit;
+      font-size: 1.9rem;
+      line-height: 1;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .story-pager button:active { background: var(--tint); }
+    .inspirations-page[data-reader] .inspiration-card {
+      display: block;
+      padding: 0 !important;
+      margin: 0;
+      background: white;
+      border: 1px solid var(--line);
+      border-top: 0;
+      border-radius: 0 0 16px 16px;
+      box-shadow: 0 5px 15px rgb(18 35 67 / 6%);
+    }
+    .inspirations-page[data-reader] .inspiration-media {
+      width: 100%;
+      aspect-ratio: 2.12;
+      min-height: 0;
+      padding: 0;
+      background: #f1f5fc;
+    }
+    .inspirations-page[data-reader] .inspiration-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      box-shadow: none;
+      border-radius: 0;
+      transform: none;
+    }
+    .inspirations-page[data-reader] .inspiration-copy { padding: 12px; }
+    .story-preview p { margin: 0; line-height: 1.42; }
+    .story-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .story-actions a, .story-actions button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+      gap: 4px;
+      padding: 6px;
+      text-align: center;
+      font: inherit;
+      font-weight: 700;
+      font-size: clamp(.87rem, 3.85vw, .99rem);
+      line-height: 1.2;
+      text-decoration: none;
+      border-radius: 11px;
+      background: var(--blue);
+      color: white;
+    }
+    .story-actions button {
+      cursor: pointer;
+      background: var(--tint);
+      color: var(--blue);
+      border: 0;
+      scroll-margin-top: 14px;
+    }
+    .story-actions button::after { content: '⌄'; }
+    .story-actions button[aria-expanded="true"]::after { transform: rotate(180deg); }
+    .inspirations-page[data-reader] .inspiration-card[data-expanded] .story-body {
+      display: block;
+      margin-top: 14px;
+    }
+    .inspirations-page[data-reader] .card-paragraphs p { font-size: 1rem; line-height: 1.5; }
+    .inspirations-page[data-reader] .takeaway { margin: 0; padding: 12px; }
+    .inspirations-page[data-reader] .card-actions { margin: 6px 0 0; }
+    .inspirations-page[data-reader] .internal-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-size: .94rem;
+    }
+    .inspirations-page[data-reader] .inspiration-card[data-expanded] .back-to-map { display: inline-flex; min-height: 44px; align-items: center; margin: 0; }
+
   }
 
   @media (prefers-reduced-motion: reduce) {

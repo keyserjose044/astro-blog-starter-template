@@ -17,6 +17,7 @@ interface Props {
   showViews?: boolean;
   heroVideo?: string; // optional hero video
   hideTitle?: boolean;
+  compactFooter?: boolean;
 }
 
 const {
@@ -372,7 +373,7 @@ const showTitleBlock = !hideTitle || hasPub || hasUpd;
         </article>
       </main>
 
-      <Footer />
+      <Footer compactStats={Astro.props.compactFooter} />
     </VideoBg>
 
     <!-- Hero video button logic -->

@@ -88,7 +88,7 @@ const inspirations = [
         <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
         <span class="tile-number" aria-hidden="true">{item.number}</span>
         <span class="tile-copy">
-          <strong>{item.title}</strong>
+          <strong>{item.title === 'VeganTechNomad' ? <>VeganTech<wbr />Nomad</> : item.title}</strong>
           <small>{item.subtitle}</small>
         </span>
       </a>
