@@ -236,7 +236,7 @@ const dayBase = `${base}stats/`;
       }
       breakdownGrid.innerHTML = visible.map((pursuit) => {
         const metric = pursuitMetric(pursuit, records);
-        return `<article class="breakdown-card breakdown-card--${pursuit}"><span class="breakdown-icon" aria-hidden="true">${pursuitIcons[pursuit]}</span><div><p>${pursuitLabels[pursuit]}</p><strong>${metric.value}</strong><small>${format(metric.days)} active ${metric.days === 1 ? 'day' : 'days'}</small></div></article>`;
+        return `<article class="breakdown-card breakdown-card--${pursuit}"><span class="breakdown-icon" aria-hidden="true">${pursuitIcons[pursuit]}</span><div><p>${pursuitLabels[pursuit]}</p><strong>${metric.value}</strong><small>${format(metric.days)} <span class="breakdown-active">active </span>${metric.days === 1 ? 'day' : 'days'}</small></div></article>`;
       }).join('');
     };
 

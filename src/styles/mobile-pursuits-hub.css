@@ -12,6 +12,11 @@
     line-height: 1.35;
     min-height: 0;
 
+    /* Global article styles add padding to a full content width on phones. */
+    &, & .pursuits-live-overview *, & #calendar * { box-sizing: border-box; }
+    & .pursuits-live-card, & .breakdown-card, & .calendar-grid .day {
+      width: auto; min-width: 0; margin-inline: 0 !important; justify-self: stretch;
+    }
     & .pursuits-nav, & .growth-section, & .pursuits-hero__copy > p, & .pursuits-hero__media,
     & .pursuits-live-overview .pursuits-live-heading, & .pursuits-live-overview .pursuits-live-status,
     & .pursuits-live-card__top p, &:not([data-hub=overview]) #calendar,
@@ -89,8 +94,12 @@
 
     /* Keep the combined calendar controls within two rows until filters are opened. */
     & #calendar { scroll-margin-top: 8px; }
-    & .calendar-section { margin: 0; padding: 0; }
-    & .calendar-heading { display: block; margin: 10px 0; }
+    /* Place the period directly above the figures it controls. */
+    & .calendar-section {
+      display: flex; flex-direction: column; margin: 10px 0 0; padding: 0;
+      border: 1px solid var(--hub-line); border-radius: 16px; overflow: hidden; background: white;
+    }
+    & .calendar-heading { display: block; margin: 0; padding: 0 7px 7px; }
     & .calendar-heading > div:first-child, & .calendar-shell::before, & .breakdown-heading { display: none; }
     & #calendar .calendar-summary { min-width: 0; width: 100%; gap: 5px; grid-template-columns: repeat(3,minmax(0,1fr)); }
     & #calendar .calendar-summary > div {
@@ -100,32 +109,62 @@
     & #calendar .calendar-summary span { font-size: .75rem; color: var(--hub-sub); line-height: 1.2; }
     & #calendar .has-gap-stat .calendar-summary { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
     & #calendar [data-summary-gap].longest-gap-selected { background: #ffdfdf; }
-    & .calendar-shell { border-radius: 16px; box-shadow: none; background: white; border-color: var(--hub-line); }
-    & .calendar-toolbar { padding: 5px 7px 8px; }
-    & .toolbar-main {
-      display: grid; gap: 4px; grid-template-columns: 44px minmax(0,1fr) 44px auto;
-      grid-template-areas: 'prev title next latest' 'year view view filters'; align-items: center;
+    & .calendar-shell { display: contents; }
+    & .calendar-toolbar { order: -1; padding: 7px; border-bottom: 0; }
+    & #calendar .toolbar-main {
+      display: grid; align-items: center; justify-items: stretch; gap: 5px !important;
+      grid-template-columns: minmax(0,1fr) minmax(0,2fr) minmax(0,1fr) !important;
+      grid-template-areas: "period period period" "latest view filters" !important;
     }
-    & .calendar-period, & .month-controls { display: contents; }
-    & .calendar-period h3 { grid-area: title; font-size: clamp(.88rem,4vw,1.1rem); min-width: 0; width: auto; text-align: center; }
-    & .calendar-period label { grid-area: year; justify-self: start; gap: 0; font-size: 0; }
-    & #calendar .calendar-period select { width: 68px; font-size: .88rem; color: var(--hub-ink); padding: 3px; }
-    & #calendar .month-controls button { background: none; border: 0; font-size: 1.35rem; padding: 0; min-width: 44px; }
-    & [data-calendar-prev] { grid-area: prev; }
-    & [data-calendar-next] { grid-area: next; }
-    & #calendar [data-calendar-latest] { grid-area: latest; font-size: .85rem; }
-    & #calendar [data-calendar-options] {
-      grid-area: filters; font-size: .81rem; border: 0; border-radius: 10px; padding: 0 4px; background: #eef3ff;
+    /* The date picker moves Latest out of .month-controls at runtime. Keep
+       the original controls usable before or without that enhancement. */
+    & #calendar .toolbar-main:not(.period-toolbar-main) {
+      grid-template-columns: 44px minmax(0,1fr) 44px auto !important;
+      grid-template-areas: "prev title next year" "latest view view filters" !important;
+      & .calendar-period, & .month-controls { display: contents; }
+      & .calendar-period h3 { grid-area: title; font-size: .88rem; min-width: 0; white-space: normal; }
+      & .calendar-period label { grid-area: year; font-size: 0; }
+      & .calendar-period select { width: 66px; padding: 2px; font-size: .8rem; }
+      & [data-calendar-prev] { grid-area: prev; }
+      & [data-calendar-next] { grid-area: next; }
     }
-    & #calendar .view-toggle { grid-area: view; justify-self: center; margin-left: 22px; border-radius: 10px; }
-    & #calendar .view-toggle button { padding: 4px 9px; font-size: .84rem; }
-    & #calendar .view-toggle [aria-pressed=true] { background: var(--hub-blue); color: white; }
+    & #calendar .period-navigation {
+      display: grid; grid-area: period !important; width: 100%; min-width: 0;
+      grid-template-columns: 44px minmax(0,1fr) 44px; gap: 5px;
+    }
+    & #calendar :is([data-calendar-prev],[data-calendar-next]) {
+      width: 44px; padding: 0; color: var(--hub-blue); background: #eef3ff; border: 0;
+      font-size: 1.5rem; line-height: 1;
+    }
+    & #calendar .period-trigger {
+      width: 100%; min-width: 0; padding: 4px !important; gap: 5px;
+      font-size: clamp(.83rem, 4vw, 1rem) !important; box-shadow: none;
+    }
+    & #calendar .period-picker { max-width: 100%; top: calc(100% + 4px); }
+    & #calendar .period-picker__month { padding: 3px; font-size: .82rem; }
+    & #calendar .period-picker__month[aria-current=true] { background: var(--hub-blue); color: white; }
+    & #calendar [data-calendar-latest], & #calendar [data-calendar-options] {
+      min-width: 0; justify-self: stretch !important; padding: 0 2px; border-radius: 10px; font-size: .82rem;
+    }
+    & #calendar [data-calendar-latest] { grid-area: latest !important; }
+    & #calendar [data-calendar-options] { grid-area: filters; border: 0; background: #eef3ff; }
+    & #calendar [data-calendar-options]::after { margin-left: 5px; }
+    & #calendar .view-toggle {
+      display: grid; grid-area: view !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+      width: 100%; min-width: 0; padding: 2px !important; gap: 2px !important; box-shadow: none !important;
+      border-radius: 12px; background: #eef3ff;
+    }
+    & #calendar .view-toggle::before { content: none; }
+    & #calendar .view-toggle button {
+      min-width: 0 !important; min-height: 44px !important; padding: 0 2px !important; font-size: .83rem !important;
+    }
+    & #calendar .view-toggle button[aria-pressed=true] { background: var(--hub-blue) !important; color: white; box-shadow: none !important; }
     @media (max-width: 355px) {
-      & #calendar [data-calendar-options] { font-size: .75rem; padding: 0 3px; }
       & #calendar [data-calendar-options]::after { display: none; }
-      & #calendar .view-toggle button { padding: 4px 6px; }
-      & .calendar-period h3 { font-size: .81rem; }
       & .pursuits-live-card { padding-inline: 7px !important; }
+      & .pursuits-live-card__value::after { font-size: .91rem; }
+      & .pursuits-live-card__value span { font-size: .73rem; }
+      & #calendar .filter-option i { display: none; }
     }
     & .calendar-section:not([data-show-options]) .calendar-filters { display: none; }
     & .calendar-filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; padding-top: 7px; margin-top: 7px; }
@@ -133,8 +172,9 @@
     & #calendar .filter-option { flex: 1; min-width: 0; padding: 3px; font-size: .81rem; gap: 3px; justify-content: center; }
     & #calendar .filter-option[aria-pressed=false] { opacity: .72; }
     & #calendar .filter-solo { width: 43px; font-size: .69rem; padding: 3px; }
-    & #calendar .filter-actions { grid-column: 1/-1; width: 100%; margin: 0; justify-content: center; }
+    & #calendar .filter-actions { flex-wrap: wrap; grid-column: 1/-1; width: 100%; margin: 0; justify-content: center; }
     & #calendar .filter-actions button { padding: 3px 6px; font-size: .78rem; }
+    & #calendar .filter-actions [data-heat-toggle][aria-pressed=true] { background: var(--hub-blue); color: white; }
     & .weekdays span { padding: 6px 0; font-size: .71rem; text-transform: none; letter-spacing: 0; }
     & .calendar-grid[data-view=month] { grid-auto-rows: minmax(48px,1fr); }
     & .calendar-grid .day { display: grid; align-content: center; min-height: 48px; padding: 3px 1px !important; text-align: center; }
@@ -149,19 +189,27 @@
     & #calendar .year-month h4 { margin: 0 !important; gap: 0; }
     & #calendar .year-name { display: none; }
     & #calendar [data-zoom-month] { display: block; border: 0; background: none; padding: 0; font-size: .82rem; }
-    & #calendar .year-month-status { padding: 2px; font-size: .6rem; white-space: normal; text-align: center; }
+    & #calendar .year-month-status { flex-shrink: 1; padding: 2px; font-size: .6rem; white-space: normal; text-align: center; }
     & #calendar :is(.year-weekdays,.year-days) { gap: 2px; }
     & #calendar .year-days { grid-template-rows: repeat(6,clamp(19px,5.6vw,28px)); }
     & #calendar .year-day { height: auto; }
     & #calendar .year-day-number { left: 0 !important; width: 100%; top: 1px !important; text-align: center; font-size: .56rem !important; }
     & #calendar .year-day-marks { display: flex; left: 1px !important; right: 1px !important; bottom: 2px !important; }
     & #calendar .year-mark { flex: 1; min-width: 0; height: 3px !important; }
-    & .calendar-breakdown { padding: 8px; }
-    & .breakdown-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
-    & .breakdown-grid .breakdown-card { gap: 5px; padding: 7px 4px !important; }
-    & .breakdown-grid .breakdown-icon { font-size: 1rem; width: auto; height: auto; }
-    & .breakdown-grid .breakdown-card :is(p,small) { font-size: .73rem; }
+    & .calendar-breakdown { padding: 8px 4px; }
+    & .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(22%,1fr)); gap: 0; }
+    & .breakdown-grid .breakdown-card {
+      display: block; padding: 0 2px !important; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: center;
+    }
+    & .breakdown-grid .breakdown-card + .breakdown-card { border-left: 1px solid var(--hub-line); }
+    & .breakdown-grid :is(.breakdown-icon,.breakdown-active) { display: none; }
+    & .breakdown-grid .breakdown-card p { font-size: clamp(.7rem,3.15vw,.82rem); }
+    & .breakdown-grid .breakdown-card small { color: var(--hub-sub); font-size: .72rem; }
     & .breakdown-grid .breakdown-card strong { font-size: .91rem; }
+    @media (max-width: 349px) {
+      & .breakdown-grid:has(.breakdown-card:nth-child(4)) { grid-template-columns: repeat(2,minmax(0,1fr)); row-gap: 7px; }
+      & .breakdown-grid:has(.breakdown-card:nth-child(4)) .breakdown-card:nth-child(3) { border: 0; }
+    }
     & .calendar-footer { display: block; padding: 7px 10px; }
     & .calendar-footer p { color: var(--hub-sub); font-size: .76rem; line-height: 1.35; }
     & .calendar-footer p + p { margin-top: 4px; }
