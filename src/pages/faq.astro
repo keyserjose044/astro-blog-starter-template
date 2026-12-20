@@ -1,5 +1,6 @@
 ---
 // src/pages/faq.astro
+import '../styles/mobile-profile.css';
 import AboutLayout from '../layouts/AboutLayout.astro';
 
 type FaqLink = {
@@ -13,11 +14,13 @@ type FaqQuestion = {
   answer: string;
   link?: FaqLink;
   popular?: boolean;
+  mobile: { question?: string; answer: string; link?: FaqLink };
 };
 
 type FaqGroup = {
   id: string;
   icon: string;
+  topic: string;
   label: string;
   title: string;
   description: string;
@@ -27,6 +30,7 @@ type FaqGroup = {
 const faqGroups: FaqGroup[] = [
   {
     id: 'getting-started',
+    topic: 'Start here',
     icon: '🚀',
     label: 'Begin simply',
     title: 'Getting Started',
@@ -34,6 +38,11 @@ const faqGroups: FaqGroup[] = [
     questions: [
       {
         id: 'who-is-lifeloggerz-for',
+        mobile: {
+          question: 'What is LifeLoggerz and who’s it for?',
+          answer: 'LifeLoggerz grew out of the diary I started in 2022. If you’ve ever wondered where your time goes, you can explore my days or use my templates to log your own.',
+          link: { href: '/about/lifeloggerz/', label: 'How it started' },
+        },
         question: 'Who is LifeLoggerz for?',
         answer:
           'LifeLoggerz is for anyone who wants to understand how they spend their time and make more intentional decisions from it. That includes students, researchers, builders, creatives, and curious people who want a clearer record of their days.',
@@ -41,6 +50,10 @@ const faqGroups: FaqGroup[] = [
       },
       {
         id: 'what-should-i-track-first',
+        mobile: {
+          question: 'What should I track first?',
+          answer: 'Start with a question like “How much sleep do I get on workdays?” Log your sleep for a week. Then add work or study time and one habit you care about.',
+        },
         question: 'What should I track first if I’m just starting out?',
         answer:
           'Begin with three things that genuinely matter to you: usually sleep, work or study time, and one habit you want to strengthen. A small system you maintain is far more useful than an ambitious system you abandon.',
@@ -49,18 +62,31 @@ const faqGroups: FaqGroup[] = [
       },
       {
         id: 'how-long-does-logging-take',
+        mobile: {
+          question: 'How long does it take each day?',
+          answer: 'About five minutes for the basics. I spend extra time writing in my diary, and I automate the repetitive parts.',
+          link: { href: '/blog/daily-snapshot/', label: 'See a daily snapshot' },
+        },
         question: 'How long does logging take each day?',
         answer:
           'The basic logs take about five minutes. Longer reflection is optional. I automate repetitive steps whenever possible so that the system records life without constantly interrupting it.',
       },
       {
         id: 'what-if-i-miss-days',
+        mobile: {
+          question: 'What if I miss a day?',
+          answer: 'Pick up again today. I use my calendar or messages to fill in details I can verify and leave gaps when I’m unsure.',
+        },
         question: 'What happens if I miss days or fall behind?',
         answer:
           'I simplify instead of quitting. I may reconstruct a few basic details from calendars, messages, or memory, but I do not chase perfect completeness. The goal is a useful long-term record, not an unbroken performance streak.',
       },
       {
         id: 'do-i-need-to-track-as-much',
+        mobile: {
+          question: 'Do I need to track as much as you?',
+          answer: 'No. My log grew over several years. To track guitar practice, for example, you only need the date and how many minutes you played.',
+        },
         question: 'Do I need to track as much as you do?',
         answer:
           'No. My system reflects my own curiosity and has expanded over several years. Your version should only include information that helps you remember, decide, create, or understand something important.',
@@ -69,6 +95,7 @@ const faqGroups: FaqGroup[] = [
   },
   {
     id: 'what-i-track',
+    topic: 'Tracking',
     icon: '📊',
     label: 'See the record',
     title: 'What I Track & Why',
@@ -76,6 +103,10 @@ const faqGroups: FaqGroup[] = [
     questions: [
       {
         id: 'what-kinds-of-things',
+        mobile: {
+          question: 'What do you track?',
+          answer: 'I log sleep, work, study, exercise and hobbies. My diary adds the people, places and small moments I want to remember. I also keep lists of books, albums and art.',
+        },
         question: 'What kinds of things do you track?',
         answer:
           'I track sleep, work sessions, habits, reading, hobbies, movement, social time, places, projects, and short reflections. Some records are quantitative, while others preserve context that a number could never capture.',
@@ -83,18 +114,32 @@ const faqGroups: FaqGroup[] = [
       },
       {
         id: 'do-you-review-the-data',
+        mobile: {
+          question: 'How often do you review your logs?',
+          answer: 'I compare months and years to see what changed. I look up individual days when I want to remember what was happening then.',
+          link: { href: '/stats/?date=random#daily', label: 'Visit a random day' },
+        },
         question: 'Do you actually review all this data?',
         answer:
           'I review broad trends monthly and yearly rather than rereading every entry. The detailed archive becomes valuable when I want to answer a specific question about the past, compare periods, or recover a memory that would otherwise be lost.',
       },
       {
         id: 'why-track-so-many-things',
+        mobile: {
+          answer: 'It lets me ask questions across different parts of my life. When work gets busy, for instance, what happens to my sleep or guitar practice?',
+          link: { href: '/stats/', label: 'Compare activities' },
+        },
         question: 'Why do you track so many things?',
         answer:
           'Small decisions accumulate into seasons of life. Tracking makes those patterns visible: where time went, what improved, what disappeared, what returned, and which habits or circumstances moved together.',
       },
       {
         id: 'habit-tracker-difference',
+        mobile: {
+          question: 'How is this different from a habit tracker?',
+          answer: 'A checkmark tells me I practiced guitar. My log also tells me how long I played, what else I did that day and how my practice changed over time.',
+          link: { href: '/stats/?metric=guitar&view=monthly&range=year&chart=timeline#graphs', label: 'See my guitar graph' },
+        },
         question: 'How is LifeLoggerz different from a normal habit tracker?',
         answer:
           'A habit tracker usually asks whether you completed a behavior. LifeLoggerz is broader: it combines habits with time, experiences, media, projects, reflections, and archives so that individual entries become part of a searchable life record.',
@@ -102,6 +147,11 @@ const faqGroups: FaqGroup[] = [
       },
       {
         id: 'what-can-tracking-reveal',
+        mobile: {
+          question: 'What does a log catch that memory misses?',
+          answer: 'I might remember a favorite book but forget when I listened to it. A dated entry puts it back alongside the other things I was doing that week.',
+          link: { href: '/books/', label: 'Browse my books' },
+        },
         question: 'What can tracking reveal that memory cannot?',
         answer:
           'Memory preserves highlights but compresses repetition, timing, and gradual change. A record can show when something began, how long it lasted, what else was happening, and whether the story I remember matches the evidence.',
@@ -110,6 +160,7 @@ const faqGroups: FaqGroup[] = [
   },
   {
     id: 'tools-templates',
+    topic: 'Templates',
     icon: '🛠️',
     label: 'Build your version',
     title: 'Tools, Templates & Systems',
@@ -117,18 +168,32 @@ const faqGroups: FaqGroup[] = [
     questions: [
       {
         id: 'need-coding-experience',
+        mobile: {
+          question: 'Do I need to know how to code?',
+          answer: 'No. You can use the basic Google Sheets templates by filling in the cells. Scripts are optional.',
+          link: { href: '/templates/', label: 'Get a template' },
+        },
         question: 'Do I need coding or Google Sheets experience?',
         answer:
           'No. The core templates can be used without coding. Scripts and automation are optional layers for people who want to reduce manual work or connect several logs together.',
       },
       {
         id: 'use-without-automation',
+        mobile: {
+          question: 'Can I log everything by hand?',
+          answer: 'Yes. Try one row per day in a spreadsheet. Once you know which steps you repeat, you can decide if automation would save you time.',
+          link: { href: '/blog/rawdatapost2025/', label: 'See the raw data sheets' },
+        },
         question: 'Can I use the system without automation?',
         answer:
           'Absolutely. A clear manual log is better than a complicated automated system you do not understand. Automation should remove friction after the underlying habit already works.',
       },
       {
         id: 'modify-templates',
+        mobile: {
+          question: 'Can I change the templates?',
+          answer: 'Yes. Edit the categories, colors, formulas and schedule to suit you. If you share a close adaptation publicly, I’d appreciate a credit to LifeLoggerz.',
+        },
         question: 'Can I modify your templates for personal use?',
         answer:
           'Yes. Change the categories, wording, colors, formulas, and frequency until the system fits your life. If you share a close adaptation publicly, a small credit to LifeLoggerz is appreciated.',
@@ -136,12 +201,20 @@ const faqGroups: FaqGroup[] = [
       },
       {
         id: 'why-google-sheets',
+        mobile: {
+          question: 'Why Google Sheets over Excel or Notion?',
+          answer: 'I can update the same log on my phone and computer. Sheets also lets me automate routine work with Apps Script.',
+        },
         question: 'Why do you use Google Sheets instead of Excel or Notion?',
         answer:
           'Google Sheets is flexible, cloud-backed, easy to access from different devices, and compatible with Apps Script. It gives me enough structure for analysis without forcing every kind of record into the same interface.',
       },
       {
         id: 'more-tools-coming',
+        mobile: {
+          question: 'Are more templates coming?',
+          answer: 'Yes. I’m turning more of my own logs into templates and guides. Tell me what you’d like to track.',
+        },
         question: 'Will you release more templates and tools?',
         answer:
           'Yes. I am gradually turning more parts of the system into public-safe templates, explanations, and demonstrations. Useful suggestions help determine what gets developed next.',
@@ -154,6 +227,7 @@ const faqGroups: FaqGroup[] = [
   },
   {
     id: 'privacy-data',
+    topic: 'Privacy',
     icon: '🔒',
     label: 'Protect the archive',
     title: 'Privacy, Data & Backups',
@@ -161,18 +235,32 @@ const faqGroups: FaqGroup[] = [
     questions: [
       {
         id: 'share-real-personal-data',
+        mobile: {
+          question: 'Is the data on this site real?',
+          answer: 'Yes. The daily numbers and graphs come from my own logs. For example, I share how many words I wrote in my diary while keeping the entries private.',
+          link: { href: '/stats/', label: 'Explore my stats' },
+        },
         question: 'Do you share your real personal data?',
         answer:
           'I share selected statistics, public-safe examples, system architecture, and lessons learned. Private diary entries, sensitive records, and identifying details are not published simply because they exist in the archive.',
       },
       {
         id: 'protect-and-back-up',
+        mobile: {
+          question: 'How do you back up your logs?',
+          answer: 'I keep important records in cloud storage and save offline copies. I also export files that would be hard to recreate.',
+        },
         question: 'How do you protect and back up your logs?',
         answer:
           'Important records are kept in cloud storage and copied offline, with periodic exports of files that would be difficult to recreate. If something matters enough to preserve, it should not depend on one account, device, or format.',
       },
       {
         id: 'public-parts-of-data',
+        mobile: {
+          question: 'What can visitors see?',
+          answer: 'You can browse selected daily entries, totals, trends and collections. I keep sensitive records and identifying details out of the public examples.',
+          link: { href: '/stats/?date=random#daily', label: 'See a public entry' },
+        },
         question: 'What parts of the data are shown publicly?',
         answer:
           'The public site emphasizes totals, trends, systems, collections, and carefully selected examples. The goal is to demonstrate what personal data can become without turning the website into an unrestricted window into my private life.',
@@ -181,6 +269,7 @@ const faqGroups: FaqGroup[] = [
   },
   {
     id: 'philosophy-purpose',
+    topic: 'Purpose',
     icon: '🌱',
     label: 'Understand the purpose',
     title: 'Philosophy & Purpose',
@@ -188,6 +277,11 @@ const faqGroups: FaqGroup[] = [
     questions: [
       {
         id: 'is-tracking-excessive',
+        mobile: {
+          question: 'Isn’t all this tracking a lot of work?',
+          answer: 'Sometimes. If recording something takes more effort than the insight is worth, I simplify it, automate it or stop tracking it.',
+          link: { href: '/about/lifeloggerz/#what-i-dont-track', label: 'What I leave out' },
+        },
         question: 'Isn’t this level of tracking excessive?',
         answer:
           'It could be excessive for someone else. My rule is that tracking must create more clarity than friction. When a log stops being useful or starts feeling burdensome, I simplify, automate, or remove it.',
@@ -195,18 +289,31 @@ const faqGroups: FaqGroup[] = [
       },
       {
         id: 'avoid-obsessive-tracking',
+        mobile: {
+          question: 'How do you avoid getting obsessive?',
+          answer: 'I leave gaps and label estimates. I can miss a day and still learn something from the rest of the month.',
+        },
         question: 'How do you avoid becoming obsessive about tracking?',
         answer:
           'I treat the record as an aid, not a judge. Missing data is allowed, imperfect estimates are labeled honestly, and no metric is permitted to replace common sense or the experience it was meant to describe.',
       },
       {
         id: 'systems-and-creativity',
+        mobile: {
+          question: 'Does a routine help you create?',
+          answer: 'It helps me pick up where I left off. A few notes can bring back an unfinished idea and the reason I was excited about it.',
+        },
         question: 'Do systems limit creativity or increase it?',
         answer:
           'For me, they increase it. A dependable structure clears mental clutter, preserves unfinished ideas, and makes it easier to return to meaningful work instead of repeatedly rebuilding context.',
       },
       {
         id: 'ultimate-goal',
+        mobile: {
+          question: 'Why keep a record of your life?',
+          answer: 'I want to remember ordinary days, understand how I spend my time and help others build a record of their own.',
+          link: { href: '/about/me/', label: 'Meet José' },
+        },
         question: 'What are you ultimately working toward?',
         answer:
           'A clearer, more intentional, and better-remembered life. The spreadsheets, scripts, graphs, and archives are only tools for noticing what matters and acting on it.',
@@ -216,6 +323,7 @@ const faqGroups: FaqGroup[] = [
   },
   {
     id: 'contact-collaboration',
+    topic: 'Contact',
     icon: '📬',
     label: 'Continue the conversation',
     title: 'Contact & Collaboration',
@@ -223,6 +331,10 @@ const faqGroups: FaqGroup[] = [
     questions: [
       {
         id: 'how-to-contact',
+        mobile: {
+          answer: 'Email me with a question or tell me how you’re using LifeLoggerz. If something on the site is unclear, a link to the page helps.',
+          link: { href: 'mailto:lifeloggerz.official@gmail.com', label: 'lifeloggerz.official@gmail.com' },
+        },
         question: 'How can I contact you?',
         answer:
           'You can email me at lifeloggerz.official@gmail.com. Tell me what you are building, which part of LifeLoggerz interested you, or where the site could be clearer.',
@@ -233,6 +345,10 @@ const faqGroups: FaqGroup[] = [
       },
       {
         id: 'suggest-or-collaborate',
+        mobile: {
+          question: 'Can I suggest an idea or collaborate?',
+          answer: 'Yes. Tell me what you’re trying to do, what you’ve tried so far and how you’d like to work together.',
+        },
         question: 'Can I suggest a template, feature, or collaboration?',
         answer:
           'Yes. Some of the best directions come from people who try the ideas, notice a missing step, or imagine a use I had not considered. Specific suggestions are especially helpful.',
@@ -271,11 +387,13 @@ const faqSchema = {
   pubDate="2026-07-15"
   wide={true}
   showViews={false}
+  compactProfile
   heroImage="/images_webp/faq-movie.webp"
 >
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
   <main class="faq-page" id="faq-top">
+    <div class="profile-intro"><h1>LifeLoggerz FAQ</h1></div>
     <section class="faq-intro" aria-labelledby="faq-intro-title">
       <p class="eyebrow">A practical guide to LifeLoggerz</p>
       <h2 id="faq-intro-title">Find the part of the system that matters to you.</h2>
@@ -354,6 +472,15 @@ const faqSchema = {
           autocomplete="off"
         />
         <kbd id="search-shortcut" aria-hidden="true">Ctrl K</kbd>
+      </div>
+
+      <div class="faq-topics" role="group" aria-label="Browse by topic">
+        {faqGroups.map((group) => (
+          <button type="button" data-topic={group.id} aria-controls={group.id} aria-pressed="false">
+            <span aria-hidden="true">{group.icon}</span>
+            {group.topic}
+          </button>
+        ))}
       </div>
 
       <div class="tool-actions">
@@ -437,6 +564,7 @@ const faqSchema = {
 
               <div class="faq-list">
                 {group.questions.map((item, questionIndex) => {
+                  const mobileLink = item.mobile.link ?? item.link;
                   const sequence = String(
                     faqGroups
                       .slice(0, groupIndex)
@@ -453,13 +581,24 @@ const faqSchema = {
                     >
                       <summary>
                         <span class="question-number" aria-hidden="true">{sequence}</span>
-                        <span class="question-text">{item.question}</span>
+                        <span class="question-text">
+                          <span class="faq-wide">{item.question}</span>
+                          <span class="faq-narrow">{item.mobile.question ?? item.question}</span>
+                        </span>
                         <span class="question-toggle" aria-hidden="true"></span>
                       </summary>
                       <div class="faq-answer">
-                        <p>{item.answer}</p>
+                        <div class="faq-narrow">
+                          <p>{item.mobile.answer}</p>
+                          {mobileLink && (
+                            <a class="answer-link" href={mobileLink.href}>
+                              {mobileLink.label} <span aria-hidden="true">→</span>
+                            </a>
+                          )}
+                        </div>
+                        <p class="faq-wide">{item.answer}</p>
                         {item.link && (
-                          <a class="answer-link" href={item.link.href}>
+                          <a class="answer-link faq-wide" href={item.link.href}>
                             {item.link.label}
                             <span aria-hidden="true">→</span>
                           </a>
@@ -500,7 +639,11 @@ const faqSchema = {
   </main>
 
   <script>
-    const searchInput = document.getElementById('faq-search');
+    const searchInput = document.querySelector<HTMLInputElement>('#faq-search')!;
+    const page = document.getElementById('faq-top')!;
+    const compact = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
+    const topics = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-topic]'));
+    const desktopPlaceholder = searchInput.placeholder;
     const resultCount = document.getElementById('faq-result-count');
     const toggleAllButton = document.getElementById('toggle-all');
     const searchShortcut = document.getElementById('search-shortcut');
@@ -516,7 +659,7 @@ const faqSchema = {
       searchShortcut.textContent = '⌘ K';
     }
 
-    const normalizeText = (value) =>
+    const normalizeText = (value: string) =>
       value
         .toLowerCase()
         .normalize('NFD')
@@ -531,39 +674,84 @@ const faqSchema = {
       if (toggleAllButton) toggleAllButton.textContent = allOpen ? 'Close all' : 'Open all';
     };
 
+    let activeGroup = groups[0].id;
+    const entries = items.map((item) => {
+      const group = item.closest<HTMLElement>('.faq-group')!;
+      const topic = topics.find((button) => button.dataset.topic === group.id);
+      const shortText = Array.from(item.querySelectorAll('.faq-narrow'), (node) => node.textContent).join(' ');
+      return {
+        item, group,
+        desktop: normalizeText(item.dataset.search ?? ''),
+        mobile: normalizeText([topic?.textContent, group.querySelector('h2')?.textContent,
+          item.querySelector('.question-text .faq-wide')?.textContent, shortText].join(' ')),
+      };
+    });
+
     const filterQuestions = () => {
-      if (!(searchInput instanceof HTMLInputElement)) return;
-
       const query = normalizeText(searchInput.value);
+      const words = query.split(/\s+/);
       let visibleCount = 0;
-
-      items.forEach((item) => {
-        const searchableText = normalizeText(item.dataset.search || item.textContent || '');
-        const isMatch = !query || searchableText.includes(query);
-        item.hidden = !isMatch;
-
-        if (isMatch) {
-          visibleCount += 1;
-          if (query) item.open = true;
+      entries.forEach(({ item, group, desktop, mobile }) => {
+        const mobileMatch = query
+          ? words.every((word) => mobile.includes(word))
+          : group.id === activeGroup;
+        const match = compact.matches ? mobileMatch : desktop.includes(query);
+        item.hidden = !match;
+        if (match) {
+          visibleCount++;
+          if (query && !compact.matches) item.open = true;
         }
       });
 
       groups.forEach((group) => {
-        const visibleInGroup = Array.from(group.querySelectorAll<HTMLDetailsElement>('.faq-item')).some(
-          (item) => !item.hidden,
-        );
-        group.hidden = !visibleInGroup;
+        group.hidden = !group.querySelector('.faq-item:not([hidden])');
       });
-
+      topics.forEach((button) => {
+        button.setAttribute('aria-pressed', String(!query && button.dataset.topic === activeGroup));
+      });
+      page.toggleAttribute('data-browsing', compact.matches && !query);
       if (resultCount) {
-        resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'question' : 'questions'}`;
+        const noun = compact.matches && query ? 'result' : 'question';
+        resultCount.textContent = visibleCount + ' ' + noun + (visibleCount === 1 ? '' : 's');
       }
-
       if (noResults) noResults.hidden = visibleCount !== 0;
+      if (toggleAllButton) toggleAllButton.hidden = compact.matches && !visibleCount;
       updateToggleLabel();
     };
 
-    searchInput?.addEventListener('input', filterQuestions);
+    // A shared question URL may point into a topic that starts out hidden.
+    const followLink = () => {
+      const target = document.getElementById(window.location.hash.slice(1));
+      const group = target?.closest<HTMLElement>('.faq-group');
+      if (!group) return;
+      activeGroup = group.id;
+      searchInput.value = '';
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      filterQuestions();
+      if (compact.matches) {
+        const row = target instanceof HTMLDetailsElement ? target : group;
+        row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      }
+    };
+
+    const syncLayout = () => {
+      searchInput.placeholder = compact.matches ? `Search all ${items.length} questions` : desktopPlaceholder;
+      filterQuestions();
+    };
+    if (compact.matches && !window.location.hash) items[0].open = true;
+    page.setAttribute('data-ready', '');
+    syncLayout();
+    followLink();
+    compact.addEventListener('change', syncLayout);
+    window.addEventListener('hashchange', followLink);
+
+    topics.forEach((button) => button.addEventListener('click', () => {
+      activeGroup = button.dataset.topic!;
+      searchInput.value = '';
+      filterQuestions();
+      history.replaceState(history.state, '', '#' + activeGroup);
+    }));
+    searchInput.addEventListener('input', filterQuestions);
 
     clearSearchButton?.addEventListener('click', () => {
       if (!(searchInput instanceof HTMLInputElement)) return;
@@ -1417,6 +1605,8 @@ const faqSchema = {
       display: none !important;
     }
 
+    .faq-narrow, .faq-topics { display: none; }
+
     @media (min-width: 1200px) {
       .faq-page {
         width: min(1420px, calc(100vw - 4rem));
@@ -1464,362 +1654,135 @@ const faqSchema = {
       }
     }
 
-    @media (max-width: 760px), (hover: none) and (pointer: coarse) and (max-width: 1100px) {
-      :global(body) {
-        overflow-x: clip;
-      }
+    @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+      :global(.profile-page .hero-image),
+      :global(.profile-page .long-page-jump),
+      .faq-intro, .start-here, .popular-section, .faq-sidebar, .faq-cta,
+      .faq-wide, .search-wrap kbd, .question-number, .group-count, .group-icon,
+      .group-header p, .faq-page[data-browsing] .group-header,
+      .faq-page:not([data-ready]) .faq-tools { display: none; }
 
       .faq-page {
-        /* Force a true full-viewport layout even inside AboutLayout's article column. */
-        position: relative;
-        left: 50%;
-        width: 100dvw !important;
-        max-width: none !important;
-        margin: 0 !important;
-        padding:
-          1.25rem max(1rem, env(safe-area-inset-right))
-          3.5rem max(1rem, env(safe-area-inset-left));
-        box-sizing: border-box;
-        color: #09090b;
-        transform: translateX(-50%);
-        --faq-border: rgba(17, 24, 39, 0.18);
-        --faq-border-strong: rgba(17, 24, 39, 0.3);
-        --faq-surface: rgba(255, 255, 255, 0.82);
-        --faq-surface-strong: rgba(255, 255, 255, 0.95);
-        --faq-muted: #303038;
-      }
-
-      .faq-page > *,
-      .faq-intro,
-      .start-here,
-      .faq-tools,
-      .popular-section,
-      .faq-shell,
-      .faq-content,
-      .faq-group,
-      .faq-cta {
-        width: 100% !important;
-        max-width: none !important;
-        margin-right: 0 !important;
-        margin-left: 0 !important;
-      }
-
-      .faq-page *,
-      .faq-page *::before,
-      .faq-page *::after {
-        box-sizing: border-box;
-      }
-
-      .faq-intro {
-        margin-bottom: 3rem !important;
-      }
-
-      .section-heading,
-      .group-header {
+        --faq-accent: var(--profile-blue);
+        --faq-accent-strong: #123eb8;
+        --faq-border: var(--profile-line);
+        --faq-muted: #50617c;
+        color: var(--profile-ink);
+        left: auto;
         width: 100%;
-      }
-
-      .intro-meta {
-        gap: 0.45rem;
-      }
-
-      .intro-meta span {
-        min-height: 2.1rem;
-        padding: 0.35rem 0.65rem;
-        font-size: 0.75rem;
-      }
-
-      .path-grid,
-      .popular-grid {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-      }
-
-      .popular-link,
-      .popular-link:nth-child(2),
-      .popular-link:nth-child(-n + 2) {
-        min-height: 0;
-        border-right: 0;
-        border-bottom: 1px solid var(--faq-border);
-      }
-
-      .popular-link:last-child {
-        border-bottom: 0;
-      }
-
-      .path-card {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-        align-items: center;
-        min-height: 0;
-        padding: 0.95rem 1rem;
-        border-radius: 16px;
-        background: rgba(255, 255, 255, 0.78);
-      }
-
-      .path-card > span:nth-child(2) {
-        min-width: 0;
-      }
-
-      .path-card strong {
-        margin-top: 0;
-        color: #09090b;
-        font-size: 0.98rem;
-      }
-
-      .path-card small {
-        margin-top: 0.3rem;
-        color: #303038;
-        font-size: 0.8rem;
-        line-height: 1.45;
-      }
-
-      .path-icon {
-        width: 2.5rem;
-        height: 2.5rem;
-      }
-
-      .path-arrow {
-        position: relative;
-        right: auto;
-        bottom: auto;
-        align-self: center;
-      }
-
-      .faq-tools {
-        align-items: stretch;
-        flex-direction: column;
-        padding: 0.65rem;
-      }
-
-      .search-wrap {
-        flex-basis: auto;
-      }
-
-      .search-wrap kbd {
-        display: none;
-      }
-
-      .search-wrap input {
-        min-height: 3.15rem;
-        padding-right: 1rem;
-        font-size: 16px;
-      }
-
-      .tool-actions {
-        justify-content: space-between;
-        padding: 0 0.15rem;
-      }
-
-      .result-count {
-        min-width: 0;
+        margin: 0;
+        padding: 0;
+        transform: none;
         text-align: left;
-      }
-
-      .faq-shell {
-        display: block;
-      }
-
-      .faq-sidebar {
-        position: static;
-        margin-bottom: 2.75rem;
-      }
-
-      .sidebar-card {
-        padding: 0.55rem;
-        overflow: hidden;
-        border-radius: 15px;
-      }
-
-      .sidebar-label,
-      .sidebar-note {
-        display: none;
-      }
-
-      .category-nav {
-        display: flex;
-        gap: 0.45rem;
-        padding-bottom: 0.1rem;
-        overflow-x: auto;
-        overscroll-behavior-inline: contain;
-        scrollbar-width: none;
-      }
-
-      .category-nav::-webkit-scrollbar {
-        display: none;
-      }
-
-      .category-nav a {
-        grid-template-columns: auto auto auto;
-        flex: 0 0 auto;
-        min-height: 2.4rem;
-        padding: 0.5rem 0.65rem;
-        border: 1px solid transparent;
-        border-radius: 999px;
-        white-space: nowrap;
-        transform: none;
-      }
-
-      .category-nav a:hover,
-      .category-nav a:focus-visible,
-      .category-nav a.is-active {
-        border-color: color-mix(in srgb, var(--faq-accent) 35%, transparent);
-        transform: none;
-      }
-
-      .category-nav a.is-active {
-        box-shadow: none;
-      }
-
-      .group-header {
-        grid-template-columns: auto minmax(0, 1fr);
-      }
-
-      .group-count {
-        display: none;
-      }
-
-      .faq-item {
-        background: rgba(255, 255, 255, 0.76);
-      }
-
-      .faq-item[open] {
-        background: rgba(248, 245, 255, 0.86);
-      }
-
-      .faq-item summary {
-        grid-template-columns: minmax(0, 1fr) 2rem;
-        min-height: 4rem;
-        gap: 0.7rem;
-        padding: 0.85rem 0.9rem;
-      }
-
-      .question-number {
-        display: none;
-      }
-
-      .question-text {
-        min-width: 0;
-        color: #09090b;
-        font-size: 0.98rem;
-        line-height: 1.35;
-      }
-
-      .question-toggle {
-        width: 1.9rem;
-        height: 1.9rem;
-        color: #09090b;
-      }
-
-      .faq-item[open] .question-toggle {
-        transform: none;
-      }
-
-      .faq-item[open] .question-toggle::after {
-        opacity: 0;
-        transform: rotate(0deg);
-      }
-
-      .faq-answer {
-        margin: 0 0.85rem 0.85rem;
-        padding: 0.9rem 0.05rem 0.15rem;
-      }
-
-      .faq-answer p {
-        max-width: none;
-        color: #202026;
-        font-size: 0.94rem;
-        line-height: 1.65;
-      }
-
-      .faq-cta {
-        width: 100%;
-        padding: 1.35rem;
-        border-radius: 20px;
-        background:
-          radial-gradient(
-            circle at 92% 8%,
-            color-mix(in srgb, var(--faq-accent) 18%, transparent),
-            transparent 34%
-          ),
-          rgba(247, 243, 255, 0.84);
-      }
-
-      .faq-cta h2,
-      .faq-cta p:not(.eyebrow) {
-        color: #09090b;
-      }
-
-      .cta-actions {
-        width: 100%;
-        align-items: stretch;
-        flex-direction: column;
-      }
-
-      .cta-actions .primary-button,
-      .cta-actions .secondary-button {
-        width: 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-      }
-
-      .cta-actions .secondary-button {
-        color: #09090b;
-        background: rgba(255, 255, 255, 0.58);
-      }
-
-      .cta-actions .text-link {
-        align-self: flex-start;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .path-grid,
-      .popular-grid {
-        gap: 0.6rem;
-      }
-
-      .path-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .path-card {
-        min-height: 0;
-      }
-
-      .path-card strong {
-        font-size: 0.96rem;
-      }
-
-      .path-card small {
-        font-size: 0.79rem;
+        font-size: 1rem;
         line-height: 1.4;
       }
-
-      .popular-grid {
-        grid-template-columns: 1fr;
+      .profile-intro { text-align: center; padding-bottom: 9px; }
+      .faq-narrow, .faq-shell { display: block; }
+      .faq-tools {
+        display: block;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
       }
-
-      .popular-link,
-      .popular-link:nth-child(2),
-      .popular-link:nth-child(-n + 2) {
-        min-height: 94px;
-        border-right: 0;
-        border-bottom: 1px solid var(--faq-border);
+      .search-wrap input {
+        min-height: 46px;
+        padding: 9px 12px 9px 42px;
+        font-size: max(1rem, 16px);
+        border-color: var(--faq-border);
+        background: white;
       }
-
-      .popular-link:last-child {
-        border-bottom: 0;
+      .search-icon { left: 14px; }
+      .faq-topics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        margin-top: 11px;
       }
-
-      .group-icon {
-        width: 2.6rem;
-        height: 2.6rem;
-        font-size: 1.15rem;
+      .faq-topics button {
+        display: grid;
+        place-content: center;
+        gap: 4px;
+        min-height: 66px;
+        border: 1px solid var(--faq-border);
+        border-radius: 13px;
+        padding: 7px 2px;
+        background: white;
+        color: var(--profile-ink);
+        font: inherit;
+        font-weight: bold;
+        font-size: clamp(.84rem, 3.8vw, .98rem);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+        cursor: pointer;
       }
-
-      .group-header {
-        gap: 0.75rem;
+      .faq-topics button span { font-size: 1.4rem; line-height: 1.15; }
+      .faq-topics button[aria-pressed="true"] {
+        background: var(--profile-tint);
+        border-color: var(--faq-accent);
+        color: var(--faq-accent);
+        box-shadow: inset 0 0 0 1px var(--faq-accent);
       }
+      .tool-actions { justify-content: space-between; min-height: 44px; }
+      .result-count { text-align: left; font-size: .91rem; padding-left: 3px; }
+      .quiet-button {
+        color: var(--faq-accent);
+        font-size: .93rem;
+        padding: 0 4px 0 12px;
+        border: 0;
+        min-height: 44px;
+      }
+      .faq-group { margin: 0 0 10px; }
+      .group-header { display: block; padding: 0; margin: 0 0 6px; border: 0; }
+      .group-header h2 { font-size: 1rem; letter-spacing: normal; color: var(--faq-muted); }
+      .faq-list { gap: 7px; }
+      .faq-page details.faq-item {
+        padding: 0;
+        margin: 0;
+        color: inherit;
+        background: #fff;
+        border: 1px solid var(--faq-border);
+        border-radius: 13px;
+        box-shadow: 0 2px 8px rgb(18 35 67 / 4%);
+      }
+      .faq-page details.faq-item[open] { border-color: #adc6fa; }
+      .faq-page details.faq-item > summary {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 24px;
+        gap: 8px;
+        min-height: 50px;
+        padding: 10px 12px;
+        color: inherit;
+      }
+      .faq-page details.faq-item > summary::after { content: none; }
+      .question-text { font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; }
+      .question-toggle {
+        width: 24px;
+        height: 24px;
+        border: 0;
+        background: var(--profile-tint);
+        color: var(--faq-accent);
+      }
+      .faq-item[open] .question-toggle { transform: none; }
+      .faq-page details.faq-item[open] > summary {
+        color: var(--faq-accent);
+        background: #f3f7ff;
+      }
+      .faq-answer { margin: 0; padding: 10px 12px 12px; border: 0; }
+      .faq-answer p { font-size: 1rem; line-height: 1.45; color: #263752; }
+      .faq-answer .answer-link {
+        max-width: 100%;
+        min-height: 44px;
+        margin: 3px 0 -9px;
+        overflow-wrap: anywhere;
+        font-size: .95rem;
+      }
+      .no-results { padding: 16px; }
+      .no-results h2 { font-size: 1.15rem; }
+      .no-results p { font-size: .96rem; margin: 5px 0 12px; }
+      .primary-button { font-family: inherit; font-size: .95rem; }
     }
 
     @media (prefers-reduced-motion: reduce) {
