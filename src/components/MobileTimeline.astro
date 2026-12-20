@@ -1,0 +1,409 @@
+---
+import MobileSheetViewer from './MobileSheetViewer.astro';
+
+interface Props {
+  years: { id: string; year: string; title: string; summary: string; image: string; imageAlt: string }[];
+  months: { id: string; label: string; title: string; description: string }[];
+  link: (path: string) => string;
+}
+
+const { years, months, link } = Astro.props;
+const snapshot = { label: 'Daily Snapshot', path: 'blog/daily-snapshot/' };
+const rawData = { label: 'Raw Data guide', path: 'blog/rawdatapost2025/' };
+const templates = { label: 'Templates', path: 'templates/' };
+
+type Chapter = { title: string; steps: string[]; links: typeof snapshot[] };
+const chapters: Record<string, Chapter> = {
+  '2022': {
+    title: 'It started with a diary',
+    steps: [
+      'In March, I started writing down what happened each day. I wanted to remember the little things, too.',
+      'The same subjects kept coming up in my entries. I could see a routine taking shape.',
+      'How could I compare two days without rereading thousands of words?',
+    ],
+    links: [snapshot],
+  },
+  '2023': {
+    title: 'Six things to track',
+    steps: [
+      'On January 1, I started tracking six things in one Google Sheet.',
+      'I could sort and filter the numbers, then turn to my diary to remember what was happening that day.',
+      'By December, I had a full year of days to compare.',
+    ],
+    links: [rawData, templates],
+  },
+  '2024': {
+    title: 'My first graphs',
+    steps: [
+      'I gave recurring activities their own tabs as the spreadsheet grew.',
+      'I plotted my running, hobbies and diary writing. A whole month of entries could fit in one graph.',
+      'Now I could compare months and see which habits lasted.',
+    ],
+    links: [rawData, { label: 'Explore graphs', path: 'stats/#graphs' }],
+  },
+  '2025': {
+    title: 'Building the website',
+    steps: [],
+    links: [snapshot, templates],
+  },
+  '2026': {
+    title: 'Explore any day',
+    steps: [
+      'I brought the latest entry, graphs and templates together on the mobile homepage.',
+      'You can pick a day, see what I recorded and compare my habits across months and years.',
+      'The public archive shows how many words I wrote. The diary entries stay private.',
+    ],
+    links: [snapshot, { label: 'Random day', path: 'stats/?date=random#daily' }],
+  },
+};
+const monthlyNotes: Record<string, string> = {
+  jan: 'I cleaned up the Raw Data sheet so I could enter the details I tracked every day more quickly.',
+  feb: 'I connected the daily logs to their summaries and cut down on entering the same information twice.',
+  mar: 'I dropped fields that took more time to fill in than they were worth.',
+  apr: 'I went through my daily routine and marked the steps a formula or script could handle.',
+  may: 'I tried using Apps Script and Python to turn repeated spreadsheet steps into reusable tools.',
+  jun: 'Writing scripts for other projects taught me how to keep the original entries separate from the reports I made with them.',
+  jul: 'I kept the Raw Data sheet as the main record and began deciding which summaries I could share.',
+  aug: 'I picked examples that could show people how to build their own log while keeping personal details private.',
+  sep: 'I started building LifeLoggerz in Astro and tried out the first layouts for the site.',
+  oct: 'I built the navigation and gave the stats, templates, books, albums and art their own pages.',
+  nov: 'I published a guide showing how I bring diary notes, images and numbers together on one page for a single day.',
+  dec: 'I polished the first public site and documented how the spreadsheets and tools fit together.',
+};
+---
+
+<div class="mobile-timeline" hidden>
+  <h1>The LifeLoggerz Story</h1>
+  <div class="year-track" role="group" aria-label="Choose a year">
+    {years.map((item, i) => (
+      <button type="button" data-year={item.id} aria-controls={`story-${item.year}`} aria-pressed={i === 0 ? 'true' : 'false'}>
+        <span>{item.year}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="year-reader">
+    <div class="pager">
+      <button type="button" data-shift="-1" aria-label="Previous year" disabled>‹</button>
+      <h2 aria-live="polite" aria-atomic="true"></h2>
+      <button type="button" data-shift="1" aria-label="Next year">›</button>
+    </div>
+    {years.map((item, i) => {
+      const chapter = chapters[item.year] ?? { title: item.title, steps: [item.summary], links: [snapshot] };
+      return (
+        <section class="guide-card" id={`story-${item.year}`} data-chapter={chapter.title} aria-label={item.year} hidden={i !== 0}>
+          <div class="preview">
+            <img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
+            <button class="sheet-zoom" hidden type="button" data-title={item.imageAlt} aria-label={`Enlarge ${item.imageAlt}`} aria-haspopup="dialog" aria-controls="sheet-viewer">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>
+              </svg>
+            </button>
+          </div>
+
+          {item.year === '2025' ? (
+            <div class="month-browser">
+              <div class="month-grid" role="group" aria-label="Choose a month in 2025">
+                {months.map((month, j) => (
+                  <button type="button" data-month={month.id} aria-pressed={j === 0 ? 'true' : 'false'} aria-controls={`month-${month.id}`}>
+                    {month.label.toLowerCase()}
+                  </button>
+                ))}
+              </div>
+              <div aria-live="polite" aria-atomic="true">
+                {months.map((month, j) => (
+                  <div class="month-note" id={`month-${month.id}`} hidden={j !== 0}>
+                    <h3>{month.title}</h3>
+                    <p>{monthlyNotes[month.id] ?? month.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <ol class="steps">{chapter.steps.map((step) => <li>{step}</li>)}</ol>
+          )}
+          <div class="chapter-links">
+            {chapter.links.map((entry, j) => (
+              <a class:list={[{ 'guide-link': j === 0 }]} href={link(entry.path)}>{entry.label} →</a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+  <div class="story-links">
+    <a href={link('about/lifeloggerz/')}>About LifeLoggerz</a>
+    <a href={link('blog/')}>Blog</a>
+    <a href={link('faq/')}>FAQ</a>
+  </div>
+</div>
+<MobileSheetViewer />
+
+<script>
+  const reader = document.querySelector<HTMLElement>('.mobile-timeline')!;
+  const page = reader.closest('main')!;
+  const compact = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
+  const years = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-year]'));
+  const months = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-month]'));
+  const arrows = reader.querySelectorAll<HTMLButtonElement>('[data-shift]');
+  const title = reader.querySelector('h2')!;
+  let year = 0;
+  let month = 0;
+
+  function select(buttons: HTMLButtonElement[], index: number) {
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === index));
+      document.getElementById(button.getAttribute('aria-controls')!)!.hidden = i !== index;
+    });
+  }
+
+  function render() {
+    select(years, year);
+    select(months, month);
+    years.forEach((button, i) => button.toggleAttribute('data-past', i < year));
+    const panel = document.getElementById(years[year].getAttribute('aria-controls')!)!;
+    title.textContent = panel.dataset.chapter!;
+    arrows.forEach((button) => {
+      const next = year + Number(button.dataset.shift);
+      button.disabled = !years[next];
+    });
+  }
+
+  function navigate(index: number) {
+    if (!years[index]) return;
+    year = index;
+    render();
+    const key = years[year].dataset.year;
+    const hash = key === 'year-2025' && month > 0 ? key + '-' + months[month].dataset.month : key;
+    history.replaceState(history.state, '', '#' + hash);
+  }
+
+  years.forEach((button, i) => button.addEventListener('click', () => navigate(i)));
+  arrows.forEach((button) => button.addEventListener('click', () => navigate(year + Number(button.dataset.shift))));
+  months.forEach((button, i) => button.addEventListener('click', () => {
+    month = i;
+    navigate(year);
+  }));
+
+  function syncLayout() {
+    const hash = window.location.hash.slice(1);
+    const mi = months.findIndex((button) => hash === 'year-2025-' + button.dataset.month || hash === 'horz-panel-' + button.dataset.month);
+    const key = mi >= 0 ? 'year-2025' : hash;
+    const yi = years.findIndex((button) => button.dataset.year === key);
+    if (yi >= 0) year = yi;
+    if (mi >= 0) month = mi;
+    if (compact.matches) {
+      render();
+    } else if (page.hasAttribute('data-reader') && yi >= 0) {
+      const original = document.getElementById(key);
+      if (original instanceof HTMLDetailsElement) original.open = true;
+    }
+    reader.hidden = !compact.matches;
+    page.toggleAttribute('data-reader', compact.matches);
+  }
+
+  compact.addEventListener('change', syncLayout);
+  window.addEventListener('hashchange', syncLayout);
+  syncLayout();
+</script>
+
+<style>
+  .mobile-timeline[hidden], .mobile-timeline [hidden] { display: none !important; }
+  .mobile-timeline {
+    --ink: #122343;
+    --blue: #1649d8;
+    --tint: #edf3ff;
+    --line: #d6e1f8;
+    font-size: 1rem;
+    line-height: 1.43;
+    color: var(--ink);
+    padding-top: 14px;
+  }
+  .mobile-timeline * { box-sizing: border-box; }
+  h1 {
+    margin: 0 0 11px;
+    font-size: clamp(1.55rem, 7.5vw, 2.2rem);
+    letter-spacing: -.025em;
+    text-align: center;
+  }
+  button, a {
+    color: var(--blue);
+    font: inherit;
+    font-weight: 700;
+    min-height: 44px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid #4077ff;
+    outline-offset: -3px;
+  }
+  .year-track {
+    display: flex;
+    margin-bottom: 14px;
+  }
+  .year-track button {
+    flex: 1 1 0;
+    position: relative;
+    color: #405574;
+    padding: 0 2px 21px;
+    font-size: clamp(.87rem, 4.1vw, 1.06rem);
+    font-variant-numeric: tabular-nums;
+  }
+  .year-track span {
+    display: block;
+    background: white;
+    padding: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  .year-track button:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: #c2d2f3;
+  }
+  .year-track button::after {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #98afe0;
+    background: white;
+  }
+  .year-track button[data-past]::before, .year-track button[data-past]::after,
+  .year-track button[aria-pressed="true"]::after,
+  .year-track button[aria-pressed="true"] span, .month-grid button[aria-pressed="true"] {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: white;
+  }
+  .year-track button[aria-pressed="true"]::after { box-shadow: 0 0 0 4px #d7e4ff; }
+  .year-reader {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    box-shadow: 0 5px 17px #1223430d;
+    overflow: hidden;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    padding: 3px;
+  }
+  h2 {
+    margin: 0;
+    line-height: 1.2;
+    font-size: clamp(1.05rem, 4.85vw, 1.35rem);
+    letter-spacing: -.015em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .pager button { font-size: 1.85rem; line-height: 1; border-radius: 10px; }
+  .pager button:disabled { color: #c3cee1; cursor: default; }
+  .pager button:enabled:active, a:active { background: var(--tint); }
+  .preview {
+    position: relative;
+    aspect-ratio: 2.18;
+    background: #f3f6fc;
+    border-block: 1px solid #e9eef8;
+  }
+  .preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 0;
+  }
+  .sheet-zoom {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 7px;
+    cursor: zoom-in;
+  }
+  .sheet-zoom svg {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    background: #102344df;
+    color: white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px #ffffffab;
+  }
+  .steps { list-style: none; margin: 0; padding: 14px 15px; }
+  .steps li { padding-left: 20px; position: relative; }
+  .steps li:not(:last-child) { padding-bottom: 11px; }
+  .steps li:not(:last-child)::before {
+    position: absolute;
+    content: '';
+    top: .7em;
+    left: 4px;
+    height: 100%;
+    width: 2px;
+    background: var(--line);
+  }
+  .steps li::after {
+    content: '';
+    position: absolute;
+    left: 1px;
+    top: calc(.7em - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 3px var(--tint);
+  }
+  .month-browser { padding: 12px; }
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .month-grid button {
+    background: var(--tint);
+    color: var(--ink);
+    border-radius: 9px;
+    font-size: clamp(.84rem, 3.7vw, 1rem);
+    text-transform: capitalize;
+  }
+  @media (max-width: 344px) {
+    .month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .month-note h3 { font-size: 1.08rem; margin: 0 0 4px; color: var(--ink); }
+  .month-note p { margin: 0; }
+  .chapter-links, .story-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    font-size: clamp(.85rem, 3.85vw, 1rem);
+  }
+  .chapter-links { border-top: 1px solid var(--line); padding-block: 2px; }
+  .chapter-links a, .story-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 10px;
+  }
+  .chapter-links a { flex: 1 0 auto; }
+  .story-links { margin-top: 9px; }
+</style>

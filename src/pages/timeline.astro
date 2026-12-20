@@ -1,5 +1,6 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import MobileTimeline from '../components/MobileTimeline.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import VideoBg from '../components/VideoBg.astro';
@@ -227,11 +228,12 @@ const phases2025 = [
     />
   </head>
 
-  <body>
+  <body id="top">
     <VideoBg>
       <Header />
 
       <main class="timeline-page">
+        <MobileTimeline years={years} months={items2025} link={link} />
         <header class="timeline-hero">
           <p class="eyebrow">Project history · 2022 to present</p>
           <h1>The LifeLoggerz Story</h1>
@@ -505,7 +507,7 @@ const phases2025 = [
         </section>
       </main>
 
-      <Footer />
+      <Footer compactStats />
     </VideoBg>
 
     <script is:inline>
@@ -520,7 +522,7 @@ const phases2025 = [
       });
 
       if (window.location.hash) {
-        const target = document.querySelector(window.location.hash);
+        const target = document.getElementById(window.location.hash.slice(1));
         if (target instanceof HTMLDetailsElement) target.open = true;
       }
     </script>
@@ -1226,6 +1228,19 @@ const phases2025 = [
       min-height: 36px;
       padding: 0.48rem 0.72rem;
       font-size: 0.78rem;
+    }
+  }
+
+  /* Leave the linked, fully readable original in place until the phone reader initializes. */
+  @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+    .timeline-page[data-reader] {
+      box-sizing: border-box;
+      width: 100% !important;
+      max-width: 560px !important;
+      padding: 0 clamp(12px, 4vw, 20px) 10px;
+    }
+    .timeline-page[data-reader] > :is(.timeline-hero, .year-nav, .story-intro, .project-years, .future-card) {
+      display: none;
     }
   }
 </style>
