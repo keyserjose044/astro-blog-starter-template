@@ -14,6 +14,7 @@ interface Props {
   updatedDate?: Date | string;
   heroImage?: string;
   wide?: boolean;
+  compactProfile?: boolean;
   heroImageStyle?: string;
   showViews?: boolean;
   heroVideo?: string; // optional hero video
@@ -26,6 +27,7 @@ const {
   updatedDate,
   heroImage,
   wide = false,
+  compactProfile = false,
   heroImageStyle,
   showViews = false,
   heroVideo
@@ -299,7 +301,7 @@ const hasCustomHero = Astro.slots.has('hero');
     </style>
   </head>
 
-  <body>
+  <body id={compactProfile ? 'top' : undefined} class:list={{ 'profile-page': compactProfile }}>
     <VideoBg>
       <Header />
       <main>
@@ -362,7 +364,7 @@ const hasCustomHero = Astro.slots.has('hero');
         </article>
       </main>
 
-      <Footer />
+      <Footer compactStats={compactProfile} />
     </VideoBg>
 
     <!-- Hero video button logic -->

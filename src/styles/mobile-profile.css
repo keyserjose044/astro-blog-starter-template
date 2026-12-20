@@ -1,0 +1,157 @@
+.profile-intro, .mobile-profile { display: none; }
+
+/* Match the desktop constellation gate, including phones turned sideways. */
+@media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+  .profile-page {
+    --profile-ink: #122343;
+    --profile-blue: #1649d8;
+    --profile-line: #d6e1f8;
+    --profile-tint: #edf3ff;
+  }
+  .profile-page .page-with-video-bg__content > main { max-width: 100%; padding: 0; }
+  .profile-page article.wrap {
+    width: 100%;
+    max-width: 560px;
+    padding: 0 clamp(12px, 4vw, 20px) 14px !important;
+  }
+  .profile-page .wrap > .prose { max-width: 100%; padding-inline: 0 !important; }
+  .profile-page .prose > .title, .profile-page .profile-full { display: none; }
+  .profile-page .hero-image { margin-bottom: 0; }
+  .profile-intro, .mobile-profile { display: block; font-size: 1rem; color: var(--profile-ink); line-height: 1.4; }
+  .profile-intro { padding: 14px 0 13px; text-wrap: balance; }
+  .profile-intro h1 { margin: 0 0 5px; font-size: clamp(1.8rem, 8vw, 2.25rem); letter-spacing: -.025em; }
+  .profile-intro p { margin: 0; font-size: .98rem; }
+
+  /* Keep the portrait and its hotspot coordinates together. */
+  .profile-page .about-photo-block, .profile-page .about-photo-wrapper {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+  .profile-page .about-photo-wrapper { order: 1; }
+  .profile-page .about-photo-img { width: 100%; aspect-ratio: 985 / 551; border-radius: 16px; }
+  .profile-page .about-photo-mobile-hint { display: none; }
+  .profile-page .about-photo-footer {
+    order: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 8px;
+    margin: 8px 0 0;
+    padding: 0;
+    text-align: center;
+    font: inherit;
+  }
+  .profile-page .about-photo-caption { font: italic .83rem/1.35 Georgia, serif; color: #45546d; text-wrap: balance; }
+  .profile-page .about-photo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.27fr 1fr;
+    gap: 5px;
+    width: 100%;
+  }
+  .profile-page .about-photo-action {
+    min-height: 44px;
+    height: 100%;
+    padding: 4px 2px;
+    border-radius: 11px;
+    border: 1px solid var(--profile-line);
+    background: #fff;
+    box-shadow: 0 2px 6px #1d448509;
+    color: var(--profile-blue);
+    font: inherit;
+    font-weight: 700;
+    font-size: clamp(.8rem, 3.55vw, .94rem);
+    line-height: 1.12;
+    letter-spacing: 0;
+  }
+  .profile-page [data-random-thought] > span { display: none; }
+  .profile-page .about-photo-action:is([aria-pressed="true"],[aria-expanded="true"],:active) {
+    color: white;
+    background: var(--profile-blue);
+    border-color: var(--profile-blue);
+  }
+
+  .mobile-profile *, .mobile-profile *::before, .mobile-profile *::after { box-sizing: border-box; }
+  .mobile-profile [hidden] { display: none !important; }
+  .mobile-profile section { margin-top: 16px; }
+  .mobile-profile h2, .mobile-profile h3, .mobile-profile h4, .mobile-profile p { margin: 0; }
+  .mobile-profile h2 { font-size: clamp(1.18rem, 5.55vw, 1.5rem); letter-spacing: -.025em; scroll-margin-top: 5rem; }
+  .mobile-profile a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; color: var(--profile-blue); font-size: .92rem; font-weight: 700; }
+  .mobile-profile button { min-width: 0; min-height: 44px; padding: 0 2px; font: inherit; font-weight: 700; border: 0; cursor: pointer; }
+  .mobile-profile :is(button,a):focus-visible, .profile-page .about-photo-action:focus-visible { outline: 3px solid #1a50ce; outline-offset: 2px; }
+  .mobile-profile .profile-head { display: flex; justify-content: space-between; gap: 4px; flex-wrap: wrap; align-items: center; min-height: 44px; margin: 0 0 5px; }
+  .mobile-profile .choices {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    border-radius: 14px;
+    padding: 3px;
+    background: #eaf0fc;
+    font-size: clamp(.82rem, 3.7vw, .96rem);
+  }
+  .mobile-profile .choices button { border-radius: 11px; background: transparent; color: #354969; }
+  .mobile-profile .choices [aria-pressed="true"] { background: var(--profile-blue); color: #fff; }
+  .mobile-profile .interest-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px 4px;
+    margin-top: 9px;
+  }
+  .mobile-profile .interest-grid a {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 6px 0;
+    color: var(--profile-ink);
+    font-size: clamp(.71rem, 3.25vw, .91rem);
+    line-height: 1.2;
+    text-align: center;
+    border-radius: 10px;
+  }
+  .mobile-profile .interest-grid a span { font-size: 1.65rem; line-height: 1.15; }
+  .mobile-profile .interest-grid a:active, .mobile-profile .pager button:active { background: #dbe8ff; }
+  .mobile-profile .wish-list {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 4px 10px;
+    list-style: none;
+    padding: 0;
+    margin: 10px 0 0;
+    font-size: .92rem;
+    line-height: 1.25;
+  }
+  .mobile-profile .wish-list li { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .mobile-profile .wish-list li span { flex: none; font-size: 1.3rem; }
+  .mobile-profile .habit-list, .mobile-profile .reader {
+    margin: 9px 0 0;
+    padding: 4px 14px;
+    background: white;
+    border: 1px solid var(--profile-line);
+    border-radius: 16px;
+    box-shadow: 0 4px 14px #1b37780a;
+    font-size: .96rem;
+    line-height: 1.42;
+  }
+  .mobile-profile .habit-list div { padding-block: 9px; }
+  .mobile-profile .habit-list div + div { border-top: 1px solid #e6ecf7; }
+  .mobile-profile .habit-list dt, .mobile-profile .habit-list dd { display: inline; margin: 0; }
+  .mobile-profile .habit-list dt { font-weight: 700; color: var(--profile-blue); margin-right: .18em; }
+  .mobile-profile .habit-list dt::after { content: ' ·'; color: #91a9db; }
+  .mobile-profile .pager { display: flex; align-items: center; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .mobile-profile .pager span { min-width: 48px; text-align: center; }
+  .mobile-profile .pager button { width: 44px; background: var(--profile-tint); color: var(--profile-blue); font-size: 1.65rem; line-height: 1; border-radius: 50%; }
+  .mobile-profile .reader { padding: 10px 14px 14px; }
+  .mobile-profile .reader :is(h3,h4) { margin: 4px 0 6px; font-size: 1.1rem; letter-spacing: -.012em; }
+  .mobile-profile .reader small { color: #45597b; font-weight: 700; font-size: .9rem; }
+  .mobile-profile .reader .profile-head { margin-bottom: 10px; }
+  .mobile-profile .memories {
+    background: linear-gradient(115deg,#fff9ec,#fffdf9);
+    border-color: #eadbbd;
+    color: #403729;
+    padding: 14px 15px 3px;
+  }
+  .mobile-profile .memories small { color: #815218; }
+  .mobile-profile .memories h3 { font: bold 1.18rem/1.25 Georgia, serif; }
+  .mobile-profile .culture-links { margin-top: 10px; }
+  .mobile-profile .culture-links a span { font-size: 1.38rem; }
+}

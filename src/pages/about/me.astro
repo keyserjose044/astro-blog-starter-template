@@ -1,5 +1,7 @@
 ---
 import AboutLayout from '../../layouts/AboutLayout.astro';
+import MobileProfile from '../../components/MobileProfile.astro';
+import '../../styles/mobile-profile.css';
 import AboutPhotoBubble from '../../components/AboutPhotoBubble.astro';
 import JoseConstellation from '../../components/JoseConstellation.astro';
 import AboutCultureFavorites from '../../components/AboutCultureFavorites.astro';
@@ -126,9 +128,14 @@ const structuredData = {
   description="Who is José? A portrait assembled from family roots, pursuits, data, writing, and the things I love."
   pubDate="2026-08-09"
   wide={true}
+  compactProfile
   showViews={false}
 >
   <div slot="hero" id="family-roots" style="width:100%">
+    <div class="profile-intro">
+      <h1>Hi, I’m José.</h1>
+      <p>I study concrete for my PhD in civil engineering. I’ve kept a diary since 2022. That habit grew into LifeLoggerz.</p>
+    </div>
     <AboutPhotoBubble
       src="/images/about-lifeloggerz.gif"
       alt="Family gathered while young José draws at the table."
@@ -142,7 +149,9 @@ const structuredData = {
     />
   </div>
 
-  <main class="about-split">
+  <MobileProfile lanes={capabilityLanes} />
+
+  <main class="about-split profile-full">
     <section class="about-me-intro" aria-labelledby="about-me-title">
       <p class="about-eyebrow">The subject of the archive</p>
       <h2 id="about-me-title">A portrait assembled from evidence</h2>
@@ -251,7 +260,32 @@ const structuredData = {
       </div>
     </section>
 
-    <JoseConstellation />
+    <!-- Keep the directory and its scripts inert on phones, including in landscape. -->
+    <template id="desktop-constellation">
+      <JoseConstellation />
+    </template>
+    <script is:inline>
+      (() => {
+        const source = document.getElementById('desktop-constellation');
+        const mobile = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
+        function mountDesktop() {
+          if (mobile.matches) return;
+          mobile.removeEventListener('change', mountDesktop);
+          source.replaceWith(document.importNode(source.content, true));
+          for (const url of [
+            '/js/about-jose-constellation-enhancements.js?v=20260809-modes-v1',
+            '/js/about-jose-constellation-state-bridge.js?v=20260809-state-v1',
+          ]) {
+            const script = document.createElement('script');
+            script.async = false;
+            script.src = url;
+            document.head.append(script);
+          }
+        }
+        mobile.addEventListener('change', mountDesktop);
+        mountDesktop();
+      })();
+    </script>
 
     <section class="about-section" aria-labelledby="evidence-title">
       <div class="about-section-head">
@@ -288,6 +322,4 @@ const structuredData = {
   <script is:inline src="/js/about-family-roots-quick-facts.js?v=20260808-quick-facts-v2"></script>
   <script is:inline src="/js/about-family-roots-mobile-fit.js?v=20260809-mobile-fit-v4"></script>
   <script is:inline src="/js/about-family-roots-mobile-map-loader.js?v=20260809-mobile-map-loader-v3"></script>
-  <script is:inline src="/js/about-jose-constellation-enhancements.js?v=20260809-modes-v1"></script>
-  <script is:inline src="/js/about-jose-constellation-state-bridge.js?v=20260809-state-v1"></script>
 </AboutLayout>

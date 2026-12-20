@@ -1,7 +1,7 @@
 ---
 const today = new Date();
 const compactHome = Astro.props.compactHome === true;
-const isStats = Astro.url.pathname.replace(/\/+$/, '') === '/stats';
+const isStats = Astro.props.compactStats === true || Astro.url.pathname.replace(/\/+$/, '') === '/stats';
 ---
 
 <footer class:list={{ 'stats-footer': isStats, 'home-footer': compactHome }}>

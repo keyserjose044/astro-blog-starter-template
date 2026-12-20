@@ -1,0 +1,170 @@
+---
+import { fragments, worldviewGroups } from '../data/aboutProfile';
+
+interface Props {
+  lanes: { id: string; items: { emoji: string; title: string; href?: string }[] }[];
+}
+const { lanes } = Astro.props;
+const lane = (id: string) => lanes.find(item => item.id === id)!.items;
+const interests = [
+  ...lane('do').filter(item => item.href?.startsWith('/pursuits/')),
+  { emoji: '🎹', title: 'Piano', href: '/stats/?metric=piano&view=monthly&range=year&chart=timeline#graphs' },
+  { emoji: '📚', title: 'Audiobooks', href: '/books/' },
+  { emoji: '📓', title: 'Diary', href: '/stats/?metric=diary&view=monthly&range=year&chart=timeline#graphs' },
+  { emoji: '📊', title: 'Life logging', href: '/stats/' },
+];
+const principles = worldviewGroups.flatMap(group => group.items.map(item => ({ ...item, topic: group.title })));
+const habits = [
+  [
+    ['Each day', 'I read Scripture, study languages, and try to play guitar, even if I only have a few minutes.'],
+    ['During the week', 'Between lab work and writing, I dance, run, and work on LifeLoggerz. I listen to books on drives and walks.'],
+    ['In my diary', 'I write down the day in order, including the ordinary moments I’d otherwise forget.'],
+  ],
+  [
+    ['Start small', 'A short practice session counts.'],
+    ['Let interests rotate', 'Some months I spend more time on one pursuit and keep the others going with a little practice.'],
+    ['Build once', 'I automate the parts of logging I’d have to repeat every day.'],
+    ['Make time to live', 'If tracking gets in the way of an experience, I simplify it.'],
+  ],
+  [
+    ['Alcohol and recreational drugs', 'I don’t use either.'],
+    ['Caffeine', 'I don’t rely on it in my daily routine.'],
+    ['Social media', 'I stay off most platforms to make time for people, projects, reading, and practice.'],
+  ],
+];
+const links = [
+  ['🎧', 'Albums', '/music/albums/'], ['🎼', 'Classical', '/music/composers/'],
+  ['🎨', 'Art', '/art/'], ['💡', 'Inspirations', '/inspirations/'],
+];
+---
+<div class="mobile-profile">
+  <section data-switcher aria-labelledby="interest-heading">
+    <div class="profile-head">
+      <h2 id="interest-heading">My pursuits</h2>
+      <a href="/pursuits/">Overview →</a>
+    </div>
+    <div class="choices" role="group" aria-label="My pursuits">
+      <button type="button" aria-pressed="true" aria-controls="pursuits-now">Current</button>
+      <button type="button" aria-pressed="false" aria-controls="pursuits-more">More often</button>
+      <button type="button" aria-pressed="false" aria-controls="pursuits-learn">To learn</button>
+    </div>
+    <div class="interest-grid" id="pursuits-now">
+      {interests.map(item => (
+        <a href={item.href}><span aria-hidden="true">{item.emoji}</span>{item.title}</a>
+      ))}
+    </div>
+    {['more', 'learn'].map(key => (
+      <ul class="wish-list" id={`pursuits-${key}`} hidden>
+        {lane(key).filter(item => item.title !== 'Piano').map(item => (
+          <li><span aria-hidden="true">{item.emoji}</span>{item.title}</li>
+        ))}
+      </ul>
+    ))}
+  </section>
+
+  <section data-switcher aria-labelledby="life-heading">
+    <div class="profile-head">
+      <h2 id="life-heading">How I live</h2>
+      <a href="/timeline/">Life timeline →</a>
+    </div>
+    <div class="choices" role="group" aria-label="How I live">
+      {['Routines', 'Rules', 'Limits', 'Beliefs'].map((title, i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`life-${i}`}>{title}</button>
+      ))}
+    </div>
+    {habits.map((rows, i) => (
+      <dl class="habit-list" id={`life-${i}`} hidden={i !== 0}>
+        {rows.map(([title, copy]) => <div><dt>{title}</dt>{' '}<dd>{copy}</dd></div>)}
+      </dl>
+    ))}
+    <div class="reader beliefs" id="life-3" data-reader hidden>
+      <div class="profile-head">
+        <h3>My principles</h3>
+        <div class="pager">
+          <button type="button" data-prev aria-label="Previous principle">‹</button>
+          <span data-count>1 / {principles.length}</span>
+          <button type="button" data-next aria-label="Next principle">›</button>
+        </div>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        {principles.map((principle, i) => (
+          <div data-page hidden={i !== 0}>
+            <small>{principle.topic}</small>
+            <h4>{principle.title}</h4>
+            <p>{principle.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section data-reader aria-labelledby="memory-heading">
+    <div class="profile-head">
+      <h2 id="memory-heading">From my books</h2>
+      <div class="pager">
+        <button type="button" data-prev aria-label="Previous memory">‹</button>
+        <span data-count>1 / {fragments.length}</span>
+        <button type="button" data-next aria-label="Next memory">›</button>
+      </div>
+    </div>
+    <div class="reader memories" aria-live="polite" aria-atomic="true">
+      {fragments.map((fragment, i) => (
+        <div data-page hidden={i !== 0}>
+          <small><span aria-hidden="true">{fragment.icon}</span> {fragment.source}</small>
+          <h3>{fragment.title}</h3>
+          <p>{fragment.text}</p>
+          <a href={fragment.href}>My book archive →</a>
+        </div>
+      ))}
+    </div>
+    <nav class="interest-grid culture-links" aria-label="More of my influences">
+      {links.map(([icon, label, href]) => <a href={href}><span aria-hidden="true">{icon}</span>{label}</a>)}
+    </nav>
+  </section>
+</div>
+
+<script>
+  const profile = document.querySelector<HTMLElement>('.mobile-profile')!;
+  profile.querySelectorAll('[data-switcher]').forEach(group => {
+    const controls = group.querySelectorAll<HTMLButtonElement>('.choices button');
+    controls.forEach(button => button.addEventListener('click', () => {
+      controls.forEach(other => {
+        const selected = button === other;
+        other.setAttribute('aria-pressed', String(selected));
+        document.getElementById(other.getAttribute('aria-controls')!)!.hidden = !selected;
+      });
+    }));
+  });
+
+  profile.querySelectorAll('[data-reader]').forEach(reader => {
+    const pages = reader.querySelectorAll<HTMLElement>('[data-page]');
+    const count = reader.querySelector('[data-count]')!;
+    let current = 0;
+    function turn(delta: number) {
+      pages[current].hidden = true;
+      current = (current + delta + pages.length) % pages.length;
+      pages[current].hidden = false;
+      count.textContent = (current + 1) + ' / ' + pages.length;
+    }
+    reader.querySelector('[data-prev]')!.addEventListener('click', () => turn(-1));
+    reader.querySelector('[data-next]')!.addEventListener('click', () => turn(1));
+  });
+
+  // Preserve bookmarks to the original long-form sections.
+  function followSection() {
+    if (!profile.getClientRects().length) return;
+    const anchors: Record<string, string> = {
+      '#principles': 'life-heading', '#principles-title': 'life-heading',
+      '#how-i-live-title': 'life-heading', '#capability-title': 'interest-heading',
+      '#cultural-favorites': 'memory-heading', '#culture-memory-title': 'memory-heading',
+    };
+    const id = anchors[location.hash];
+    if (!id) return;
+    if (location.hash.startsWith('#principles')) {
+      profile.querySelector<HTMLButtonElement>('[aria-controls="life-3"]')!.click();
+    }
+    document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  }
+  window.addEventListener('hashchange', followSection);
+  followSection();
+</script>
