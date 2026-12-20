@@ -1,0 +1,239 @@
+.guitar-page .phone-only { display: none; }
+
+/* Only enhance the existing page after controls are connected. The original
+   feed still owns the figures, chart, tooltips, and error state. */
+@media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+  main#top.guitar-page[data-panel] {
+    --blue: #1649d8;
+    --line: #d6e1f8;
+    --tint: #edf3ff;
+    --ink: #122343;
+    --guitar-ink: var(--ink);
+    --guitar-muted: #495b75;
+    --guitar-line: var(--line);
+    width: 100% !important;
+    max-width: 560px !important;
+    margin: 0 auto !important;
+    padding: 10px clamp(12px, 3.8vw, 20px) 5px !important;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.4;
+
+    & :is([data-off-page], [data-folded], .resource-card[hidden], .repertoire-card[hidden]),
+    &:not([data-panel="songs"]) [data-guitar-section="songs"],
+    &:not([data-panel="library"]) [data-guitar-section="library"],
+    &:not([data-panel="skills"]) [data-guitar-section="skills"],
+    &:not([data-panel="practice"]) :is([data-guitar-section="practice"], .pursuits-live-chart-shell, .pursuits-live-actions, .pursuits-live-facts article:nth-of-type(n+4)) {
+      display: none !important;
+    }
+    & :is(button, select, input[type="search"]) { min-height: 44px; }
+    & :is(button, a, input, select):focus-visible { outline: 3px solid #739eff; outline-offset: -3px; }
+    & .hero { height: auto; aspect-ratio: 16/8; margin: 0; border-radius: 16px; }
+    & .hero video { position: absolute; inset: 0; filter: none; }
+    & .hero::after { background: linear-gradient(transparent 40%, #050912b8); }
+    & .hero-overlay { align-items: start; justify-content: end; padding: 14px; pointer-events: none; }
+    & .hero-overlay h1 { margin: 0; color: white; letter-spacing: -.02em; font-size: clamp(1.5rem, 7vw, 2.1rem); line-height: 1.1; }
+    & .hero-overlay p, & .section-head { display: none; }
+    & .audio-toggle { right: 9px; bottom: 8px; font-size: 1.05rem; }
+
+    & .pursuits-live-detail, & .content, & .section, & .roadmap-shell, & .repertoire-shell, & .resource-shell {
+      width: 100% !important;
+      max-width: none;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+    & .pursuits-live-detail { display: flex; flex-direction: column; }
+    & .pursuits-live-heading { order: 1; display: block; margin: 0 auto; }
+    & .pursuits-live-heading > div:first-child, & .pursuits-live-heading__status:not([data-state="error"]) { display: none; }
+    & .pursuits-live-heading__status[data-state="error"] { margin: 0 auto 8px; }
+    & .pursuits-live-facts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0; padding: 0; }
+    & .pursuits-live-facts article {
+      width: 100%; display: flex; flex-direction: column; justify-content: center; text-align: center;
+      border: 0; background: transparent; padding: 10px 2px !important; margin: 0;
+    }
+    & .pursuits-live-facts article > span {
+      color: #435573; font-size: clamp(.75rem, 3.25vw, .88rem); line-height: 1.25;
+      text-transform: none; font-weight: 400; letter-spacing: 0;
+    }
+    & .pursuits-live-facts article > strong {
+      margin: 0; font-size: clamp(.91rem, 3.85vw, 1.12rem); color: var(--ink); letter-spacing: 0; line-height: 1.35;
+    }
+    & .pursuits-live-facts article:nth-of-type(-n+3) strong {
+      order: -1; color: var(--blue); font-size: clamp(1.07rem, 4.8vw, 1.36rem);
+    }
+    & :is([data-detail-lifetime], [data-detail-year])::after { content: ' h'; font-size: .8em; }
+    & .pursuits-live-facts article:nth-of-type(-n+3) small, & [data-detail-streak-note] { display: none; }
+    & .guitar-switch {
+      grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4,minmax(0,1fr));
+      padding: 3px; border-radius: 15px; background: #eaf0fc; gap: 2px; margin: 0 0 10px;
+    }
+    & .guitar-switch button {
+      display: grid; gap: 3px; place-items: center; border: 0; background: transparent; cursor: pointer;
+      padding: 6px 1px; border-radius: 12px; font: inherit; font-weight: 700; line-height: 1.1;
+      font-size: clamp(.81rem, 3.6vw, .95rem); color: #35486a;
+    }
+    & .guitar-switch button[aria-pressed="true"] { color: white; background: var(--blue); }
+    & .guitar-switch svg { display: block; }
+
+    /* Songs and saved lessons share the compact search and paging layout. */
+    & .repertoire-toolbar, & .toolbar, & .skill-selects {
+      display: grid; grid-template-columns: minmax(0,1.32fr) minmax(0,1fr); gap: 6px;
+      margin: 0; align-items: center;
+    }
+    & :is(.repertoire-toolbar, .toolbar, .skill-selects) :is(input,select) {
+      grid-column: auto; border: 1px solid var(--line); background: white; border-radius: 12px;
+      color: var(--ink); font: inherit; font-size: 16px; min-width: 0; width: 100%; padding: 8px;
+      text-overflow: ellipsis;
+    }
+    & .repertoire-toolbar label { min-width: 0; font: inherit; }
+    & .repertoire-toolbar label span, & .toolbar .icon-button, & .results, & .fretboard-selection { display: none; }
+    & .capo-bar { display: flex; align-items: center; justify-content: space-between; }
+    & .capo-bar button, & .list-pager button, & .tracking-toggle {
+      color: var(--blue); font-size: .92rem; font-weight: bold; padding: 0 4px;
+      background: transparent; border: 0; cursor: pointer;
+    }
+    & .capo-bar span { color: var(--ink); margin: 0 5px; font-weight: 400; }
+    & #toggle-capo::after, & .tracking-toggle::after, & .skill-tip::after {
+      content: ''; display: inline-block; width: 7px; height: 7px; border: solid var(--blue);
+      border-width: 0 2px 2px 0; margin: 0 4px 3px; transform: rotate(45deg);
+    }
+    & :is(#toggle-capo,.tracking-toggle,.skill-tip)[aria-expanded="true"]::after {
+      transform: rotate(225deg); margin-bottom: -1px;
+    }
+    & .fretboard-explorer {
+      padding: 0 9px 6px; margin: 0; border-radius: 14px; border: 0; box-shadow: none;
+      display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 0 5px;
+    }
+    & .fretboard-heading, & .capo-slider-head, & .capo-scale, & .repertoire-help,
+    & .capo-clamp::after, & .capo-navigation span { display: none; }
+    & .fretboard-scroll { grid-column: 1/-1; margin: 0; padding: 0 0 6px; overflow: hidden; }
+    & .fretboard-map { min-width: 0; }
+    & .fret-label-row, & .fretboard-row { grid-template-columns: 14px minmax(0,1fr); gap: 5px; }
+    & .fret-labels { padding: 0 4px; }
+    & .fret-labels button { padding: 0; font-size: .82rem; }
+    & .string-labels { font-size: .62rem; line-height: 1; }
+    & .fretboard-neck, & .string-labels { height: 70px; margin: 0; }
+    & .fretboard-neck { border-width: 0 3px 0 4px; }
+    & .guitar-string { left: -5px; right: -3px; }
+    & .position-dot { width: 8px; height: 8px; }
+    & .fret-wire { width: 2px; }
+    & .capo-clamp { width: 14px; top: -4px; bottom: -5px; }
+    & .capo-clamp::before { left: 4px; width: 2px; }
+    & .capo-navigation { display: contents; }
+    & .capo-step { grid-row: 2; width: 44px; height: 44px; padding: 0; font-size: 0; border: 0; }
+    & .capo-step::before { font-size: 1.45rem; content: '−'; }
+    & .capo-step--higher { grid-column: 3; }
+    & .capo-step--higher::before { content: '+'; }
+    & #song-capo { grid-area: 2/2; height: 44px; }
+    & .list-pager {
+      display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
+      color: #405577; font-size: .9rem; text-align: center;
+    }
+    & .list-pager button { font-size: 1.8rem; line-height: 1; }
+    & .list-pager button:disabled { color: #c0cbe0; cursor: default; }
+    & .repertoire-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; background: white;
+      border-radius: 15px; overflow: hidden; border: 1px solid var(--line); }
+    & .repertoire-card { margin: 0; padding: 0 !important; border: 0; border-bottom: 1px solid #e6ecf8; border-radius: 0; box-shadow: none; }
+    & .song-open { display: flex; gap: 10px; align-items: center; padding: 9px; }
+    & .song-open::after { content: '›'; color: var(--blue); font-size: 1.3rem; margin-left: auto; }
+    & .song-copy { display: grid; min-width: 0; gap: 3px; padding: 0; }
+    & .song-copy strong { font-size: .96rem; }
+    & .song-copy small, & .song-copy em, & .song-thumb--placeholder { display: none; }
+    & .song-meta { display: block; font-size: .8rem; color: var(--guitar-muted); line-height: 1.25; }
+    & .capo-mark, & .song-thumb:not(.song-thumb--placeholder) {
+      display: grid; place-items: center; flex: 0 0 60px; width: 60px; height: 40px; text-align: center; border-radius: 8px;
+      font-weight: 700; background: var(--tint); color: var(--blue); font-size: .83rem;
+    }
+    & .repertoire-card[data-genre="Flamenco"] .capo-mark { background: #ffefdf; color: #8b461d; }
+    & .repertoire-card[data-genre="Mexican/Latin"] .capo-mark { background: #dff6ed; color: #086552; }
+    & .song-open img + .capo-mark { display: none; }
+    & .song-dialog { font-size: 1rem; max-height: 90dvh; }
+    & .dialog-head h3 { font-size: 1.35rem; }
+    & .missing-detail, & .song-dialog[data-has-video="no"] .song-media { display: none; }
+    & .song-resources button, & .song-resources a { min-height: 44px; font-size: .92rem; overflow-wrap: anywhere; }
+    & .song-notes { font-size: .95rem; }
+    & .resource-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 10px; }
+    & .resource-title { font-size: .9rem; }
+    & .resource-tags { display: none; }
+    & .empty { margin: 0; padding: 12px; font-size: .96rem; }
+
+    /* Practice */
+    & .pursuits-live-chart-shell { margin: 4px 0; border: 1px solid var(--line); border-radius: 14px; }
+    & .pursuits-live-chart-toolbar { display: grid; gap: 7px; padding: 10px; align-items: stretch; justify-content: stretch; }
+    & .pursuits-live-chart-toolbar h3 { font-size: 1rem; }
+    & .pursuits-live-chart-toolbar p:last-child { font-size: .85rem !important; color: var(--guitar-muted) !important; }
+    & .pursuits-live-chart-controls { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+    & .pursuits-live-chart-controls label { font-size: 0; gap: 0; }
+    & .pursuits-live-chart-controls select { min-width: 0; font-size: .92rem; }
+    & .pursuits-live-button-row button { padding: 4px 10px; font-size: .87rem; }
+    & .pursuits-live-eyebrow, & .pursuits-live-chart-controls > div > span { display: none; }
+    & .pursuits-live-chart-summary { padding: 8px 8px 0; gap: 4px; }
+    & .pursuits-live-chart-summary span { font-size: .77rem; padding: 4px 6px; }
+    & .pursuits-live-chart { padding: 5px; min-height: 0; }
+    & .pursuits-live-chart > p { min-height: 80px; font-size: .93rem; text-align: center; }
+    & .pursuits-live-chart svg { min-width: 0; width: 100%; }
+    & .pursuits-live-chart:not([data-all-years]) :is(.pursuits-live-axis,.pursuits-live-axis-title) { font-size: 23px; }
+    & .pursuits-live-chart[data-all-years] svg { min-width: 1080px; }
+    & .pursuits-live-chart[data-all-years] :is(.pursuits-live-axis,.pursuits-live-axis-title) { font-size: 20px; }
+    & .pursuits-live-legend { padding: 8px; font-size: .74rem; }
+    & .pursuits-live-actions { display: block; margin: 4px 0 0; }
+    & .pursuits-live-actions > div { justify-content: space-evenly; }
+    & .pursuits-live-actions a { display: flex; align-items: center; font-size: .82rem; padding: 6px 8px; }
+    & .pursuits-live-actions p { display: none; }
+    & [data-guitar-section="practice"] h2.phone-only { display: block; margin: 12px 0 8px; font-size: 1.23rem; }
+    & .quest-grid { grid-template-columns: 1fr; gap: 6px; }
+    & .quest { padding: 10px 12px !important; border-radius: 12px; box-shadow: none; }
+    & .quest small, & .tracking-card > div { display: none; }
+    & .quest h3 { margin: 0 0 3px; font-size: 1rem; }
+    & .quest p { font-size: .92rem; line-height: 1.4; }
+    & .tracking-card { display: block; padding: 0; background: none; border: 0; }
+    & .tracking-toggle { display: block; width: 100%; }
+    & .tracking-rules { gap: 4px; }
+    & .tracking-rules li { font-size: .93rem; }
+
+    /* One instrument and one skill group at a time. */
+    & .journey-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+    & .path-card {
+      min-height: 62px; padding: 6px; grid-template-columns: 32px minmax(0,1fr);
+      gap: 4px; transform: none; opacity: 1; filter: none; box-shadow: none;
+      border-radius: 12px; background: white;
+    }
+    & .path-card[aria-pressed="true"] { background: var(--tint); border-color: #78a0ff; }
+    & .path-card[aria-pressed="true"] h3 { color: var(--blue); }
+    & .path-art { min-height: 0; }
+    & .guitar-icon { width: 29px; height: 50px; filter: none; }
+    & .path-copy h3 { margin: 0; letter-spacing: normal; font-size: .92rem; }
+    & .path-copy p, & .path-action, & .unlock-mark, & .map-toolbar, & .stream-head, & .metrics { display: none; }
+    & .path-state { margin: 0; padding: 0; background: none; letter-spacing: 0; text-transform: none; font-size: .76rem; }
+    & .skill-selects { margin: 9px 0; }
+    & .roadmap { display: block; }
+    & .stream:not([data-selected]), & .node[data-excluded] { display: none; }
+    & .stream[data-selected] {
+      opacity: 1; filter: none; transform: none; background: white; padding: 0 10px !important;
+      border: 1px solid var(--line); border-radius: 14px;
+    }
+    & .node-list { gap: 0; }
+    & .node:not([data-excluded]) {
+      display: grid; padding: 8px 24px 8px 0; align-items: center; border: 0;
+      border-bottom: 1px solid #edf1f7; border-radius: 0; background: transparent; transform: none;
+    }
+    & .node-title { font-size: .95rem; }
+    & .node-status { font-size: .8rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    & .node-note { font-size: .92rem; }
+    & .skill-tip {
+      display: block; position: absolute; inset: 0; z-index: 2; width: 100%;
+      text-align: right; background: none; border: none; cursor: pointer;
+    }
+
+    /* Keep the other pursuits reachable below the guitar content. */
+    & .pursuits-nav { padding: 16px 0 0; }
+    & .pursuits-nav__inner { border-radius: 15px; width: 100%; }
+    & .pursuits-nav__item { display: grid; place-items: center; min-height: 44px; padding: 5px 3px; font-size: .81rem; }
+  }
+  html:has(.guitar-page .song-dialog[open]) { overflow: hidden; }
+}

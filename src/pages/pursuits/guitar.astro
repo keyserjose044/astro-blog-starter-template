@@ -5,6 +5,7 @@ import Footer from '../../components/Footer.astro';
 import VideoBg from '../../components/VideoBg.astro';
 import MusicNav from '../../components/MusicNav.astro';
 import PursuitsLiveRuntime from '../../components/PursuitsLiveRuntime.astro';
+import '../../styles/mobile-guitar.css';
 import { SITE_TITLE } from '../../consts';
 import { fetchAllRaindrops } from '../../utils/raindrop';
 import { guitarSongs, youtubeId } from '../../data/guitarSongs';
@@ -420,7 +421,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
 
 <VideoBg>
   <Header />
-  <main class="wrap">
+  <main class="wrap guitar-page" id="top">
     <MusicNav active="guitar" />
 
     <section class="hero" aria-labelledby="guitar-title">
@@ -437,8 +438,22 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
 
     <PursuitsLiveRuntime active="guitar" />
 
+    <div class="guitar-switch phone-only" role="group" aria-label="Guitar sections">
+      {[
+        ['songs', 'Songs', 'M9 18V5l11-2v13M9 9l11-2M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
+        ['practice', 'Practice', 'M3 3v18h18M8 16v-5m5 5V5m5 11V8'],
+        ['skills', 'Skills', 'M3 20h6v-6h6V8h6V3M4 10l6-6M4 4h6v6'],
+        ['library', 'Library', 'M3 5v15m4-17v17m5-15v15m4-15 5 15'],
+      ].map(([key, label, path]) => (
+        <button type="button" data-guitar-tab={key} aria-pressed={key === 'songs' ? 'true' : 'false'}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path} /></svg>
+          {label}
+        </button>
+      ))}
+    </div>
+
     <div class="content">
-      <section class="section" aria-labelledby="paths-title">
+      <section class="section" data-guitar-section="skills" aria-labelledby="paths-title">
         <div class="section-head">
           <div>
             <p class="section-kicker">Choose a path</p>
@@ -496,7 +511,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
         </div>
       </section>
 
-      <section class="section" aria-labelledby="quests-title">
+      <section class="section" data-guitar-section="practice" aria-labelledby="quests-title">
         <div class="section-head">
           <div>
             <p class="section-kicker">Current quests</p>
@@ -504,6 +519,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
             <p class="section-description">These are not claims of a formal curriculum yet. They are the clearest weaknesses and next actions reconstructed from practice notes and previous planning.</p>
           </div>
         </div>
+        <h2 class="phone-only">What I’m practicing</h2>
         <div class="quest-grid">
           {currentQuests.map((quest) => (
             <article class="quest">
@@ -515,7 +531,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
         </div>
       </section>
 
-      <section class="section" id="roadmap-section" aria-labelledby="roadmap-title">
+      <section class="section" id="roadmap-section" data-guitar-section="skills" aria-labelledby="roadmap-title">
         <div class="section-head">
           <div>
             <p class="section-kicker">Development map</p>
@@ -525,6 +541,17 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
         </div>
 
         <div class="roadmap-shell">
+          <div class="skill-selects phone-only">
+            <select id="skill-area" aria-label="Skill group">
+              {roadmapStreams.map((stream) => (
+                <option value={`stream-${stream.id}`} data-path={stream.path}>{stream.title}</option>
+              ))}
+            </select>
+            <select id="skill-status" aria-label="Skill status">
+              <option value="all">All stages</option>
+              {Object.entries(statusLabels).map(([value,label]) => <option value={value}>{label}</option>)}
+            </select>
+          </div>
           <div class="map-toolbar">
             <div class="status-filters" aria-label="Filter roadmap by status">
               <button class="status-filter" type="button" data-status-filter="all" aria-pressed="true">All</button>
@@ -549,14 +576,15 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
                   <p class="stream-subtitle">{stream.subtitle}</p>
                 </header>
                 <ol class="node-list">
-                  {stream.nodes.map((node) => (
+                  {stream.nodes.map((node, i) => (
                     <li class="node" data-status={node.status}>
                       <span class="node-dot" aria-hidden="true">{node.status === 'comfortable' ? '✓' : node.status === 'developing' ? '↗' : node.status === 'next' ? '→' : '?'}</span>
                       <span>
                         <strong class="node-title">{node.title}</strong>
                         <span class="node-status">{statusLabels[node.status]}</span>
-                        <p class="node-note">{node.note}</p>
+                        <p class="node-note" id={`tip-${stream.id}-${i}`}>{node.note}</p>
                       </span>
+                      <button type="button" class="phone-only skill-tip" aria-label={node.title} aria-expanded="false" aria-controls={`tip-${stream.id}-${i}`}></button>
                     </li>
                   ))}
                 </ol>
@@ -566,7 +594,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
         </div>
       </section>
 
-      <section class="section" aria-labelledby="repertoire-title">
+      <section class="section" data-guitar-section="songs" aria-labelledby="repertoire-title">
         <div class="section-head">
           <div>
             <p class="section-kicker">Interactive repertoire</p>
@@ -577,14 +605,19 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
         <div class="repertoire-shell">
           <div class="repertoire-toolbar">
             <input id="song-search" type="search" aria-label="Search songs" placeholder="Search song, artist, or chord…" />
-            <label>Genre
-              <select id="song-genre">
+            <label><span>Genre</span>
+              <select id="song-genre" aria-label="Genre">
                 <option value="">All genres</option>
                 {repertoireGenres.map((genre) => <option value={genre.name}>{genre.name} ({genre.count})</option>)}
               </select>
             </label>
           </div>
-          <section class="fretboard-explorer" aria-labelledby="fretboard-title">
+          <div class="phone-only capo-bar">
+            <button type="button" id="toggle-capo" aria-expanded="true" aria-controls="capo-panel">Capo <span data-capo-label>Any position</span></button>
+            <button type="button" id="clear-position" hidden>Clear capo</button>
+            <button type="button" id="reset-songs">Reset</button>
+          </div>
+          <section id="capo-panel" class="fretboard-explorer" aria-labelledby="fretboard-title">
             <div class="fretboard-heading">
               <div>
                 <h3 id="fretboard-title">Explore your repertoire</h3>
@@ -628,6 +661,11 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
             <p class="repertoire-help" id="capo-help">Choose a fret above or move the slider. Open means no capo; unknown positions appear when the filter is cleared.</p>
           </section>
           <div class="fretboard-selection"><h4 id="capo-selection-title">All songs</h4><p class="fretboard-results" id="song-results" aria-live="polite">{guitarSongs.length} songs</p></div>
+          <div class="phone-only list-pager" data-pager="songs">
+            <button type="button" aria-label="Previous songs" data-step="-1">‹</button>
+            <span role="status"></span>
+            <button type="button" aria-label="Next songs" data-step="1">›</button>
+          </div>
           <div class="repertoire-grid" id="song-grid">
             {guitarSongs.map((song) => {
               const video = song.resources.find((resource) => youtubeId(resource.url));
@@ -636,7 +674,10 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
                 <article class="repertoire-card" data-genre={song.genre} data-capo={song.capo === null ? 'unknown' : song.capo} data-search={[song.title, song.artist, song.genre, song.status, song.chords?.join(' ')].filter(Boolean).join(' ')}>
                   <button class="song-open" type="button" data-song-open={song.id} aria-haspopup="dialog" aria-label={`Open details for ${song.title}`}>
                     {imageId ? <img class="song-thumb" src={`https://i.ytimg.com/vi/${imageId}/hqdefault.jpg`} alt="" loading="lazy" decoding="async" /> : <span class="song-thumb song-thumb--placeholder" aria-hidden="true"><span>{song.genre}</span></span>}
-                    <span class="song-copy"><strong>{song.title}</strong><small>{song.genre} · {song.status}</small><em>{song.capo === null ? 'Capo unknown' : song.capo === 0 ? 'Open · no capo' : `Capo ${song.capo}`}</em></span>
+                    <span class="phone-only capo-mark">{song.capo === null ? '♪' : song.capo === 0 ? 'Open' : `Capo ${song.capo}`}</span>
+                    <span class="song-copy"><strong>{song.title}</strong>
+                      <span class="phone-only song-meta">{[song.artist || (song.genre === 'Uncategorized' ? '' : song.genre), song.status.split(' / ')[0]].filter(Boolean).join(' · ')}</span>
+                      <small>{song.genre} · {song.status}</small><em>{song.capo === null ? 'Capo unknown' : song.capo === 0 ? 'Open · no capo' : `Capo ${song.capo}`}</em></span>
                   </button>
                 </article>
               );
@@ -647,7 +688,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
       </section>
 
       {guitarSongs.map((song) => (
-        <dialog class="song-dialog" id={`song-${song.id}`} aria-labelledby={`song-title-${song.id}`}>
+        <dialog class="song-dialog" data-has-video={song.resources.some((resource) => youtubeId(resource.url)) ? "yes" : "no"} id={`song-${song.id}`} aria-labelledby={`song-title-${song.id}`}>
           <div class="dialog-inner">
             <div class="dialog-head">
               <div><p class="section-kicker">{song.genre}</p><h3 id={`song-title-${song.id}`}>{song.title}</h3><p>{song.artist || song.status}</p></div>
@@ -658,7 +699,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
               <li>Tuning: {song.tuning || 'not recorded'}</li>
               <li>{song.status}</li>
             </ul>
-            {song.chords?.length ? <p class="song-notes"><strong>Chords:</strong> {song.chords.join(' · ')}</p> : <p class="song-notes">Chords have not been recorded yet.</p>}
+            {song.chords?.length ? <p class="song-notes"><strong>Chords:</strong> {song.chords.join(' · ')}</p> : <p class="song-notes missing-detail">Chords have not been recorded yet.</p>}
             {song.notes ? <p class="song-notes"><strong>Playing note:</strong> {song.notes}</p> : null}
             <div class="song-media" data-song-media>
               <p>{song.resources.some((resource) => youtubeId(resource.url)) ? 'Choose a video below to play it here.' : 'No video has been linked for this song yet.'}</p>
@@ -675,19 +716,20 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
                   })}
                 </div>
               </>
-            ) : <p class="song-notes">No tutorial, original recording, or lyrics link has been verified for this song yet.</p>}
+            ) : <p class="song-notes missing-detail">No tutorial, original recording, or lyrics link has been verified for this song yet.</p>}
           </div>
         </dialog>
       ))}
 
-      <section class="section" aria-labelledby="tracking-title">
+      <section class="section" data-guitar-section="practice" aria-labelledby="tracking-title">
         <div class="tracking-card">
           <div>
             <p class="section-kicker">Tracking philosophy</p>
             <h2 id="tracking-title">More direction without turning practice into paperwork</h2>
             <p>The older log can remain honest: date and total minutes. Richer tracking should be event-driven. Update a song or skill only when its status changes, choose a weekly focus, and let the site calculate the rest. The map should reduce indecision, not create a second hobby made of data entry.</p>
           </div>
-          <ol class="tracking-rules">
+          <button class="phone-only tracking-toggle" type="button" aria-expanded="false" aria-controls="practice-rules">How I log practice</button>
+          <ol class="tracking-rules" id="practice-rules">
             <li><strong>1</strong><span><b>Every session:</b> keep the existing date and minutes.</span></li>
             <li><strong>2</strong><span><b>Only when useful:</b> optionally identify one focus, song, or skill.</span></li>
             <li><strong>3</strong><span><b>Only when changed:</b> move a roadmap node or repertoire status.</span></li>
@@ -696,7 +738,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
         </div>
       </section>
 
-      <section class="section" aria-labelledby="resources-title">
+      <section class="section" data-guitar-section="library" aria-labelledby="resources-title">
         <div class="section-head">
           <div>
             <p class="section-kicker">Resource library</p>
@@ -716,6 +758,11 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
           </div>
           <p class="results" id="guitar-results" aria-live="polite">Showing {guitar.length.toLocaleString('en-US')} resources</p>
 
+          <div class="phone-only list-pager" data-pager="library">
+            <button type="button" aria-label="Previous resources" data-step="-1">‹</button>
+            <span role="status"></span>
+            <button type="button" aria-label="Next resources" data-step="1">›</button>
+          </div>
           {guitar.length === 0 ? (
             <p class="empty">Guitar resources are temporarily unavailable because Raindrop returned no items during the build.</p>
           ) : (
@@ -741,10 +788,11 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
       </section>
     </div>
   </main>
-  <Footer />
+  <Footer compactStats />
 </VideoBg>
 
 <script>
+  import { initMobileGuitar } from '../../scripts/mobileGuitar';
   const search = document.querySelector('#guitar-search');
   const tagFilter = document.querySelector('#tag-filter');
   const grid = document.querySelector('#guitar-grid');
@@ -760,6 +808,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   const songGenre = document.querySelector('#song-genre');
   const songCapo = document.querySelector('#song-capo');
   const songCapoValue = document.querySelector('#song-capo-value');
+  const clearPosition = document.querySelector('#clear-position');
   const capoReset = document.querySelector('#capo-reset');
   const capoLower = document.querySelector('#capo-lower');
   const capoHigher = document.querySelector('#capo-higher');
@@ -771,6 +820,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   const songEmpty = document.querySelector('#song-empty');
   const songCards = [...document.querySelectorAll('.repertoire-card')];
   let capoActive = false;
+  const phone = initMobileGuitar();
 
   const filterSongs = () => {
     const query = normalize(songSearch?.value.trim() || '');
@@ -785,13 +835,17 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
       card.hidden = !matches;
       if (matches) visible += 1;
     });
+    phone.refresh('songs');
     if (songResults) songResults.textContent = `${visible} ${visible === 1 ? 'song' : 'songs'}`;
     if (songEmpty) songEmpty.hidden = visible !== 0;
     const position = Number(capo);
     if (songCapoValue) songCapoValue.textContent = !capoActive ? 'Any position' : position === 0 ? 'Open · no capo' : `Fret ${position}`;
     if (capoBadge) capoBadge.textContent = !capoActive ? 'All positions' : position === 0 ? 'Open' : `Capo ${position}`;
+    const phoneLabel = document.querySelector('[data-capo-label]');
+    if (phoneLabel && songCapoValue) phoneLabel.textContent = capoActive && !position ? 'Open' : songCapoValue.textContent;
     if (capoSelectionTitle) capoSelectionTitle.textContent = !capoActive ? 'All songs' : position === 0 ? 'Open-position songs' : `Songs at fret ${position}`;
     document.querySelectorAll('[data-fret]').forEach((button) => button.setAttribute('aria-pressed', String(capoActive && Number(button.dataset.fret) === position)));
+    if (clearPosition) clearPosition.hidden = !capoActive;
     if (capoReset) capoReset.disabled = !capoActive;
     if (capoLower) capoLower.disabled = capoActive && position === 0;
     if (capoHigher) capoHigher.disabled = capoActive && position === 12;
@@ -815,9 +869,17 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   };
 
   document.querySelectorAll('[data-fret]').forEach((button) => button.addEventListener('click', () => setCapo(Number(button.dataset.fret))));
+  document.getElementById('reset-songs')?.addEventListener('click', () => {
+    songSearch.value = '';
+    songGenre.value = '';
+    capoActive = false;
+    songCapo.value = '0';
+    filterSongs();
+  });
   songSearch?.addEventListener('input', filterSongs);
   songGenre?.addEventListener('change', filterSongs);
   songCapo?.addEventListener('input', () => { capoActive = true; filterSongs(); });
+  clearPosition?.addEventListener('click', () => capoReset?.click());
   capoReset?.addEventListener('click', () => { capoActive = false; if (songCapo) songCapo.value = '0'; filterSongs(); });
   capoLower?.addEventListener('click', () => setCapo(capoActive ? Number(songCapo?.value) - 1 : 0));
   capoHigher?.addEventListener('click', () => setCapo(capoActive ? Number(songCapo?.value) + 1 : 1));
@@ -867,6 +929,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
       if (matches) visible += 1;
     });
 
+    phone.refresh('library');
     if (resultLabel) resultLabel.textContent = `Showing ${visible.toLocaleString('en-US')} resources`;
   };
 
@@ -876,6 +939,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   document.querySelectorAll('[data-path-button]').forEach((button) => {
     button.addEventListener('click', () => {
       const path = button.dataset.pathButton || 'nylon';
+      if (phone.compact.matches) return phone.selectPath(path);
       document.querySelectorAll('[data-path-button]').forEach((candidate) => {
         candidate.setAttribute('aria-pressed', String(candidate === button));
       });
@@ -907,9 +971,10 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   window.addEventListener('keydown', (event) => {
     if (event.key === '/' && event.target === document.body) {
       event.preventDefault();
+      if (phone.compact.matches) phone.open('library');
       search?.focus();
     }
-    if (event.key === 'Escape' && search) {
+    if (event.key === 'Escape' && search && (!phone.compact.matches || phone.panel() === 'library')) {
       search.value = '';
       if (tagFilter) tagFilter.value = '';
       filterCards();
