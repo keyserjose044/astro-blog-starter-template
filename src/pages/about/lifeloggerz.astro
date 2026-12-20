@@ -1,4 +1,6 @@
 ---
+import MobileProject from '../../components/MobileProject.astro';
+import '../../styles/mobile-profile.css';
 import AboutLayout from '../../layouts/AboutLayout.astro';
 import '../../styles/about-split.css';
 import '../../styles/about-lifeloggerz-story.css';
@@ -105,8 +107,10 @@ const structuredData = {
   updatedDate="2026-08-12"
   wide={true}
   showViews={false}
+  compactProfile
 >
-  <main class="about-split lifeloggerz-story">
+  <MobileProject timeline={timeline} areas={trackedAreas} />
+  <main class="about-split lifeloggerz-story profile-full">
     <section class="llz-story-hero" aria-labelledby="lifeloggerz-intro-title">
       <div class="llz-story-hero-copy">
         <p class="about-eyebrow">About LifeLoggerz · the archive, system, and philosophy</p>
@@ -128,15 +132,15 @@ const structuredData = {
 
       <div class="llz-story-montage" aria-label="Examples of LifeLoggerz records and explorers">
         <figure class="llz-story-shot llz-story-shot--sheet">
-          <img src="/images_webp/raw_data_sheet.webp" alt="LifeLoggerz raw data spreadsheet" loading="eager" />
+          <img src="/images_webp/raw_data_sheet.webp" alt="LifeLoggerz raw data spreadsheet" loading="lazy" />
           <figcaption>Structured record</figcaption>
         </figure>
         <figure class="llz-story-shot llz-story-shot--diary">
-          <img src="/images_webp/day-summary-diary-log.webp" alt="LifeLoggerz diary log interface" loading="eager" />
+          <img src="/images_webp/day-summary-diary-log.webp" alt="LifeLoggerz diary log interface" loading="lazy" />
           <figcaption>Written context</figcaption>
         </figure>
         <figure class="llz-story-shot llz-story-shot--explorer">
-          <img src="/images_webp/dailyvis.webp" alt="LifeLoggerz daily visualization" loading="eager" />
+          <img src="/images_webp/dailyvis.webp" alt="LifeLoggerz daily visualization" loading="lazy" />
           <figcaption>Explore later</figcaption>
         </figure>
       </div>

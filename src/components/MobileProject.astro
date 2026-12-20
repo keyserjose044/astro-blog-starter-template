@@ -1,0 +1,219 @@
+---
+import MobileSheetViewer from './MobileSheetViewer.astro';
+
+interface Props {
+  timeline: { year: string; image: string; alt: string }[];
+  areas: { group: string; icon: string; title: string; text: string }[];
+}
+const { timeline, areas } = Astro.props;
+const history = [
+  { year: '2022', image: '/images_webp/day-summary-diary-log.webp', alt: 'An example of my written daily log',
+    copy: 'I started with a diary. Writing down conversations and small surprises helped me remember ordinary days.' },
+  { ...timeline[0], year: '2023', copy: 'On January 1, I began recording recurring details in Google Sheets. I could finally compare days side by side.' },
+  { ...timeline[1], copy: 'I added formulas and charts to see patterns in my sleep, work, and guitar practice.' },
+  { ...timeline[2], copy: 'As the sheet grew, I automated repetitive steps and cut fields I rarely looked at again.' },
+  { ...timeline[3], copy: 'It takes about five minutes to log the numbers. I spend longer writing my diary. My sheet brings both together.' },
+];
+const categories: Record<string, { label: string; example: string; metric?: string; field?: string; unit?: string }> = {
+  time: { label: 'Time', example: 'Hours worked', metric: 'work', field: 'workHours', unit: 'hr' },
+  routines: { label: 'Routines', example: 'Hours slept', metric: 'sleep', field: 'sleepHours', unit: 'hr' },
+  pursuits: { label: 'Pursuits', example: 'Guitar practice', metric: 'guitar', field: 'guitarMinutes', unit: 'min' },
+  culture: { label: 'Culture', example: 'Audiobook listening', metric: 'audiobook', field: 'audiobookMinutes', unit: 'min' },
+  places: { label: 'Places', example: 'Trips and outings' },
+  diary: { label: 'Diary', example: 'Diary length', metric: 'diary', field: 'diaryWords', unit: 'words' },
+};
+const topics = areas.map(area => ({ ...area, ...categories[area.group] }));
+const rules = [
+  ['Keep', 'Will I want to find this again?', 'A few words about a conversation can bring a whole day back. A few minutes of guitar practice each day can reveal a pattern over a year.'],
+  ['Automate', 'Can I enter it just once?', 'I log the details in Google Sheets. Formulas, scripts, Python, and APIs turn them into summaries and charts.'],
+  ['Skip', 'Is it worth the time?', 'I skip minute-by-minute schedules and constant monitoring. Calories, heart rate, and screen time aren’t part of my daily checklist.'],
+  ['Privacy', 'What belongs online?', 'I can share the number of words I wrote while keeping the diary entry private. I choose which parts of my archive to publish.'],
+];
+---
+<div class="mobile-profile mobile-project">
+  <div class="profile-intro">
+    <h1>About LifeLoggerz</h1>
+    <p>I keep a searchable record of my days so I can revisit an ordinary Tuesday or see how years of practice add up.</p>
+  </div>
+  <dl class="project-facts">
+    <div><dt>Diary started</dt><dd>2022</dd></div>
+    <div><dt>Variables</dt><dd>150+</dd></div>
+    <div><dt>Daily logging</dt><dd>≈ 5 min</dd></div>
+  </dl>
+
+  <section aria-labelledby="project-history" data-project-switch>
+    <div class="profile-head">
+      <h2 id="project-history">How it grew</h2>
+      <a href="/timeline/">Life timeline →</a>
+    </div>
+    <div class="choices" role="group" aria-label="Archive by year">
+      {history.map((item, i) => (
+        <button type="button" aria-pressed={i === history.length - 1 ? 'true' : 'false'} aria-controls={`archive-${i}`}>{item.year}</button>
+      ))}
+    </div>
+    {history.map((item, i) => (
+      <div class="guide-card" id={`archive-${i}`} hidden={i !== history.length - 1}>
+        <div class="project-shot">
+          <img src={item.image} alt={item.alt} loading="lazy" decoding="async" />
+          <button type="button" hidden class="sheet-zoom" data-title={item.alt} aria-label={`Enlarge ${item.alt}`} aria-haspopup="dialog" aria-controls="sheet-viewer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6M7 10h6m-3-3v6" />
+            </svg>
+          </button>
+        </div>
+        <a class="guide-link" href={i === 0 || i === history.length - 1 ? '/blog/daily-snapshot/' : '/blog/rawdatapost2025/'}>{item.copy} <strong>Read guide →</strong></a>
+      </div>
+    ))}
+  </section>
+
+  <section aria-labelledby="project-tracking" data-project-week data-project-switch>
+    <div class="profile-head">
+      <h2 id="project-tracking">What I track</h2>
+      <a href="/stats/">Full Stats →</a>
+    </div>
+    <div class="topic-buttons" role="group" aria-label="Tracking examples">
+      {topics.map(topic => (
+        <button type="button" aria-pressed={topic.group === 'pursuits' ? 'true' : 'false'} aria-controls={`example-${topic.group}`}>
+          <span aria-hidden="true">{topic.icon}</span>{topic.label}
+        </button>
+      ))}
+    </div>
+    {topics.map(topic => (
+      <div class="reader" id={`example-${topic.group}`} hidden={topic.group !== 'pursuits'}>
+        <div class="profile-head">
+          <h3>{topic.example}</h3>
+          {topic.metric ? (
+            <a href={`/stats/?metric=${topic.metric}&view=daily&range=30&chart=timeline#graphs`}>Full graph →</a>
+          ) : <a href="/timeline/">Timeline →</a>}
+        </div>
+        {topic.field ? (
+          <div data-week={topic.field} data-unit={topic.unit}>
+            <p>{topic.text}</p>
+          </div>
+        ) : <p>I record trips, meals out, and milestones alongside the dates and places. That gives me another way to find a day I remember only in pieces.</p>}
+      </div>
+    ))}
+  </section>
+
+  <section aria-labelledby="project-rules" data-project-switch>
+    <div class="profile-head">
+      <h2 id="project-rules">What earns a place?</h2>
+      <a href="/faq/">FAQ →</a>
+    </div>
+    <div class="choices" role="group" aria-label="How I decide what to track">
+      {rules.map(([label], i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`rule-${i}`}>{label}</button>
+      ))}
+    </div>
+    {rules.map(([, question, answer], i) => (
+      <div class="reader memories" id={`rule-${i}`} hidden={i !== 0}>
+        <h3>{question}</h3>
+        <p>{answer}</p>
+      </div>
+    ))}
+  </section>
+
+  <section class="project-start" aria-labelledby="project-start">
+    <h2 id="project-start">Start your own log</h2>
+    <p>Pick one thing you’d like to remember a year from now.</p>
+    <div>
+      <a href="/templates/">Get a template</a>
+      <a href="/about/me/">Meet José →</a>
+    </div>
+  </section>
+</div>
+<MobileSheetViewer />
+
+<script>
+  import { initMobileProject } from '../scripts/mobileProject';
+  const root = document.querySelector<HTMLElement>('.mobile-project');
+  if (root) initMobileProject(root);
+</script>
+
+<style is:global>
+  .mobile-project .profile-intro { text-align: center; }
+  .mobile-project .project-facts {
+    display: grid;
+    grid-template-columns: 1fr .9fr 1.1fr;
+    padding: 11px 0;
+    margin: 0;
+    background: #f1f6ff;
+    border: 1px solid var(--profile-line);
+    border-radius: 15px;
+    text-align: center;
+  }
+  .project-facts > div { display: flex; flex-direction: column-reverse; justify-content: end; gap: 3px; }
+  .project-facts > div + div { border-left: 1px solid #cddcf6; }
+  .project-facts dd { color: var(--profile-blue); margin: 0; font-size: clamp(1.1rem, 5vw, 1.38rem); font-weight: 700; line-height: 1.1; }
+  .project-facts dt { color: #425372; font-size: clamp(.73rem, 3.25vw, .88rem); line-height: 1.2; }
+
+  .mobile-project .guide-card {
+    margin-top: 9px;
+    border: 1px solid var(--profile-line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 4px 14px #1b37780a;
+  }
+  .project-shot { position: relative; aspect-ratio: 2.18; background: #f4f7fc; }
+  .project-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
+  .mobile-project .sheet-zoom {
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    padding: 8px;
+    display: flex;
+    align-items: end;
+    justify-content: end;
+    cursor: zoom-in;
+  }
+  .project-shot svg { width: 32px; height: 32px; padding: 6px; color: white; background: #102344de; border-radius: 50%; box-shadow: 0 0 0 1px #ffffffab; }
+  .mobile-project .guide-card :focus-visible { outline-offset: -3px; }
+  .mobile-project .guide-card .guide-link { display: block; padding: 10px 13px 12px; color: var(--profile-ink); font-size: .95rem; font-weight: 400; }
+  .mobile-project .guide-link strong { color: var(--profile-blue); white-space: nowrap; }
+  .mobile-project .topic-buttons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .mobile-project .topic-buttons button {
+    display: flex;
+    gap: 5px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    background: white;
+    color: var(--profile-ink);
+    border: 1px solid var(--profile-line);
+    font-size: clamp(.8rem,3.6vw,.95rem);
+  }
+  .mobile-project .topic-buttons button[aria-pressed="true"] { color: var(--profile-blue); border-color: #709bff; background: var(--profile-tint); }
+  .mobile-project .topic-buttons button span { font-size: 1.1rem; }
+  .mobile-project [data-project-week] .reader { padding-top: 2px; }
+  .mobile-project [data-project-week] .reader .profile-head { margin-bottom: 0; }
+  .mobile-project [data-week] p { margin-top: 10px; font-size: .91rem; color: #425372; }
+  .mobile-project [data-week] small { display: block; font-size: .83rem; font-weight: 400; }
+  .mobile-project .project-week {
+    display: grid;
+    grid-template-columns: repeat(7,minmax(0,1fr));
+    margin: 7px -7px -5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .mobile-project .project-week > :is(a,span) {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: flex-end;
+    align-items: center;
+    font-size: clamp(.72rem,3.25vw,.89rem);
+    color: var(--profile-ink);
+    border-radius: 6px;
+    line-height: 1.25;
+    padding: 4px 0;
+  }
+  .mobile-project .project-week > a:is(:hover,:focus-visible,:active) { background: var(--profile-tint); }
+  .mobile-project .project-week > a { color: var(--profile-blue); }
+  .project-week i { width: 57%; border-radius: 4px 4px 1px 1px; background: linear-gradient(#588bff,#194fda); }
+  .mobile-project .reader.memories { padding: 10px 14px 14px; }
+  .mobile-project .project-start { margin-top: 24px; text-align: center; }
+  .mobile-project .project-start p { margin: 6px 0 12px; text-wrap: balance; font-size: .96rem; }
+  .project-start > div { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; }
+  .mobile-project .project-start a { justify-content: center; border: 1px solid var(--profile-line); border-radius: 12px; background: white; }
+  .mobile-project .project-start a:first-child { color: white; background: var(--profile-blue); border-color: var(--profile-blue); }
+</style>

@@ -45,11 +45,17 @@
   .profile-page .about-photo-caption { font: italic .83rem/1.35 Georgia, serif; color: #45546d; text-wrap: balance; }
   .profile-page .about-photo-actions {
     display: grid;
-    grid-template-columns: 1fr 1.27fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.27fr) minmax(0, 1fr);
     gap: 5px;
     width: 100%;
   }
-  .profile-page .about-photo-action {
+  /* The old touch layout pins Family Roots to a second row. Follow button
+     order here so keyboard focus and the three visible columns agree. */
+  .profile-page .about-photo-actions > .about-photo-action {
+    grid-area: auto;
+    min-width: 0;
+    justify-self: stretch;
+    box-sizing: border-box;
     min-height: 44px;
     height: 100%;
     padding: 4px 2px;
