@@ -191,8 +191,7 @@ async function loadCalendar(root: HTMLElement, active: keyof typeof tracking) {
   body.hidden = false;
 }
 
-export function initMobilePursuit() {
-  const page = document.querySelector<HTMLElement>('main[data-mobile-pursuit]');
+export function initMobilePursuit(page = document.querySelector<HTMLElement>('main[data-mobile-pursuit]')) {
   if (!page) return;
   const compact = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
   const mobile = page.querySelector<HTMLElement>('.log-mobile')!;
@@ -217,7 +216,10 @@ export function initMobilePursuit() {
   function show(view: string, update = false) {
     page.dataset.logView = view;
     tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.logTab === view)));
-    if (update) history.replaceState(history.state, '', '#' + view);
+    if (update) {
+      const prefix = page.id === 'pursuit-detail' ? active + '/' : '';
+      history.replaceState(history.state, '', '#' + prefix + view);
+    }
   }
   function follow() {
     if (!compact.matches) return;
@@ -257,9 +259,12 @@ export function initMobilePursuit() {
     page.append(nav);
     mobile.hidden = false;
     show('calendar');
-    follow();
+    if (page.id !== 'pursuit-detail') follow();
   }
-  compact.addEventListener('change', sync);
-  window.addEventListener('hashchange', follow);
+  if (page.id !== 'pursuit-detail') {
+    compact.addEventListener('change', sync);
+    window.addEventListener('hashchange', follow);
+  }
   sync();
+  return { show, panel: () => page.dataset.logView };
 }

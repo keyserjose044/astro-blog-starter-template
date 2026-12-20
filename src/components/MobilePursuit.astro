@@ -82,5 +82,5 @@ const [detailKey, tabLabel, weeklyTitle] = {
 
 <script>
   import { initMobilePursuit } from '../scripts/mobilePursuit';
-  initMobilePursuit();
+  if (document.querySelector('main[data-mobile-pursuit]')) initMobilePursuit();
 </script>

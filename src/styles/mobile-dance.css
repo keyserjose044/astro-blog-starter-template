@@ -1,7 +1,7 @@
 .pursuit-page--dance .dance-class-toggle { display: none; }
 
 @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
-  main#top.pursuit-page--dance[data-log-view] {
+  :is(main#top, section#pursuit-detail).pursuit-page--dance[data-log-view] {
     & .pursuits-context { width: 100%; margin: 0; padding: 0; }
     & .pursuits-context-grid { display: block; }
     & .pursuits-context article {

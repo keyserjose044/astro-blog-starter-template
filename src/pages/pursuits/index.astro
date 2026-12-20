@@ -1,4 +1,9 @@
 ---
+import Guitar from './guitar.astro';
+import Dance from './dance.astro';
+import Running from './running.astro';
+import Languages from './languages.astro';
+import '../../styles/mobile-pursuits-hub.css';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -16,11 +21,14 @@ import { SITE_TITLE } from '../../consts';
 
 <VideoBg>
   <Header />
-  <main class="pursuits-page">
+  <main class="pursuits-page" id="top">
     <section class="pursuits-hero" aria-labelledby="pursuits-title">
       <div class="pursuits-hero__copy">
         <p class="pursuits-hero__eyebrow">The practiced side of LifeLoggerz</p>
         <h1 id="pursuits-title" class="pursuits-hero__title">Pursuits</h1>
+        <span class="hub-label">Lifetime totals</span>
+        <button type="button" data-hub-overview hidden>← Overview</button>
+        <button type="button" data-hub-compare hidden aria-expanded="false">Compare</button>
         <p class="pursuits-hero__lede">Not everything meaningful is something I consumed. These are the skills, disciplines, and physical practices I have tried to build through repetition.</p>
         <p class="pursuits-hero__note">The pages preserve progress, resources, dead ends, turning points, and the allocation of limited time—not merely lifetime totals.</p>
       </div>
@@ -45,6 +53,12 @@ import { SITE_TITLE } from '../../consts';
     <PursuitsNav active="overview" />
     <PursuitsLiveRuntime active="overview" />
 
+    <div data-pursuit-outlet hidden></div>
+    <Guitar embedded />
+    <Dance embedded />
+    <Running embedded />
+    <Languages embedded />
+
     <div id="calendar"><PursuitCalendar /></div>
 
     <section class="growth-section" aria-labelledby="growth-title">
@@ -58,10 +72,11 @@ import { SITE_TITLE } from '../../consts';
       </div>
     </section>
   </main>
-  <Footer />
+  <Footer compactStats />
 </VideoBg>
 
 <script>
+  import { initPursuitsHub } from '../../scripts/pursuitsHub';
   import { getPursuitsArchive } from '../../utils/pursuitsData';
 
   const video = document.querySelector<HTMLVideoElement>('#hero-guitar-video');
@@ -114,10 +129,12 @@ import { SITE_TITLE } from '../../consts';
       lifetime.textContent = 'Archive connected';
     });
   }
+  initPursuitsHub();
 </script>
 
 <style>
   * { box-sizing:border-box; }
+  .hub-label { display: none; }
   .pursuits-page { min-height:100vh; padding-bottom:58px; }
 
   /* This component intentionally does NOT use the shared .hero class. */

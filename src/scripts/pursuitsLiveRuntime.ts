@@ -465,11 +465,17 @@ async function init() {
   const main = document.querySelector<HTMLElement>('main.pursuits-page, main.pursuit-page, main.wrap');
   if (!main) return;
   const target = active === 'overview'
-    ? main.querySelector('.hero')
+    ? main.querySelector(':scope > .hero')
     : main.querySelector('.snapshot') || main.querySelector('.hero');
   target?.insertAdjacentElement('afterend', teleport);
   teleport.hidden = false;
   if (active !== 'overview' && active in CONFIGS) updateArchiveCopy(main, active as PursuitKey);
+  await loadPursuitData(teleport);
+}
+
+// Embedded panels use the same archive and charts, already in their final position.
+export async function loadPursuitData(teleport: HTMLElement) {
+  const active = teleport.dataset.active || 'overview';
   try {
     const meta = await getDailyMeta();
     const records = await getYears(meta.availableYears);

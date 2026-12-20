@@ -32,13 +32,14 @@ const dayBase = `${base}stats/`;
           <label>Year<select data-calendar-year aria-label="Choose calendar year"></select></label>
         </div>
 
+        <button type="button" data-calendar-options aria-expanded="false" aria-controls="pursuit-filters" hidden>Filters</button>
         <div class="view-toggle" role="group" aria-label="Calendar view">
           <button type="button" data-calendar-view-button="month" aria-pressed="true">Month</button>
           <button type="button" data-calendar-view-button="year" aria-pressed="false">Year</button>
         </div>
       </div>
 
-      <div class="calendar-filters" aria-label="Filter pursuits">
+      <div id="pursuit-filters" class="calendar-filters" aria-label="Filter pursuits">
         <span class="filter-group filter-group--guitar">
           <button class="filter-option" type="button" data-pursuit-filter="guitar" aria-pressed="true"><i></i><span>Guitar</span></button>
           <button class="filter-solo" type="button" data-pursuit-solo="guitar" aria-label="Show only Guitar" title="Solo Guitar">solo</button>
@@ -305,7 +306,7 @@ const dayBase = `${base}stats/`;
             cells.push(`<span class="year-day${future ? ' year-day--future' : ''}" role="gridcell" aria-label="${dayLabel}${future ? ', future date' : ', no record'}">${content}</span>`);
           }
         }
-        months.push(`<section class="year-month" aria-label="${monthName} ${viewYear}"><h4>${monthName}</h4><div class="year-weekdays" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="year-days" role="grid">${cells.join('')}</div></section>`);
+        months.push(`<section class="year-month" aria-label="${monthName} ${viewYear}"><h4><span class="year-name">${monthName}</span><button type="button" data-zoom-month="${month}" aria-label="Open ${monthName} ${viewYear}">${monthName} ›</button></h4><div class="year-weekdays" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div class="year-days" role="grid">${cells.join('')}</div></section>`);
       }
 
       grid.innerHTML = `<div class="year-months">${months.join('')}</div>`;
@@ -380,6 +381,8 @@ const dayBase = `${base}stats/`;
       if (!grid || !label || !status || !meta) return;
       const token = ++requestToken;
       const selected = selectedPursuits();
+      const options = root.querySelector<HTMLButtonElement>('[data-calendar-options]');
+      if (options) options.textContent = selected.size === 4 ? 'Filters' : 'Filters (' + selected.size + ')';
       status.textContent = 'Loading pursuit activity…';
       grid.setAttribute('aria-busy', 'true');
       syncControls();
@@ -398,6 +401,17 @@ const dayBase = `${base}stats/`;
         if (token === requestToken) grid.removeAttribute('aria-busy');
       }
     };
+
+    grid?.addEventListener('click', event => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLElement>('[data-zoom-month]');
+      if (!button) return;
+      viewMode = 'month';
+      viewMonth = Number(button.dataset.zoomMonth);
+      void render();
+      root.scrollIntoView({ block: 'start' });
+      next?.focus({ preventScroll: true });
+    });
 
     const movePeriod = (amount: number) => {
       if (viewMode === 'year') viewYear += amount;
@@ -461,6 +475,21 @@ const dayBase = `${base}stats/`;
       window.setTimeout(() => { shareButton.textContent = originalText; }, 1400);
     });
 
+    // Restore a filtered calendar when returning from a pursuit in the same document.
+    root.addEventListener('pursuits:calendar', () => {
+      if (!meta) return;
+      const through = meta.dataThrough ? parseIso(meta.dataThrough) : new Date();
+      const heat = root.querySelector<HTMLButtonElement>('[data-heat-toggle]');
+      const wantsHeat = new URLSearchParams(location.search).get('heat') === '1';
+      if (heat && (heat.getAttribute('aria-pressed') === 'true') !== wantsHeat) heat.click();
+      viewMode = 'month';
+      viewYear = through.getFullYear();
+      viewMonth = through.getMonth();
+      filterButtons.forEach(button => setFilter(button, true));
+      applyUrlState(meta, through);
+      void render();
+    });
+
     getDailyMeta().then((incoming) => {
       meta = incoming;
       const through = incoming.dataThrough ? parseIso(incoming.dataThrough) : new Date();
@@ -482,6 +511,7 @@ const dayBase = `${base}stats/`;
 </script>
 
 <style>
+  .calendar-grid :global([data-zoom-month]) { display: none; }
   .calendar-section{max-width:1380px;margin:0 auto;padding:8px clamp(14px,3vw,48px) 54px}
   .calendar-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:18px}
   .calendar-eyebrow{margin:0 0 5px;color:#405cf5;font-size:.72rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase}

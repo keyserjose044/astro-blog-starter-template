@@ -100,7 +100,10 @@ export function initMobileGuitar() {
     active = next;
     page.dataset.panel = next;
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.guitarTab === next)));
-    if (update) history.replaceState(history.state, '', '#' + next);
+    if (update) {
+      const prefix = page.id === 'pursuit-detail' ? 'guitar/' : '';
+      history.replaceState(history.state, '', '#' + prefix + next);
+    }
   }
   buttons.forEach((button) => button.addEventListener('click', () => open(button.dataset.guitarTab as Panel)));
 
@@ -151,10 +154,13 @@ export function initMobileGuitar() {
     refresh('songs', position.songs);
     refresh('library', position.library);
     syncPeriod();
-    followLink();
+    if (page.id === 'pursuit-detail') open(active, false);
+    else followLink();
   }
-  compact.addEventListener('change', syncLayout);
-  window.addEventListener('hashchange', followLink);
+  if (page.id !== 'pursuit-detail') {
+    compact.addEventListener('change', syncLayout);
+    window.addEventListener('hashchange', followLink);
+  }
   syncLayout();
   return { compact, open, refresh, selectPath, panel: () => active };
 }

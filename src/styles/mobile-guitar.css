@@ -3,7 +3,7 @@
 /* Only enhance the existing page after controls are connected. The original
    feed still owns the figures, chart, tooltips, and error state. */
 @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
-  main#top.guitar-page[data-panel] {
+  :is(main#top, section#pursuit-detail).guitar-page[data-panel] {
     --blue: #1649d8;
     --line: #d6e1f8;
     --tint: #edf3ff;

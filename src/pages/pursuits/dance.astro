@@ -21,6 +21,7 @@ const chapters = [
 ---
 
 <PursuitStarter
+  embedded={Astro.props.embedded}
   active="dance"
   title="Dance"
   icon="💃"
@@ -42,5 +43,5 @@ const chapters = [
 
 <script>
   import { initDanceClasses } from '../../scripts/mobileDance';
-  initDanceClasses();
+  if (document.querySelector('main.pursuit-page--dance')) initDanceClasses();
 </script>

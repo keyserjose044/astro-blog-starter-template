@@ -1,5 +1,5 @@
 @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
-  main#top[data-mobile-pursuit][data-log-view] {
+  :is(main#top, section#pursuit-detail)[data-mobile-pursuit][data-log-view] {
     --ink: #122343;
     --muted: #495b75;
     --line: #d9e3f8;

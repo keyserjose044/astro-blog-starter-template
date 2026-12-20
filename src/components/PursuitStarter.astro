@@ -23,6 +23,7 @@ type Chapter = {
 };
 
 interface Props {
+  embedded?: boolean;
   active: PursuitSection;
   title: string;
   icon: string;
@@ -43,6 +44,7 @@ interface Props {
 }
 
 const {
+  embedded = false,
   active,
   title,
   icon,
@@ -58,6 +60,9 @@ const {
   mobile,
 } = Astro.props;
 
+// The overview mounts one inert template at a time. Individual URLs keep their page shell.
+const Frame = embedded ? 'template' : VideoBg;
+const Root = embedded ? 'section' : 'main';
 const rawBase = import.meta.env.BASE_URL || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 const link = (path: string) => `${base}${path}`;
@@ -70,14 +75,14 @@ const statusLabels: Record<RoadmapStatus, string> = {
 };
 ---
 
-<BaseHead
+{!embedded && <BaseHead
   title={`${SITE_TITLE} — Pursuits — ${title}`}
   description={`${description} A living LifeLoggerz page for progress, resources, milestones, and archived practice.`}
-/>
+/>}
 
-<VideoBg>
-  <Header />
-  <main id={mobile ? "top" : undefined} data-mobile-pursuit={mobile ? active : undefined} class:list={['pursuit-page', `pursuit-page--${active}`]}>
+<Frame data-pursuit-template={embedded ? active : undefined}>
+  {!embedded && <Header />}
+  <Root id={embedded ? "pursuit-detail" : mobile ? "top" : undefined} data-mobile-pursuit={mobile ? active : undefined} class:list={['pursuit-page', `pursuit-page--${active}`]}>
     <PursuitsNav active={active} />
 
     <section class="hero" aria-labelledby="pursuit-title">
@@ -86,7 +91,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
       <div class="hero-copy">
         <p class="hero-kicker">{kicker}</p>
         <span class="hero-icon" aria-hidden="true">{icon}</span>
-        <h1 id="pursuit-title">{title}</h1>
+        {embedded ? <h2 id="pursuit-title">{title}</h2> : <h1 id="pursuit-title">{title}</h1>}
         <p>{description}</p>
         <div class="hero-actions">
           <a href="#roadmap">See the development map ↓</a>
@@ -95,16 +100,17 @@ const statusLabels: Record<RoadmapStatus, string> = {
       </div>
     </section>
 
-    <section class="snapshot" aria-label={`${title} pursuit snapshot`}>
+    {!embedded && <section class="snapshot" aria-label={`${title} pursuit snapshot`}>
       <article><span>Started</span><strong>{started}</strong></article>
       <article><span>Current state</span><strong>{currentState}</strong></article>
       <article><span>Current focus</span><strong>{currentFocus}</strong></article>
       <article><span>Next milestone</span><strong>{nextMilestone}</strong></article>
-    </section>
+    </section>}
 
     <PursuitsLiveRuntime active={active} />
     {mobile && <MobilePursuit active={active} title={title} {...mobile} />}
 
+    {!embedded && <>
     <section class="page-section" id="roadmap" aria-labelledby="roadmap-title">
       <div class="section-heading">
         <p class="eyebrow">Development map</p>
@@ -154,9 +160,10 @@ const statusLabels: Record<RoadmapStatus, string> = {
         <a href={link(`stats/?metric=${active}&year=current#graphs`)}>View related statistics</a>
       </div>
     </section>
-  </main>
-  <Footer compactStats={!!mobile} />
-</VideoBg>
+    </>}
+  </Root>
+  {!embedded && <Footer compactStats={!!mobile} />}
+</Frame>
 
 <style>
   .pursuit-page {
