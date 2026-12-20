@@ -1,0 +1,86 @@
+---
+import '../styles/mobile-pursuit.css';
+
+interface Props {
+  active: 'running' | 'languages' | 'dance';
+  title: string;
+  heading: string;
+  intro: string;
+  rows: readonly { title: string; label: string; note: string; status: string }[];
+}
+
+const { active, title, heading, intro, rows } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const isDance = active === 'dance';
+const [detailKey, tabLabel, weeklyTitle] = {
+  dance: ['skills', 'Skills', 'My weekly classes'],
+  running: ['goals', 'Goals', 'Weekly mileage'],
+  languages: ['languages', 'Languages', 'Weekly study'],
+}[active];
+---
+<div class="log-mobile" hidden>
+  <div class="log-switch" role="group" aria-label={title + " views"}>
+    {[
+      ['calendar', 'Calendar', 'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2'],
+      ['progress', 'Progress', 'M3 3v18h18M8 16v-5m5 5V5m5 11V8'],
+      [detailKey, tabLabel, active === 'languages' ? 'M3 5h12M9 3v2M12 5c-1 6-4 9-9 11M5 8c1 3 3 5 6 7M13 21l4.5-11L22 21m-7-4h5' : 'M3 20h6v-6h6V8h6V3M4 10l6-6M4 4h6v6'],
+    ].map(([key, label, path]) => (
+      <button type="button" data-log-tab={key} aria-pressed={key === 'calendar' ? 'true' : 'false'}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={path} /></svg>
+        {label}
+      </button>
+    ))}
+  </div>
+
+  <div class="log-calendar">
+    <section class="log-month" aria-label={title + " calendar"} data-stats={base + 'stats/'}>
+      <p role="status" data-loading>Loading {title} history…</p>
+      <div data-month-body hidden>
+        <div class="month-nav">
+          <button type="button" data-prev aria-label="Previous month">‹</button>
+          <div aria-live="polite">
+            {isDance ? <h2 data-month></h2> : (
+              <div class="month-picker">
+                <h2 data-month></h2>
+                <select data-jump aria-label="Jump to month"></select>
+              </div>
+            )}
+            <p data-total></p>
+          </div>
+          <button type="button" data-next aria-label="Next month">›</button>
+        </div>
+        <div class="log-weekdays" aria-hidden="true">
+          {['Su','Mo','Tu','We','Th','Fr','Sa'].map(day => <span>{day}</span>)}
+        </div>
+        <div data-days></div>
+        <div class="log-readout" aria-live="polite">
+          <span data-selection></span>
+          <a data-open-day hidden>Open day →</a>
+        </div>
+      </div>
+    </section>
+    <div class="log-week">
+      <h2>{weeklyTitle}</h2>
+      <a href={base + 'pursuits/?pursuits=' + active + '#calendar'} data-calendar-link>Full calendar →</a>
+    </div>
+    {!isDance && <div class="weekly-totals" data-weeks hidden></div>}
+  </div>
+
+  <section class="log-skills" aria-label={heading}>
+    <h2>{heading}</h2>
+    <p>{intro}</p>
+    <div class="log-steps">
+      {rows.map((item) => (
+        <details data-stage={item.status}>
+          <summary>{item.title}<span>{item.label}</span></summary>
+          <p>{item.note}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+</div>
+
+<script>
+  import { initMobilePursuit } from '../scripts/mobilePursuit';
+  initMobilePursuit();
+</script>

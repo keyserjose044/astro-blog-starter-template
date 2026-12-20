@@ -27,6 +27,17 @@ const chapters = [
   currentState="German active; French waiting to return"
   currentFocus="Balance progress with maintenance"
   nextMilestone="More consistent listening and speaking"
+  mobile={{
+    heading: 'My languages',
+    intro: 'The calendar combines my language study time. I’m working on following conversations and responding more easily.',
+    rows: [
+      { title: 'German', label: 'Studying now', status: 'developing', note: 'I’m working through a German course and figuring out how to make time for French again.' },
+      { title: 'French', label: 'To revisit', status: 'next', note: 'I finished a course, then took a long break. I still find it easier to read French than to follow a conversation or speak on the spot.' },
+      { title: 'Portuguese', label: 'Course complete', status: 'established', note: 'I finished a course and spent a lot of time reading Portuguese. I want to keep that reading practice going.' },
+      { title: 'Italian', label: 'Course complete', status: 'established', note: 'I finished a course in Italian. My challenge now is finding chances to use it alongside the other languages.' },
+      { title: 'English and Spanish', label: 'Strongest', status: 'established', note: 'These are my two strongest languages and the foundation for learning the others.' },
+    ],
+  }}
   roadmap={roadmap}
   chapters={chapters}
   archiveNote="A future language feed can combine study dates, minutes, language, activity type, course progress, vocabulary work, and self-assessed skill milestones. It should distinguish genuine practice from a streak number so the page remains honest."

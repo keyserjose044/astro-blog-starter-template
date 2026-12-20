@@ -27,6 +27,18 @@ const chapters = [
   currentState="Established habit in a quieter phase"
   currentFocus="Restore a steady weekly rhythm"
   nextMilestone="Sustain consistent mileage again"
+  mobile={{
+    heading: 'My running goals',
+    intro: 'I’ve logged my miles since September 2023. After a quieter stretch, I’m working on running regularly again.',
+    rows: [
+      { title: 'Log each run', label: 'Habit', status: 'established', note: 'I record how far I went, even on short runs. That gives me a history I can come back to after a break.' },
+      { title: 'Run regularly', label: 'Working on', status: 'developing', note: 'After a quiet stretch, I want to get back out there without trying to make up all the miles I missed.' },
+      { title: 'Build endurance', label: 'Next up', status: 'next', note: 'I want my usual runs to feel easier as I get more consistent.' },
+      { title: 'Compare my best efforts', label: 'Next up', status: 'next', note: 'I want to compare my longest runs with the months when I ran most often.' },
+      { title: 'Understand the gaps', label: 'Later', status: 'future', note: 'I want to look back at breaks alongside illness, weather, research and time spent dancing.' },
+      { title: 'Keep it sustainable', label: 'Long term', status: 'future', note: 'I want running to help me stay healthy and clear my head while leaving room for the rest of my week.' },
+    ],
+  }}
   roadmap={roadmap}
   chapters={chapters}
   archiveNote="The Archive Google Sheet can eventually supply each run date, mileage, duration, pace when available, monthly totals, records, and notes. The calendar is designed to show activity immediately even when an entry contains only a date and distance."
