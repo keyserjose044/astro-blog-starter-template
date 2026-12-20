@@ -6,6 +6,7 @@ import { SITE_TITLE } from '../../consts';
 import { getCollection } from 'astro:content';
 import VideoBg from '../../components/VideoBg.astro';
 import BlogCard from '../../components/BlogCard.astro';
+import '../../styles/mobile-blog.css';
 
 const rawBase = import.meta.env.BASE_URL || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
@@ -40,6 +41,15 @@ const startHerePosts = startHereSlugs
 const displayedStartHerePosts = startHerePosts.length ? startHerePosts : posts.slice(0, 3);
 const morePosts = posts.filter((post) => !startHereSlugs.includes(slugKey(post.slug)));
 
+// Keep article headings and metadata intact. New posts fall back to their frontmatter.
+const previews: Record<string, { title: string; description: string }> = {
+  rawdatapost2025: { title: 'The Raw Data Sheets', description: 'Where I log my habits, hours and daily notes.' },
+  'daily-snapshot': { title: 'The Daily Snapshot', description: 'How a row in Google Sheets becomes a day in photos and words.' },
+  '2026interactivegstemplate': { title: '2026 Raw Data Template', description: 'Copy my Google Sheet and start logging your own days.' },
+  'original-to-do-list-template': { title: 'Weekly To-Do List', description: 'A printable planner for daily tasks and weekly goals.' },
+  'research-paper-fill-in-template': { title: 'Research Paper Notes', description: 'A fill-in template for keeping track of what you read.' },
+};
+
 const filterChips = [
   { label: 'All', value: 'all' },
   { label: 'Templates', value: 'templates' },
@@ -71,7 +81,8 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
 });
 
 const postSearchPayload = (post: (typeof posts)[number]) =>
-  [post.data.title, post.data.description, post._category, ...(post._tags ?? [])]
+  [post.data.title, post.data.description, post._category, ...(post._tags ?? []),
+   ...Object.values(previews[slugKey(post.slug)] ?? {})]
     .join(' ')
     .toLowerCase();
 
@@ -91,6 +102,11 @@ const postTagPayload = (post: (typeof posts)[number]) => {
 
   return Array.from(tokens).join('|');
 };
+
+const topics = filterChips.slice(1).filter(({ value }) =>
+  posts.some(post => postTagPayload(post).split('|').includes(value))
+);
+const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.data.slug ?? post.slug)}/`);
 ---
 
 <!doctype html>
@@ -643,10 +659,10 @@ const postTagPayload = (post: (typeof posts)[number]) => {
   <body>
     <VideoBg>
       <Header />
-      <main class="blog-main">
+      <main id="top" class="blog-main">
         {posts.length === 0 ? (
           <section class="archive-shell">
-            <p>No posts yet. Add markdown files to <code>src/content/blog/</code>.</p>
+            <p>No posts yet.</p>
           </section>
         ) : (
           <>
@@ -674,7 +690,7 @@ const postTagPayload = (post: (typeof posts)[number]) => {
                 <ol class="path-list">
                   {displayedStartHerePosts.map((post, index) => (
                     <li>
-                      <a class="path-card" href={link(`blog/${post.slug}/`)}>
+                      <a class="path-card" href={postLink(post)}>
                         {post.data.heroImage && (
                           <img
                             src={post.data.heroImage}
@@ -698,7 +714,7 @@ const postTagPayload = (post: (typeof posts)[number]) => {
               </aside>
             </section>
 
-            <section class="archive-shell" aria-labelledby="more-posts-heading">
+            <section class="archive-shell" aria-labelledby="more-posts-heading" data-guides-only={!morePosts.length || undefined}>
               <div class="section-heading">
                 <div>
                   <p class="eyebrow">Archive</p>
@@ -709,52 +725,70 @@ const postTagPayload = (post: (typeof posts)[number]) => {
                 </div>
               </div>
 
-              {morePosts.length > 0 ? (
-                <>
-                  <div class="archive-topbar" aria-label="Blog filters">
-                    <div class="toolbar">
-                      <input
-                        id="q"
-                        type="search"
-                        placeholder="Search more posts"
-                        aria-label="Filter blog posts"
-                      />
-                    </div>
+              <div class="archive-topbar" aria-label="Blog filters">
+                <div class="phone-heading">
+                  <h1>Blog</h1>
+                  <span role="status" data-result-count>{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span>
+                </div>
+                <div class="toolbar">
+                  <svg class="phone-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6"/>
+                  </svg>
+                  <input
+                    id="q"
+                    type="search"
+                    placeholder="Search more posts"
+                    aria-label="Filter blog posts"
+                  />
+                </div>
 
-                    <div class="filter-chips" aria-label="Filter by topic">
-                      {filterChips.map((chip) => (
-                        <button
-                          class:list={['filter-chip', chip.value === 'all' && 'is-active']}
-                          type="button"
-                          data-filter={chip.value}
-                          aria-pressed={chip.value === 'all' ? 'true' : 'false'}
-                        >
-                          {chip.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                <div class="phone-views" role="group" aria-label="Browse blog posts">
+                  <button type="button" data-mode="all" aria-pressed="true">All posts</button>
+                  <button type="button" data-mode="start" aria-pressed="false">Start here</button>
+                  <label class="topic-choice">
+                    <span data-topic-name>Topics</span>
+                    <select aria-label="Filter by topic" data-topic>
+                      <option value="all">All topics</option>
+                      {topics.map(chip => <option value={chip.value}>{chip.label}</option>)}
+                    </select>
+                  </label>
+                </div>
+                <div class="filter-chips" aria-label="Filter by topic">
+                  {filterChips.map((chip) => (
+                    <button
+                      class:list={['filter-chip', chip.value === 'all' && 'is-active']}
+                      type="button"
+                      data-filter={chip.value}
+                      aria-pressed={chip.value === 'all' ? 'true' : 'false'}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                  <div class="empty" id="empty">No posts match your search.</div>
+              <div class="empty" id="empty">No posts match your search.<button type="button" data-reset>Clear filters</button></div>
 
-                  <ul id="grid">
-                    {morePosts.map((post) => (
-                      <BlogCard
-                        href={link(`blog/${post.slug}/`)}
-                        title={post.data.title}
-                        description={post.data.description}
-                        pubDate={post._pub}
-                        heroImage={post.data.heroImage}
-                        heroVideo={post.data.heroVideo}
-                        tags={post._tags}
-                        category={post._category}
-                        data-search={postSearchPayload(post)}
-                        data-tags={postTagPayload(post)}
-                      />
-                    ))}
-                  </ul>
-                </>
-              ) : (
+              <ul id="grid">
+                {posts.map((post) => (
+                  <BlogCard
+                    href={postLink(post)}
+                    title={post.data.title}
+                    description={post.data.description}
+                    pubDate={post._pub}
+                    heroImage={post.data.heroImage}
+                    heroVideo={post.data.heroVideo}
+                    tags={post._tags}
+                    category={post._category}
+                    compact={previews[slugKey(post.slug)]}
+                    data-starter={startHerePosts.includes(post) || undefined}
+                    data-step={displayedStartHerePosts.indexOf(post) + 1 || undefined}
+                    data-search={postSearchPayload(post)}
+                    data-tags={postTagPayload(post)}
+                  />
+                ))}
+              </ul>
+              {!morePosts.length && (
                 <p class="more-empty">More posts are coming soon. The core reading path above is the best place to start.</p>
               )}
             </section>
@@ -772,7 +806,10 @@ const postTagPayload = (post: (typeof posts)[number]) => {
             </div>
           </div>
 
-          <ul class="upcoming-list">
+          <button type="button" class="phone-upcoming" aria-expanded="false" aria-controls="upcoming-list">
+            Coming up <span>{upcomingPosts.length}</span>
+          </button>
+          <ul class="upcoming-list" id="upcoming-list">
             {upcomingPosts.map((post) => (
               <li class="upcoming-item">
                 <span>{post.category}</span>
@@ -782,89 +819,12 @@ const postTagPayload = (post: (typeof posts)[number]) => {
           </ul>
         </section>
       </main>
-      <Footer />
+      <Footer compactStats />
     </VideoBg>
 
     <script>
-      (function () {
-        const $ = (s, r = document) => r.querySelector(s);
-        const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
-        const norm = (s) =>
-          (s || '')
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
-        const debounce = (fn, ms) => {
-          let t;
-          return (...a) => {
-            clearTimeout(t);
-            t = setTimeout(() => fn(...a), ms);
-          };
-        };
-
-        const input = $('#q');
-        const empty = $('#empty');
-        const items = $$('#grid [data-search]');
-        const chips = $$('.filter-chip');
-        let activeFilter = 'all';
-
-        function setActiveChip(value) {
-          activeFilter = value || 'all';
-          chips.forEach((chip) => {
-            const isActive = chip.getAttribute('data-filter') === activeFilter;
-            chip.classList.toggle('is-active', isActive);
-            chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-          });
-          applyFilter();
-        }
-
-        function applyFilter() {
-          if (!items.length) return;
-
-          const query = norm(input?.value || '');
-          let visibleCount = 0;
-
-          items.forEach((el) => {
-            const search = norm(el.getAttribute('data-search') || '');
-            const tags = norm(el.getAttribute('data-tags') || '');
-            const matchesText = !query || search.includes(query);
-            const matchesChip = activeFilter === 'all' || tags.includes(norm(activeFilter));
-            const matches = matchesText && matchesChip;
-            const li = el.closest('li') || el;
-
-            if (matches) {
-              li.style.display = '';
-              visibleCount += 1;
-            } else {
-              li.style.display = 'none';
-            }
-          });
-
-          if (empty) {
-            empty.style.display = visibleCount ? 'none' : 'block';
-          }
-        }
-
-        if (input) {
-          input.addEventListener('input', debounce(applyFilter, 80));
-          window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-              input.value = '';
-              setActiveChip('all');
-              input.focus();
-            } else if (e.key === '/' && e.target === document.body) {
-              e.preventDefault();
-              input.focus();
-            }
-          });
-        }
-
-        chips.forEach((chip) => {
-          chip.addEventListener('click', () => setActiveChip(chip.getAttribute('data-filter') || 'all'));
-        });
-
-        applyFilter();
-      })();
+      import { initBlog } from '../../scripts/blogIndex';
+      initBlog();
     </script>
   </body>
 </html>

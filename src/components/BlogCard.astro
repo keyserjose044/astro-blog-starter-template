@@ -8,6 +8,12 @@ export interface Props {
   description?: string;
   tags?: string[];
   category?: string;
+  compact?: { title: string; description: string };
+  'data-step'?: number;
+  'data-starter'?: boolean;
+  'data-search'?: string;
+  'data-tags'?: string;
+  'data-lcp'?: boolean;
   featured?: boolean;
   mediaFit?: 'cover' | 'contain';
 }
@@ -21,6 +27,7 @@ const {
   description,
   tags = [],
   category,
+  compact,
   featured = false,
   mediaFit,
   ...rest
@@ -65,6 +72,7 @@ const isLcp = Boolean(rest['data-lcp']);
 
     <div class="blog-card__body">
       <div class="blog-card__meta-row">
+        {rest['data-step'] && <span class="blog-card__step">Step {rest['data-step']}</span>}
         {category && <span class="blog-card__category">{category}</span>}
         {pubDate ? (
           <time datetime={pubDate.toISOString()}>{formattedDate}</time>
@@ -73,9 +81,17 @@ const isLcp = Boolean(rest['data-lcp']);
         )}
       </div>
 
-      <h3>{title}</h3>
+      <h3>
+        <span class:list={{ 'blog-full': !!compact }}>{title}</span>
+        {compact && <span class="blog-short">{compact.title}</span>}
+      </h3>
 
-      {description && <p>{description}</p>}
+      {description && (
+        <p>
+          <span class:list={{ 'blog-full': !!compact }}>{description}</span>
+          {compact && <span class="blog-short">{compact.description}</span>}
+        </p>
+      )}
 
       {visibleTags.length > 0 && (
         <div class="blog-card__tags" aria-label="Post tags">
