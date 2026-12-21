@@ -1,4 +1,5 @@
 ---
+import MobilePursuitRedirect from './MobilePursuitRedirect.astro';
 import BaseHead from './BaseHead.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
@@ -79,6 +80,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
   title={`${SITE_TITLE} — Pursuits — ${title}`}
   description={`${description} A living LifeLoggerz page for progress, resources, milestones, and archived practice.`}
 />}
+{!embedded && <MobilePursuitRedirect activity={active} />}
 
 <Frame data-pursuit-template={embedded ? active : undefined}>
   {!embedded && <Header />}

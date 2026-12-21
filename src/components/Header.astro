@@ -51,7 +51,6 @@ const pursuitExploreItems: NavChild[] = [
     href: 'pursuits/',
     icon: '🎯',
     label: 'Pursuits Overview',
-    mobileLabel: 'Overview',
     description: 'Compare practices, history, gaps, and how limited time is allocated',
   },
   {
@@ -166,9 +165,9 @@ const mobileShortcuts = [
 ];
 
 const [pursuitsOverview, ...mobilePursuits] = pursuitExploreItems;
-const mobileSections: { title: string; overview?: NavChild; items: NavChild[] }[] = [
+const mobileSections: { title: string; overview?: NavChild; combined?: NavChild; items: NavChild[] }[] = [
   { title: 'Culture', items: cultureItems },
-  { title: 'Pursuits', overview: pursuitsOverview, items: mobilePursuits },
+  { title: 'Pursuits', combined: pursuitsOverview, items: mobilePursuits },
   {
     title: 'About',
     overview: { href: 'faq/', label: 'FAQ', icon: '❓', description: 'Frequently asked questions' },
@@ -326,7 +325,16 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
             ))}
           </div>
 
-          {mobileSections.map(group => (
+          {mobileSections.map(group => group.combined ? (
+            <div class="menu-section">
+              <HeaderLink href={link(group.combined.href)} class="menu-pursuits"
+                aria-label={`${group.title}: ${group.items.map(item => item.label).join(', ')}`}>
+                <span>{group.title}</span>
+                <span class="pursuit-icons" aria-hidden="true">{group.items.map(item => <span>{item.icon}</span>)}</span>
+                <span aria-hidden="true">→</span>
+              </HeaderLink>
+            </div>
+          ) : (
             <div class="menu-section" role="group" aria-label={group.title}>
               <div class="menu-heading">
                 <span>{group.title}</span>
@@ -466,6 +474,13 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
   .social:hover { transform:translateY(-1px); opacity:1; }
   .social.reddit:hover { background:rgba(255,69,0,.1); }
   .social.youtube:hover { background:rgba(255,0,0,.1); }
+  .mobile-nav .menu-sheet :global(a.menu-pursuits) {
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 10px;
+    font-size: 1rem;
+  }
+  .mobile-nav .pursuit-icons { display:flex; gap:clamp(9px, 4vw, 20px); font-size:1.16rem; }
   .mobile-nav { display:none; min-height:56px; align-items:center; justify-content:space-between; gap:.5rem; position:relative; }
   @media(max-width:1180px){.site-header{padding-inline:.7rem}.desktop-nav{gap:.35rem}.desktop-links :global(.nav-tooltip-wrapper > a),.desktop-dropdown > summary{padding-inline:.38rem;font-size:.96rem}.right-rail{gap:.25rem}.contact-button a{padding-inline:.65rem;font-size:.9rem}}
   @media(max-width:1000px){.desktop-nav{display:none}.mobile-nav{display:flex}}

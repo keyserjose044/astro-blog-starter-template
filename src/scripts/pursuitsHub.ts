@@ -100,13 +100,17 @@ export function initPursuitsHub() {
       const panel = current ? panels.get(current)! : attach(item);
       current = key;
       if (tab) {
-        const tabs = panel.node.querySelectorAll<HTMLButtonElement>('[data-log-tab], [data-guitar-tab]');
-        const selected = Array.from(tabs).find(btn => (btn.dataset.logTab || btn.dataset.guitarTab) === tab);
-        if (selected?.getAttribute('aria-pressed') === 'false') selected.click();
+        // The detail view knows its tab names and legacy heading / skill anchors.
+        panel.node.dispatchEvent(new Event('pursuits:section'));
       }
     } catch (error) {
       console.error('Could not open pursuit', error);
-      location.assign(item.href);
+      // Avoid bouncing between the two URLs if a detail view fails to initialize.
+      const fallback = new URL(item.href);
+      fallback.search = location.search;
+      fallback.searchParams.set('standalone', '1');
+      fallback.hash = tab || '';
+      location.replace(fallback);
     }
   }
 

@@ -223,7 +223,7 @@ export function initMobilePursuit(page = document.querySelector<HTMLElement>('ma
   }
   function follow() {
     if (!compact.matches) return;
-    const hash = location.hash.slice(1);
+    const hash = location.hash.slice(1).split('/').pop();
     if (hash === 'top') return;
     if (hash === 'roadmap' || hash === 'roadmap-title' || hash === 'chapters-title') show(tabs[2].dataset.logTab!);
     else if (hash === 'pursuit-live-detail-title' || hash === 'archive-title') show('progress');
@@ -261,7 +261,9 @@ export function initMobilePursuit(page = document.querySelector<HTMLElement>('ma
     show('calendar');
     if (page.id !== 'pursuit-detail') follow();
   }
-  if (page.id !== 'pursuit-detail') {
+  if (page.id === 'pursuit-detail') {
+    page.addEventListener('pursuits:section', follow);
+  } else {
     compact.addEventListener('change', sync);
     window.addEventListener('hashchange', follow);
   }

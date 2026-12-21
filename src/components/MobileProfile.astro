@@ -7,7 +7,9 @@ interface Props {
 const { lanes } = Astro.props;
 const lane = (id: string) => lanes.find(item => item.id === id)!.items;
 const interests = [
-  ...lane('do').filter(item => item.href?.startsWith('/pursuits/')),
+  ...lane('do').filter(item => item.href?.startsWith('/pursuits/')).map(item => ({
+    ...item, href: item.href?.replace(/^\/pursuits\/(guitar|dance|running|languages)\/?$/, '/pursuits/#$1'),
+  })),
   { emoji: '🎹', title: 'Piano', href: '/stats/?metric=piano&view=monthly&range=year&chart=timeline#graphs' },
   { emoji: '📚', title: 'Audiobooks', href: '/books/' },
   { emoji: '📓', title: 'Diary', href: '/stats/?metric=diary&view=monthly&range=year&chart=timeline#graphs' },
