@@ -247,10 +247,15 @@ function bootAlbumsListeningLog(attempt = 0) {
       if (target && target !== button) leaveLog();
     });
 
-    function closeToQuilt() {
+    function returnToCollection() {
+      const mobile = window.matchMedia('(max-width: 900px)').matches;
+      const layout = mobile && grid.dataset.albumView === 'list' ? 'list' : 'quilt';
+      viewToggle.querySelector(`[data-album-view="${layout}"]`)?.click();
+    }
+
+    function closeLog() {
       leaveLog();
-      const quilt = viewToggle.querySelector('[data-album-view="quilt"]');
-      if (quilt) quilt.click();
+      returnToCollection();
     }
 
     function renderMetricRow(container) {
@@ -490,7 +495,7 @@ function bootAlbumsListeningLog(attempt = 0) {
       close.className = 'albums-explorer-close';
       close.setAttribute('aria-label', 'Close Listening Log');
       close.textContent = '×';
-      close.addEventListener('click', closeToQuilt);
+      close.addEventListener('click', closeLog);
       heading.append(close);
       shell.append(heading);
 
@@ -579,8 +584,7 @@ function bootAlbumsListeningLog(attempt = 0) {
     }
 
     button.addEventListener('click', () => {
-      const quilt = viewToggle.querySelector('[data-album-view="quilt"]');
-      if (quilt) quilt.click();
+      returnToCollection();
       window.requestAnimationFrame(() => {
         state.active = true;
         document.body.dataset.albumsListeningLogActive = 'true';

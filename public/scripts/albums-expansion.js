@@ -7,14 +7,12 @@ function bootAlbumsExpansion(attempt = 0) {
   const grid = document.querySelector('#albums-grid');
   const viewToggle = document.querySelector('#album-view-toggle');
   const explorer = document.querySelector('#albums-explorer');
-  const toolbar = document.querySelector('.albums-toolbar');
-  const surprise = document.querySelector('#albums-surprise');
 
-  if ((!grid || !viewToggle || !explorer || !toolbar || !surprise) && attempt < ALBUMS_EXPANSION_RETRIES) {
+  if ((!grid || !viewToggle || !explorer) && attempt < ALBUMS_EXPANSION_RETRIES) {
     window.setTimeout(() => bootAlbumsExpansion(attempt + 1), 75);
     return;
   }
-  if (!grid || !viewToggle || !explorer || !toolbar || !surprise || document.body.dataset.albumsExpansionReady) return;
+  if (!grid || !viewToggle || !explorer || document.body.dataset.albumsExpansionReady) return;
   document.body.dataset.albumsExpansionReady = 'true';
 
   const cards = Array.from(grid.querySelectorAll('.album-card'));
@@ -24,9 +22,6 @@ function bootAlbumsExpansion(attempt = 0) {
   const originalViewButtons = Array.from(viewToggle.querySelectorAll('.albums-view-button'));
   const mobileQuery = window.matchMedia('(max-width: 900px)');
   const phoneCalendarQuery = window.matchMedia('(max-width: 900px)');
-  const surprisePlaceholder = document.createComment('albums-surprise-desktop-position');
-  surprise.before(surprisePlaceholder);
-
   const state = {
     activeView: '',
     calendarMonth: '',
@@ -230,22 +225,39 @@ function bootAlbumsExpansion(attempt = 0) {
   artistsButton.addEventListener('click', () => activate('artists', artistsButton));
   recordsButton.addEventListener('click', () => activate('records', recordsButton));
 
-  function syncSurprisePlacement() {
-    const trigger = surprise.querySelector('#albums-surprise-trigger');
-    const label = trigger?.querySelector('span:nth-child(2)');
-
-    if (mobileQuery.matches) {
-      if (surprise.parentElement !== viewToggle) viewToggle.append(surprise);
-      if (label) label.textContent = 'Random';
-    } else {
-      if (surprise.parentElement !== toolbar) toolbar.insertBefore(surprise, surprisePlaceholder.nextSibling);
-      if (label) label.textContent = 'Surprise Me';
-    }
+  // Move the actual view controls so the desktop and phone share selection
+  // state and every view keeps its existing handlers.
+  const picker = document.querySelector('#album-view-picker');
+  const launch = document.querySelector('#album-views');
+  if (picker?.showModal && launch) {
+    const slot = picker.querySelector('[data-view-slot]');
+    const home = document.createComment('album views');
+    viewToggle.before(home);
+    const coverLabel = viewToggle.querySelector('[data-album-view="quilt"] span:last-child');
+    const desktopLabel = coverLabel.textContent;
+    const syncPicker = () => {
+      if (picker.open) picker.close();
+      const mobile = mobileQuery.matches;
+      if (mobile) slot.append(viewToggle);
+      else home.after(viewToggle);
+      coverLabel.textContent = mobile ? 'Covers' : desktopLabel;
+      grid.closest('.albums-page').classList.toggle('has-album-picker', mobile);
+    };
+    launch.addEventListener('click', () => {
+      picker.showModal();
+      viewToggle.querySelector('[aria-pressed="true"]')?.focus();
+    });
+    picker.querySelector('[data-dismiss-picker]').addEventListener('click', () => picker.close());
+    picker.addEventListener('click', event => {
+      if (event.target === picker) picker.close();
+    });
+    // Dismiss before activating a view, so focus restoration precedes scrolling.
+    viewToggle.addEventListener('click', event => {
+      if (picker.open && event.target.closest('.albums-view-button')) picker.close();
+    }, true);
+    mobileQuery.addEventListener('change', syncPicker);
+    syncPicker();
   }
-
-  if (typeof mobileQuery.addEventListener === 'function') mobileQuery.addEventListener('change', syncSurprisePlacement);
-  else mobileQuery.addListener(syncSurprisePlacement);
-  syncSurprisePlacement();
 
   function viewShell(eyebrow, title, description, bodyClass) {
     views.replaceChildren();
@@ -264,7 +276,8 @@ function bootAlbumsExpansion(attempt = 0) {
     `;
     shell.querySelector('[data-close-extra]').addEventListener('click', () => {
       closeExpansion();
-      viewToggle.querySelector('[data-album-view="quilt"]')?.click();
+      const layout = mobileQuery.matches && grid.dataset.albumView === 'list' ? 'list' : 'quilt';
+      viewToggle.querySelector(`[data-album-view="${layout}"]`)?.click();
     });
     views.append(shell);
     return shell.querySelector('[data-extra-content]');
@@ -894,6 +907,13 @@ function bootAlbumsExpansion(attempt = 0) {
     else if (state.activeView === 'artists') renderArtists();
     else if (state.activeView === 'records') renderRecords();
   }
+
+  // A random filter can change the core view without a toolbar click.
+  grid.addEventListener('albums:core-view', (event) => {
+    if (!mobileQuery.matches) return;
+    closeExpansion();
+    setPressed(viewToggle.querySelector(`[data-album-view="${event.detail}"]`));
+  });
 
   const refreshTargets = [
     document.querySelector('#album-search'),

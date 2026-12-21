@@ -1,6 +1,7 @@
 ---
 // src/pages/music/albums.astro
 // Revision: internal album details plus List/Quilt/World/Timeline/Calendar/Artists/Records — Aug 1, 2026
+import '../../styles/mobile-albums.css';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -43,13 +44,13 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
 
 <VideoBg>
   <Header />
-  <main class="albums-page">
+  <main id="top" class="albums-page">
     <MusicNav active="albums" />
 
     <div class="albums-intro" role="region" aria-label="Albums header">
       <h1>🎵 Albums</h1>
       <p class="albums-hint">
-        {albums.length.toLocaleString('en-US')} full albums · <span>{totalListeningTime}</span> of intentional, front-to-back listening.
+        {albums.length.toLocaleString('en-US')} full albums · <span>{totalListeningTime}</span><span class="albums-context"> of intentional, front-to-back listening.</span>
       </p>
 
       <div class="albums-toolbar">
@@ -72,8 +73,12 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
           <option value="length-asc">Shortest</option>
         </select>
 
+        <button type="button" id="album-views" class="albums-control-button" aria-haspopup="dialog" aria-controls="album-view-picker">
+          Views <span aria-hidden="true">⌄</span>
+        </button>
+
         <div class="albums-surprise" id="albums-surprise">
-          <button type="button" id="albums-surprise-trigger" class="albums-control-button" aria-haspopup="menu" aria-expanded="false">
+          <button type="button" id="albums-surprise-trigger" aria-label="Surprise me" class="albums-control-button" aria-haspopup="menu" aria-expanded="false">
             <span aria-hidden="true">🎲</span>
             <span>Surprise Me</span>
             <span class="albums-chevron" aria-hidden="true">▼</span>
@@ -126,7 +131,8 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
         <p>The usual structure is <strong>Date · Album · Artist · Country · Primary Style · Subgenre · Mood · Length · Release Period</strong>. Older entries are sometimes sparse, so the page keeps unavailable fields out of the way rather than forcing them into the wrong category.</p>
 
         <h2>How to Browse</h2>
-        <p>List and Quilt browse the collection itself. On desktop, Quilt adds a rich hover preview; clicking or tapping an album opens its LifeLoggerz details, while the ↗ control opens the original source. World explores artist origins, Timeline compares release history with my listening journey, Calendar shows logged album dates, Artists groups the archive by artist or group, and Records surfaces extremes and milestones.</p>
+        <p class="albums-mobile-help">Tap an album for details and its source. Swipe through your results, or use Views to explore artists, countries, dates and records.</p>
+        <p class="albums-context">List and Quilt browse the collection itself. On desktop, Quilt adds a rich hover preview; clicking or tapping an album opens its LifeLoggerz details, while the ↗ control opens the original source. World explores artist origins, Timeline compares release history with my listening journey, Calendar shows logged album dates, Artists groups the archive by artist or group, and Records surfaces extremes and milestones.</p>
       </section>
     </div>
 
@@ -134,6 +140,16 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
       <div class="albums-empty">Albums are temporarily unavailable because the Raindrop collection returned no items during the build.</div>
     ) : (
       <>
+        <dialog id="album-view-picker" aria-labelledby="album-view-title">
+          <div class="album-picker-content">
+            <div class="album-picker-heading">
+              <h2 id="album-view-title">Album views</h2>
+              <button type="button" data-dismiss-picker aria-label="Close album views">×</button>
+            </div>
+            <div data-view-slot></div>
+            <a href="/music/composers/">Classical Music →</a>
+          </div>
+        </dialog>
         <p id="albums-filter-empty" class="albums-empty" aria-live="polite" hidden>No albums match the current filters.</p>
 
         <section id="albums-explorer" class="albums-explorer" hidden aria-live="polite">
@@ -266,6 +282,11 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
         <dialog id="album-details-dialog" class="album-details-dialog" aria-labelledby="album-details-title">
           <div class="album-details-shell">
             <button type="button" class="album-details-close" data-album-dialog-close aria-label="Close album details">×</button>
+            <div id="album-pager" hidden>
+              <button type="button" data-previous aria-label="Previous album">←</button>
+              <span aria-live="polite" aria-atomic="true"></span>
+              <button type="button" data-next aria-label="Next album">→</button>
+            </div>
             <img data-album-dialog-image alt="" />
             <div class="album-details-copy">
               <p class="album-details-eyebrow" data-album-dialog-date></p>
@@ -279,5 +300,5 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
       </>
     )}
   </main>
-  <Footer />
+  <Footer compactStats />
 </VideoBg>

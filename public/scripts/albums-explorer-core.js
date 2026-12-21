@@ -51,7 +51,8 @@ function boot() {
   if (!grid || !explorer) return;
 
   const cards = $$('.album-card', grid);
-  const buttons = $$('.albums-view-button');
+  const buttons = $$('#album-view-toggle [data-album-view]');
+  const mobile = matchMedia('(max-width: 900px)');
   const controls = {
     search: $('#album-search'),
     filtersToggle: $('#album-filters-toggle'),
@@ -245,11 +246,60 @@ function boot() {
     else state.previewTimer = setTimeout(hide, 150);
   }
 
-  function openDetails(card, trigger = card) {
+  // Only shelf and random-album visits step through the full filtered set.
+  // An artist, a country or a calendar day has its own selection.
+  const pager = $('#album-pager');
+  const previous = $('[data-previous]', pager);
+  const next = $('[data-next]', pager);
+  const shell = $('.album-details-shell', controls.dialog);
+  let queue = [];
+  let position = -1;
+  let touch = null;
+
+  function displayAlbum(card) {
+    fillAlbumPanel(controls.dialog, 'album-dialog', cardInfo(card));
+    if (!mobile.matches) return;
+    shell.scrollTop = 0;
+    pager.hidden = position < 0 || queue.length < 2;
+    if (pager.hidden) return;
+    previous.disabled = position === 0;
+    next.disabled = position === queue.length - 1;
+    $('span', pager).textContent = `${position + 1} of ${queue.length}`;
+  }
+
+  function step(delta) {
+    if (!mobile.matches || pager.hidden || !queue[position + delta]) return;
+    position += delta;
+    displayAlbum(queue[position]);
+  }
+
+  previous.addEventListener('click', () => step(-1));
+  next.addEventListener('click', () => step(1));
+  controls.dialog.addEventListener('keydown', event => {
+    if (!mobile.matches || pager.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  shell.addEventListener('touchstart', event => {
+    touch = mobile.matches && !pager.hidden && event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  shell.addEventListener('touchcancel', () => { touch = null; });
+  shell.addEventListener('touchend', event => {
+    const start = touch;
+    touch = null;
+    if (!start || event.touches.length || !event.changedTouches.length) return;
+    const dx = event.changedTouches[0].clientX - start.clientX;
+    const dy = event.changedTouches[0].clientY - start.clientY;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  function openDetails(card, trigger = card, sequence = []) {
     if (!card || !controls.dialog) return;
     hidePreview(true);
     state.dialogTrigger = trigger;
-    fillAlbumPanel(controls.dialog, 'album-dialog', cardInfo(card));
+    queue = sequence;
+    position = queue.indexOf(card);
+    displayAlbum(card);
     if (typeof controls.dialog.showModal === 'function' && !controls.dialog.open) controls.dialog.showModal();
     else controls.dialog.setAttribute('open', '');
   }
@@ -538,7 +588,7 @@ function boot() {
 
     if (persist) {
       try {
-        const key = matchMedia('(max-width:900px)').matches
+        const key = mobile.matches
           ? 'lifeloggerz-albums-mobile-view'
           : 'lifeloggerz-albums-desktop-view';
         localStorage.setItem(key, view);
@@ -561,6 +611,7 @@ function boot() {
     controls.mapView.hidden = view !== 'map';
     controls.timelineView.hidden = view !== 'timeline';
     press(view);
+    if (mobile.matches) grid.dispatchEvent(new CustomEvent('albums:core-view', { detail: view }));
 
     if (view === 'map') {
       state.mapModule ??= await import(`./albums-map.js?v=${ASSET_VERSION}`);
@@ -575,18 +626,44 @@ function boot() {
   }
 
   function restore() {
-    const mobile = matchMedia('(max-width:900px)').matches;
-    const key = mobile ? 'lifeloggerz-albums-mobile-view' : 'lifeloggerz-albums-desktop-view';
-    let view = mobile ? 'list' : 'quilt';
-
+    const key = mobile.matches ? 'lifeloggerz-albums-mobile-view' : 'lifeloggerz-albums-desktop-view';
+    let view;
     try {
-      view = localStorage.getItem(key) || view;
+      view = localStorage.getItem(key);
     } catch (_error) {
-      // Use the responsive default.
+      // Browsing still works without persistent storage.
     }
-
-    setCollectionView(view, false);
+    setCollectionView(view === 'list' ? 'list' : 'quilt', false);
   }
+
+  const searchHint = controls.search.placeholder;
+  const sortLabels = Array.from(controls.sort.options, option => option.label);
+  const shortSort = ['Newest', 'Oldest', 'Album A–Z', 'Artist A–Z', 'Release ↓', 'Release ↑', 'Longest', 'Shortest'];
+  function syncLayout() {
+    controls.search.placeholder = mobile.matches ? 'Search albums or artists…' : searchHint;
+    Array.from(controls.sort.options).forEach((option, i) => {
+      option.label = (mobile.matches && shortSort[i]) || sortLabels[i];
+    });
+    if (!mobile.matches || grid.hasAttribute('data-dated')) return;
+    let latest = null;
+    let lastDate = -Infinity;
+    for (const card of cards) {
+      const time = dateValue(card.dataset.dateListened);
+      if (time == null) continue;
+      card.dataset.listened = formatListenedDate(card.dataset.dateListened);
+      if (time > lastDate) {
+        lastDate = time;
+        latest = card;
+      }
+    }
+    if (latest) latest.dataset.latest = '';
+    grid.dataset.dated = '';
+  }
+  syncLayout();
+  mobile.addEventListener('change', () => {
+    syncLayout();
+    if (!grid.hidden) restore();
+  });
 
   controls.filtersToggle?.addEventListener('click', () => {
     const open = controls.filtersPanel.hidden;
@@ -638,7 +715,10 @@ function boot() {
     if (event.target.closest('.album-source-link')) return;
     const card = event.target.closest('.album-card');
     if (!card) return;
-    openDetails(card, card);
+    const hit = $('.album-details-hit', card);
+    const origin = mobile.matches ? (grid.hidden ? hit._albumsExpansionTrigger || document.activeElement : hit) : card;
+    openDetails(card, origin, mobile.matches && !grid.hidden ? getVisibleCards() : []);
+    if (hit) delete hit._albumsExpansionTrigger;
   });
   controls.preview?.addEventListener('pointerenter', () => clearTimeout(state.previewTimer));
   controls.preview?.addEventListener('pointerleave', () => hidePreview(false));
@@ -649,6 +729,10 @@ function boot() {
   controls.dialog?.addEventListener('close', () => {
     state.dialogTrigger?.focus?.({ preventScroll: true });
     state.dialogTrigger = null;
+    queue = [];
+    position = -1;
+    touch = null;
+    pager.hidden = true;
   });
   addEventListener('resize', () => { if (state.previewAnchor) positionPreview(state.previewAnchor); });
   addEventListener('scroll', () => { if (state.previewAnchor) positionPreview(state.previewAnchor); }, true);
@@ -676,13 +760,15 @@ function boot() {
   };
 
   async function surpriseRun(action) {
-    const current = getVisibleCards().length ? getVisibleCards() : cards;
+    const results = getVisibleCards();
+    const current = mobile.matches || results.length ? results : cards;
 
     if (action === 'album') {
       const card = random(current, state.last.album);
       if (!card) return say('No albums match the current filters.');
       state.last.album = card;
-      openDetails(card, trigger);
+      openDetails(card, trigger, mobile.matches ? current : []);
+      if (mobile.matches) return;
       return say(`Album details: ${card.dataset.title}`);
     }
 
@@ -714,7 +800,8 @@ function boot() {
     state.last[action] = choice;
     state.selectedMapCountryId = '';
     control.value = choice;
-    applyFilters();
+    if (mobile.matches) control.dispatchEvent(new Event('change', { bubbles: true }));
+    else applyFilters();
 
     if (action === 'country') {
       await showView('map');
@@ -760,6 +847,7 @@ function boot() {
   });
 
   window.addEventListener('keydown', (event) => {
+    if (mobile.matches && event.target.closest?.('dialog')) return;
     if (event.key === 'Escape') {
       closeMenu();
       if (controls.filtersPanel && !controls.filtersPanel.hidden) {

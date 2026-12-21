@@ -1,6 +1,6 @@
 /* Keep Timeline Selection visible before a release/listening period is chosen. */
 
-import('./albums-listening-log.js?v=20260801-2058')
+import('./albums-listening-log.js?v=20261220-mobile-covers')
   .then(() => import('./albums-listening-log-identity.js?v=20260802-0945'))
   .then(() => import('./albums-listening-log-titles-identity.js?v=20260802-0945'))
   .then(() => import('./albums-repeated-thumbnails.js?v=20260802-1115'))

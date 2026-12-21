@@ -113,7 +113,7 @@
       if (event.target?.matches?.(resetSelectors.join(','))) resetLimit();
     });
     document.addEventListener('click', (event) => {
-      if (event.target?.closest?.('#albums-clear-filters,[data-album-view],.albums-expansion-view-button')) {
+      if (event.target?.closest?.('#albums-clear-filters,#album-view-toggle .albums-view-button')) {
         window.setTimeout(resetLimit, 0);
       }
     });
