@@ -1,0 +1,169 @@
+---
+const views = [
+  ['graphs', 'Graphs', 'graphs'],
+  ['days', 'Days', 'daily'],
+  ['patterns', 'Patterns', 'hobby-time correlations'],
+  ['lifetime', 'Lifetime', 'personal-records milestones'],
+];
+---
+<div class="mobile-stats-head">
+  <strong>Stats</strong>
+  <button type="button" aria-expanded="false" aria-controls="system">How it works</button>
+</div>
+<div class="mobile-stats-switch" role="group" aria-label="Stats view">
+  {views.map(([key, label, ids]) => (
+    <button type="button" data-stats-view={key} aria-pressed={key === 'graphs' ? 'true' : 'false'} aria-controls={ids}>{label}</button>
+  ))}
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.stats-dashboard')!;
+  const mobile = matchMedia('(max-width: 767px)');
+  const controls = root.querySelectorAll<HTMLButtonElement>('[data-stats-view]');
+  const system = root.querySelector<HTMLButtonElement>('.mobile-stats-head button')!;
+  const day = root.querySelector<HTMLInputElement>('#day-date')!;
+  const compare = root.querySelector<HTMLElement>('.stats-compare')!;
+  const lifetime = root.querySelector<HTMLElement>('.stats-lifetime')!;
+  let visitedDays = false;
+
+  function show(view: string) {
+    root.dataset.statsPanel = view;
+    controls.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.statsView === view)));
+    if (view === 'days' && !visitedDays) {
+      // A direct date link can arrive before the Day Explorer binds its click handlers.
+      visitedDays = true;
+      if (!root.querySelector('[data-stats-day-view][aria-expanded="true"]')) {
+        root.querySelector('[aria-controls="mobile-day-nearby"]')!.setAttribute('aria-expanded', 'true');
+        root.querySelector<HTMLElement>('#mobile-day-nearby')!.hidden = false;
+      }
+    }
+  }
+
+  function followLink() {
+    if (!mobile.matches) return;
+    const url = new URL(location.href);
+    const target = document.getElementById(url.hash.slice(1));
+    system.setAttribute('aria-expanded', String(!!target?.closest('#system')));
+    // The legacy #patterns link is the Changes chart. Hobby time and correlations
+    // have their own anchors, as do records and milestones.
+    if (target?.closest('.stats-compare')) show('patterns');
+    else if (target?.closest('.stats-lifetime')) show('lifetime');
+    else if (target?.closest('#daily') || (!url.hash && url.searchParams.has('date'))) {
+      show('days');
+      if (!url.hash) history.replaceState(history.state, '', '#daily');
+    }
+    else show('graphs');
+  }
+
+  function activate(view: string) {
+    const url = new URL(location.href);
+    url.hash = view === 'days' ? 'daily' :
+      view === 'patterns' ? compare.dataset.compare! :
+      view === 'lifetime' ? lifetime.dataset.lifetimeView! : 'graphs';
+    if (view === 'days' && day.value) url.searchParams.set('date', day.value);
+    if (view !== 'days') url.searchParams.delete('date');
+    history.replaceState(history.state, '', url);
+    system.setAttribute('aria-expanded', 'false');
+    show(view);
+  }
+
+  controls.forEach(button => button.addEventListener('click', () => activate(button.dataset.statsView!)));
+  system.addEventListener('click', () => {
+    if (system.getAttribute('aria-expanded') === 'true') activate(root.dataset.statsPanel!);
+    else system.setAttribute('aria-expanded', 'true');
+  });
+
+  // Records link to the existing explorer. Reveal it before it measures the plot.
+  root.addEventListener('click', event => {
+    if (!mobile.matches || !(event.target as Element).closest('[data-open-metric]')) return;
+    activate('graphs');
+    root.querySelector<HTMLButtonElement>('[data-activity-view="timeline"][aria-pressed="false"]')?.click();
+    root.querySelector<HTMLButtonElement>('[data-stats-view="graphs"]')?.focus({ preventScroll: true });
+  }, true);
+
+  window.addEventListener('hashchange', followLink);
+  mobile.addEventListener('change', followLink);
+  followLink();
+</script>
+
+<style>
+  .mobile-stats-head, .mobile-stats-switch { display: none; }
+  @media (max-width:767px) {
+    :global(.stats-dashboard[data-stats-panel]) {
+      display: flex;
+      flex-direction: column;
+      margin-top: 0;
+    }
+    :global(.stats-dashboard[data-stats-panel] > .stats-hero) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      padding: 0;
+      border: 0;
+    }
+    :global(.stats-dashboard[data-stats-panel] > #patterns),
+    :global(.stats-dashboard[data-stats-panel]:not([data-stats-panel="days"]) > #daily),
+    :global(.stats-dashboard[data-stats-panel]:not([data-stats-panel="graphs"]) > #graphs),
+    :global(.stats-dashboard[data-stats-panel]:not([data-stats-panel="patterns"]) > .stats-compare),
+    :global(.stats-dashboard[data-stats-panel]:not([data-stats-panel="lifetime"]) > .stats-lifetime),
+    .mobile-stats-head:has(button[aria-expanded="false"]) ~ :global(#system) { display: none; }
+
+    :global(.stats-dashboard[data-stats-panel] > #system) { order: -1; margin: 0 auto .5rem; }
+    :global(.stats-dashboard[data-stats-panel] > :is(#daily, #graphs, .stats-compare, .stats-lifetime, #system)) {
+      scroll-margin-top: 11rem;
+      min-width: 0;
+    }
+    :global(.stats-dashboard #graphs .sev2-overlay > span) {
+      inset-inline: 2px;
+      white-space: nowrap;
+      font-size: clamp(.61rem, 2.9vw, .76rem);
+    }
+    .mobile-stats-head, .mobile-stats-switch {
+      width: calc(100% - 1rem);
+      margin-inline: auto;
+    }
+    .mobile-stats-head {
+      order: -2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+    }
+    .mobile-stats-head strong { font-size: 1.55rem; letter-spacing: -.025em; line-height: 1.1; }
+    button {
+      cursor: pointer;
+      font: inherit;
+      font-size: clamp(.8rem, 3.65vw, .96rem);
+      font-weight: 700;
+      min-height: 44px;
+      line-height: 1.2;
+      background: transparent;
+      border: 0;
+      color: var(--stats-heading);
+      padding: 0 2px;
+    }
+    button:focus-visible { outline: 2px solid var(--stats-heading); outline-offset: 1px; }
+    .mobile-stats-head button::after {
+      content: '';
+      display: inline-block;
+      width: .45em;
+      height: .45em;
+      border-right: 2px solid;
+      border-bottom: 2px solid;
+      margin: 0 .2em .2em .6em;
+      transform: rotate(45deg);
+    }
+    .mobile-stats-head button[aria-expanded="true"]::after { transform: rotate(225deg); margin-bottom: 0; }
+    .mobile-stats-switch {
+      display: grid;
+      grid-template-columns: repeat(4,minmax(0,1fr));
+      padding: 3px;
+      border-radius: 15px;
+      background: #eaf0fc;
+    }
+    .mobile-stats-switch button { color: #364b6d; border-radius: 12px; }
+    .mobile-stats-switch button[aria-pressed="true"] { color: white; background: #174bd7; }
+  }
+</style>

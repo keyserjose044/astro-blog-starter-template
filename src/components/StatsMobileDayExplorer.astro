@@ -7,7 +7,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
     <div data-day-status data-state="loading" role="status" class="day-sr-status"><strong>Connecting…</strong></div>
 
     <div class="stats-day-title-row">
-      <h2 class="stats-day-title" id="day-scrubber-heading">Daily snapshot</h2>
+      <h2 class="stats-day-title" id="day-scrubber-heading"><span class="desktop-day-label">Daily snapshot</span><span class="mobile-day-label">Compare days</span></h2>
       <output for="stats-day-slider" data-scrub-output>—</output>
     </div>
     <nav class="day-toolbar" aria-label="Choose an archive day">
@@ -88,6 +88,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
 <DailyDataRuntime />
 <DayExplorerTemporalRuntime />
 <style>
+  .mobile-day-label { display: none; }
   .stats-day-mobile { display: none; scroll-margin-top: 4.5rem; }
   /* Keep the ordinary desktop preview. Date links open the full picker in its place. */
   .stats-day-mobile:target { display: block; }
@@ -96,6 +97,8 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
     :global(.stats-dashboard:has(#daily:target) .stats-desktop-daily) { display: none; }
   }
   @media (max-width: 767px) {
+    .desktop-day-label { display: none; }
+    .mobile-day-label { display: inline; }
     .stats-day-mobile { display: block; }
   }
 </style>

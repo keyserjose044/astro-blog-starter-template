@@ -2,6 +2,7 @@
 import Layout from '../layouts/BlogPost.astro';
 import StatsDailyPreview from '../components/StatsDailyPreview.astro';
 import StatsMobileDayExplorer from '../components/StatsMobileDayExplorer.astro';
+import StatsMobileViews from '../components/StatsMobileViews.astro';
 import StatsGraphs from '../components/StatsGraphs.astro';
 import StatsPatterns from '../components/StatsPatterns.astro';
 import StatsLifetime from '../components/StatsLifetime.astro';
@@ -75,6 +76,7 @@ const jsonLd = JSON.stringify({
   <script type="application/ld+json" is:inline set:html={jsonLd}></script>
 
   <div class="stats-dashboard" data-tracking-start={TRACKING_START}>
+    <StatsMobileViews />
     <section class="stats-hero" aria-labelledby="stats-title">
       <div class="stats-hero__glow stats-hero__glow--one" aria-hidden="true"></div>
       <div class="stats-hero__glow stats-hero__glow--two" aria-hidden="true"></div>

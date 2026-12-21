@@ -218,7 +218,10 @@ function observeChart(host: HTMLElement, draw: () => void) {
   new ResizeObserver(() => {
     if (host.clientWidth === previousWidth) return;
     previousWidth = host.clientWidth;
-    if (previousWidth) draw();
+    // Wait for the newly visible panel to finish layout before resizing its SVG.
+    if (previousWidth) requestAnimationFrame(() => {
+      if (host.clientWidth) draw();
+    });
   }).observe(host);
   compactCharts.addEventListener('change', draw);
 }

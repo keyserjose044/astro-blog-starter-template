@@ -266,6 +266,17 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
     });
     if (!embed) {
       mobile.addEventListener('change',render);
+      // The chart may have loaded on a different mobile panel or rotated while hidden.
+      let width = section.clientWidth;
+      new ResizeObserver(() => {
+        const next = section.clientWidth;
+        if (mobile.matches && next && next !== width) {
+          requestAnimationFrame(() => {
+            if (mobile.matches && section.clientWidth === next) render();
+          });
+        }
+        width = next;
+      }).observe(section);
       window.addEventListener('hashchange', () => {
         if (!mobile.matches || !['#patterns', '#graphs'].includes(location.hash)) return;
         activity = location.hash === '#patterns' ? 'changes' : 'timeline';
