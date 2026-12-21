@@ -51,6 +51,7 @@ const pursuitExploreItems: NavChild[] = [
     href: 'pursuits/',
     icon: '🎯',
     label: 'Pursuits Overview',
+    mobileLabel: 'Overview',
     description: 'Compare practices, history, gaps, and how limited time is allocated',
   },
   {
@@ -132,7 +133,7 @@ const aboutItems: NavChild[] = [
     href: 'about/lifeloggerz/',
     icon: '◉',
     label: 'About LifeLoggerz',
-    mobileLabel: 'LifeLoggerz',
+    mobileLabel: 'How it works',
     description: 'The project, system, philosophy, privacy, and origin story',
   },
   {
@@ -168,10 +169,11 @@ const [pursuitsOverview, ...mobilePursuits] = pursuitExploreItems;
 const mobileSections: { title: string; overview?: NavChild; items: NavChild[] }[] = [
   { title: 'Culture', items: cultureItems },
   { title: 'Pursuits', overview: pursuitsOverview, items: mobilePursuits },
-  { title: 'About', items: [
-    ...aboutItems,
-    { href: 'faq/', label: 'FAQ', icon: '❓', description: 'Frequently asked questions' },
-  ] },
+  {
+    title: 'About',
+    overview: { href: 'faq/', label: 'FAQ', icon: '❓', description: 'Frequently asked questions' },
+    items: aboutItems.filter(item => item.href !== 'timeline/'),
+  },
 ];
 
 const statsExploreActive = isWithin('stats', 'pursuits');
@@ -330,7 +332,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
                 <span>{group.title}</span>
                 {group.overview && (
                   <HeaderLink href={link(group.overview.href)} exact={true} aria-label={group.overview.label}>
-                    Overview <span aria-hidden="true">→</span>
+                    {group.overview.mobileLabel ?? group.overview.label} <span aria-hidden="true">→</span>
                   </HeaderLink>
                 )}
               </div>

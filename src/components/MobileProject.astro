@@ -1,18 +1,21 @@
 ---
 import MobileSheetViewer from './MobileSheetViewer.astro';
+import MobileTimeline from './MobileTimeline.astro';
 
 interface Props {
-  timeline: { year: string; image: string; alt: string }[];
   areas: { group: string; icon: string; title: string; text: string }[];
 }
-const { timeline, areas } = Astro.props;
-const history = [
-  { year: '2022', image: '/images_webp/day-summary-diary-log.webp', alt: 'An example of my written daily log',
-    copy: 'I started with a diary. Writing down conversations and small surprises helped me remember ordinary days.' },
-  { ...timeline[0], year: '2023', copy: 'On January 1, I began recording recurring details in Google Sheets. I could finally compare days side by side.' },
-  { ...timeline[1], copy: 'I added formulas and charts to see patterns in my sleep, work, and guitar practice.' },
-  { ...timeline[2], copy: 'As the sheet grew, I automated repetitive steps and cut fields I rarely looked at again.' },
-  { ...timeline[3], copy: 'It takes about five minutes to log the numbers. I spend longer writing my diary. My sheet brings both together.' },
+const { areas } = Astro.props;
+const examples = [
+  { label: 'Raw data', image: '/images_webp/raw_data_sheet.webp', alt: 'One row per day in my Google Sheet',
+    copy: 'Each row holds a day. I track 150+ details, from hours of sleep to the book I listened to.',
+    path: '/blog/rawdatapost2025/', action: 'See the sheet' },
+  { label: 'Snapshot', image: '/images_webp/daily_snapshot.webp', alt: 'A daily snapshot with notes, photos and activity totals',
+    copy: 'A date brings the numbers, notes and photos back together. I can remember what I did that day and who was there.',
+    path: '/blog/daily-snapshot/', action: 'See how I build it' },
+  { label: 'Graphs', image: '/images_webp/rawdatapost/2024-started-graphing-data.webp', alt: 'My first graphs of daily activities',
+    copy: 'I add up the minutes I played guitar each month. Now I can see when I practiced most and when I took a break.',
+    path: '/stats/?metric=guitar&view=monthly&range=year&chart=timeline#graphs', action: 'Explore guitar practice' },
 ];
 const categories: Record<string, { label: string; example: string; metric?: string; field?: string; unit?: string }> = {
   time: { label: 'Time', example: 'Hours worked', metric: 'work', field: 'workHours', unit: 'hr' },
@@ -32,27 +35,17 @@ const rules = [
 ---
 <div class="mobile-profile mobile-project">
   <div class="profile-intro">
-    <h1>About LifeLoggerz</h1>
-    <p>I keep a searchable record of my days so I can revisit an ordinary Tuesday or see how years of practice add up.</p>
+    <h1>How LifeLoggerz works</h1>
+    <p>I’ve kept a diary since 2022. I spend about five minutes a day logging numbers in Google Sheets.</p>
   </div>
-  <dl class="project-facts">
-    <div><dt>Diary started</dt><dd>2022</dd></div>
-    <div><dt>Variables</dt><dd>150+</dd></div>
-    <div><dt>Daily logging</dt><dd>≈ 5 min</dd></div>
-  </dl>
-
-  <section aria-labelledby="project-history" data-project-switch>
-    <div class="profile-head">
-      <h2 id="project-history">How it grew</h2>
-      <a href="/timeline/">Life timeline →</a>
-    </div>
-    <div class="choices" role="group" aria-label="Archive by year">
-      {history.map((item, i) => (
-        <button type="button" aria-pressed={i === history.length - 1 ? 'true' : 'false'} aria-controls={`archive-${i}`}>{item.year}</button>
+  <div data-project-switch>
+    <div class="choices" role="group" aria-label="How I turn a day into a record">
+      {examples.map((item, i) => (
+        <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`system-${i}`}>{item.label}</button>
       ))}
     </div>
-    {history.map((item, i) => (
-      <div class="guide-card" id={`archive-${i}`} hidden={i !== history.length - 1}>
+    {examples.map((item, i) => (
+      <div class="guide-card" id={`system-${i}`} hidden={i !== 0}>
         <div class="project-shot">
           <img src={item.image} alt={item.alt} loading="lazy" decoding="async" />
           <button type="button" hidden class="sheet-zoom" data-title={item.alt} aria-label={`Enlarge ${item.alt}`} aria-haspopup="dialog" aria-controls="sheet-viewer">
@@ -61,10 +54,10 @@ const rules = [
             </svg>
           </button>
         </div>
-        <a class="guide-link" href={i === 0 || i === history.length - 1 ? '/blog/daily-snapshot/' : '/blog/rawdatapost2025/'}>{item.copy} <strong>Read guide →</strong></a>
+        <a class="guide-link" href={item.path} data-viewer-label={item.action}>{item.copy} <strong>{item.action} →</strong></a>
       </div>
     ))}
-  </section>
+  </div>
 
   <section aria-labelledby="project-tracking" data-project-week data-project-switch>
     <div class="profile-head">
@@ -84,7 +77,7 @@ const rules = [
           <h3>{topic.example}</h3>
           {topic.metric ? (
             <a href={`/stats/?metric=${topic.metric}&view=daily&range=30&chart=timeline#graphs`}>Full graph →</a>
-          ) : <a href="/timeline/">Timeline →</a>}
+          ) : <a href="/stats/#daily">Explore a day →</a>}
         </div>
         {topic.field ? (
           <div data-week={topic.field} data-unit={topic.unit}>
@@ -94,6 +87,8 @@ const rules = [
       </div>
     ))}
   </section>
+
+  <MobileTimeline />
 
   <section aria-labelledby="project-rules" data-project-switch>
     <div class="profile-head">
@@ -131,23 +126,11 @@ const rules = [
 </script>
 
 <style is:global>
+  .profile-page .mobile-project p { margin: 0; }
   .mobile-project .profile-intro { text-align: center; }
-  .mobile-project .project-facts {
-    display: grid;
-    grid-template-columns: 1fr .9fr 1.1fr;
-    padding: 11px 0;
-    margin: 0;
-    background: #f1f6ff;
-    border: 1px solid var(--profile-line);
-    border-radius: 15px;
-    text-align: center;
-  }
-  .project-facts > div { display: flex; flex-direction: column-reverse; justify-content: end; gap: 3px; }
-  .project-facts > div + div { border-left: 1px solid #cddcf6; }
-  .project-facts dd { color: var(--profile-blue); margin: 0; font-size: clamp(1.1rem, 5vw, 1.38rem); font-weight: 700; line-height: 1.1; }
-  .project-facts dt { color: #425372; font-size: clamp(.73rem, 3.25vw, .88rem); line-height: 1.2; }
-
-  .mobile-project .guide-card {
+  .mobile-project .profile-intro p { text-wrap: pretty; }
+  .mobile-project .profile-intro h1 { font-size: clamp(1.44rem, 6.9vw, 2rem); }
+  .mobile-project [data-project-switch] .guide-card {
     margin-top: 9px;
     border: 1px solid var(--profile-line);
     border-radius: 16px;
@@ -157,7 +140,7 @@ const rules = [
   }
   .project-shot { position: relative; aspect-ratio: 2.18; background: #f4f7fc; }
   .project-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 0; }
-  .mobile-project .sheet-zoom {
+  .mobile-project .project-shot .sheet-zoom {
     position: absolute;
     inset: 0;
     background: transparent;
@@ -168,8 +151,8 @@ const rules = [
     cursor: zoom-in;
   }
   .project-shot svg { width: 32px; height: 32px; padding: 6px; color: white; background: #102344de; border-radius: 50%; box-shadow: 0 0 0 1px #ffffffab; }
-  .mobile-project .guide-card :focus-visible { outline-offset: -3px; }
-  .mobile-project .guide-card .guide-link { display: block; padding: 10px 13px 12px; color: var(--profile-ink); font-size: .95rem; font-weight: 400; }
+  .mobile-project [data-project-switch] .guide-card :focus-visible { outline-offset: -3px; }
+  .mobile-project [data-project-switch] .guide-card .guide-link { display: block; padding: 10px 13px 12px; color: var(--profile-ink); font-size: .95rem; font-weight: 400; }
   .mobile-project .guide-link strong { color: var(--profile-blue); white-space: nowrap; }
   .mobile-project .topic-buttons { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
   .mobile-project .topic-buttons button {

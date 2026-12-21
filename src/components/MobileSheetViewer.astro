@@ -21,6 +21,7 @@
     const image = stage.querySelector('img')!;
     const title = viewer.querySelector('strong')!;
     const guide = viewer.querySelector('a')!;
+    const defaultLabel = guide.textContent;
     const smaller = viewer.querySelector<HTMLButtonElement>('[data-out]')!;
     const larger = viewer.querySelector<HTMLButtonElement>('[data-in]')!;
     const fit = viewer.querySelector<HTMLButtonElement>('[data-fit]')!;
@@ -59,6 +60,7 @@
         initialScale = button.dataset.fitPreview === 'true' ? 0 : 1;
         image.alt = title.textContent = button.dataset.title!;
         guide.href = link.href;
+        guide.textContent = link.dataset.viewerLabel ? link.dataset.viewerLabel + ' →' : defaultLabel;
         image.src = preview.currentSrc || preview.src;
         viewer.showModal();
         if (image.complete) zoom(initialScale, true);

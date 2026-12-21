@@ -1,58 +1,36 @@
 ---
-import MobileSheetViewer from './MobileSheetViewer.astro';
+import { years, items2025 as months } from '../data/projectTimeline';
 
-interface Props {
-  years: { id: string; year: string; title: string; summary: string; image: string; imageAlt: string }[];
-  months: { id: string; label: string; title: string; description: string }[];
-  link: (path: string) => string;
-}
-
-const { years, months, link } = Astro.props;
+const link = (path: string) => import.meta.env.BASE_URL.replace(/\/?$/, '/') + path;
 const snapshot = { label: 'Daily Snapshot', path: 'blog/daily-snapshot/' };
 const rawData = { label: 'Raw Data guide', path: 'blog/rawdatapost2025/' };
 const templates = { label: 'Templates', path: 'templates/' };
 
-type Chapter = { title: string; steps: string[]; links: typeof snapshot[] };
+type Chapter = { title: string; story: string; links: typeof snapshot[] };
 const chapters: Record<string, Chapter> = {
   '2022': {
     title: 'It started with a diary',
-    steps: [
-      'In March, I started writing down what happened each day. I wanted to remember the little things, too.',
-      'The same subjects kept coming up in my entries. I could see a routine taking shape.',
-      'How could I compare two days without rereading thousands of words?',
-    ],
+    story: 'In March, I started a diary. How could I compare two days without rereading thousands of words?',
     links: [snapshot],
   },
   '2023': {
     title: 'Six things to track',
-    steps: [
-      'On January 1, I started tracking six things in one Google Sheet.',
-      'I could sort and filter the numbers, then turn to my diary to remember what was happening that day.',
-      'By December, I had a full year of days to compare.',
-    ],
+    story: 'On January 1, I started tracking six things in Google Sheets. By December I had a year of numbers and a diary to explain them.',
     links: [rawData, templates],
   },
   '2024': {
     title: 'My first graphs',
-    steps: [
-      'I gave recurring activities their own tabs as the spreadsheet grew.',
-      'I plotted my running, hobbies and diary writing. A whole month of entries could fit in one graph.',
-      'Now I could compare months and see which habits lasted.',
-    ],
+    story: 'I gave recurring activities their own tabs. Plotting my runs, hobbies and diary writing let me compare whole months at a glance.',
     links: [rawData, { label: 'Explore graphs', path: 'stats/#graphs' }],
   },
   '2025': {
     title: 'Building the website',
-    steps: [],
+    story: 'I simplified my spreadsheet, automated the repetitive parts and started building LifeLoggerz.',
     links: [snapshot, templates],
   },
   '2026': {
     title: 'Explore any day',
-    steps: [
-      'I brought the latest entry, graphs and templates together on the mobile homepage.',
-      'You can pick a day, see what I recorded and compare my habits across months and years.',
-      'The public archive shows how many words I wrote. The diary entries stay private.',
-    ],
+    story: 'I brought the daily archive and graphs together on the homepage. Now anyone can pick a date and see how my habits have changed.',
     links: [snapshot, { label: 'Random day', path: 'stats/?date=random#daily' }],
   },
 };
@@ -72,8 +50,11 @@ const monthlyNotes: Record<string, string> = {
 };
 ---
 
-<div class="mobile-timeline" hidden>
-  <h1>The LifeLoggerz Story</h1>
+<section class="mobile-timeline" aria-labelledby="project-history">
+  <div class="profile-head">
+    <h2 id="project-history">How it evolved</h2>
+    <a href={link('blog/')}>Blog →</a>
+  </div>
   <div class="year-track" role="group" aria-label="Choose a year">
     {years.map((item, i) => (
       <button type="button" data-year={item.id} aria-controls={`story-${item.year}`} aria-pressed={i === 0 ? 'true' : 'false'}>
@@ -83,24 +64,26 @@ const monthlyNotes: Record<string, string> = {
   </div>
 
   <div class="year-reader">
-    <div class="pager">
+    <div class="story-pager">
       <button type="button" data-shift="-1" aria-label="Previous year" disabled>‹</button>
-      <h2 aria-live="polite" aria-atomic="true"></h2>
+      <h3 aria-live="polite" aria-atomic="true">{chapters[years[0].year].title}</h3>
       <button type="button" data-shift="1" aria-label="Next year">›</button>
     </div>
     {years.map((item, i) => {
-      const chapter = chapters[item.year] ?? { title: item.title, steps: [item.summary], links: [snapshot] };
+      const chapter = chapters[item.year] ?? { title: item.title, story: item.summary, links: [snapshot] };
       return (
-        <section class="guide-card" id={`story-${item.year}`} data-chapter={chapter.title} aria-label={item.year} hidden={i !== 0}>
-          <div class="preview">
-            <img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
-            <button class="sheet-zoom" hidden type="button" data-title={item.imageAlt} aria-label={`Enlarge ${item.imageAlt}`} aria-haspopup="dialog" aria-controls="sheet-viewer">
-              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>
-              </svg>
-            </button>
+        <div class="guide-card" id={`story-${item.year}`} role="group" data-chapter={chapter.title} aria-label={item.year} hidden={i !== 0}>
+          <div class="story-summary">
+            <div class="preview">
+              <img src={item.image} alt={item.imageAlt} loading="lazy" decoding="async" />
+              <button class="sheet-zoom" hidden type="button" data-title={item.imageAlt} aria-label={`Enlarge ${item.imageAlt}`} aria-haspopup="dialog" aria-controls="sheet-viewer">
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>
+                </svg>
+              </button>
+            </div>
+            <p>{chapter.story}</p>
           </div>
-
           {item.year === '2025' ? (
             <div class="month-browser">
               <div class="month-grid" role="group" aria-label="Choose a month in 2025">
@@ -113,40 +96,31 @@ const monthlyNotes: Record<string, string> = {
               <div aria-live="polite" aria-atomic="true">
                 {months.map((month, j) => (
                   <div class="month-note" id={`month-${month.id}`} hidden={j !== 0}>
-                    <h3>{month.title}</h3>
+                    <h4>{month.title}</h4>
                     <p>{monthlyNotes[month.id] ?? month.description}</p>
                   </div>
                 ))}
               </div>
             </div>
-          ) : (
-            <ol class="steps">{chapter.steps.map((step) => <li>{step}</li>)}</ol>
-          )}
+          ) : null}
           <div class="chapter-links">
             {chapter.links.map((entry, j) => (
               <a class:list={[{ 'guide-link': j === 0 }]} href={link(entry.path)}>{entry.label} →</a>
             ))}
           </div>
-        </section>
+        </div>
       );
     })}
   </div>
-  <div class="story-links">
-    <a href={link('about/lifeloggerz/')}>About LifeLoggerz</a>
-    <a href={link('blog/')}>Blog</a>
-    <a href={link('faq/')}>FAQ</a>
-  </div>
-</div>
-<MobileSheetViewer />
+</section>
 
 <script>
   const reader = document.querySelector<HTMLElement>('.mobile-timeline')!;
-  const page = reader.closest('main')!;
   const compact = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
   const years = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-year]'));
   const months = Array.from(reader.querySelectorAll<HTMLButtonElement>('[data-month]'));
   const arrows = reader.querySelectorAll<HTMLButtonElement>('[data-shift]');
-  const title = reader.querySelector('h2')!;
+  const title = reader.querySelector('h3')!;
   let year = 0;
   let month = 0;
 
@@ -188,18 +162,19 @@ const monthlyNotes: Record<string, string> = {
   function syncLayout() {
     const hash = window.location.hash.slice(1);
     const mi = months.findIndex((button) => hash === 'year-2025-' + button.dataset.month || hash === 'horz-panel-' + button.dataset.month);
-    const key = mi >= 0 ? 'year-2025' : hash;
+    // Support links to the former project cards as well as the standalone timeline.
+    const archive = /^archive-(\d+)$/.exec(hash);
+    const key = mi >= 0 ? 'year-2025' : archive ? years[Number(archive[1])]?.dataset.year : hash;
     const yi = years.findIndex((button) => button.dataset.year === key);
-    if (yi >= 0) year = yi;
-    if (mi >= 0) month = mi;
-    if (compact.matches) {
-      render();
-    } else if (page.hasAttribute('data-reader') && yi >= 0) {
-      const original = document.getElementById(key);
-      if (original instanceof HTMLDetailsElement) original.open = true;
+    if (yi >= 0) {
+      year = yi;
+      month = Math.max(0, mi);
     }
-    reader.hidden = !compact.matches;
-    page.toggleAttribute('data-reader', compact.matches);
+    if (!compact.matches) return;
+    render();
+    if (yi >= 0 || hash === 'project-history') {
+      document.getElementById('project-history')?.scrollIntoView({ block: 'start' });
+    }
   }
 
   compact.addEventListener('change', syncLayout);
@@ -208,40 +183,13 @@ const monthlyNotes: Record<string, string> = {
 </script>
 
 <style>
-  .mobile-timeline[hidden], .mobile-timeline [hidden] { display: none !important; }
   .mobile-timeline {
-    --ink: #122343;
-    --blue: #1649d8;
-    --tint: #edf3ff;
-    --line: #d6e1f8;
-    font-size: 1rem;
-    line-height: 1.43;
-    color: var(--ink);
-    padding-top: 14px;
+    --ink: var(--profile-ink);
+    --blue: var(--profile-blue);
+    --tint: var(--profile-tint);
+    --line: var(--profile-line);
   }
-  .mobile-timeline * { box-sizing: border-box; }
-  h1 {
-    margin: 0 0 11px;
-    font-size: clamp(1.55rem, 7.5vw, 2.2rem);
-    letter-spacing: -.025em;
-    text-align: center;
-  }
-  button, a {
-    color: var(--blue);
-    font: inherit;
-    font-weight: 700;
-    min-height: 44px;
-    border: none;
-    background: transparent;
-    padding: 0;
-    cursor: pointer;
-    text-decoration: none;
-    touch-action: manipulation;
-  }
-  button:focus-visible, a:focus-visible {
-    outline: 3px solid #4077ff;
-    outline-offset: -3px;
-  }
+  .mobile-timeline button { background: transparent; color: var(--blue); }
   .year-track {
     display: flex;
     margin-bottom: 14px;
@@ -298,13 +246,13 @@ const monthlyNotes: Record<string, string> = {
     box-shadow: 0 5px 17px #1223430d;
     overflow: hidden;
   }
-  .pager {
+  .story-pager {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
     padding: 3px;
   }
-  h2 {
+  .story-pager h3 {
     margin: 0;
     line-height: 1.2;
     font-size: clamp(1.05rem, 4.85vw, 1.35rem);
@@ -312,12 +260,19 @@ const monthlyNotes: Record<string, string> = {
     text-align: center;
     text-wrap: balance;
   }
-  .pager button { font-size: 1.85rem; line-height: 1; border-radius: 10px; }
-  .pager button:disabled { color: #c3cee1; cursor: default; }
-  .pager button:enabled:active, a:active { background: var(--tint); }
+  .story-pager button { font-size: 1.85rem; line-height: 1; border-radius: 10px; }
+  .story-pager button:disabled { color: #c3cee1; cursor: default; }
+  .story-pager button:enabled:active, a:active { background: var(--tint); }
+  .story-summary { padding: 0 12px 12px; font-size: .94rem; }
+  .story-summary::after { content: ''; display: block; clear: both; }
   .preview {
+    float: left;
+    width: 40%;
+    margin: 3px 10px 4px 0;
     position: relative;
-    aspect-ratio: 2.18;
+    aspect-ratio: 1.7;
+    overflow: hidden;
+    border-radius: 9px;
     background: #f3f6fc;
     border-block: 1px solid #e9eef8;
   }
@@ -326,10 +281,10 @@ const monthlyNotes: Record<string, string> = {
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     border-radius: 0;
   }
-  .sheet-zoom {
+  .mobile-timeline .sheet-zoom {
     position: absolute;
     inset: 0;
     display: flex;
@@ -339,38 +294,15 @@ const monthlyNotes: Record<string, string> = {
     cursor: zoom-in;
   }
   .sheet-zoom svg {
-    width: 32px;
-    height: 32px;
+    width: 26px;
+    height: 26px;
     padding: 6px;
     background: #102344df;
     color: white;
     border-radius: 50%;
     box-shadow: 0 0 0 1px #ffffffab;
   }
-  .steps { list-style: none; margin: 0; padding: 14px 15px; }
-  .steps li { padding-left: 20px; position: relative; }
-  .steps li:not(:last-child) { padding-bottom: 11px; }
-  .steps li:not(:last-child)::before {
-    position: absolute;
-    content: '';
-    top: .7em;
-    left: 4px;
-    height: 100%;
-    width: 2px;
-    background: var(--line);
-  }
-  .steps li::after {
-    content: '';
-    position: absolute;
-    left: 1px;
-    top: calc(.7em - 4px);
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--blue);
-    box-shadow: 0 0 0 3px var(--tint);
-  }
-  .month-browser { padding: 12px; }
+  .month-browser { padding: 0 12px 12px; font-size: .94rem; }
   .month-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -387,23 +319,23 @@ const monthlyNotes: Record<string, string> = {
   @media (max-width: 344px) {
     .month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
-  .month-note h3 { font-size: 1.08rem; margin: 0 0 4px; color: var(--ink); }
+  .month-note h4 { font-size: 1.08rem; margin: 0 0 4px; color: var(--ink); }
   .month-note p { margin: 0; }
-  .chapter-links, .story-links {
+  .chapter-links {
+    border-top: 1px solid var(--line);
+    padding-block: 2px;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     justify-content: space-evenly;
     font-size: clamp(.85rem, 3.85vw, 1rem);
   }
-  .chapter-links { border-top: 1px solid var(--line); padding-block: 2px; }
-  .chapter-links a, .story-links a {
+  .chapter-links a {
+    flex: 1 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 6px;
     border-radius: 10px;
   }
-  .chapter-links a { flex: 1 0 auto; }
-  .story-links { margin-top: 9px; }
 </style>

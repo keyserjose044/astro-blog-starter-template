@@ -37,7 +37,7 @@ function showWeek(host: HTMLElement, dates: string[], rows: Map<string, DailyRec
     entry.append(amount, bar, label(date, { weekday: 'short' }));
     chart.append(entry);
   });
-  host.prepend(range, chart);
+  host.replaceChildren(range, chart);
 }
 
 async function loadWeeks(root: HTMLElement) {
