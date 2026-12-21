@@ -8,8 +8,6 @@ type NavChild = {
   icon: string;
   label: string;
   description: string;
-  mobileLabel?: string;
-  mobileHref?: string;
 };
 
 const rawBase = import.meta.env.BASE_URL || '/';
@@ -132,7 +130,6 @@ const aboutItems: NavChild[] = [
     href: 'about/lifeloggerz/',
     icon: '◉',
     label: 'About LifeLoggerz',
-    mobileLabel: 'How it works',
     description: 'The project, system, philosophy, privacy, and origin story',
   },
   {
@@ -151,7 +148,6 @@ const aboutItems: NavChild[] = [
     href: 'about/me/',
     icon: '🌎',
     label: 'Family Roots',
-    mobileHref: 'about/me/#family-roots',
     description: 'Family origins, places, maps, photographs, and the story behind them',
   },
 ];
@@ -164,14 +160,16 @@ const mobileShortcuts = [
   { label: 'Blog', href: 'blog/', path: 'M14 5H4v16h16V11M9 16l1-4L19 3l3 3-9 9Z' },
 ];
 
-const [pursuitsOverview, ...mobilePursuits] = pursuitExploreItems;
-const mobileSections: { title: string; overview?: NavChild; combined?: NavChild; items: NavChild[] }[] = [
+const mobileSections = [
   { title: 'Culture', items: cultureItems },
-  { title: 'Pursuits', combined: pursuitsOverview, items: mobilePursuits },
   {
-    title: 'About',
-    overview: { href: 'faq/', label: 'FAQ', icon: '❓', description: 'Frequently asked questions' },
-    items: aboutItems.filter(item => item.href !== 'timeline/'),
+    title: 'Explore',
+    items: [
+      { href: 'pursuits/', icon: '🎸', label: 'Pursuits' },
+      { href: 'about/me/', icon: '👤', label: 'Meet José' },
+      { href: 'about/lifeloggerz/', icon: '◉', label: 'How it works' },
+      { href: 'faq/', icon: '❓', label: 'FAQ' },
+    ],
   },
 ];
 
@@ -325,34 +323,18 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
             ))}
           </div>
 
-          {mobileSections.map(group => group.combined ? (
-            <div class="menu-section">
-              <HeaderLink href={link(group.combined.href)} class="menu-pursuits"
-                aria-label={`${group.title}: ${group.items.map(item => item.label).join(', ')}`}>
-                <span>{group.title}</span>
-                <span class="pursuit-icons" aria-hidden="true">{group.items.map(item => <span>{item.icon}</span>)}</span>
-                <span aria-hidden="true">→</span>
-              </HeaderLink>
-            </div>
-          ) : (
+          {mobileSections.map(group => (
             <div class="menu-section" role="group" aria-label={group.title}>
-              <div class="menu-heading">
-                <span>{group.title}</span>
-                {group.overview && (
-                  <HeaderLink href={link(group.overview.href)} exact={true} aria-label={group.overview.label}>
-                    {group.overview.mobileLabel ?? group.overview.label} <span aria-hidden="true">→</span>
-                  </HeaderLink>
-                )}
-              </div>
+              <div class="menu-heading"><span>{group.title}</span></div>
               <div class="menu-links">
                 {group.items.map(item => (
-                  <HeaderLink href={link(item.mobileHref ?? item.href)}>
+                  <HeaderLink href={link(item.href)}>
                     <span class="menu-icon" aria-hidden="true">
                       {item.href === 'about/lifeloggerz/'
                         ? <img src={iconSrc} width="20" height="20" alt="" />
                         : item.icon}
                     </span>
-                    <span>{item.mobileLabel ?? item.label}</span>
+                    <span>{item.label}</span>
                   </HeaderLink>
                 ))}
               </div>
@@ -474,13 +456,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
   .social:hover { transform:translateY(-1px); opacity:1; }
   .social.reddit:hover { background:rgba(255,69,0,.1); }
   .social.youtube:hover { background:rgba(255,0,0,.1); }
-  .mobile-nav .menu-sheet :global(a.menu-pursuits) {
-    justify-content: space-between;
-    gap: 12px;
-    padding: 4px 10px;
-    font-size: 1rem;
-  }
-  .mobile-nav .pursuit-icons { display:flex; gap:clamp(9px, 4vw, 20px); font-size:1.16rem; }
   .mobile-nav { display:none; min-height:56px; align-items:center; justify-content:space-between; gap:.5rem; position:relative; }
   @media(max-width:1180px){.site-header{padding-inline:.7rem}.desktop-nav{gap:.35rem}.desktop-links :global(.nav-tooltip-wrapper > a),.desktop-dropdown > summary{padding-inline:.38rem;font-size:.96rem}.right-rail{gap:.25rem}.contact-button a{padding-inline:.65rem;font-size:.9rem}}
   @media(max-width:1000px){.desktop-nav{display:none}.mobile-nav{display:flex}}

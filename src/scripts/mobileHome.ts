@@ -3,7 +3,7 @@ import { bookKey, type MediaIndex } from '../utils/snapshotMedia';
 import { mountSnapshotBrowser } from './snapshotBrowser';
 import type { DailyRecord, DailyMeta } from '../utils/dailyData';
 
-type Snapshot = { record: DailyRecord; meta: DailyMeta; sameDateRecords: DailyRecord[] };
+type Snapshot = { record: DailyRecord; meta: DailyMeta };
 type Collection = { title: string; creator: string; image: string; fallbacks: string[]; date: string };
 type Media = { album: Collection; art: Collection; albums: string[] };
 
@@ -27,21 +27,6 @@ function previewStack(key: string, sources: string[]) {
     img.src = src;
     tile.append(img);
   }
-}
-
-// Reuse the public same-date series already loaded by the desktop comparison.
-function drawSleepTrend(snapshot: Snapshot) {
-  const path = document.querySelector<SVGPathElement>('[data-spark]');
-  if (!path) return;
-  const rows = snapshot.sameDateRecords.filter(day => day.date < snapshot.record.date);
-  rows.sort((a, b) => a.date.localeCompare(b.date));
-  const hours = [...rows, snapshot.record].map(day => day.sleep.hours).filter((n): n is number => n != null && Number.isFinite(n));
-  if (hours.length < 2) return;
-  const max = Math.max(...hours);
-  const range = Math.max(1, max - Math.min(...hours));
-  const points = hours.map((n, i) => [6 + 68 * i / (hours.length - 1), 11 + 34 * (max - n) / range]);
-  path.setAttribute('d', 'M' + points.join(' L'));
-  path.closest('a')!.title = 'Hours slept on this date across years';
 }
 
 export function initMobileHome(pulse: HTMLElement) {
@@ -185,7 +170,6 @@ export function initMobileHome(pulse: HTMLElement) {
     update(snapshot: Snapshot) {
       const { record, meta } = snapshot;
       panel.querySelector('[data-total]')!.textContent = meta.recordCount == null ? '' : value(meta.recordCount, 'records');
-      drawSleepTrend(snapshot);
       updateBrowser(record, meta);
     },
     offline() {

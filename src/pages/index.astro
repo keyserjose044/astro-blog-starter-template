@@ -27,6 +27,8 @@ const templateActions = templates.map(item => ({
   ...downloadDetails(item),
 }));
 
+const sheetShortcut = templateActions.find(item => item.filetype === 'Google Sheet');
+
 const featuredGuides = [
   {
     slug: 'rawdatapost2025',
@@ -34,20 +36,25 @@ const featuredGuides = [
     title: 'The Raw Data Sheets',
     body: 'How each day gets recorded.',
     mobileBody: 'Where it all begins.',
+    actions: [],
   },
   {
     slug: 'daily-snapshot',
     eyebrow: '02 · Daily snapshot',
     title: 'The Daily Snapshot',
     body: 'How raw entries become a readable day.',
-    mobileBody: 'What a single recorded day looks like.',
+    mobileBody: 'One day in my log.',
+    phoneTitle: 'Daily Snapshot',
+    actions: sheetShortcut ? [sheetShortcut] : [],
   },
   {
     slug: '2026interactivegstemplate',
     eyebrow: '03 · Template',
     title: 'The Google Sheet Template',
     body: 'Copy the system and make it yours.',
+    phoneTitle: 'Template guide',
     showTemplates: true,
+    actions: templateActions,
   },
 ].map((item) => ({
   ...item,
@@ -202,19 +209,19 @@ const storyLinks = [
                     </button>
                   </div>
                 ) : null}
-                <div class="guide-copy">
+                <div class:list={['guide-copy', { 'with-shortcut': !guide.showTemplates && guide.actions.length > 0 }]}>
                   <span class="card-eyebrow">{guide.eyebrow}</span>
                   <h3>
                     <a class="guide-link" href={link(`blog/${guide.slug}/`)}>
-                      {guide.showTemplates
-                        ? <><span class="wide-title">{guide.title}</span><span class="phone-title">Template guide</span></>
+                      {guide.phoneTitle
+                        ? <><span class="wide-title">{guide.title}</span><span class="phone-title">{guide.phoneTitle}</span></>
                         : guide.title}
                     </a>
                   </h3>
                   <p class="guide-description guide-description--desktop">
                     {guide.post?.data.description || guide.body}
                   </p>
-                  {guide.showTemplates ? templateActions.map(item => (
+                  {guide.actions.map(item => (
                     <a
                       class:list={['template-action', { 'copy-sheet': item.filetype === 'Google Sheet' }]}
                       href={item.dlHref}
@@ -239,7 +246,8 @@ const storyLinks = [
                         </svg>
                       )}
                     </a>
-                  )) : (
+                  ))}
+                  {!guide.showTemplates && (
                     <p class="guide-description guide-description--mobile">{guide.mobileBody}</p>
                   )}
                   <span class="card-link">Open →</span>
@@ -839,6 +847,20 @@ const storyLinks = [
       box-shadow: 0 0 0 1px #ffffffab;
     }
     .sheet-zoom:focus-visible { outline: 3px solid #1649c9; outline-offset: -3px; }
+    .guide-copy.with-shortcut {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto;
+      column-gap: 6px;
+      align-items: center;
+    }
+    .with-shortcut .copy-sheet { grid-area: 1 / 2 / 3 / 3; padding-inline: 9px; }
+    @media (max-width: 370px) {
+      .with-shortcut .copy-sheet svg { display: none; }
+      .with-shortcut .guide-description--mobile { font-size: .84rem; }
+    }
+    /* Let the first two slides size the track. Reserve two full rows for template actions. */
+    #templates { contain: size; align-self: stretch; }
+    #templates .guide-media { flex: 1; }
     #templates .guide-copy {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

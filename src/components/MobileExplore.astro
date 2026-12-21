@@ -6,24 +6,26 @@ import AboutPhotoBubble from './AboutPhotoBubble.astro';
   <div class="destinations">
     <a href="/books/"><span class="books" data-covers="books" aria-hidden="true">📚</span>Books</a>
     <a href="/music/albums/"><span class="albums" data-covers="albums" aria-hidden="true">🎧</span>Albums</a>
-    <a href="/art/"><span class="art" data-covers="art" aria-hidden="true">🎨</span>Art</a>
-    <a href="/stats/">
-      <span class="stats" aria-hidden="true">
-        <svg viewBox="0 0 80 56" fill="none">
-          <path d="M0 12H80 M0 28H80 M0 44H80" stroke="#fff" opacity=".38"/>
-          <path data-spark d="M12 43V31 M26 43V18 M40 43V26 M54 43V11 M68 43V22" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-        </svg>
-      </span>Stats
+    <a href="/music/composers/" aria-label="Classical music">
+      <span class="classical" aria-hidden="true">
+        <img src="/images_webp/composers/1759177752.webp" loading="lazy" alt="" />
+        <img src="/images_webp/composers/1759177177.webp" loading="lazy" alt="" />
+      </span>Classical
     </a>
-    <a href="/about/me/"><span class="portrait" aria-hidden="true"><img src="/images/about-lifeloggerz.gif" loading="lazy" alt="" /></span>About</a>
-    <a href="/about/lifeloggerz/#project-history">
-      <span class="timeline" aria-hidden="true">
-        <svg viewBox="0 0 80 56" stroke="currentColor" stroke-width="2" fill="#fff">
-          <path d="M0 28H80 M16 13V28 M40 28V42 M64 13V28" />
-          <path d="M8 12H24 M32 44H48 M56 12H72" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="16" cy="28" r="4"/><circle cx="40" cy="28" r="4"/><circle cx="64" cy="28" r="4"/>
+    <a href="/art/"><span class="art" data-covers="art" aria-hidden="true">🎨</span>Art</a>
+    <a href="/pursuits/">
+      <span class="pursuits" aria-hidden="true"><i>🎸</i><i>💃</i><i>🏃</i><i>🌍</i></span>Pursuits
+    </a>
+    <a href="/templates/">
+      <span class="sheet-preview" aria-hidden="true">
+        <svg viewBox="0 0 80 56" fill="white">
+          <g transform="rotate(7 40 28)">
+            <rect x="16" y="10" width="48" height="38" rx="3" />
+            <path stroke="#077b63" stroke-width="5" d="M21 17H59" />
+            <path stroke="#86ceb7" stroke-width="1.6" d="M21 25H59 M21 31H59 M21 37H59 M21 43H59 M33 22V43 M46 22V43"/>
+          </g>
         </svg>
-      </span>Timeline
+      </span>Templates
     </a>
     <a href="/inspirations/">
       <span class="influences" aria-hidden="true">
@@ -81,9 +83,15 @@ import AboutPhotoBubble from './AboutPhotoBubble.astro';
     .albums { background: #eadfff; flex-wrap: wrap; }
     .destinations .albums :global(img:not(:only-child)) { width: 50%; height: 50%; flex-grow: 1; }
     .art { background: #ffebd6; }
-    .stats { background: linear-gradient(140deg,#007b79,#16bc98); }
-    .destinations .portrait img { position: absolute; width: 360%; max-width: none; height: auto; left: -55%; top: -132%; }
-    .timeline { background: #ffe5cd; color: #b34920; }
+    .classical { background: #ede1ce; }
+    .classical img { flex: 1; object-position: center 25%; }
+    .destinations .pursuits { display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); align-items: stretch; }
+    .pursuits i { display: grid; place-items: center; font: normal clamp(1rem, 5.1vw, 1.55rem)/1 system-ui; }
+    .pursuits i:first-child { background: #ffe6cc; }
+    .pursuits i:nth-child(2) { background: #ffdfed; }
+    .pursuits i:nth-child(3) { background: #d4f4e6; }
+    .pursuits i:last-child { background: #dce5ff; }
+    .sheet-preview { background: linear-gradient(140deg,#007b69,#18bc8d); }
     .influences { background: #d4e9fb; }
     .influences img { flex: 1; }
     .blog { background: linear-gradient(130deg,#3249aa,#638bee); }
