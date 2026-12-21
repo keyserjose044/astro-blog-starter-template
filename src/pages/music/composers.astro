@@ -2,6 +2,7 @@
 // src/pages/music/composers.astro
 // Raindrop supplies composer portraits and metadata. A build-time Google Apps Script
 // feed supplies the listening log, performance links, ratings, and statistics.
+import '../../styles/mobile-classical.css';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -660,11 +661,14 @@ if (feedRejectedRows) {
 
 <VideoBg>
   <Header />
-  <main class="wrap">
+  <main id="top" class="wrap classical-page">
     <MusicNav active="composers" />
 
     <div class="intro">
       <h1>🎼 Classical Music</h1>
+      {hasListeningFeed && (
+        <p class="classical-brief">{allWorks.length.toLocaleString('en-US')} works · {formatListeningHours(totalMinutes)} of listening</p>
+      )}
       <p class="hint">
         A personal archive of the composers, works, and performances I have explored since
         {globalBounds.first ? ` ${formatListeningDate(globalBounds.first)}` : ' November 2024'}.
@@ -693,6 +697,21 @@ if (feedRejectedRows) {
         </section>
       ) : null}
 
+      <div class="classical-shortcuts" role="group" aria-label="Browse classical music">
+        <button type="button" data-classical-go="composers">Composers</button>
+        <button type="button" data-classical-go="works">Works</button>
+        <button type="button" id="classical-views" aria-haspopup="dialog" aria-controls="classical-picker"><span>Views</span> ⌄</button>
+      </div>
+      <dialog id="classical-picker" aria-labelledby="classical-picker-title">
+        <div class="classical-picker-body">
+          <div class="classical-picker-heading">
+            <h2 id="classical-picker-title">Classical Music</h2>
+            <button type="button" data-close-picker aria-label="Close views">×</button>
+          </div>
+          <div class="classical-picker-options"></div>
+          <a href="/music/albums/">Albums →</a>
+        </div>
+      </dialog>
       <div class="page-tabs" role="tablist" aria-label="Classical music views">
         <button type="button" class="page-tab" role="tab" data-page-tab="overview" aria-selected="false">Overview</button>
         <button type="button" class="page-tab" role="tab" data-page-tab="composers" aria-selected="true">Composers</button>
@@ -803,6 +822,7 @@ if (feedRejectedRows) {
 
       <div class="toolbar">
         <input id="composer-search" type="search" placeholder="Search composer, country, period, or form…" aria-label="Search composers" />
+        <button type="button" id="composer-filters" aria-expanded="false" aria-controls="period-filter status-filter">Filters <span></span></button>
         <select id="period-filter" aria-label="Filter composers by period">
           <option value="">All periods</option>
           {periodsInUse.map((period) => <option value={period}>{period}</option>)}
@@ -822,7 +842,7 @@ if (feedRejectedRows) {
           <option value="rate-desc">Highest favorite rate</option>
           <option value="recent-desc">Most recently heard</option>
         </select>
-        <button type="button" id="random-favorite" class="control-button primary" disabled={!luckyPool.length}>🎲 Random Favorite</button>
+        <button type="button" id="random-favorite" class="control-button primary" aria-label="Play a random favorite on YouTube" title="Random favorite" disabled={!luckyPool.length}>🎲<span> Random Favorite</span></button>
       </div>
 
       <p id="lucky-status" class="lucky-status" aria-live="polite"></p>
@@ -889,6 +909,7 @@ if (feedRejectedRows) {
 
                   <span class="card-body">
                     <span class="composer-name">{composer.name}</span>
+                    <span class="mobile-composer-line"></span>
                     <span class="composer-meta">{identity || composer.note || 'Composer profile'}</span>
                     {hasListeningFeed && composer.entries.length ? (
                       <span class="composer-stats">
@@ -1145,12 +1166,17 @@ if (feedRejectedRows) {
     </section>
 
     <dialog id="composer-dialog" class="composer-dialog" aria-modal="true">
+      <div class="composer-pager" hidden>
+        <button type="button" data-composer-move="-1" aria-label="Previous composer">←</button>
+        <span aria-live="polite"></span>
+        <button type="button" data-composer-move="1" aria-label="Next composer">→</button>
+      </div>
       <div id="composer-dialog-content" class="composer-dialog-content"></div>
     </dialog>
 
     <script id="composer-page-data" type="application/json" set:html={clientPageData}></script>
   </main>
-  <Footer />
+  <Footer compactStats />
 </VideoBg>
 
 <script>
@@ -1326,6 +1352,45 @@ if (feedRejectedRows) {
       applyItems();
     }
 
+    const mobile = window.matchMedia('(max-width: 900px)');
+    const pager = dialog?.querySelector('.composer-pager');
+    let sequence = [];
+    let currentIndex = -1;
+
+    function updatePager(card) {
+      if (!pager || !grid) return;
+      sequence = mobile.matches && !grid.closest('[data-page-panel]')?.hidden
+        ? Array.from(grid.querySelectorAll('.composer-card')).filter((item) => !item.hidden && item.style.display !== 'none')
+        : [];
+      currentIndex = sequence.indexOf(card);
+      pager.hidden = currentIndex < 0 || sequence.length < 2;
+      pager.querySelector('span').textContent = pager.hidden ? '' : [currentIndex + 1, sequence.length].join(' / ');
+    }
+
+    function compactTabs() {
+      dialogContent?.querySelectorAll('[data-detail-tab]').forEach((tab) => {
+        tab.dataset.longLabel ||= tab.textContent;
+        const label = tab.dataset.longLabel;
+        tab.textContent = mobile.matches ? label.split(' (')[0].replace('Listening History', 'History') : label;
+        tab.setAttribute('aria-label', label);
+      });
+    }
+    mobile.addEventListener('change', () => {
+      if (dialog?.open) {
+        updatePager(activeButton?.closest('.composer-card'));
+        compactTabs();
+      }
+    });
+    pager?.querySelectorAll('[data-composer-move]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (pager.hidden || !sequence.length) return;
+        const next = (currentIndex + Number(button.dataset.composerMove) + sequence.length) % sequence.length;
+        const section = dialogContent.querySelector('[data-detail-tab][aria-selected="true"]')?.dataset.detailTab;
+        openDetail(sequence[next], { focusClose: false });
+        if (section) dialogContent.querySelector('[data-detail-tab="' + section + '"]')?.click();
+      });
+    });
+
     function openDetail(card, options = {}) {
       const { updateUrl = true, focusClose = true } = options;
       const button = card.querySelector('[data-composer-trigger]');
@@ -1334,18 +1399,22 @@ if (feedRejectedRows) {
       const template = document.querySelector(`#composer-template-${CSS.escape(id)}`);
       if (!template) return;
 
-      if (dialog.open) closeDialog({ preserveHash: true, restoreFocus: false });
+      // Keep the modal open when paging so a queued close cannot clear the next profile.
+      if (dialog.open) activeButton?.setAttribute('aria-expanded', 'false');
       dialogContent.replaceChildren(template.content.cloneNode(true));
       activeButton = button;
       button.setAttribute('aria-expanded', 'true');
       const detail = dialogContent.querySelector('[data-composer-detail]');
       if (!detail) return;
       dialog.setAttribute('aria-labelledby', `composer-dialog-title-${id}`);
+      compactTabs();
+      updatePager(card);
       setupTabs(detail);
       detail.querySelectorAll('[data-list-browser]').forEach(setupListBrowser);
       detail.querySelector('[data-close-composer]')?.addEventListener('click', () => closeDialog());
       if (updateUrl) updateComposerHash(id);
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
+      dialogContent.scrollTop = 0;
       if (focusClose) requestAnimationFrame(() => detail.querySelector('[data-close-composer]')?.focus());
     }
 

@@ -80,7 +80,11 @@ function bootClassicalRuntimeUi(attempt = 0) {
     if (sort) toggle.insertAdjacentElement('afterend', sort);
     toolbar.append(panel);
 
-    const mobileQuery = window.matchMedia('(max-width: 700px)');
+    toggle.setAttribute('aria-controls', 'classical-work-filters');
+    panel.id = 'classical-work-filters';
+    const mobileQuery = window.matchMedia('(max-width: 900px)');
+    const originalPlaceholder = search?.placeholder;
+    const labels = { 'composition-asc': 'Year ↑', 'composition-desc': 'Year ↓', 'most-time': 'Most time', latest: 'Latest heard' };
     let mobileOpen = false;
 
     function countActive() {
@@ -92,6 +96,11 @@ function bootClassicalRuntimeUi(attempt = 0) {
     }
 
     function syncViewport() {
+      if (search) search.placeholder = mobileQuery.matches ? 'Search works or composers…' : originalPlaceholder;
+      for (const option of sort?.options || []) {
+        if (mobileQuery.matches && labels[option.value]) option.label = labels[option.value];
+        else option.removeAttribute('label');
+      }
       if (mobileQuery.matches) {
         panel.hidden = !mobileOpen;
         toggle.setAttribute('aria-expanded', String(mobileOpen));

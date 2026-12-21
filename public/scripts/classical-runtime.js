@@ -2,7 +2,7 @@
    Replaces the layered expansion/polish/fix script cascade with one authoritative
    controller while preserving the server-rendered Astro page as the stable base. */
 
-const CLASSICAL_RUNTIME_VERSION = '20260806-0018';
+const CLASSICAL_RUNTIME_VERSION = '20261220-mobile-classical';
 const CLASSICAL_PAGE_SIZE = 40;
 const DAY = 86400000;
 
@@ -332,6 +332,42 @@ function bootClassicalRuntime(attempt = 0) {
     tabs.append(tab);
   });
 
+  const phone = window.matchMedia('(max-width: 900px)');
+  const main = document.querySelector('main.classical-page');
+  const picker = document.querySelector('#classical-picker');
+  const launcher = document.querySelector('#classical-views');
+  const shortcuts = document.querySelector('.classical-shortcuts');
+
+  function setupMobileViews() {
+    if (!main || !picker?.showModal || !launcher || !shortcuts) return;
+    const options = picker.querySelector('.classical-picker-options');
+    viewDefinitions.forEach(([id, label]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.classicalGo = id;
+      button.textContent = label;
+      options.append(button);
+    });
+    launcher.addEventListener('click', () => {
+      picker.showModal();
+      options.querySelector('[aria-pressed="true"]')?.focus();
+    });
+    picker.addEventListener('click', (event) => {
+      if (event.target === picker || event.target.closest('[data-close-picker]')) picker.close();
+    });
+    main.querySelectorAll('[data-classical-go]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (picker.open) picker.close();
+        activateView(button.dataset.classicalGo);
+        if (shortcuts.getBoundingClientRect().top < 0) main.scrollIntoView({ block: 'start' });
+      });
+    });
+    phone.addEventListener('change', () => {
+      if (!phone.matches && picker.open) picker.close();
+    });
+    main.classList.add('has-classical-picker');
+  }
+
   function activateView(name, { updateUrl = true, reveal = false } = {}) {
     const valid = viewDefinitions.some(([id]) => id === name) ? name : 'composers';
     tabs.querySelectorAll('[data-page-tab]').forEach((tab) => {
@@ -341,6 +377,15 @@ function bootClassicalRuntime(attempt = 0) {
     });
     document.querySelectorAll('[data-page-panel]').forEach((panel) => { panel.hidden = panel.dataset.pagePanel !== valid; });
     document.body.dataset.classicalActiveView = valid;
+    if (main?.classList.contains('has-classical-picker')) {
+      main.querySelectorAll('[data-classical-go]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.classicalGo === valid));
+      });
+      const other = valid !== 'composers' && valid !== 'works';
+      launcher.querySelector('span').textContent = other ? viewDefinitions.find(([id]) => id === valid)[1] : 'Views';
+      launcher.setAttribute('aria-label', other ? 'Change view, currently ' + launcher.querySelector('span').textContent : 'All views');
+      launcher.classList.toggle('selected', other);
+    }
     if (updateUrl) {
       const url = new URL(window.location.href);
       if (valid === 'composers') url.searchParams.delete('view');
@@ -442,7 +487,7 @@ function bootClassicalRuntime(attempt = 0) {
     const mobileSlot = document.createElement('div');
     mobileSlot.className = 'classical-canon-help-mobile-slot';
     tabs.insertAdjacentElement('afterend', mobileSlot);
-    const mobileQuery = window.matchMedia('(max-width: 700px)');
+    const mobileQuery = phone;
     const place = () => {
       if (mobileQuery.matches) {
         button.classList.remove('classical-canon-help-button--toolbar');
@@ -482,6 +527,54 @@ function bootClassicalRuntime(attempt = 0) {
     toggle.setAttribute('aria-pressed', 'false');
     resultRow.append(toggle);
 
+    const toolbar = search.closest('.toolbar');
+    const filters = document.querySelector('#composer-filters');
+    const originalPlaceholder = search.placeholder;
+    const shortSort = {
+      'name-asc': 'Surname A–Z', 'status-desc': 'Explored first', 'unique-desc': 'Most works',
+      'hours-desc': 'Most time', 'favorites-desc': 'Most favorites', 'rate-desc': 'Favorite rate', 'recent-desc': 'Latest heard',
+    };
+    function placeFilters() {
+      if (!filters || !toolbar) return;
+      toolbar.classList.add('has-composer-filters');
+      toolbar.classList.remove('filters-open');
+      filters.setAttribute('aria-expanded', 'false');
+      search.placeholder = phone.matches ? 'Search composers…' : originalPlaceholder;
+      for (const option of sort.options) {
+        if (phone.matches && shortSort[option.value]) option.label = shortSort[option.value];
+        else option.removeAttribute('label');
+      }
+      if (phone.matches) toolbar.append(toggle);
+      else resultRow.append(toggle);
+    }
+    filters?.addEventListener('click', () => {
+      const open = toolbar.classList.toggle('filters-open');
+      filters.setAttribute('aria-expanded', String(open));
+    });
+    function mobileCaption(card) {
+      const info = composers.get(card.dataset.composerId);
+      const caption = card.querySelector('.mobile-composer-line');
+      if (!info || !caption) return;
+      const count = info.worksCount;
+      const worksText = count.toLocaleString() + (count === 1 ? ' work' : ' works');
+      const favorites = info.favoritesCount.toLocaleString() + (info.favoritesCount === 1 ? ' favorite' : ' favorites');
+      let metric = info.minutes ? formatMinutes(info.minutes) : '';
+      if (sort.value === 'favorites-desc') metric = favorites;
+      if (sort.value === 'rate-desc') metric = Math.round(info.favoriteRate) + '% favorites';
+      if (sort.value === 'recent-desc' && info.lastListened) metric = formatDate(info.lastListened, { monthOnly: true });
+      if (sort.value === 'status-desc') metric = info.entriesCount.toLocaleString() + (info.entriesCount === 1 ? ' listen' : ' listens');
+      caption.textContent = info.entriesCount ? [worksText, metric].filter(Boolean).join(' · ') : 'Not yet explored';
+    }
+    function syncPhone() {
+      placeFilters();
+      if (phone.matches) composerCards.forEach(mobileCaption);
+      apply();
+    }
+    phone.addEventListener('change', syncPhone);
+    sort.addEventListener('change', () => { if (phone.matches) composerCards.forEach(mobileCaption); });
+    placeFilters();
+    if (phone.matches) composerCards.forEach(mobileCaption);
+
     composerCards.forEach((card) => {
       const stats = card.querySelector('.composer-stats');
       if (!stats || stats.querySelector('.classical-mobile-return-stat') || Number(card.dataset.entries || 0) <= 0) return;
@@ -511,10 +604,12 @@ function bootClassicalRuntime(attempt = 0) {
     function apply() {
       let visible = 0;
       let hiddenPending = 0;
+      const searching = phone.matches && Boolean(norm(search.value));
+      const includePending = showPending || searching;
       composerCards.forEach((card) => {
         const base = matches(card);
         const pending = Boolean(card.querySelector('.profile-badge'));
-        const show = base && (showPending || !pending);
+        const show = base && (includePending || !pending);
         card.hidden = !show;
         if (show) visible += 1;
         else if (base && pending && !showPending) hiddenPending += 1;
@@ -527,6 +622,18 @@ function bootClassicalRuntime(attempt = 0) {
 
       toggle.textContent = showPending ? 'Hide pending profiles' : `Show ${pendingCards.length.toLocaleString('en-US')} pending profiles`;
       toggle.setAttribute('aria-pressed', String(showPending));
+      if (phone.matches) {
+        const active = [period.value, status.value, showPending && !searching].filter(Boolean).length;
+        if (filters) filters.querySelector('span').textContent = active ? String(active) : '⌄';
+        toggle.hidden = !pendingCards.length || searching;
+        toggle.textContent = showPending ? 'Hide pending profiles' : 'Include pending profiles (' + pendingCards.length + ')';
+        resultRow.classList.toggle('has-query', Boolean(active || searching || sort.value !== 'name-asc'));
+        if (clearButton) clearButton.hidden = !(active || searching || sort.value !== 'name-asc');
+        results.textContent = visible ? visible.toLocaleString() + (visible === 1 ? ' composer' : ' composers') : 'No matching composers';
+        return;
+      }
+      toggle.hidden = false;
+      resultRow.classList.remove('has-query');
       results.textContent = showPending
         ? `Showing ${visible.toLocaleString('en-US')} composers · pending profiles included`
         : hiddenPending
@@ -539,7 +646,13 @@ function bootClassicalRuntime(attempt = 0) {
     period.addEventListener('change', schedule);
     status.addEventListener('change', schedule);
     sort.addEventListener('change', schedule);
-    clearButton?.addEventListener('click', schedule);
+    clearButton?.addEventListener('click', () => {
+      if (phone.matches) {
+        showPending = false;
+        composerCards.forEach(mobileCaption);
+      }
+      schedule();
+    });
     toggle.addEventListener('click', () => { showPending = !showPending; apply(); });
     apply();
   }
@@ -950,16 +1063,42 @@ function bootClassicalRuntime(attempt = 0) {
         const dayMinutes = dayEntries.reduce((sum, entry) => sum + entry.minutes, 0);
         const intensity = Math.min(1, dayMinutes / maxDayMinutes);
         const visible = rows.slice(0, 4);
-        cells.push(`<div class="classical-calendar-day" style="--calendar-activity:${intensity.toFixed(3)}"><div class="classical-calendar-day__head"><b>${day}</b>${dayMinutes ? `<span>${esc(formatMinutes(dayMinutes))}</span>` : ''}</div><div class="classical-calendar-day__works">${visible.join('')}${rows.length > visible.length ? `<span class="classical-calendar-more">+${rows.length - visible.length} more</span>` : ''}</div></div>`);
-        if (rows.length) agendaDays.push(`<section class="classical-calendar-agenda-day"><div class="classical-calendar-agenda-day__head"><b>${day}</b><span>${esc(formatMinutes(dayMinutes))}</span></div><div class="classical-calendar-agenda-day__works">${rows.join('')}</div></section>`);
+        if (phone.matches) {
+          cells.push(rows.length
+            ? `<button type="button" class="classical-calendar-day" data-listening-day="${day}" aria-label="${esc(formatDate(Date.UTC(state.year, state.month, day)))} · ${esc(formatMinutes(dayMinutes))}" style="--calendar-activity:${intensity.toFixed(3)}">${day}</button>`
+            : `<div class="classical-calendar-day">${day}</div>`);
+        } else cells.push(`<div class="classical-calendar-day" style="--calendar-activity:${intensity.toFixed(3)}"><div class="classical-calendar-day__head"><b>${day}</b>${dayMinutes ? `<span>${esc(formatMinutes(dayMinutes))}</span>` : ''}</div><div class="classical-calendar-day__works">${visible.join('')}${rows.length > visible.length ? `<span class="classical-calendar-more">+${rows.length - visible.length} more</span>` : ''}</div></div>`);
+        if (rows.length) agendaDays.push(`<section class="classical-calendar-agenda-day" data-agenda-day="${day}"><div class="classical-calendar-agenda-day__head"><b>${day}</b><span>${esc(formatMinutes(dayMinutes))}</span></div><div class="classical-calendar-agenda-day__works">${rows.join('')}</div></section>`);
       }
       while (cells.length % 7) cells.push('<div class="classical-calendar-day classical-calendar-day--outside" aria-hidden="true"></div>');
       const currentIndex = state.year * 12 + state.month;
       host.innerHTML = `<div class="classical-calendar-shell"><div class="classical-view-toolbar classical-calendar-toolbar"><div class="classical-calendar-nav"><button type="button" data-calendar-prev aria-label="Previous month" ${currentIndex <= minIndex ? 'disabled' : ''}>‹</button><strong>${esc(formatMonth(first))}</strong><button type="button" data-calendar-next aria-label="Next month" ${currentIndex >= maxIndex ? 'disabled' : ''}>›</button><button type="button" data-calendar-latest>Latest</button></div><div class="classical-calendar-summary"><span><b>${monthEntries.length}</b> entries</span><span><b>${monthWorks}</b> works</span><span><b>${esc(formatMinutes(monthMinutes))}</b></span></div></div><div class="classical-calendar-weekdays">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((day) => `<span>${day}</span>`).join('')}</div><div class="classical-calendar-grid">${cells.join('')}</div><div class="classical-agenda-heading"><h3>Daily Listening</h3><p>The same month as a complete day-by-day list.</p></div><div class="classical-calendar-agenda classical-calendar-agenda--mainstay">${agendaDays.join('') || '<p class="classical-empty">No listening was logged this month.</p>'}</div></div>`;
+      if (phone.matches) {
+        const buttons = Array.from(host.querySelectorAll('[data-listening-day]'));
+        const agenda = host.querySelectorAll('[data-agenda-day]');
+        const heading = host.querySelector('.classical-agenda-heading');
+        const title = heading.querySelector('h3');
+        const all = document.createElement('button');
+        all.type = 'button';
+        all.textContent = 'All days';
+        all.hidden = !buttons.length;
+        heading.querySelector('p').replaceWith(all);
+
+        function selectDay(day) {
+          buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.listeningDay === day)));
+          agenda.forEach((row) => { row.hidden = Boolean(day && row.dataset.agendaDay !== day); });
+          all.setAttribute('aria-pressed', String(!day));
+          title.textContent = day ? formatDate(Date.UTC(state.year, state.month, Number(day)), { short: true }) : 'Daily Listening';
+        }
+        buttons.forEach((button) => button.addEventListener('click', () => selectDay(button.dataset.listeningDay)));
+        all.addEventListener('click', () => selectDay(''));
+        selectDay(buttons.at(-1)?.dataset.listeningDay);
+      }
       host.querySelector('[data-calendar-prev]')?.addEventListener('click', () => { state.month -= 1; if (state.month < 0) { state.month = 11; state.year -= 1; } render(); });
       host.querySelector('[data-calendar-next]')?.addEventListener('click', () => { state.month += 1; if (state.month > 11) { state.month = 0; state.year += 1; } render(); });
       host.querySelector('[data-calendar-latest]')?.addEventListener('click', () => { state.year = latest.getUTCFullYear(); state.month = latest.getUTCMonth(); render(); });
     }
+    phone.addEventListener('change', render);
     render();
   }
 
@@ -1236,6 +1375,7 @@ function bootClassicalRuntime(attempt = 0) {
     });
   }
 
+  setupMobileViews();
   repairTopStats();
   setupCanonHelp();
   setupComposerLibrary();
