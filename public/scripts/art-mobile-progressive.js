@@ -113,7 +113,7 @@
       if (event.target?.matches?.(resetSelectors.join(','))) resetLimit();
     });
     document.addEventListener('click', (event) => {
-      if (event.target?.closest?.('#art-clear-filters,[data-art-view]')) {
+      if (event.target?.closest?.('#art-clear-filters,#art-view-toggle [data-art-view]')) {
         window.setTimeout(resetLimit, 0);
       }
     });

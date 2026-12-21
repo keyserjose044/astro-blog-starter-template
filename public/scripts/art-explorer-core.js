@@ -35,6 +35,8 @@ function bootArtExplorer() {
   installArtExpansionShell();
 
   const cards = $$('.art-card', grid);
+  const phone = matchMedia('(max-width: 900px)');
+  let orderedCards = cards;
   const viewButtons = $$('.art-view-button');
   const controls = {
     search: $('#art-search'), filtersToggle: $('#art-filters-toggle'), filtersPanel: $('#art-filters-panel'), filtersCount: $('#art-filters-count'),
@@ -126,7 +128,17 @@ function bootArtExplorer() {
     }
   }
 
-  function applyFilters() { updateResults(); refreshExplorer(); }
+  // The month shelf and map use the complete DOM. Only Gallery needs a partial grid.
+  function syncMobileCollection() {
+    if (!phone.matches) return;
+    grid.dispatchEvent(new CustomEvent('art:collection', { detail: orderedCards }));
+  }
+
+  function applyFilters() {
+    updateResults();
+    syncMobileCollection();
+    refreshExplorer();
+  }
   function clearFilters() {
     if (controls.search) controls.search.value = '';
     filterControls.forEach((control) => { if (control) control.value = ''; });
@@ -136,14 +148,18 @@ function bootArtExplorer() {
 
   function sortCards() {
     const mode = controls.sort?.value || 'date-desc';
-    [...cards].sort((a, b) => {
+    orderedCards = [...cards].sort((a, b) => {
       let comparison = 0;
       if (mode.startsWith('date-')) comparison = compareNullable(parseDateValue(a.dataset.dateViewed), parseDateValue(b.dataset.dateViewed), mode.endsWith('asc') ? 'asc' : 'desc');
       else if (mode === 'title-asc') comparison = collator.compare(a.dataset.title || '', b.dataset.title || '');
       else if (mode === 'artist-asc') comparison = collator.compare(a.dataset.artist || '', b.dataset.artist || '');
       else if (mode.startsWith('artwork-')) comparison = compareNullable(numberOrNull(a.dataset.artworkSort), numberOrNull(b.dataset.artworkSort), mode.endsWith('asc') ? 'asc' : 'desc');
       return comparison || Number(a.dataset.originalIndex || 0) - Number(b.dataset.originalIndex || 0);
-    }).forEach((card) => grid.append(card));
+    });
+    if (!phone.matches || !grid.classList.contains('art-masonry-ready')) {
+      orderedCards.forEach((card) => grid.append(card));
+    }
+    syncMobileCollection();
     refreshExplorer();
   }
 
@@ -156,6 +172,7 @@ function bootArtExplorer() {
     explorer.hidden = true;
     explorerViews().forEach((candidate) => { candidate.hidden = true; });
     grid.hidden = false; grid.dataset.artView = next; pressView(next);
+    syncMobileCollection();
     if (persist) {
       try { localStorage.setItem(matchMedia('(max-width:900px)').matches ? 'lifeloggerz-art-mobile-view' : 'lifeloggerz-art-desktop-view', next); } catch (_error) {}
     }
@@ -175,6 +192,7 @@ function bootArtExplorer() {
     state.activeView = view; explorer.hidden = false; grid.hidden = true;
     explorerViews().forEach((candidate) => { candidate.hidden = candidate !== viewMap[view]; });
     pressView(view);
+    syncMobileCollection();
 
     if (view === 'artists') {
       state.artistsModule ??= await import(`./art-artists.js?v=${ASSET_VERSION}`);
@@ -198,10 +216,29 @@ function bootArtExplorer() {
 
   function restoreView() {
     const mobile = matchMedia('(max-width:900px)').matches;
-    let view = mobile ? 'list' : 'gallery';
+    let view = 'gallery';
     try { view = localStorage.getItem(mobile ? 'lifeloggerz-art-mobile-view' : 'lifeloggerz-art-desktop-view') || view; } catch (_error) {}
     setCollectionView(view, false);
   }
+
+  const originalPlaceholder = controls.search.placeholder;
+  const sortLabels = {
+    'date-desc': 'Newest', 'date-asc': 'Oldest', 'title-asc': 'Title A–Z',
+    'artist-asc': 'Artist A–Z', 'artwork-desc': 'Created ↓', 'artwork-asc': 'Created ↑',
+  };
+  function adaptToolbar() {
+    controls.search.placeholder = phone.matches ? 'Search art, artists, notes…' : originalPlaceholder;
+    for (const option of controls.sort.options) {
+      if (phone.matches && sortLabels[option.value]) option.label = sortLabels[option.value];
+      else option.removeAttribute('label');
+    }
+  }
+  phone.addEventListener('change', () => {
+    adaptToolbar();
+    if (!grid.hidden) restoreView();
+    else syncMobileCollection();
+  });
+  adaptToolbar();
 
   controls.filtersToggle?.addEventListener('click', () => {
     const open = controls.filtersPanel.hidden; controls.filtersPanel.hidden = !open; controls.filtersToggle.setAttribute('aria-expanded', String(open));
@@ -225,12 +262,39 @@ function bootArtExplorer() {
   const viewerArtist = $('#art-viewer-artist');
   const viewerDetails = $('#art-viewer-details');
   const viewerNote = $('#art-viewer-note');
+  const noteToggle = $('#art-note-toggle');
+  noteToggle.addEventListener('click', () => {
+    const show = noteToggle.getAttribute('aria-expanded') !== 'true';
+    noteToggle.setAttribute('aria-expanded', String(show));
+    noteToggle.textContent = show ? 'Hide note ⌃' : 'Original note ⌄';
+  });
   const viewerSource = $('#art-viewer-source');
-  const viewerCards = () => getVisibleCards().length ? getVisibleCards() : cards;
+  const viewerCards = () => {
+    if (phone.matches) return orderedCards.filter((card) => card.style.display !== 'none');
+    const visible = getVisibleCards();
+    return visible.length ? visible : cards;
+  };
+
+  function syncViewer(card) {
+    if (!card) return;
+    const available = phone.matches ? viewerCards() : [];
+    const position = available.indexOf(card);
+    $('#art-position').textContent = position < 0 ? '' : [position + 1, available.length].map(n => n.toLocaleString()).join(' / ');
+    for (const button of $$('.art-viewer-actions button', viewer)) {
+      button.disabled = phone.matches && available.length < 2;
+    }
+    if (phone.matches) viewer.scrollTop = 0;
+  }
+  phone.addEventListener('change', () => syncViewer(state.viewerCard));
 
   function openViewer(card) {
     if (!card || !viewer) return;
     state.viewerCard = card;
+    syncViewer(card);
+    // Use the same fallback chain for works reached before their thumbnail loads.
+    viewerImage.classList.toggle('art-derived-cover', phone.matches);
+    viewerImage.dataset.coverFallbacks = card.dataset.coverFallbacks || '[]';
+    viewerImage.dataset.fallbackExhausted = 'false';
     viewerImage.src = card.dataset.cover || card.querySelector('.art-cover')?.src || '';
     viewerImage.alt = card.dataset.title || 'Artwork';
     viewerTitle.textContent = card.dataset.title || 'Untitled';
@@ -242,6 +306,9 @@ function bootArtExplorer() {
       term.textContent = label; description.textContent = value; viewerDetails.append(term, description);
     });
     viewerNote.textContent = card.dataset.noteRaw || '';
+    noteToggle.hidden = !viewerNote.textContent.trim();
+    noteToggle.setAttribute('aria-expanded', 'false');
+    noteToggle.textContent = 'Original note ⌄';
     viewerSource.href = card.dataset.href || card.href;
     if (!viewer.open) {
       if (typeof viewer.showModal === 'function') viewer.showModal();
@@ -251,9 +318,26 @@ function bootArtExplorer() {
 
   function moveViewer(direction) {
     const available = viewerCards();
+    if (available.length < 2 && phone.matches) return;
     const index = Math.max(0, available.indexOf(state.viewerCard));
     openViewer(available[(index + direction + available.length) % available.length]);
   }
+
+  let origin;
+  viewer?.addEventListener('touchstart', (event) => {
+    origin = phone.matches && event.touches.length === 1 && !(window.visualViewport?.scale > 1)
+      ? event.touches[0] : null;
+  }, { passive: true });
+  viewer?.addEventListener('touchcancel', () => { origin = null; }, { passive: true });
+  viewer?.addEventListener('touchend', (event) => {
+    const start = origin;
+    origin = null;
+    if (!start || event.touches.length || !phone.matches || window.visualViewport?.scale > 1) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.5 * Math.abs(dy)) moveViewer(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   grid.addEventListener('click', (event) => { const card = event.target.closest('.art-card'); if (card) { event.preventDefault(); openViewer(card); } });
   $('#art-viewer-close')?.addEventListener('click', () => viewer.close());
@@ -277,7 +361,7 @@ function bootArtExplorer() {
   function closeSurprise() { surpriseMenu.hidden = true; surpriseTrigger.setAttribute('aria-expanded', 'false'); }
 
   async function runSurprise(action) {
-    const current = getVisibleCards().length ? getVisibleCards() : cards;
+    const current = viewerCards();
     if (action === 'artwork') {
       const choice = randomChoice(current, state.last.artwork);
       if (!choice) return say('No artwork matches the current filters.');
@@ -311,7 +395,7 @@ function bootArtExplorer() {
   window.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       closeSurprise();
-      if (viewer?.open) return;
+      if (viewer?.open || $('#art-view-picker')?.open) return;
       if (['artists', 'timeline', 'calendar', 'movements', 'map'].includes(state.activeView)) setCollectionView(state.collectionView);
     } else if (event.key === '/' && event.target === document.body) { event.preventDefault(); controls.search?.focus(); }
     else if (viewer?.open && event.key === 'ArrowLeft') moveViewer(-1);

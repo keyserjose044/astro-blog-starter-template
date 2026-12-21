@@ -1,7 +1,7 @@
 /* Art layout pass — August 1, 2026. */
 
 const mobileQuery = window.matchMedia('(max-width: 900px)');
-let surprisePlaceholder = null;
+
 let queued = false;
 let gallerySignature = '';
 
@@ -32,27 +32,33 @@ function monthKey(date) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-function syncMobileViews() {
+function installViewPicker() {
   const toggle = document.querySelector('#art-view-toggle');
-  const surprise = document.querySelector('#art-surprise');
-  const trigger = document.querySelector('#art-surprise-trigger');
-  const label = trigger?.querySelector('span:nth-child(2)');
-  if (!toggle || !surprise) return;
+  const picker = document.querySelector('#art-view-picker');
+  const slot = picker?.querySelector('[data-view-slot]');
+  const launch = document.querySelector('#art-views');
+  if (!toggle || !picker?.showModal || !slot || !launch) return;
 
-  if (!surprisePlaceholder) {
-    surprisePlaceholder = document.createComment('art-surprise-desktop-position');
-    surprise.before(surprisePlaceholder);
-  }
-
-  if (mobileQuery.matches) {
-    if (surprise.parentElement !== toggle) toggle.append(surprise);
-    if (label && label.textContent !== 'Random') label.textContent = 'Random';
-  } else {
-    if (surprisePlaceholder?.parentNode && surprise.parentElement !== surprisePlaceholder.parentNode) {
-      surprisePlaceholder.after(surprise);
+  const anchor = document.createComment('art views');
+  toggle.before(anchor);
+  function placeViews() {
+    if (mobileQuery.matches) slot.append(toggle);
+    else {
+      if (picker.open) picker.close();
+      anchor.after(toggle);
     }
-    if (label && label.textContent !== 'Surprise Me') label.textContent = 'Surprise Me';
+    launch.closest('.art-page').classList.toggle('has-art-picker', mobileQuery.matches);
   }
+
+  launch.addEventListener('click', () => {
+    picker.showModal();
+    toggle.querySelector('[aria-pressed="true"]')?.focus();
+  });
+  picker.addEventListener('click', (event) => {
+    if (event.target === picker || event.target.closest('[data-close-picker], .art-view-button')) picker.close();
+  }, true);
+  mobileQuery.addEventListener('change', placeViews);
+  placeViews();
 }
 
 function ensureMonthGallery() {
@@ -172,7 +178,7 @@ function cleanNetherlandsUi() {
 
 function syncAll() {
   queued = false;
-  syncMobileViews();
+
   normalizeNetherlandsCards();
   cleanNetherlandsUi();
   renderMonthGallery();
@@ -192,6 +198,7 @@ observer.observe(document.documentElement, {
   attributeFilter: ['hidden', 'aria-pressed', 'data-art-country-ids', 'style'],
 });
 
+installViewPicker();
 mobileQuery.addEventListener?.('change', queueSync);
 document.addEventListener('change', (event) => {
   if (event.target.matches?.('[data-art-calendar-month], #art-country-filter, #art-viewed-year-filter, #art-period-filter, #art-artist-filter, #art-movement-filter, #art-medium-filter')) {

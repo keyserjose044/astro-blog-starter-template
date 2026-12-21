@@ -1,6 +1,7 @@
 ---
 // src/pages/art.astro
 // Revision: Gallery, List, Artists, Timeline, World Map, filters, surprises, and artwork viewer — July 2026
+import '../styles/mobile-art.css';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -30,11 +31,11 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
 
 <VideoBg>
   <Header />
-  <main class="art-page">
+  <main id="top" class="art-page">
     <div class="art-intro" role="region" aria-label="Art header">
       <h1>🎨 Art</h1>
       <p class="art-hint">
-        One small museum visit a day through
+        <span class="art-context">One small museum visit a day through</span>
         <a href="https://getdailyart.com" target="_blank" rel="noopener noreferrer"><strong>DailyArt</strong></a>:
         {art.length.toLocaleString('en-US')} works by {artistCount.toLocaleString('en-US')} artists.
       </p>
@@ -57,8 +58,9 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
           <option value="artwork-asc">Artwork: oldest first</option>
         </select>
 
+        <button type="button" id="art-views" class="art-control-button" aria-haspopup="dialog" aria-controls="art-view-picker">Views <span aria-hidden="true">⌄</span></button>
         <div class="art-surprise" id="art-surprise">
-          <button type="button" id="art-surprise-trigger" class="art-control-button" aria-haspopup="menu" aria-expanded="false">
+          <button type="button" id="art-surprise-trigger" aria-label="Surprise me" class="art-control-button" aria-haspopup="menu" aria-expanded="false">
             <span aria-hidden="true">🎲</span><span>Surprise Me</span><span class="art-chevron" aria-hidden="true">▼</span>
           </button>
           <div id="art-surprise-menu" class="art-surprise-menu" role="menu" hidden>
@@ -105,7 +107,8 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
         <h2>A visual diary</h2>
         <p>I view one work at a time, read its story, and keep a structured record of the encounter. This is a personal collection explorer rather than a claim to a complete art-historical catalog.</p>
         <h2>How to browse</h2>
-        <p>Gallery provides a stable framed overview without cropping the works. List exposes the metadata. Artists groups the collection by creator. Timeline moves between art history and my viewing journey. World Map uses the recorded country or nationality field when it can be matched confidently.</p>
+        <p class="art-mobile-help">Tap a work to see its details. Swipe left or right to browse your results. Use Views to switch between the gallery, list, artists, timeline, calendar, movements and world map.</p>
+        <p class="art-context">Gallery provides a stable framed overview without cropping the works. List exposes the metadata. Artists groups the collection by creator. Timeline moves between art history and my viewing journey. World Map uses the recorded country or nationality field when it can be matched confidently.</p>
         <h2>Metadata</h2>
         <p>The archive supports both <strong>Date · Title · Artist · Country · Medium · Movement · Year · Source</strong> and <strong>Date · Title · Artist · Year · Medium · Movement · Country · Source</strong>. Dates and historical groupings are approximate when entries use ranges, “circa,” or century labels.</p>
       </section>
@@ -172,13 +175,26 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
           })}
         </div>
 
+        <dialog id="art-view-picker" aria-labelledby="art-view-title">
+          <div class="art-picker-content">
+            <div class="art-picker-heading">
+              <h2 id="art-view-title">Explore art</h2>
+              <button type="button" data-close-picker aria-label="Close views">×</button>
+            </div>
+            <div data-view-slot></div>
+          </div>
+        </dialog>
+
         <dialog id="art-viewer" class="art-viewer" aria-labelledby="art-viewer-title">
           <button type="button" id="art-viewer-close" class="art-viewer-close" aria-label="Close artwork viewer">×</button>
           <div class="art-viewer-layout">
-            <div class="art-viewer-image-stage"><img id="art-viewer-image" alt="" /></div>
+            <p id="art-position" aria-live="polite"></p>
+            <div class="art-viewer-image-stage"><span class="art-no-image">Image unavailable</span><img id="art-viewer-image" alt="" /></div>
             <div class="art-viewer-copy">
               <p class="art-eyebrow">Artwork viewer</p><h2 id="art-viewer-title"></h2><p id="art-viewer-artist" class="art-viewer-artist"></p>
-              <dl id="art-viewer-details" class="art-viewer-details"></dl><p id="art-viewer-note" class="art-viewer-note"></p>
+              <dl id="art-viewer-details" class="art-viewer-details"></dl>
+              <button type="button" id="art-note-toggle" aria-expanded="false" aria-controls="art-viewer-note" hidden>Original note ⌄</button>
+              <p id="art-viewer-note" class="art-viewer-note"></p>
               <div class="art-viewer-actions"><button type="button" id="art-viewer-prev">← Previous</button><button type="button" id="art-viewer-random">🎲 Random</button><button type="button" id="art-viewer-next">Next →</button><a id="art-viewer-source" target="_blank" rel="noopener noreferrer">Open source ↗</a></div>
             </div>
           </div>
@@ -186,7 +202,7 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
       </>
     )}
   </main>
-  <Footer />
+  <Footer compactStats />
 </VideoBg>
 
 <script is:inline>

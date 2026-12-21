@@ -53,7 +53,9 @@ function bootArtGalleryMasonry() {
   const grid = $('#art-grid');
   if (!grid) return;
 
-  const cards = $$('.art-card', grid).sort(
+  const phone = window.matchMedia('(max-width: 900px)');
+  let mobileOrder = $$('.art-card', grid);
+  const cards = [...mobileOrder].sort(
     (a, b) => Number(a.dataset.originalIndex || 0) - Number(b.dataset.originalIndex || 0)
   );
   if (!cards.length) return;
@@ -209,27 +211,38 @@ function bootArtGalleryMasonry() {
         ? `${rendered.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} gallery cards mounted`
         : '';
     }
+    if (phone.matches && hasMore && progressStatus) {
+      progressStatus.textContent = [rendered, total].map(n => n.toLocaleString()).join(' of ') + ' artworks';
+    }
     if (progressButton) progressButton.hidden = !hasMore;
   }
 
-  function buildColumns() {
+  function buildColumns(appendBatch = false) {
     if (grid.dataset.artView !== 'gallery') return;
 
     const width = grid.getBoundingClientRect().width || window.innerWidth;
     const columnCount = getColumnCount(width);
     currentColumnCount = columnCount;
 
-    const shown = rankGalleryCards(visibleCards());
+    const shown = phone.matches
+      ? mobileOrder.filter((card) => card.style.display !== 'none')
+      : rankGalleryCards(visibleCards());
     const mounted = shown.slice(0, Math.min(renderLimit, shown.length));
-    const columns = Array.from({ length: columnCount }, () => {
+    const append = appendBatch && phone.matches && grid.classList.contains('art-masonry-ready')
+      && grid.children.length === columnCount;
+    const columns = append ? Array.from(grid.children) : Array.from({ length: columnCount }, () => {
       const column = document.createElement('div');
       column.className = 'art-masonry-column';
       column.setAttribute('role', 'presentation');
       return column;
     });
-    const columnHeights = Array(columnCount).fill(0);
+    // Keep the existing works in place when the next batch loads.
+    const offset = append ? Number(grid.dataset.galleryMounted) : 0;
+    const columnHeights = columns.map((column) => Array.from(column.children)
+      .reduce((height, card) => height + estimatedHeight(card) + 0.07, 0));
 
-    mounted.forEach((card, index) => {
+    mounted.slice(offset).forEach((card, batchIndex) => {
+      const index = batchIndex + offset;
       const targetColumn = index < columnCount
         ? index
         : columnHeights.indexOf(Math.min(...columnHeights));
@@ -237,7 +250,7 @@ function bootArtGalleryMasonry() {
       columnHeights[targetColumn] += estimatedHeight(card) + 0.07;
     });
 
-    grid.replaceChildren(...columns);
+    if (!append) grid.replaceChildren(...columns);
     grid.classList.add('art-masonry-ready');
     grid.dataset.galleryMounted = String(mounted.length);
     primeImages(columns);
@@ -247,7 +260,7 @@ function bootArtGalleryMasonry() {
   function flattenForList() {
     preloadObserver?.disconnect();
     const fragment = document.createDocumentFragment();
-    cards.forEach((card) => fragment.append(card));
+    (phone.matches ? mobileOrder : cards).forEach((card) => fragment.append(card));
     grid.replaceChildren(fragment);
     grid.classList.remove('art-masonry-ready');
     progress.hidden = true;
@@ -258,10 +271,10 @@ function bootArtGalleryMasonry() {
   }
 
   function loadMore() {
-    if (grid.dataset.artView !== 'gallery') return;
+    if ((phone.matches && grid.hidden) || grid.dataset.artView !== 'gallery') return;
     const { batch } = getRenderSizing();
     renderLimit = Math.min(currentVisibleCount, renderLimit + batch);
-    buildColumns();
+    buildColumns(true);
   }
 
   const progressiveObserver = 'IntersectionObserver' in window
@@ -272,7 +285,31 @@ function bootArtGalleryMasonry() {
   if (progressButton) progressiveObserver?.observe(progressButton);
   progressButton?.addEventListener('click', loadMore);
 
+  // On phones the explorer supplies the same sorted sequence used by the viewer.
+  grid.addEventListener('art:collection', ({ detail }) => {
+    mobileOrder = detail;
+    window.clearTimeout(filterTimer);
+    if (grid.hidden || grid.dataset.artView !== 'gallery') {
+      if (grid.classList.contains('art-masonry-ready')) flattenForList();
+      progress.hidden = true;
+      return;
+    }
+    resetProgressLimit();
+    filterTimer = window.setTimeout(buildColumns, 0);
+  });
+
+  phone.addEventListener('change', () => {
+    if (phone.matches) return;
+    window.clearTimeout(filterTimer);
+    if (grid.dataset.artView === 'gallery') buildColumns();
+    else {
+      flattenForList();
+      sortControl?.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
+
   function scheduleGalleryBuild(delay = 0, reset = false) {
+    if (phone.matches) return;
     window.clearTimeout(filterTimer);
     filterTimer = window.setTimeout(() => {
       if (reset) resetProgressLimit();
@@ -283,6 +320,7 @@ function bootArtGalleryMasonry() {
   galleryButton?.addEventListener('click', () => scheduleGalleryBuild(0, true));
 
   listButton?.addEventListener('click', () => {
+    if (phone.matches) return;
     window.setTimeout(() => {
       flattenForList();
       sortControl?.dispatchEvent(new Event('change', { bubbles: true }));
@@ -300,7 +338,7 @@ function bootArtGalleryMasonry() {
   window.addEventListener('resize', () => {
     window.clearTimeout(resizeTimer);
     resizeTimer = window.setTimeout(() => {
-      if (grid.dataset.artView !== 'gallery') return;
+      if ((phone.matches && grid.hidden) || grid.dataset.artView !== 'gallery') return;
       const nextCount = getColumnCount(grid.getBoundingClientRect().width || window.innerWidth);
       if (nextCount !== currentColumnCount) buildColumns();
     }, 220);
@@ -309,6 +347,13 @@ function bootArtGalleryMasonry() {
   if (galleryButton) {
     galleryButton.title = 'Progressively rendered natural-proportion gallery. Switch to List for the complete sortable archive at once.';
   }
+
+  const galleryTitle = galleryButton?.title;
+  function updateGalleryTitle() {
+    if (galleryButton) galleryButton.title = phone.matches ? 'Browse artworks in the selected order' : galleryTitle;
+  }
+  updateGalleryTitle();
+  phone.addEventListener('change', updateGalleryTitle);
 
   const browsingCopy = Array.from(document.querySelectorAll('#art-info p')).find((paragraph) =>
     paragraph.textContent?.trim().startsWith('Gallery')
