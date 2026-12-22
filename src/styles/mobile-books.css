@@ -28,7 +28,7 @@
     font-size: clamp(26px, 7vw, 32px);
     line-height: 1.15;
   }
-  #shelf-head .culture-sections { grid-row: 2; margin: 0; }
+  #top #shelf-head .culture-sections { grid-row: 2; margin: -2px 0 0; }
   #shelf-head .hint {
     grid-row: 3;
     margin: 0 0 3px;
