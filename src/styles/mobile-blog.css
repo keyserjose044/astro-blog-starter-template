@@ -1,6 +1,7 @@
 .blog-main :is(.phone-heading, .phone-search, .phone-views, .phone-upcoming, .blog-short, .blog-card__step, [data-reset]),
-.blog-main #grid [data-starter],
-.blog-main [data-guides-only] :is(.archive-topbar, #grid) { display: none; }
+.blog-main:not([data-search-entry]) #grid [data-starter],
+.blog-main:not([data-search-entry]) [data-guides-only] :is(.archive-topbar, #grid),
+.blog-main[data-search-entry] .more-empty { display: none; }
 
 @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
   main#top.blog-main {

@@ -21,6 +21,11 @@ export function initBlog() {
   const articles = Array.from(list.querySelectorAll<HTMLElement>('[data-search]'));
   const guides = articles.filter(el => el.dataset.step).sort((a, b) => Number(a.dataset.step) - Number(b.dataset.step));
   const readingOrder = [...guides, ...articles.filter(el => !el.dataset.step)];
+  const linkedQuery = new URLSearchParams(location.search).get('q')?.trim();
+  if (linkedQuery) {
+    search.value = linkedQuery;
+    main.setAttribute('data-search-entry', '');
+  }
   let mode = 'all';
   let reading = false;
 
@@ -36,7 +41,7 @@ export function initBlog() {
     const query = normalize(search.value);
     let total = 0;
     for (const item of articles) {
-      const inArchive = mobile.matches || !item.hasAttribute('data-starter');
+      const inArchive = mobile.matches || !!linkedQuery || !item.hasAttribute('data-starter');
       const inTopic = start ? !!item.dataset.step : mode === 'all' || item.dataset.tags?.split('|').includes(mode);
       const text = normalize(item.dataset.search || '');
       const matches = mobile.matches ? query.split(/\s+/).every(word => text.includes(word)) : text.includes(query);
@@ -44,7 +49,7 @@ export function initBlog() {
       if (!item.hidden) total++;
     }
     count.textContent = total + (total === 1 ? ' post' : ' posts');
-    const guidesOnly = !mobile.matches && articles.every(el => el.hasAttribute('data-starter'));
+    const guidesOnly = !mobile.matches && !linkedQuery && articles.every(el => el.hasAttribute('data-starter'));
     empty.style.display = total || guidesOnly ? 'none' : 'block';
     modes.forEach(button => button.setAttribute('aria-pressed', String(mode === button.dataset.mode)));
     chips.forEach(button => {

@@ -287,10 +287,10 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
                 </div>
                 <h3>
                   {t.postUrl ? (
-                    <a class="guide-link" href={t.postUrl}>
-                      <span class="wide-copy">{t.title}</span>
+                    <>
+                      <a class="guide-link wide-copy" href={t.postUrl}>{t.title}</a>
                       <span class="phone-copy">{t.compactTitle ?? t.title}</span>
-                    </a>
+                    </>
                   ) : t.title}
                 </h3>
                 {t.description && (

@@ -24,13 +24,6 @@ const groups = [
     ],
   },
   {
-    title: 'Build',
-    links: [
-      { href: '/templates/', label: 'Tools & Systems' },
-      { href: '/blog/', label: 'Projects & Experiments' },
-    ],
-  },
-  {
     title: 'About',
     links: [
       { href: '/about/me/', label: 'About Me' },
@@ -64,13 +57,18 @@ const groups = [
       .primary-links { display: flex; gap: .65rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.25rem; }
       .btn { padding: .6rem 1rem; border-radius: 999px; border: 1px solid rgba(100, 100, 110, .22); background: rgba(255,255,255,.78); color: inherit; text-decoration: none; font-weight: 700; }
       .btn:hover, .btn:focus-visible { border-color: var(--accent, #6b5cff); outline: none; }
-      .route-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; text-align: left; }
+      .route-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; text-align: left; }
       .route-group { padding: .9rem; border: 1px solid rgba(100, 100, 110, .14); border-radius: 14px; background: rgba(255,255,255,.68); }
       .route-group h2 { margin: 0 0 .45rem; font-size: .9rem; }
       .route-group a { display: block; padding: .34rem .4rem; border-radius: 7px; color: inherit; text-decoration: none; font-size: .88rem; }
       .route-group a:hover, .route-group a:focus-visible { background: rgba(107,92,255,.08); color: var(--accent, #6b5cff); outline: none; }
-      form { margin-top: 1.35rem; }
-      input[type="text"] { box-sizing: border-box; padding: .65rem .85rem; border-radius: 999px; border: 1px solid rgba(100,100,110,.22); width: min(440px, 92vw); background: rgba(255,255,255,.85); color: inherit; }
+      form { display: flex; gap: .5rem; width: min(100%, 440px); margin: 0 auto 1.25rem; }
+      input[type="search"], form .btn { min-height: 44px; font: inherit; }
+      input[type="search"] {
+        box-sizing: border-box; flex: 1; min-width: 0; padding: .55rem .75rem; border-radius: 999px;
+        border: 1px solid rgba(100,100,110,.22); background: rgba(255,255,255,.85); color: inherit;
+      }
+      form .btn { cursor: pointer; font-weight: 700; }
       @media (max-width: 760px) { .route-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 440px) { .route-groups { grid-template-columns: 1fr; } }
     </style>
@@ -80,7 +78,7 @@ const groups = [
     <main>
       <div class="wrap">
         <div class="code">404</div>
-        <p class="headline"><strong>That page isn't here.</strong></p>
+        <h1 class="headline">That page isn't here.</h1>
         <p class="lede">The site has grown and a few old paths have moved. Jump back into the current LifeLoggerz structure:</p>
 
         <div class="primary-links" aria-label="Primary destinations">
@@ -88,6 +86,11 @@ const groups = [
           <a class="btn" href="/blog/">Blog</a>
           <a class="btn" href="/templates/">Templates</a>
         </div>
+
+        <form action="/blog/" role="search" aria-label="Blog">
+          <input type="search" name="q" placeholder="Search blog posts" aria-label="Search blog posts" />
+          <button type="submit" class="btn">Search</button>
+        </form>
 
         <div class="route-groups">
           {groups.map((group) => (
@@ -97,10 +100,6 @@ const groups = [
             </section>
           ))}
         </div>
-
-        <form action="/blog/">
-          <input type="text" name="q" placeholder="Search blog posts" aria-label="Search blog posts" />
-        </form>
       </div>
     </main>
     <Footer />

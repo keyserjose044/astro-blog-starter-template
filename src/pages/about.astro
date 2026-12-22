@@ -31,7 +31,7 @@ const structuredData = {
       <a class="about-choice" href="/about/me/" data-mark="J">
         <span class="about-choice-icon" aria-hidden="true">👤</span>
         <p class="about-choice-question">Who is José?</p>
-        <h3>About Me</h3>
+        <h3><span class="wide-label">About Me</span><span class="phone-label">Meet José</span></h3>
         <p>
           Family roots, pursuits, tastes, the patterns in my data and writing, and several different ways of answering who I am.
         </p>
@@ -41,7 +41,7 @@ const structuredData = {
       <a class="about-choice" href="/about/lifeloggerz/" data-mark="L">
         <span class="about-choice-icon" aria-hidden="true">◉</span>
         <p class="about-choice-question">What is this project?</p>
-        <h3>About LifeLoggerz</h3>
+        <h3><span class="wide-label">About LifeLoggerz</span><span class="phone-label">How it works</span></h3>
         <p>
           Why I track, how the system evolved, what I track and protect, how the archive works, and what I hope other people can take from it.
         </p>
@@ -60,3 +60,16 @@ const structuredData = {
 
   <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 </AboutLayout>
+
+<style>
+  .phone-label { display: none; }
+
+  @media (max-width: 768px) {
+    .about-split, .about-choice-grid { padding-top: 0; }
+    .about-gateway-intro, .wide-label, .about-choice-question, .about-choice-cta { display: none; }
+    .phone-label { display: inline; }
+    .about-choice { min-height: 0; padding: 1rem; }
+    .about-choice-icon { width: 40px; height: 40px; margin-bottom: .55rem; }
+    .about-choice p { font-size: .92rem; line-height: 1.45; }
+  }
+</style>
