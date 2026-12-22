@@ -1,0 +1,72 @@
+name: Validate mobile Culture
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/CultureNav.astro'
+      - 'src/components/Header.astro'
+      - 'src/pages/culture.astro'
+      - 'src/pages/books.astro'
+      - 'src/pages/music/albums.astro'
+      - 'src/pages/music/composers.astro'
+      - 'src/pages/art.astro'
+      - 'src/pages/albums.astro'
+      - 'src/styles/mobile-books.css'
+      - 'src/styles/mobile-art.css'
+      - 'scripts/check-mobile-culture.mjs'
+      - '.github/workflows/mobile-culture.yml'
+permissions:
+  contents: read
+jobs:
+  visual-qa:
+    # The existing public collection feeds are available only to this repository.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build candidate with existing collection integrations
+        env:
+          RAINDROP_TOKEN: ${{ secrets.RAINDROP_TOKEN }}
+          RAINDROP_COLLECTION_BOOKS_ID: ${{ secrets.RAINDROP_COLLECTION_BOOKS_ID }}
+          RAINDROP_COLLECTION_ALBUMS_ID: ${{ secrets.RAINDROP_COLLECTION_ALBUMS_ID }}
+          RAINDROP_COLLECTION_ART_ID: ${{ secrets.RAINDROP_COLLECTION_ART_ID }}
+          RAINDROP_COLLECTION_COMPOSERS_ID: ${{ secrets.RAINDROP_COLLECTION_COMPOSERS_ID }}
+          CLASSICAL_LISTENING_DATA_URL: ${{ secrets.CLASSICAL_LISTENING_DATA_URL }}
+          MUSIC_LISTENING_DATA_URL: ${{ secrets.MUSIC_LISTENING_DATA_URL }}
+        run: |
+          if [ -n "$MUSIC_LISTENING_DATA_URL" ]; then
+            tmp_file="$(mktemp)"
+            if curl -fsSL --retry 3 --header "Accept: application/json" "$MUSIC_LISTENING_DATA_URL" -o "$tmp_file" \
+              && node -e "const p=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));if(!Array.isArray(p.rows))process.exit(1)" "$tmp_file"; then
+              mv "$tmp_file" public/data/music-listening.json
+            else
+              rm -f "$tmp_file"
+            fi
+          fi
+          npm run build
+      - name: Install browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Test mobile and desktop Culture
+        run: |
+          python3 -m http.server 4173 --directory dist >/tmp/culture-preview.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check-mobile-culture.mjs
+      - name: Save visual verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: culture-view-audit
+          path: culture-view-audit
+          retention-days: 7
+          if-no-files-found: warn

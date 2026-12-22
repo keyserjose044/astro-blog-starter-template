@@ -1,0 +1,65 @@
+---
+interface Props {
+  active: 'books' | 'albums' | 'composers' | 'art';
+}
+
+const { active } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const sections = [
+  { id: 'books', label: 'Books', href: 'books/' },
+  { id: 'albums', label: 'Albums', href: 'music/albums/' },
+  { id: 'composers', label: 'Composers', href: 'music/composers/' },
+  { id: 'art', label: 'Art', href: 'art/' },
+] as const;
+---
+<nav class="culture-sections" aria-label="Culture collections" data-culture-section={active}>
+  {sections.map(section => (
+    <a href={base + section.href} aria-current={section.id === active ? 'page' : undefined}>{section.label}</a>
+  ))}
+</nav>
+
+<style is:global>
+  .culture-sections, .culture-mobile-title { display: none; }
+  .culture-original-title { display: contents; }
+
+  @media (max-width: 900px) {
+    #top h1 .culture-original-title { display: none; }
+    #top h1 .culture-mobile-title { display: contents; }
+    #top .culture-sections {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.27fr) minmax(0,.8fr);
+      box-sizing: border-box;
+      width: 100%;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 13px;
+      background: #eaf0fb;
+      margin: 5px 0 8px;
+      text-align: center;
+    }
+    #top .culture-sections a {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      min-height: 44px;
+      padding: 4px 2px;
+      box-sizing: border-box;
+      border-radius: 10px;
+      color: #465978;
+      font-size: clamp(.75rem, 3.6vw, .96rem);
+      font-weight: 700;
+      line-height: 1.15;
+      text-decoration: none;
+      overflow-wrap: normal;
+    }
+    #top .culture-sections a[aria-current="page"] { background: #174ad8; color: #fff; }
+    #top .culture-sections a:focus-visible { outline: 2px solid #174ad8; outline-offset: 2px; }
+    #top:is(.albums-page,.classical-page) .music-nav { display: none !important; }
+
+    /* The shared top-level selector replaces the old cross-links on mobile.
+       Keep the picker links available as redundant access when no selection bar is visible. */
+    #top .culture-sections + :is(.hint,.albums-hint,.art-hint,.classical-brief) { margin-top: 0; }
+    html:is(.dark,[data-theme="dark"]) #top .culture-sections { background: #22304c; }
+    html:is(.dark,[data-theme="dark"]) #top .culture-sections a:not([aria-current="page"]) { color: #d4e2ff; }
+  }
+</style>
