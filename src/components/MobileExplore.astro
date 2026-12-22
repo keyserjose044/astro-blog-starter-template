@@ -43,7 +43,11 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
       </span>Blog
     </a>
   </div>
-  <a class="archive-game-link" href={base + 'guess-the-year/'}>
+  <a class="archive-feature-link" href={base + 'months/may-2025/'}>
+    <strong>A month in my life</strong>
+    <span>May 2025 <span aria-hidden="true">→</span></span>
+  </a>
+  <a class="archive-feature-link" href={base + 'guess-the-year/'}>
     <strong>Guess the year</strong>
     <span>3 rounds <span aria-hidden="true">→</span></span>
   </a>
@@ -94,14 +98,15 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     .influences { background: #d4e9fb; }
     .influences img { flex: 1; }
     .blog { background: linear-gradient(130deg,#3249aa,#638bee); }
-    a.archive-game-link {
+    a.archive-feature-link {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       min-height: 44px; margin-top: 12px; padding: 6px 12px;
       color: #1649c9; background: #edf3ff; border: 1px solid #d3e2fc; border-radius: 12px;
       text-align: left; font-size: .9rem;
     }
-    .archive-game-link:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
-    .archive-game-link > span { color: #40567a; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+    .archive-feature-link + .archive-feature-link { margin-top: 6px; }
+    .archive-feature-link:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
+    .archive-feature-link > span { color: #40567a; font-size: .8rem; font-weight: 600; white-space: nowrap; }
     .phone-family { margin: 28px auto 0; text-align: center; }
     .phone-family h2 { margin: 0; }
     .phone-family :global(.about-photo-mobile-hint) { display: none; }
