@@ -114,10 +114,21 @@ export function initPursuitsHub() {
     }
   }
 
-  function visit(url: string, restoreCalendar = false) {
+  function visit(url: string, destination: 'detail' | 'overview' | 'calendar') {
     history.pushState(history.state, '', url);
     render();
-    if (restoreCalendar) calendar.dispatchEvent(new Event('pursuits:calendar'));
+
+    if (destination === 'calendar') {
+      calendar.dispatchEvent(new Event('pursuits:calendar'));
+      calendar.focus({ preventScroll: true });
+      calendar.closest('#calendar')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      return;
+    }
+
+    const heading = destination === 'detail'
+      ? outlet.querySelector<HTMLElement>('.hero h2')
+      : main.querySelector<HTMLElement>('#pursuits-title');
+    heading?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -127,9 +138,9 @@ export function initPursuitsHub() {
     if (current === item.key) return;
     const node = panels.get(item.key)?.node;
     const tab = node?.dataset.panel || node?.dataset.logView;
-    visit('#' + item.key + (tab ? '/' + tab : ''));
+    visit('#' + item.key + (tab ? '/' + tab : ''), 'detail');
   }));
-  overview.addEventListener('click', () => visit(location.pathname + location.search));
+  overview.addEventListener('click', () => visit(location.pathname + location.search, 'overview'));
   options.addEventListener('click', () => {
     options.setAttribute('aria-expanded', String(calendar.toggleAttribute('data-show-options')));
   });
@@ -143,7 +154,7 @@ export function initPursuitsHub() {
     event.preventDefault();
     const url = new URL(link.href);
     if (new URLSearchParams(location.search).get('heat') === '1') url.searchParams.set('heat', '1');
-    visit(url.href, true);
+    visit(url.href, 'calendar');
   });
   window.addEventListener('hashchange', () => {
     if (location.hash !== '#top') render();
