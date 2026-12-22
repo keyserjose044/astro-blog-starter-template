@@ -7,6 +7,7 @@ import VideoBg from '../../components/VideoBg.astro';
 import PursuitsNav from '../../components/PursuitsNav.astro';
 import MusicNav from '../../components/MusicNav.astro';
 import PursuitsLiveRuntime from '../../components/PursuitsLiveRuntime.astro';
+import GuitarArchiveTrail from '../../components/GuitarArchiveTrail.astro';
 import '../../styles/mobile-guitar.css';
 import { SITE_TITLE } from '../../consts';
 import { fetchAllRaindrops } from '../../utils/raindrop';
@@ -15,6 +16,7 @@ import { guitarSongs, youtubeId } from '../../data/guitarSongs';
 const embedded = Astro.props.embedded === true;
 const Frame = embedded ? 'template' : VideoBg;
 const Root = embedded ? 'section' : 'main';
+const songbookAnchor = embedded ? 'guitar/song-grid' : 'song-grid';
 
 const RAINDROP_TOKEN = import.meta.env.RAINDROP_TOKEN;
 const COLLECTION_ID = import.meta.env.RAINDROP_COLLECTION_GUITAR_ID || '59630582';
@@ -461,6 +463,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
     </div>
 
     <div class="content">
+      <GuitarArchiveTrail songbookHref={`#${songbookAnchor}`} />
       <section class="section" data-guitar-section="skills" aria-labelledby="paths-title">
         <div class="section-head">
           <div>
@@ -674,7 +677,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
             <span role="status"></span>
             <button type="button" aria-label="Next songs" data-step="1">›</button>
           </div>
-          <div class="repertoire-grid" id="song-grid">
+          <div class="repertoire-grid" id={songbookAnchor} tabindex="-1">
             {guitarSongs.map((song) => {
               const video = song.resources.find((resource) => youtubeId(resource.url));
               const imageId = video ? youtubeId(video.url) : null;

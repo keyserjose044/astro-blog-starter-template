@@ -136,7 +136,7 @@
     }
     & .list-pager button { font-size: 1.8rem; line-height: 1; }
     & .list-pager button:disabled { color: #c0cbe0; cursor: default; }
-    & .repertoire-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 0; background: white;
+    & .repertoire-grid { scroll-margin-top: 64px; display: grid; grid-template-columns: minmax(0,1fr); gap: 0; background: white;
       border-radius: 15px; overflow: hidden; border: 1px solid var(--line); }
     & .repertoire-card { margin: 0; padding: 0 !important; border: 0; border-bottom: 1px solid #e6ecf8; border-radius: 0; box-shadow: none; }
     & .song-open { display: flex; gap: 10px; align-items: center; padding: 9px; }

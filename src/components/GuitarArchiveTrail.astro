@@ -1,0 +1,143 @@
+---
+interface Props {
+  songbookHref: string;
+}
+
+const { songbookHref } = Astro.props;
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+
+// Positive guitar-minute entries in the public Daily Archive for these months.
+const months = [
+  { label: 'May 2024', minutes: 310, month: 5 },
+  { label: 'July 2024', minutes: 2775, month: 7 },
+];
+const scale = Math.max(...months.map(month => month.minutes));
+const duration = (minutes: number) => `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+---
+
+<details class="guitar-trail phone-only" data-guitar-section="songs">
+  <summary>
+    <span class="trail-copy">
+      <span class="trail-label">Archive trail · 3 stops</span>
+      <strong>How a guitar habit took shape</strong>
+    </span>
+    <span class="trail-chevron" aria-hidden="true"></span>
+  </summary>
+
+  <ol class="trail-stops">
+    <li>
+      <time class="trail-label" datetime="2023-09-27">September 27, 2023</time>
+      <h3>The first log</h3>
+      <p>The guitar log begins with 30 minutes. Each of the next three days records another 10.</p>
+      <a href={base + 'stats/?date=2023-09-27#daily'}>See the first logged day <span aria-hidden="true">→</span></a>
+    </li>
+
+    <li>
+      <h3>Same 31 days, more time</h3>
+      <p>May and July both had practice on all 31 days. By July, those days added up to almost nine times as much practice.</p>
+      <dl class="trail-comparison" aria-label="Logged guitar practice time">
+        {months.map(month => (
+          <div class="trail-bar-row" style={`--trail-fill: ${month.minutes / scale * 100}%`}>
+            <dt>{month.label}</dt>
+            <dd>{duration(month.minutes)}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class="trail-month-links">
+        {months.map(month => (
+          <a href={`${base}pursuits/?year=2024&month=${month.month}&pursuits=guitar#calendar`} data-calendar-link>
+            <span>{month.label} log</span> <span aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </li>
+
+    <li>
+      <h3>From minutes to music</h3>
+      <p>The log shows how long José played. The songbook shows what he can play, what he’s polishing, and what he wants to learn.</p>
+      <a href={songbookHref}>Browse the songbook <span aria-hidden="true">↓</span></a>
+    </li>
+  </ol>
+</details>
+
+<style>
+  @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+    :global(.guitar-page[data-panel="songs"]) .guitar-trail {
+      display: block;
+      margin-bottom: 12px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: #fff;
+    }
+    summary {
+      display: flex;
+      min-height: 52px;
+      padding: 9px 13px 9px 15px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      list-style: none;
+      cursor: pointer;
+      border-radius: 14px;
+      background: #edf3ff;
+      color: var(--ink);
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; }
+    .trail-copy { display: grid; gap: 2px; }
+    .trail-copy strong { line-height: 1.25; }
+    .trail-label {
+      display: block;
+      color: var(--guitar-muted);
+      font-size: .75rem;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+    .trail-chevron {
+      width: .6rem;
+      height: .6rem;
+      margin: 0 4px 4px 0;
+      flex: none;
+      transform: rotate(45deg);
+      border: solid var(--blue);
+      border-width: 0 2px 2px 0;
+    }
+    [open] .trail-chevron { margin-bottom: 0; transform: rotate(225deg); }
+    .trail-stops {
+      margin: 0;
+      padding: 2px 14px 2px 39px;
+    }
+    .trail-stops li { padding: 12px 0 4px 1px; }
+    .trail-stops li + li { border-top: 1px solid var(--line); }
+    .trail-stops li::marker { color: var(--blue); font-weight: 750; }
+    .trail-stops h3 { margin: 2px 0 4px; color: var(--ink); font-size: 1rem; line-height: 1.25; }
+    .trail-stops p { margin: 0; color: var(--guitar-muted); font-size: .9rem; line-height: 1.45; }
+    .trail-stops a {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      gap: 5px;
+      color: var(--blue);
+      font-size: .84rem;
+      font-weight: 750;
+      text-underline-offset: .18em;
+    }
+    .trail-comparison { display: grid; gap: 6px; margin: 9px 0 0; }
+    .trail-bar-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 2px 8px;
+      font-size: .8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .trail-bar-row dd { margin: 0; color: var(--ink); font-weight: 750; }
+    .trail-bar-row::after {
+      content: "";
+      grid-column: 1 / -1;
+      height: 6px;
+      border-radius: 99px;
+      background: linear-gradient(to right, #285bc8 var(--trail-fill), #e4edff var(--trail-fill));
+    }
+    .trail-month-links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  }
+</style>
