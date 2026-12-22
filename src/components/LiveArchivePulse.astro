@@ -236,7 +236,6 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
   data-mobile-media={JSON.stringify({
     album: latestAlbum,
     art: latestArtwork,
-    albums: albums.slice(0, 4).map(item => imageCandidates(item, '', true)[0]).filter(Boolean),
   })}
   aria-busy={buildSnapshot ? 'false' : 'true'}
 >

@@ -5,29 +5,11 @@ import type { DailyRecord, DailyMeta } from '../utils/dailyData';
 
 type Snapshot = { record: DailyRecord; meta: DailyMeta };
 type Collection = { title: string; creator: string; image: string; fallbacks: string[]; date: string };
-type Media = { album: Collection; art: Collection; albums: string[] };
+type Media = { album: Collection; art: Collection };
 
 const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const value = (amount: number | null, unit: string) =>
   amount == null || !Number.isFinite(amount) ? '—' : number.format(amount) + ' ' + unit;
-
-function previewStack(key: string, sources: string[]) {
-  const tile = document.querySelector<HTMLElement>(`[data-covers="${key}"]`);
-  if (!tile || !sources.length) return;
-  const fallback = tile.textContent;
-  tile.replaceChildren();
-  for (const src of sources) {
-    const img = new Image();
-    img.alt = '';
-    img.loading = 'lazy';
-    img.onerror = () => {
-      img.remove();
-      if (!tile.childElementCount) tile.textContent = fallback;
-    };
-    img.src = src;
-    tile.append(img);
-  }
-}
 
 export function initMobileHome(pulse: HTMLElement) {
   const panel = document.querySelector<HTMLElement>('[data-mobile-snapshot]');
@@ -119,9 +101,6 @@ export function initMobileHome(pulse: HTMLElement) {
     document.querySelector('.home-footer')?.classList.toggle('stats-footer', viewport.matches);
     if (!viewport.matches || initialized) return;
     initialized = true;
-    previewStack('books', JSON.parse(book?.dataset.bookPreviews || '[]'));
-    previewStack('albums', media.albums);
-    previewStack('art', [media.art.image]);
     buttons.forEach((button, i) => button.addEventListener('click', () => showMedia(i)));
     showMedia(selected);
   }

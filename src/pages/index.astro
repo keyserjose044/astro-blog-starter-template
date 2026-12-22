@@ -27,8 +27,6 @@ const templateActions = templates.map(item => ({
   ...downloadDetails(item),
 }));
 
-const sheetShortcut = templateActions.find(item => item.filetype === 'Google Sheet');
-
 const featuredGuides = [
   {
     slug: 'rawdatapost2025',
@@ -45,7 +43,7 @@ const featuredGuides = [
     body: 'How raw entries become a readable day.',
     mobileBody: 'One day in my log.',
     phoneTitle: 'Daily Snapshot',
-    actions: sheetShortcut ? [sheetShortcut] : [],
+    actions: [],
   },
   {
     slug: '2026interactivegstemplate',
@@ -209,7 +207,7 @@ const storyLinks = [
                     </button>
                   </div>
                 ) : null}
-                <div class:list={['guide-copy', { 'with-shortcut': !guide.showTemplates && guide.actions.length > 0 }]}>
+                <div class="guide-copy">
                   <span class="card-eyebrow">{guide.eyebrow}</span>
                   <h3>
                     <a class="guide-link" href={link(`blog/${guide.slug}/`)}>
@@ -847,17 +845,6 @@ const storyLinks = [
       box-shadow: 0 0 0 1px #ffffffab;
     }
     .sheet-zoom:focus-visible { outline: 3px solid #1649c9; outline-offset: -3px; }
-    .guide-copy.with-shortcut {
-      display: grid;
-      grid-template-columns: minmax(0,1fr) auto;
-      column-gap: 6px;
-      align-items: center;
-    }
-    .with-shortcut .copy-sheet { grid-area: 1 / 2 / 3 / 3; padding-inline: 9px; }
-    @media (max-width: 370px) {
-      .with-shortcut .copy-sheet svg { display: none; }
-      .with-shortcut .guide-description--mobile { font-size: .84rem; }
-    }
     /* Let the first two slides size the track. Reserve two full rows for template actions. */
     #templates { contain: size; align-self: stretch; }
     #templates .guide-media { flex: 1; }
