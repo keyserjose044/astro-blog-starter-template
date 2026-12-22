@@ -1,6 +1,7 @@
 ---
 import MobileSheetViewer from './MobileSheetViewer.astro';
 import MobileTimeline from './MobileTimeline.astro';
+import MobileFaq from './MobileFaq.astro';
 
 interface Props {
   areas: { group: string; icon: string; title: string; text: string }[];
@@ -38,6 +39,12 @@ const rules = [
     <h1>How LifeLoggerz works</h1>
     <p>I’ve kept a diary since 2022. I spend about five minutes a day logging numbers in Google Sheets.</p>
   </div>
+  <div class="choices project-view-switch" data-project-tabs role="group" aria-label="Explore LifeLoggerz" hidden>
+    <button type="button" data-project-view="guide" aria-pressed="true" aria-controls="project-view-guide">Guide</button>
+    <button type="button" data-project-view="timeline" aria-pressed="false" aria-controls="project-view-timeline">Timeline</button>
+    <button type="button" data-project-view="faq" aria-pressed="false" aria-controls="project-view-faq">FAQ</button>
+  </div>
+  <div id="project-view-guide" data-project-panel="guide">
   <div data-project-switch>
     <div class="choices" role="group" aria-label="How I turn a day into a record">
       {examples.map((item, i) => (
@@ -88,12 +95,10 @@ const rules = [
     ))}
   </section>
 
-  <MobileTimeline />
-
   <section aria-labelledby="project-rules" data-project-switch>
     <div class="profile-head">
       <h2 id="project-rules">What earns a place?</h2>
-      <a href="/faq/">FAQ →</a>
+      <a href="/about/lifeloggerz/?view=faq" data-project-link="faq">FAQ →</a>
     </div>
     <div class="choices" role="group" aria-label="How I decide what to track">
       {rules.map(([label], i) => (
@@ -116,6 +121,13 @@ const rules = [
       <a href="/about/me/">Meet José →</a>
     </div>
   </section>
+  </div>
+  <div id="project-view-timeline" data-project-panel="timeline">
+    <MobileTimeline />
+  </div>
+  <div id="project-view-faq" data-project-panel="faq">
+    <MobileFaq />
+  </div>
 </div>
 <MobileSheetViewer />
 
@@ -129,6 +141,10 @@ const rules = [
   .profile-page .mobile-project p { margin: 0; }
   .mobile-project .profile-intro { text-align: center; }
   .mobile-project .profile-intro p { text-wrap: pretty; }
+  .mobile-project[data-current-view]:not([data-current-view="guide"]) .profile-intro p { display: none; }
+  .mobile-project .project-view-switch { margin-bottom: 14px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .mobile-project [data-project-panel] { min-width: 0; }
+  .mobile-project [data-project-panel="timeline"] > section { margin-top: 0; }
   .mobile-project .profile-intro h1 { font-size: clamp(1.44rem, 6.9vw, 2rem); }
   .mobile-project [data-project-switch] .guide-card {
     margin-top: 9px;

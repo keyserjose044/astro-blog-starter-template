@@ -109,6 +109,27 @@ const structuredData = {
   showViews={false}
   compactProfile
 >
+  <script is:inline define:vars={{ base: import.meta.env.BASE_URL.replace(/\/?$/, '/') }}>
+    // New mobile view bookmarks still lead to the original desktop experience.
+    if (!matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)').matches) {
+      const current = new URL(location.href);
+      const view = current.searchParams.get('view');
+      if (view === 'faq' || view === 'timeline') {
+        const destination = new URL(base + (view === 'faq' ? 'faq/' : 'timeline/'), current.origin);
+        current.searchParams.delete('view');
+        destination.search = current.search;
+        let hash = current.hash;
+        if (view === 'faq' && hash.startsWith('#faq-') && hash !== '#faq-top') hash = '#' + hash.slice(5);
+        if (view === 'timeline') {
+          const month = /^#year-2025-([a-z]+)$/.exec(hash);
+          if (month) hash = '#horz-panel-' + month[1];
+          if (hash === '#project-history' || hash === '#origin-title') hash = '';
+        }
+        destination.hash = hash;
+        location.replace(destination.href);
+      }
+    }
+  </script>
   <MobileProject areas={trackedAreas} />
   <main class="about-split lifeloggerz-story profile-full">
     <section class="llz-story-hero" aria-labelledby="lifeloggerz-intro-title">

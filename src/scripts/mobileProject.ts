@@ -62,24 +62,72 @@ export function initMobileProject(root: HTMLElement) {
     }));
   });
 
-  function followSection() {
-    if (!root.getClientRects().length) return;
-    const anchors: Record<string, string> = {
-      '#what-i-track': 'project-tracking', '#track-title': 'project-tracking',
-      '#computer-title': 'project-tracking', '#origin-title': 'project-history',
-      '#what-i-dont-track': 'project-rules', '#dont-track-title': 'project-rules',
-      '#philosophy-title': 'project-rules', '#start-title': 'project-start',
-      '#why-title': 'top', '#lifeloggerz-intro-title': 'top',
-    };
-    const target = anchors[location.hash];
-    if (!target) return;
-    if (target === 'project-rules') {
-      const skip = location.hash !== '#philosophy-title';
-      root.querySelector<HTMLButtonElement>(skip ? '[aria-controls="rule-2"]' : '[aria-controls="rule-0"]')!.click();
-    }
-    document.getElementById(target)?.scrollIntoView({ block: 'start' });
+  const tabs = root.querySelector<HTMLElement>('[data-project-tabs]');
+  const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-project-view]'));
+  const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-project-panel]'));
+  const compact = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
+  type View = 'guide' | 'timeline' | 'faq';
+  const anchors: Record<string, string> = {
+    '#what-i-track': 'project-tracking', '#track-title': 'project-tracking',
+    '#computer-title': 'project-tracking', '#origin-title': 'project-history',
+    '#what-i-dont-track': 'project-rules', '#dont-track-title': 'project-rules',
+    '#philosophy-title': 'project-rules', '#start-title': 'project-start',
+    '#why-title': 'top', '#lifeloggerz-intro-title': 'top',
+  };
+  const faqKeys = new Set(Array.from(root.querySelectorAll<HTMLElement>('[data-faq-key]'), element => element.dataset.faqKey));
+  const isTimeline = (hash: string) => /^(#project-history|#origin-title|#year-20\d{2}(?:-[a-z]+)?|#horz-panel-[a-z]+|#archive-\d+)$/.test(hash);
+  function resolveView(): View {
+    const requested = new URL(location.href).searchParams.get('view');
+    if (requested === 'guide' || requested === 'timeline' || requested === 'faq') return requested;
+    const hash = location.hash;
+    if (isTimeline(hash)) return 'timeline';
+    if (hash === '#faq-top' || (hash && !anchors[hash] && faqKeys.has(hash.slice(1)))) return 'faq';
+    if (hash.startsWith('#faq-') && faqKeys.has(hash.slice(5))) return 'faq';
+    return 'guide';
   }
+  function show(view: View) {
+    if (!tabs) return;
+    tabs.hidden = false;
+    root.dataset.currentView = view;
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.projectView === view)));
+    panels.forEach(panel => { panel.hidden = panel.dataset.projectPanel !== view; });
+  }
+  function followSection() {
+    if (!compact.matches) return;
+    const view = resolveView();
+    show(view);
+    const hash = location.hash;
+    if (view === 'faq') {
+      root.dispatchEvent(new CustomEvent('llz:faq-link'));
+      return;
+    }
+    const target = anchors[hash] ?? (isTimeline(hash) ? 'project-history' : undefined);
+    if (!target || !hash) return;
+    if (target === 'project-rules' && view === 'guide') {
+      const skip = hash !== '#philosophy-title';
+      root.querySelector<HTMLButtonElement>(skip ? '[aria-controls="rule-2"]' : '[aria-controls="rule-0"]')?.click();
+    }
+    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }));
+  }
+  function changeView(view: View) {
+    if (!compact.matches) return;
+    const href = new URL(location.href);
+    href.searchParams.set('view', view);
+    href.hash = '';
+    if (root.dataset.currentView !== view || location.hash) history.pushState(history.state, '', href);
+    show(view);
+    // Preserve the parent's header and do not move focus on tab changes.
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+  }
+  buttons.forEach(button => button.addEventListener('click', () => changeView(button.dataset.projectView as View)));
+  root.querySelectorAll<HTMLAnchorElement>('[data-project-link]').forEach(link => link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    changeView(link.dataset.projectLink as View);
+  }));
   window.addEventListener('hashchange', followSection);
+  window.addEventListener('popstate', followSection);
+  compact.addEventListener('change', followSection);
   followSection();
 
   // The hidden desktop version makes no daily archive requests.

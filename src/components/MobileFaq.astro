@@ -1,0 +1,160 @@
+---
+import { faqGroups } from '../data/faq';
+const count = faqGroups.reduce((sum, group) => sum + group.questions.length, 0);
+---
+<section class="mobile-faq" data-mobile-faq aria-labelledby="mobile-faq-title">
+  <img class="faq-animation" src="/images_webp/faq-movie.webp" alt="Animated examples of the LifeLoggerz daily snapshot" width="1825" height="827" loading="lazy" decoding="async" />
+  <h2 id="mobile-faq-title">LifeLoggerz FAQ</h2>
+  <label class="faq-search-label">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+    <span class="faq-sr-only">Search frequently asked questions</span>
+    <input type="search" data-faq-search placeholder={`Search all ${count} questions`} autocomplete="off" />
+  </label>
+  <div class="faq-topics" role="group" aria-label="Browse by topic">
+    {faqGroups.map((group, i) => (
+      <button type="button" data-faq-topic={group.id} aria-controls={`faq-${group.id}`} aria-pressed={String(i === 0)}>
+        <span aria-hidden="true">{group.icon}</span>{group.topic}
+      </button>
+    ))}
+  </div>
+  <div class="faq-actions">
+    <span data-faq-count aria-live="polite">{count} questions</span>
+    <button type="button" data-faq-toggle>Open all</button>
+  </div>
+  <div class="faq-answers">
+    {faqGroups.map((group, gi) => (
+      <section class="faq-group" id={`faq-${group.id}`} data-faq-key={group.id} data-faq-group aria-labelledby={`faq-${group.id}-heading`}>
+        <h3 id={`faq-${group.id}-heading`} class="faq-group-title">{group.title}</h3>
+        {group.questions.map((item, qi) => {
+          const link = item.mobile.link ?? item.link;
+          return (
+            <details id={`faq-${item.id}`} data-faq-key={item.id} data-faq-item data-search={[group.topic, group.title, item.question, item.mobile.question, item.mobile.answer].filter(Boolean).join(' ')} open={gi === 0 && qi === 0}>
+              <summary><span>{item.mobile.question ?? item.question}</span><span class="faq-toggle-icon" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p>{item.mobile.answer}</p>
+                {link && <a href={link.href}>{link.label} →</a>}
+              </div>
+            </details>
+          );
+        })}
+      </section>
+    ))}
+    <div class="faq-empty" data-faq-empty hidden>
+      <strong>No matching questions</strong>
+      <p>Try a broader word, or browse by topic.</p>
+      <button type="button" data-faq-clear>Clear search</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const faq = document.querySelector<HTMLElement>('[data-mobile-faq]');
+  if (faq) {
+    const search = faq.querySelector<HTMLInputElement>('[data-faq-search]')!;
+    const topics = Array.from(faq.querySelectorAll<HTMLButtonElement>('[data-faq-topic]'));
+    const groups = Array.from(faq.querySelectorAll<HTMLElement>('[data-faq-group]'));
+    const items = Array.from(faq.querySelectorAll<HTMLDetailsElement>('[data-faq-item]'));
+    const count = faq.querySelector<HTMLElement>('[data-faq-count]')!;
+    const toggle = faq.querySelector<HTMLButtonElement>('[data-faq-toggle]')!;
+    const empty = faq.querySelector<HTMLElement>('[data-faq-empty]')!;
+    const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    let groupKey = groups[0].dataset.faqKey;
+    const entries = items.map(item => ({
+      item, group: item.closest<HTMLElement>('[data-faq-group]')!,
+      text: normalize(item.dataset.search || '')
+    }));
+    const visibleItems = () => items.filter(item => !item.hidden);
+    function updateToggle() {
+      const visible = visibleItems();
+      toggle.textContent = visible.length && visible.every(item => item.open) ? 'Close all' : 'Open all';
+      toggle.hidden = !visible.length;
+    }
+    function render() {
+      const query = normalize(search.value);
+      const words = query.split(/\s+/);
+      let found = 0;
+      entries.forEach(({item, group, text}) => {
+        const match = query ? words.every(word => text.includes(word)) : group.dataset.faqKey === groupKey;
+        item.hidden = !match;
+        if (match) found++;
+      });
+      groups.forEach(group => { group.hidden = !group.querySelector('[data-faq-item]:not([hidden])'); });
+      topics.forEach(button => button.setAttribute('aria-pressed', String(!query && button.dataset.faqTopic === groupKey)));
+      faq.toggleAttribute('data-browsing', !query);
+      count.textContent = found + (query ? (found === 1 ? ' result' : ' results') : (found === 1 ? ' question' : ' questions'));
+      empty.hidden = !!found;
+      updateToggle();
+    }
+    function followLink() {
+      if (faq.closest<HTMLElement>('.mobile-project')?.dataset.currentView !== 'faq') return;
+      const key = location.hash.slice(1);
+      const candidates = [...groups, ...items];
+      const target = candidates.find(element => element.dataset.faqKey === key || element.id === key);
+      if (!target) return;
+      const group = target.closest<HTMLElement>('[data-faq-group]');
+      if (!group) return;
+      groupKey = group.dataset.faqKey;
+      search.value = '';
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      render();
+      requestAnimationFrame(() => {
+        if (faq.getClientRects().length) target.scrollIntoView({block: 'nearest'});
+      });
+    }
+    topics.forEach(button => button.addEventListener('click', () => {
+      groupKey = button.dataset.faqTopic;
+      search.value = '';
+      render();
+      const url = new URL(location.href);
+      url.searchParams.set('view', 'faq');
+      // Keep the legacy topic hash bookmarkable, even when it also exists on desktop's guide.
+      url.hash = groupKey || '';
+      history.replaceState(history.state, '', url);
+    }));
+    search.addEventListener('input', render);
+    faq.querySelector('[data-faq-clear]')?.addEventListener('click', () => { search.value = ''; render(); search.focus(); });
+    toggle.addEventListener('click', () => {
+      const visible = visibleItems();
+      const next = !visible.every(item => item.open);
+      visible.forEach(item => { item.open = next; });
+      updateToggle();
+    });
+    items.forEach(item => item.addEventListener('toggle', updateToggle));
+    faq.closest('.mobile-project')?.addEventListener('llz:faq-link', followLink);
+    window.addEventListener('hashchange', followLink);
+    window.addEventListener('popstate', followLink);
+    render();
+    followLink();
+  }
+</script>
+
+<style>
+  section.mobile-faq { margin-top: 0; }
+  .faq-animation { display: block; width: 100%; height: auto; aspect-ratio: 1825 / 827; object-fit: contain; border-radius: 13px; border: 1px solid var(--profile-line); }
+  #mobile-faq-title { text-align: center; margin: 13px 0 12px; }
+  .faq-search-label { position: relative; display: block; }
+  .faq-search-label svg { position: absolute; top: 50%; left: 14px; translate: 0 -50%; width: 20px; height: 20px; color: #50617c; pointer-events: none; }
+  .faq-search-label input { box-sizing: border-box; width: 100%; min-height: 46px; padding: 9px 12px 9px 42px; font: inherit; font-size: max(1rem, 16px); color: var(--profile-ink); border: 1px solid var(--profile-line); border-radius: 13px; background: #fff; }
+  .faq-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .faq-topics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin-top: 10px; }
+  .mobile-faq .faq-topics button { display: grid; place-content: center; gap: 4px; min-height: 66px; border: 1px solid var(--profile-line); border-radius: 13px; padding: 7px 2px; background: #fff; color: var(--profile-ink); font-size: clamp(.84rem,3.8vw,.98rem); line-height: 1.2; overflow-wrap: anywhere; }
+  .faq-topics button span { font-size: 1.4rem; line-height: 1.15; }
+  .mobile-faq .faq-topics button[aria-pressed="true"] { color: var(--profile-blue); background: var(--profile-tint); border-color: var(--profile-blue); box-shadow: inset 0 0 0 1px var(--profile-blue); }
+  .faq-actions { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: .91rem; color: #50617c; }
+  .mobile-faq .faq-actions button { color: var(--profile-blue); background: transparent; padding-inline: 12px 4px; font-size: .93rem; }
+  .mobile-faq .faq-group { margin: 0 0 10px; display: grid; gap: 7px; }
+  .mobile-faq .faq-group-title { color: #50617c; font-size: 1rem; }
+  .mobile-faq[data-browsing] .faq-group-title { display: none; }
+  .mobile-faq details { padding: 0; margin: 0; overflow: hidden; background: #fff; border: 1px solid var(--profile-line); border-radius: 13px; box-shadow: 0 2px 8px rgb(18 35 67 / 4%); scroll-margin-top: 70px; }
+  .mobile-faq details[open] { border-color: #adc6fa; }
+  .mobile-faq summary { display: grid; grid-template-columns: minmax(0,1fr) 24px; align-items: center; gap: 8px; min-height: 50px; padding: 10px 12px; list-style: none; font-weight: 700; font-size: 1rem; line-height: 1.3; overflow-wrap: anywhere; cursor: pointer; }
+  .mobile-faq summary::-webkit-details-marker { display: none; }
+  .mobile-faq summary::marker { content: ''; }
+  .faq-toggle-icon { display: grid; width: 24px; height: 24px; place-content: center; border-radius: 50%; background: var(--profile-tint); color: var(--profile-blue); }
+  .faq-toggle-icon::before { content: '+'; font-size: 1.2rem; line-height: 1; }
+  .mobile-faq details[open] .faq-toggle-icon::before { content: '−'; }
+  .mobile-faq details[open] summary { color: var(--profile-blue); background: #f3f7ff; }
+  .faq-answer { padding: 10px 12px 12px; color: #263752; font-size: 1rem; line-height: 1.45; }
+  .faq-answer a { max-width: 100%; overflow-wrap: anywhere; margin-bottom: -3px; }
+  .faq-empty { padding: 16px; border: 1px solid var(--profile-line); border-radius: 13px; background: #fff; }
+  .mobile-faq .faq-empty button { border-radius: 10px; margin-top: 9px; color: #fff; background: var(--profile-blue); padding-inline: 12px; }
+</style>
