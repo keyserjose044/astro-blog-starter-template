@@ -38,6 +38,19 @@ try {
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await openMobile(page,'/about/lifeloggerz/','guide');
+    if (width === 390) {
+      // The archive chart is lazy-loaded; scroll to it and wait for the public feed
+      // instead of capturing the initial text fallback.
+      await page.locator('#project-tracking').scrollIntoViewIfNeeded();
+      const chart = page.locator('#example-pursuits .project-week');
+      await chart.waitFor({state:'visible',timeout:40000});
+      assert.equal(await chart.locator(':scope > *').count(),7);
+      expect(await chart.locator('a[href*="/stats/?date="]').count()>0,'Live archive day links');
+      const range = await page.locator('#example-pursuits [data-week] small').innerText();
+      expect(range.includes('min'),'Live chart range includes its unit');
+      await page.screenshot({path:out+'/390-live-guide-chart.jpg',type:'jpeg',quality:85});
+      await page.evaluate(()=>scrollTo(0,0));
+    }
     await snap(page,width+'-guide');
     await page.locator('[aria-controls="system-1"]').click();
     expect(await page.locator('#system-1').isVisible(),'Existing guide tabs');
