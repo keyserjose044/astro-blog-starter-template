@@ -1,0 +1,49 @@
+name: Isolated mobile site audit
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/mobile-site-audit-20261221.mjs'
+      - '.github/workflows/mobile-site-audit-20261221.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - width: 360
+            height: 800
+          - width: 390
+            height: 844
+          - width: 430
+            height: 932
+    env:
+      AUDIT_WIDTH: ${{ matrix.width }}
+      AUDIT_HEIGHT: ${{ matrix.height }}
+      AUDIT_SITE_SHA: 96bca75a131f40497b8da6a04c7844f3605467e8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install browser audit dependencies
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Inspect public deployed site at phone width
+        run: node scripts/mobile-site-audit-20261221.mjs
+      - name: Upload screenshots and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifeloggerz-mobile-audit-${{ matrix.width }}
+          path: mobile-audit-output
+          if-no-files-found: warn
+          retention-days: 7
