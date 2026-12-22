@@ -2,6 +2,7 @@
 // src/pages/music/albums.astro
 // Revision: internal album details plus List/Quilt/World/Timeline/Calendar/Artists/Records — Aug 1, 2026
 import '../../styles/mobile-albums.css';
+import CultureNav from '../../components/CultureNav.astro';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -48,7 +49,8 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
     <MusicNav active="albums" />
 
     <div class="albums-intro" role="region" aria-label="Albums header">
-      <h1>🎵 Albums</h1>
+      <h1><span class="culture-original-title">🎵 Albums</span><span class="culture-mobile-title">Culture</span></h1>
+      <CultureNav active="albums" />
       <p class="albums-hint">
         {albums.length.toLocaleString('en-US')} full albums · <span>{totalListeningTime}</span><span class="albums-context"> of intentional, front-to-back listening.</span>
       </p>

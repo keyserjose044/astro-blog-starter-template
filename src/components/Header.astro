@@ -161,10 +161,12 @@ const mobileShortcuts = [
 ];
 
 const mobileSections = [
-  { title: 'Culture', items: cultureItems },
+  { title: 'Culture', items: cultureItems, legacyCulture: true },
   {
     title: 'Explore',
+    legacyCulture: false,
     items: [
+      { href: 'culture/', icon: '📚', label: 'Culture' },
       { href: 'pursuits/', icon: '🎸', label: 'Pursuits' },
       { href: 'about/me/', icon: '👤', label: 'Meet José' },
       { href: 'about/lifeloggerz/', icon: '◉', label: 'How it works' },
@@ -324,7 +326,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
           </div>
 
           {mobileSections.map(group => (
-            <div class="menu-section" role="group" aria-label={group.title}>
+            <div class="menu-section" role="group" aria-label={group.title} data-legacy-culture={group.legacyCulture ? "true" : undefined}>
               <div class="menu-heading"><span>{group.title}</span></div>
               <div class="menu-links">
                 {group.items.map(item => (
@@ -415,6 +417,8 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
 </script>
 
 <style>
+  @media (max-width:900px) { .mobile-nav [data-legacy-culture="true"] { display:none !important; } }
+  @media (min-width:901px) { .mobile-nav .menu-links :global(a[href$="/culture/"]) { display:none !important; } }
   .site-header { margin:0; padding:0 1rem; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.05); position:sticky; top:0; z-index:50; }
   .desktop-nav { min-height:62px; display:flex; align-items:center; justify-content:space-between; gap:.65rem; }
   .desktop-nav h2,.mobile-nav .brand { margin:0; font-size:1em; }

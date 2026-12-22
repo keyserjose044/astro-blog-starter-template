@@ -22,7 +22,8 @@
     line-height: 1.15;
   }
   #top .art-hint { max-width: none; margin: 2px 0 10px; font-size: .9rem; line-height: 1.35; }
-  #top.art-page .art-intro .art-toolbar {
+  #top.art-page .art-intro .art-toolbar,
+  #top.art-page:has(#art-grid[data-art-view="gallery"]:not([hidden])) .art-toolbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr) minmax(0, 1fr);
     gap: 7px;

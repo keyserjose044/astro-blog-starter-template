@@ -2,6 +2,7 @@
 // src/pages/books.astro
 // Revision: restored reliable page styling, unified filters, and five-line metadata — July 22, 2026
 import '../styles/mobile-books.css';
+import CultureNav from '../components/CultureNav.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -656,7 +657,8 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
   <Header />
   <main id="top" class="wrap wrap--wide books-shelf">
     <div id="shelf-head" class="intro" role="region" aria-label="books header">
-      <h1>📚 Books</h1>
+      <h1><span class="culture-original-title">📚 Books</span><span class="culture-mobile-title">Culture</span></h1>
+      <CultureNav active="books" />
       <p class="hint">
         {(books.length).toLocaleString('en-US')} audiobooks · {totalListeningHours.toLocaleString('en-US')} listening hours
         <span class="shelf-context">since February 9, 2023—mostly while driving, running, washing, or doing other routine tasks.</span>

@@ -2,6 +2,7 @@
 // src/pages/art.astro
 // Revision: Gallery, List, Artists, Timeline, World Map, filters, surprises, and artwork viewer — July 2026
 import '../styles/mobile-art.css';
+import CultureNav from '../components/CultureNav.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -33,7 +34,8 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
   <Header />
   <main id="top" class="art-page">
     <div class="art-intro" role="region" aria-label="Art header">
-      <h1>🎨 Art</h1>
+      <h1><span class="culture-original-title">🎨 Art</span><span class="culture-mobile-title">Culture</span></h1>
+      <CultureNav active="art" />
       <p class="art-hint">
         <span class="art-context">One small museum visit a day through</span>
         <a href="https://getdailyart.com" target="_blank" rel="noopener noreferrer"><strong>DailyArt</strong></a>:

@@ -3,6 +3,7 @@
 // Raindrop supplies composer portraits and metadata. A build-time Google Apps Script
 // feed supplies the listening log, performance links, ratings, and statistics.
 import '../../styles/mobile-classical.css';
+import CultureNav from '../../components/CultureNav.astro';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -665,7 +666,8 @@ if (feedRejectedRows) {
     <MusicNav active="composers" />
 
     <div class="intro">
-      <h1>🎼 Classical Music</h1>
+      <h1><span class="culture-original-title">🎼 Classical Music</span><span class="culture-mobile-title">Culture</span></h1>
+      <CultureNav active="composers" />
       {hasListeningFeed && (
         <p class="classical-brief">{allWorks.length.toLocaleString('en-US')} works · {formatListeningHours(totalMinutes)} of listening</p>
       )}

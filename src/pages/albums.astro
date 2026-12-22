@@ -10,7 +10,7 @@ const target = '/music/albums/';
     <link rel="canonical" href={target} />
     <title>Albums moved | LifeLoggerz</title>
     <script is:inline define:vars={{ target }}>
-      window.location.replace(target);
+      window.location.replace(target + window.location.search + window.location.hash);
     </script>
   </head>
   <body>

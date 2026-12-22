@@ -28,9 +28,10 @@
     font-size: clamp(26px, 7vw, 32px);
     line-height: 1.15;
   }
+  #top #shelf-head .culture-sections { grid-row: 2; margin: -2px 0 0; }
   #shelf-head .hint {
-    grid-row: 2;
-    margin: -5px 0 3px;
+    grid-row: 3;
+    margin: 0 0 3px;
     color: #465978;
     max-width: none;
     font-size: .9rem;
@@ -62,7 +63,7 @@
   #shelf-head #info-toggle { right: 51px; }
   #shelf-head #info-toggle[aria-expanded="true"] { background: #eaf1ff; }
   #shelf-head .toolbar #q {
-    grid-area: 3 / 1 / 4 / -1;
+    grid-area: 4 / 1 / 5 / -1;
     width: calc(100% - 51px);
     max-width: none;
     min-width: 0;
@@ -74,7 +75,7 @@
   }
   #shelf-head .books-surprise {
     grid-column: 3 !important;
-    grid-row: 3 !important;
+    grid-row: 4 !important;
     justify-self: end !important;
     width: 44px;
     z-index: 5;
@@ -98,7 +99,7 @@
     transform: none;
   }
   #shelf-head #filters-toggle, #shelf-head .toolbar #sort-books, #shelf-head #shelf-views {
-    grid-row: 4 !important;
+    grid-row: 5 !important;
     width: 100%;
     height: 44px;
     min-width: 0;

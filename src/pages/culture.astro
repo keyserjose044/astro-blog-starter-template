@@ -1,0 +1,36 @@
+---
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const target = base + 'books/';
+const routes = {
+  books: target,
+  albums: base + 'music/albums/',
+  composers: base + 'music/composers/',
+  art: base + 'art/',
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={target} />
+    <title>Culture | LifeLoggerz</title>
+    <script is:inline define:vars={{ routes, target }}>
+      const url = new URL(location.href);
+      const requested = url.searchParams.get('section');
+      const destination = Object.hasOwn(routes, requested || '') ? routes[requested] : target;
+      url.searchParams.delete('section');
+      location.replace(destination + url.search + url.hash);
+    </script>
+  </head>
+  <body>
+    <nav aria-label="Culture collections">
+      <a href={routes.books}>Books</a>
+      <a href={routes.albums}>Albums</a>
+      <a href={routes.composers}>Composers</a>
+      <a href={routes.art}>Art</a>
+    </nav>
+  </body>
+</html>
