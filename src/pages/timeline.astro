@@ -29,7 +29,11 @@ const phases2025 = [
     <script is:inline define:vars={{ projectUrl: link('about/lifeloggerz/') }}>
       // Keep desktop and no-script visitors on the original timeline.
       if (matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)').matches) {
-        location.replace(projectUrl + location.search + (location.hash || '#project-history'));
+        const target = new URL(projectUrl, location.origin);
+        target.search = location.search;
+        target.searchParams.set('view', 'timeline');
+        target.hash = location.hash || '#project-history';
+        location.replace(target.href);
       }
     </script>
   </head>

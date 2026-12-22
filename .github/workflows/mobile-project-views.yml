@@ -1,0 +1,49 @@
+name: Validate mobile project views
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/components/MobileProject.astro'
+      - 'src/components/MobileFaq.astro'
+      - 'src/scripts/mobileProject.ts'
+      - 'src/data/faq.ts'
+      - 'src/pages/faq.astro'
+      - 'src/pages/about/lifeloggerz.astro'
+      - 'src/pages/timeline.astro'
+      - 'scripts/check-mobile-project-views.mjs'
+      - '.github/workflows/mobile-project-views.yml'
+permissions:
+  contents: read
+jobs:
+  visual-qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build candidate
+        run: |
+          npm ci
+          npm run build
+      - name: Install mobile browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Test project views at phone and desktop widths
+        run: |
+          python3 -m http.server 4173 --directory dist >/tmp/project-preview.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check-mobile-project-views.mjs
+      - name: Save visual verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-view-audit
+          path: project-view-audit
+          retention-days: 7
+          if-no-files-found: warn
