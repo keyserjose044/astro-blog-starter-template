@@ -109,8 +109,9 @@ export function initMobileGuitar() {
 
   function followLink() {
     if (!compact.matches) return;
-    const hash = location.hash.slice(1).replace(/^guitar\//, '');
-    const target = document.getElementById(hash);
+    const fragment = location.hash.slice(1);
+    const hash = fragment.replace(/^guitar\//, '');
+    const target = document.getElementById(fragment) || document.getElementById(hash);
     const group = target?.closest<HTMLElement>('[data-guitar-section]')?.dataset.guitarSection;
     const tab = buttons.find((button) => button.dataset.guitarTab === hash);
     const next = tab?.dataset.guitarTab || group || (target?.closest('[data-pursuits-live]') ? 'practice' : active);
