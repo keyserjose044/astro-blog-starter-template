@@ -1,5 +1,7 @@
 ---
 import AboutPhotoBubble from './AboutPhotoBubble.astro';
+
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 ---
 <section class="phone-explore" aria-labelledby="explore-title">
   <h2 id="explore-title">Explore LifeLoggerz</h2>
@@ -41,6 +43,10 @@ import AboutPhotoBubble from './AboutPhotoBubble.astro';
       </span>Blog
     </a>
   </div>
+  <a class="archive-game-link" href={base + 'guess-the-year/'}>
+    <strong>Guess the year</strong>
+    <span>3 rounds <span aria-hidden="true">→</span></span>
+  </a>
 </section>
 <section class="phone-family" aria-labelledby="behind-title">
   <h2 id="behind-title">Hi, I’m José.</h2>
@@ -88,6 +94,14 @@ import AboutPhotoBubble from './AboutPhotoBubble.astro';
     .influences { background: #d4e9fb; }
     .influences img { flex: 1; }
     .blog { background: linear-gradient(130deg,#3249aa,#638bee); }
+    a.archive-game-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      min-height: 44px; margin-top: 12px; padding: 6px 12px;
+      color: #1649c9; background: #edf3ff; border: 1px solid #d3e2fc; border-radius: 12px;
+      text-align: left; font-size: .9rem;
+    }
+    .archive-game-link:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
+    .archive-game-link > span { color: #40567a; font-size: .8rem; font-weight: 600; white-space: nowrap; }
     .phone-family { margin: 28px auto 0; text-align: center; }
     .phone-family h2 { margin: 0; }
     .phone-family :global(.about-photo-mobile-hint) { display: none; }
