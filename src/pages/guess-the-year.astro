@@ -1,0 +1,251 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import VideoBg from '../components/VideoBg.astro';
+import { archiveYearChoices, archiveYearRounds } from '../data/archiveYearRounds';
+
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const dateFormat = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead title="Guess the year • LifeLoggerz" description="Use three clues from the LifeLoggerz archive to guess when each day was logged." />
+  </head>
+  <body>
+    <VideoBg>
+      <Header />
+      <main id="top" class="year-page" data-year-game>
+        <header class="game-intro">
+          <h1>Guess the year</h1>
+          <p>An album, an audiobook, and a practice log from the same day. When did it happen?</p>
+        </header>
+
+        <noscript><p>Enable JavaScript to play, or <a href={base + 'stats/#daily'}>explore the daily archive</a>.</p></noscript>
+        <div class="game-body" data-year-body hidden>
+          {archiveYearRounds.map((round, index) => (
+            <section class="round" data-year-round={round.date.slice(0, 4)} aria-labelledby={`round-${index}`} hidden>
+              <h2 id={`round-${index}`} tabindex="-1">Round {index + 1} of {archiveYearRounds.length}</h2>
+              <div class="round-progress" aria-hidden="true">
+                {archiveYearRounds.map((_, step) => <span class:list={{ filled: step <= index }}></span>)}
+              </div>
+              <dl class="clues">
+                <div>
+                  <dt>Album</dt>
+                  <dd><strong>{round.album.title}</strong><small>{round.album.artist}</small></dd>
+                </div>
+                <div>
+                  <dt>Audiobook</dt>
+                  <dd><strong>{round.book.title}</strong><small>{round.book.author}</small></dd>
+                </div>
+                <div>
+                  <dt>Guitar</dt>
+                  <dd><strong>{round.guitarMinutes} minutes of practice</strong></dd>
+                </div>
+              </dl>
+              <div class="choices" role="group" aria-label="Choose a year">
+                {archiveYearChoices.map(year => <button type="button" data-guess={year}>{year}</button>)}
+              </div>
+
+              <div class="reveal" data-year-reveal hidden>
+                <h3 tabindex="-1"><span data-feedback></span> <time datetime={round.date}>{dateFormat.format(new Date(round.date))}</time></h3>
+                <nav aria-label="Sources for this round">
+                  <a href={base + 'stats/?date=' + round.date + '#daily'}>Open the day log</a>
+                  <a href={round.album.href} target="_blank" rel="noopener noreferrer" aria-label="Album source (opens in a new tab)">Album source</a>
+                  <a href={round.book.href} target="_blank" rel="noopener noreferrer" aria-label="Book source (opens in a new tab)">Book source</a>
+                </nav>
+                <button type="button" class="primary" data-next>{index + 1 === archiveYearRounds.length ? 'See your score' : 'Next round'}</button>
+              </div>
+            </section>
+          ))}
+
+          <section class="results" data-year-results aria-labelledby="year-score" hidden>
+            <h2 id="year-score" data-score tabindex="-1"></h2>
+            <button type="button" class="primary" data-replay>Play again</button>
+            <a href={base}>Back to Home</a>
+          </section>
+        </div>
+      </main>
+      <Footer compactStats />
+    </VideoBg>
+  </body>
+</html>
+
+<script>
+  const game = document.querySelector<HTMLElement>('[data-year-game]');
+  const body = game?.querySelector<HTMLElement>('[data-year-body]');
+
+  if (game && body) {
+    const rounds = Array.from(body.querySelectorAll<HTMLElement>('[data-year-round]'));
+    const results = body.querySelector<HTMLElement>('[data-year-results]')!;
+    const score = results.querySelector<HTMLElement>('[data-score]')!;
+    const storageKey = 'lifeloggerz:guess-the-year:v1';
+
+    const choicesByRound = rounds.map(round => Array.from(round.querySelectorAll<HTMLButtonElement>('[data-guess]')));
+    const answers = rounds.map(round => Number(round.dataset.yearRound));
+    let cursor = 0;
+    let guesses: number[] = [];
+
+    // Keep the round open when a visitor returns from an archive link.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null');
+      if (
+        saved && Number.isInteger(saved.cursor) && saved.cursor >= 0 && saved.cursor <= rounds.length
+        && Array.isArray(saved.guesses) && saved.guesses.length >= saved.cursor && saved.guesses.length <= saved.cursor + 1
+        && saved.guesses.length <= rounds.length
+        && saved.guesses.every((guess: number, index: number) =>
+          choicesByRound[index].some(button => Number(button.dataset.guess) === guess))
+      ) {
+        cursor = saved.cursor;
+        guesses = saved.guesses;
+      }
+    } catch {
+      // The game still works if browser storage is unavailable.
+    }
+
+    function render(moveFocus = false) {
+      if (!body) return;
+      body.hidden = false;
+      results.hidden = cursor !== rounds.length;
+
+      rounds.forEach((round, index) => {
+        round.hidden = index !== cursor;
+        const guess = guesses[index];
+        const reveal = round.querySelector<HTMLElement>('[data-year-reveal]')!;
+        reveal.hidden = guess === undefined;
+        choicesByRound[index].forEach(button => {
+          const choice = Number(button.dataset.guess);
+          button.disabled = guess !== undefined;
+          button.toggleAttribute('data-correct', guess !== undefined && choice === answers[index]);
+          button.toggleAttribute('data-missed', choice === guess && choice !== answers[index]);
+        });
+        if (guess !== undefined) {
+          reveal.querySelector('[data-feedback]')!.textContent =
+            guess === answers[index] ? 'Correct.' : `You guessed ${guess}. The date was`;
+        }
+      });
+
+      if (!results.hidden) {
+        const correct = guesses.filter((guess, index) => guess === answers[index]).length;
+        score.textContent = `${correct} of ${rounds.length} correct`;
+        if (moveFocus) score.focus();
+      } else if (moveFocus) {
+        const heading = guesses[cursor] === undefined ? 'h2' : '[data-year-reveal] h3';
+        rounds[cursor].querySelector<HTMLElement>(heading)?.focus();
+      }
+    }
+
+    game.addEventListener('click', event => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLButtonElement>('button');
+      if (!button || button.disabled) return;
+
+      if (button.hasAttribute('data-guess') && rounds[cursor]?.contains(button) && guesses.length === cursor) {
+        guesses.push(Number(button.dataset.guess));
+      } else if (button.hasAttribute('data-next') && rounds[cursor]?.contains(button) && guesses.length === cursor + 1) {
+        cursor += 1;
+      } else if (button.hasAttribute('data-replay') && cursor === rounds.length) {
+        cursor = 0;
+        guesses = [];
+      } else {
+        return;
+      }
+
+      try {
+        sessionStorage.setItem(storageKey, JSON.stringify({ cursor, guesses }));
+      } catch {
+        // Progress remains available in this page.
+      }
+      render(true);
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .year-page {
+    --ink: #122343;
+    --muted: #455979;
+    --blue: #1649d8;
+    --line: #dce6f6;
+    box-sizing: border-box;
+    width: min(100%, 36rem);
+    margin: auto;
+    padding: clamp(14px, 4vw, 28px) clamp(12px, 4vw, 22px) 26px;
+    color: var(--ink);
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .year-page *, .year-page *::before { box-sizing: border-box; }
+  .year-page [hidden] { display: none !important; }
+  .game-intro {
+    padding: 16px;
+    background: linear-gradient(135deg, #102343, #163f83);
+    border-radius: 18px;
+    color: #fff;
+  }
+  .game-intro h1 {
+    color: inherit;
+    margin: 0 0 6px;
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+    letter-spacing: -.03em;
+    line-height: 1.08;
+  }
+  .game-intro p { color: #e3edff; margin: 0; font-size: .92rem; }
+  .round, .results {
+    margin-top: 12px;
+    padding: 13px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 4px 16px #10234312;
+  }
+  h2, h3 { color: var(--ink); margin: 0; line-height: 1.25; scroll-margin-top: 68px; }
+  h2 { font-size: .98rem; }
+  .round-progress { display: flex; gap: 5px; margin: 7px 0 10px; }
+  .round-progress span { flex: 1; height: 4px; border-radius: 5px; background: #e1e9f7; }
+  .round-progress .filled { background: #3866d0; }
+  .clues { margin: 0 0 10px; }
+  .clues > div { display: grid; grid-template-columns: 5.25rem minmax(0, 1fr); gap: 6px; padding: 8px 0; }
+  .clues > div + div { border-top: 1px solid var(--line); }
+  .clues dt { color: var(--muted); font-size: .8rem; font-weight: 650; }
+  .clues dd { margin: 0; font-size: .94rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .clues small { display: block; margin-top: 3px; font-size: .82rem; color: var(--muted); }
+  .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  button {
+    min-height: 44px;
+    padding: 6px;
+    border: 1px solid #bbcff7;
+    border-radius: 11px;
+    background: #edf3ff;
+    color: #1445b5;
+    font: inherit;
+    font-size: .92rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  button:disabled { cursor: default; color: #455979; background: #f5f7fb; border-color: var(--line); }
+  button[data-correct] { color: #165635; background: #e4f6ea; border-color: #89bf9c; }
+  button[data-missed] { color: #912c21; background: #fff0ee; border-color: #eab3ab; }
+  :is(button, a, h2, h3):focus-visible { outline: 2px solid #285bc8; outline-offset: 2px; }
+  .reveal { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .reveal h3 { font-size: .97rem; }
+  .reveal time { white-space: nowrap; }
+  .reveal nav { display: flex; gap: 0 14px; flex-wrap: wrap; padding: 0; margin: 4px 0 6px; }
+  .reveal a, .results a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 4px;
+    color: var(--blue);
+    font-size: .84rem;
+    font-weight: 700;
+    text-underline-offset: .18em;
+  }
+  .primary { display: block; width: 100%; background: var(--blue); border-color: var(--blue); color: #fff; }
+  .results { text-align: center; }
+  .results h2 { margin: 2px 0 14px; font-size: 1.45rem; }
+</style>
