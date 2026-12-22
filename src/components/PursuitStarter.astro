@@ -93,7 +93,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
       <div class="hero-copy">
         <p class="hero-kicker">{kicker}</p>
         <span class="hero-icon" aria-hidden="true">{icon}</span>
-        {embedded ? <h2 id="pursuit-title">{title}</h2> : <h1 id="pursuit-title">{title}</h1>}
+        {embedded ? <h2 id="pursuit-title" tabindex="-1">{title}</h2> : <h1 id="pursuit-title">{title}</h1>}
         <p>{description}</p>
         <div class="hero-actions">
           <a href="#roadmap">See the development map ↓</a>

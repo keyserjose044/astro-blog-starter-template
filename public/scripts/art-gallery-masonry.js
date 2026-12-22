@@ -189,13 +189,13 @@ function bootArtGalleryMasonry() {
         }
         if (image.complete) settleImage(image);
 
-        if (index < 3) {
+        if (index < (phone.matches ? 2 : 3)) {
           image.loading = 'eager';
           image.fetchPriority = index === 0 ? 'high' : 'auto';
         } else {
           image.loading = 'lazy';
           image.fetchPriority = 'low';
-          preloadObserver?.observe(image);
+          if (!phone.matches) preloadObserver?.observe(image);
         }
       });
     });

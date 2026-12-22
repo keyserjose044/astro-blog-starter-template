@@ -170,7 +170,7 @@ const mobileSections = [
       { href: 'pursuits/', icon: '🎸', label: 'Pursuits' },
       { href: 'about/me/', icon: '👤', label: 'Meet José' },
       { href: 'about/lifeloggerz/', icon: '◉', label: 'How it works' },
-      { href: 'about/lifeloggerz/?view=faq', icon: '❓', label: 'FAQ' },
+      { href: 'inspirations/', icon: '💡', label: 'Inspirations' },
     ],
   },
 ];
@@ -330,7 +330,10 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
               <div class="menu-heading"><span>{group.title}</span></div>
               <div class="menu-links">
                 {group.items.map(item => (
-                  <HeaderLink href={link(item.href)}>
+                  <HeaderLink
+                    href={link(item.href)}
+                    {...(item.href === 'culture/' && cultureActive ? { class: 'active', 'aria-current': 'location' } : {})}
+                  >
                     <span class="menu-icon" aria-hidden="true">
                       {item.href === 'about/lifeloggerz/'
                         ? <img src={iconSrc} width="20" height="20" alt="" />
@@ -411,8 +414,14 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
     }
   });
 
+  const mobileMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav .nav-toggle');
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeDesktopDropdowns();
+    if (event.key !== 'Escape') return;
+    closeDesktopDropdowns();
+    if (mobileMenu?.open && mobileMenu.getClientRects().length) {
+      mobileMenu.open = false;
+      mobileMenu.querySelector('summary')?.focus();
+    }
   });
 </script>
 

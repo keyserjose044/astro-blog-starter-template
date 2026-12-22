@@ -115,7 +115,9 @@
   function recoverAlreadyFailedImages() {
     document.querySelectorAll(IMAGE_SELECTOR).forEach((element) => {
       if (!(element instanceof HTMLImageElement)) return;
-      if (element.complete && element.naturalWidth === 0) {
+      if (element.complete && element.naturalWidth === 0
+        && element.dataset.fallbackInProgress !== 'true'
+        && element.dataset.fallbackExhausted !== 'true') {
         tryNextImage(element);
       }
     });

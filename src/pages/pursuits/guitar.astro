@@ -437,7 +437,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
       </video>
       <div class="hero-overlay">
         <p class="hero-kicker">Practice · Repertoire · Roadmap</p>
-        {embedded ? <h2 id="guitar-title">Guitar</h2> : <h1 id="guitar-title">Guitar Journey</h1>}
+        {embedded ? <h2 id="guitar-title" tabindex="-1">Guitar</h2> : <h1 id="guitar-title">Guitar Journey</h1>}
         <p>A living map of what I can play, what still needs work, and the paths I have not unlocked yet.</p>
       </div>
       {embedded && <button class="audio-toggle hub-play" type="button" aria-label="Play guitar clip">▶</button>}
