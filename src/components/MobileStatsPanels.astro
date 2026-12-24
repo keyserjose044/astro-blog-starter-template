@@ -29,7 +29,7 @@ import StatsLifetime from './StatsLifetime.astro';
 
 <style>
   .home-stats-panels, .home-stats-panels > [hidden] { display: none; }
-  @media (max-width: 700px) {
+  @media all {
     .home-stats-panels {
       --stats-panel: white;
       --stats-ink: #122343;
@@ -90,5 +90,13 @@ import StatsLifetime from './StatsLifetime.astro';
     .home-stats-panels :global(.panel-status button), .home-stats-panels :global(.panel-status a) {
       display: inline-flex; align-items: center; padding: 0; min-height: 44px; font: inherit; font-weight: 700; background: none; border: 0; color: #1649c9; cursor: pointer;
     }
+  }
+  @media (min-width: 701px) {
+    .home-stats-panels { margin-top: 1.25rem; }
+    .panel-switch { display: none; }
+    .home-stats-panels > section:not([hidden]) { display: block; margin-top: 1rem; padding: 1.25rem; }
+    .home-stats-panels > section::before { display: block; margin-bottom: .75rem; color: #122343; font-size: 1.5rem; font-weight: 800; }
+    #home-patterns::before { content: 'Patterns'; }
+    #home-lifetime::before { content: 'Lifetime Stats'; }
   }
 </style>

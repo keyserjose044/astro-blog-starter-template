@@ -105,8 +105,9 @@ const featuredGuides = [
               </div>
             </div>
           </div>
-          <MobileSnapshot />
         </section>
+
+        <MobileSnapshot />
 
         <div class="live-archive-pulse-host">
           <LiveArchivePulse />
@@ -453,6 +454,15 @@ const featuredGuides = [
   .live-archive-pulse-host { display: contents; }
 
   @media (min-width: 701px) {
+    .home-main { display: flex; flex-direction: column; }
+    .hero { order: 0; }
+    .featured-section { order: 1; }
+    .home-main :global(.day-preview) { order: 2; }
+    .home-main :global(.home-activity) { order: 3; }
+    .home-main :global(.home-stats-panels) { order: 4; }
+    .home-main :global(.phone-explore) { order: 5; }
+    .home-main :global(.phone-family) { order: 6; }
+    .live-archive-pulse-host { display: none; }
     .home-main {
       width: min(1360px, calc(100% - clamp(2rem, 5vw, 4rem)));
       max-width: 1360px;
@@ -488,8 +498,8 @@ const featuredGuides = [
     .featured-heading .eyebrow { display: none; }
     .featured-intro { margin-top: .35rem; }
     .guide-grid { gap: .9rem; }
-    .guide-media { height: clamp(112px, 10vw, 150px); position: relative; }
-    .guide-media img { object-fit: contain; object-position: center; }
+    .guide-media { height: clamp(170px, 14vw, 220px); position: relative; }
+    .guide-media img { object-fit: cover; object-position: top left; }
     .guide-copy { min-height: 0; padding: .85rem 1rem; }
     .guide-copy h3 { font-size: clamp(1.05rem, 1.5vw, 1.32rem); }
     .guide-description--desktop { display: block; }
@@ -511,11 +521,12 @@ const featuredGuides = [
     .word-mark { font-size: .7rem; font-weight: 900; }
     .template-action.copy-sheet { background: #1649d8; color: #fff; }
     .template-action:focus-visible { outline: 2px solid #122343; outline-offset: 2px; }
-    #templates .guide-copy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .3rem; align-content: start; }
+    #templates .guide-copy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: .25rem; align-content: start; }
     #templates .guide-copy > :not(.template-action) { grid-column: 1 / -1; }
-    #templates .guide-copy .copy-sheet { grid-column: 1 / -1; justify-self: start; }
+    #templates .guide-copy .copy-sheet { justify-self: start; }
     #templates .guide-copy .template-action { justify-self: start; max-width: 100%; }
     #templates .card-link { margin-top: .1rem; }
+    .guide-copy .card-link { margin-top: .2rem; }
   }
 
   @media (min-width: 701px) and (max-width: 900px) {
@@ -655,3 +666,4 @@ const featuredGuides = [
     .hero :global(.hero-title-ripple) { font-size: 2.1rem; }
   }
 </style>
+

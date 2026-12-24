@@ -99,7 +99,7 @@ export function initMobileHome(pulse: HTMLElement) {
 
   function activate() {
     document.querySelector('.home-footer')?.classList.toggle('stats-footer', viewport.matches);
-    if (!viewport.matches || initialized) return;
+    if (initialized) return;
     initialized = true;
     buttons.forEach((button, i) => button.addEventListener('click', () => showMedia(i)));
     showMedia(selected);

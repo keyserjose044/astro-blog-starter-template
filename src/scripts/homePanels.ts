@@ -62,7 +62,15 @@ export function initHomePanels(root: HTMLElement) {
       }
     };
 
+    const desktop = matchMedia("(min-width: 701px)");
+    const syncDesktop = () => {
+      if (desktop.matches) { host.hidden = false; button.setAttribute("aria-expanded", "true"); void load(); }
+      else { host.hidden = true; button.setAttribute("aria-expanded", "false"); }
+    };
+    desktop.addEventListener("change", syncDesktop);
+    syncDesktop();
     button.addEventListener('click', () => {
+      if (desktop.matches) return;
       const opening = host.hidden;
       buttons.forEach(item => {
         const active = opening && item === button;

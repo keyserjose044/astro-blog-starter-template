@@ -32,7 +32,7 @@ export function initHomeActivity(panel: HTMLDetailsElement, snapshot: HTMLElemen
   }
 
   async function load() {
-    if (loading || explorer || !panel.open || !mobile.matches) return;
+    if (loading || explorer || !panel.open) return;
     loading = true;
     retry.hidden = true;
     host.setAttribute('aria-busy', 'true');
@@ -81,13 +81,12 @@ export function initHomeActivity(panel: HTMLDetailsElement, snapshot: HTMLElemen
   }
 
   panel.addEventListener('explore-metric', event => {
-    if (!mobile.matches) return;
     event.preventDefault();
     openExplorer((event as CustomEvent<URL>).detail);
   });
   snapshot.querySelectorAll<HTMLAnchorElement>('.metrics a').forEach(link => {
     link.addEventListener('click', event => {
-      if (!mobile.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       openExplorer(new URL(link.href));
     });
@@ -106,9 +105,12 @@ export function initHomeActivity(panel: HTMLDetailsElement, snapshot: HTMLElemen
   let width = 0;
   const resize = new ResizeObserver(([entry]) => {
     const next = entry.contentRect.width;
-    if (next && width !== next && mobile.matches && panel.open) explorer?.render();
+    if (next && width !== next && panel.open) explorer?.render();
     width = next;
   });
   resize.observe(host);
+  const syncViewport = () => { if (!mobile.matches) { panel.open = true; void load(); } };
+  mobile.addEventListener("change", syncViewport);
+  syncViewport();
   if (panel.open) void load();
 }
