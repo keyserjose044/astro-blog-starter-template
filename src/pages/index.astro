@@ -16,6 +16,7 @@ import MobileExplore from '../components/MobileExplore.astro';
 import { templates } from '../utils/templates';
 import { downloadDetails } from '../utils/download';
 import { SITE_TITLE } from '../consts';
+import '../styles/home-desktop.css';
 
 const rawBase = import.meta.env.BASE_URL || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
@@ -34,7 +35,7 @@ const featuredGuides = [
     slug: 'rawdatapost2025',
     eyebrow: '01 · Raw data',
     title: 'The Raw Data Sheets',
-    body: 'How each day gets recorded.',
+    body: 'The foundation of the system: a daily Google Sheet recording habits, activities and moments.',
     mobileBody: 'Where it all begins.',
     actions: [],
   },
@@ -42,7 +43,7 @@ const featuredGuides = [
     slug: 'daily-snapshot',
     eyebrow: '02 · Daily snapshot',
     title: 'The Daily Snapshot',
-    body: 'How raw entries become a readable day.',
+    body: 'See how raw entries become a readable day, from the diary and daily stats to photos and memories.',
     mobileBody: 'One day in my log.',
     phoneTitle: 'Daily Snapshot',
     actions: [],
@@ -99,10 +100,6 @@ const featuredGuides = [
                 graphs, archives, and lessons others can build from.
               </p>
 
-              <div class="hero-actions" aria-label="Primary homepage links">
-                <a class="button button-primary" href={link('stats/#daily')}>Explore a day</a>
-                <a class="button button-secondary" href={link('templates/')}>Get the template</a>
-              </div>
             </div>
           </div>
         </section>
@@ -260,50 +257,9 @@ const featuredGuides = [
     line-height: 1.6;
   }
 
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    align-items: center;
-  }
-
-  .button {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    padding: 0.64rem 1.05rem;
-    border: 1px solid rgba(15, 76, 255, 0.18);
-    border-radius: 999px;
-    font-size: 0.96rem;
-    font-weight: 800;
-    line-height: 1.1;
-    text-decoration: none;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  }
-
-  .button:hover,
-  .button:focus-visible,
   .guide-card:hover,
   .guide-card:focus-within {
     transform: translateY(-2px);
-  }
-
-  .button-primary {
-    background: #0f4cff;
-    color: #fff;
-    box-shadow: 0 12px 26px rgba(15, 76, 255, 0.22);
-  }
-
-  .button-primary:hover,
-  .button-primary:focus-visible {
-    color: #fff;
-  }
-
-  .button-secondary {
-    background: rgba(255, 255, 255, 0.94);
-    color: #0f4cff;
-    box-shadow: 0 8px 20px rgba(15, 18, 25, 0.07);
   }
 
   .featured-section {
@@ -448,7 +404,6 @@ const featuredGuides = [
     .hero-lower { grid-template-columns: 1fr; gap: 1rem; }
     .hero { max-width: 760px; margin-inline: auto; text-align: center; }
     .hero-lede, .hero-subcopy { margin-inline: auto; }
-    .hero-actions { justify-content: center; }
   }
 
   .live-archive-pulse-host { display: contents; }
@@ -469,36 +424,31 @@ const featuredGuides = [
       padding: 1.25rem 0 2.5rem;
     }
     .hero {
-      max-width: none;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-      align-items: center;
-      gap: .35rem clamp(1.5rem, 4vw, 3.5rem);
-      margin: 0 0 1.25rem;
-      text-align: left;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      padding: .6rem 0 1.35rem;
     }
-    .hero > .eyebrow { grid-column: 1; align-self: end; margin: 0; }
+    .hero > .eyebrow { margin: 0 0 .35rem; }
     .hero :global(.hero-title-ripple) {
-      grid-column: 1; align-self: start;
-      font-size: clamp(3.25rem, 5.7vw, 5.65rem);
-      line-height: .98; white-space: nowrap;
+      font-size: clamp(3.25rem, 6.5vw, 5.8rem);
+      line-height: .98;
     }
-    .hero-lower { grid-area: 1 / 2 / 3 / 3; display: block; margin: 0; }
+    .hero-lower { display: block; margin: .6rem auto 0; }
     .hero-lede {
-      max-width: 42ch; margin: 0;
-      font-size: clamp(1.35rem, 2.05vw, 1.95rem);
-      letter-spacing: -.035em; line-height: 1.13;
+      max-width: 770px; margin: 0 auto;
+      font-size: clamp(1.35rem, 2.3vw, 2rem);
+      text-wrap: balance;
+      letter-spacing: -.035em; line-height: 1.18;
     }
-    .hero-subcopy { max-width: 62ch; margin: .5rem 0 .65rem; font-size: .94rem; line-height: 1.45; }
-    .hero-actions { justify-content: flex-start; }
-    .hero-actions .button { min-height: 40px; padding: .48rem .9rem; font-size: .88rem; }
-    .featured-section { margin: 1.75rem 0 0; }
+    .hero-subcopy { max-width: 720px; margin: .5rem auto 0; font-size: .95rem; line-height: 1.5; text-wrap: pretty; }
+    .featured-section { margin: 0; }
     .featured-heading { margin-bottom: .8rem; }
     .featured-heading h2 { font-size: clamp(1.7rem, 2.8vw, 2.25rem); }
     .featured-heading .eyebrow { display: none; }
     .featured-intro { margin-top: .35rem; }
     .guide-grid { gap: .9rem; }
-    .guide-media { height: clamp(170px, 14vw, 220px); position: relative; }
+    .guide-media { height: auto; aspect-ratio: 2 / 1; position: relative; }
     .guide-media img { object-fit: cover; object-position: top left; }
     .guide-copy { min-height: 0; padding: .85rem 1rem; }
     .guide-copy h3 { font-size: clamp(1.05rem, 1.5vw, 1.32rem); }
@@ -512,30 +462,32 @@ const featuredGuides = [
     .sheet-zoom svg { width: 20px; height: 20px; }
     .sheet-zoom:focus-visible { outline: 3px solid #0f4cff; outline-offset: 2px; }
     .guide-copy .template-action {
-      display: inline-flex; align-items: center; gap: .4rem; align-self: flex-start;
-      position: relative; z-index: 2; margin-top: .3rem; padding: .2rem .5rem;
-      color: #1649c9; background: #edf3ff; border-radius: 7px;
-      font-size: .8rem; font-weight: 700; line-height: 1.3; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+      position: relative; z-index: 2; padding: .45rem .35rem; min-width: 0; min-height: 40px;
+      color: #1649c9; background: #edf3ff; border: 1px solid #dbe5fa; border-radius: 8px;
+      font-size: .8rem; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none;
     }
     .template-action svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
     .word-mark { font-size: .7rem; font-weight: 900; }
-    .template-action.copy-sheet { background: #1649d8; color: #fff; }
+    .guide-copy .template-action.copy-sheet { background: #1649d8; border-color: #1649d8; color: #fff; }
+    .template-action:is(:hover,:focus-visible) { border-color: #1649d8; }
     .template-action:focus-visible { outline: 2px solid #122343; outline-offset: 2px; }
-    #templates .guide-copy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: .25rem; align-content: start; }
+    #templates .guide-copy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; align-content: start; }
     #templates .guide-copy > :not(.template-action) { grid-column: 1 / -1; }
-    #templates .guide-copy .copy-sheet { justify-self: start; }
-    #templates .guide-copy .template-action { justify-self: start; max-width: 100%; }
-    #templates .card-link { margin-top: .1rem; }
-    .guide-copy .card-link { margin-top: .2rem; }
+    #templates .guide-copy h3 { margin-block: .05rem; }
+    #templates .guide-description { margin-bottom: .15rem; }
+    .guide-copy .card-link { margin-top: auto; padding-top: .55rem; }
   }
 
+  @media (min-width: 701px) and (max-width: 1130px) {
+    #templates .guide-copy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #templates .guide-copy .copy-sheet { grid-column: 1 / -1; }
+    .guide-copy .template-action .word-mark { display: none; }
+  }
   @media (min-width: 701px) and (max-width: 900px) {
-    .hero { grid-template-columns: 1fr; text-align: center; }
-    .hero > .eyebrow, .hero :global(.hero-title-ripple), .hero-lower { grid-area: auto; }
-    .hero-lede, .hero-subcopy { margin-inline: auto; }
-    .hero-actions { justify-content: center; }
     .guide-copy { padding-inline: .7rem; }
-    #templates .guide-copy .template-action { grid-column: 1 / -1; }
+    #templates .template-action { font-size: .75rem; }
+    #templates .template-action:not(.copy-sheet) svg { display: none; }
   }
 
   /* The title link covers the card, with the download links stacked above it. */

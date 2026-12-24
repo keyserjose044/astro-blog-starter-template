@@ -7,6 +7,37 @@ const out = 'homepage-responsive-audit';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 const failures = [];
+// Deterministic synthetic data used exclusively inside the browser test. No
+// fixture data is shipped to the homepage or written into the public archive.
+const rows = Array.from({ length: 64 }, (_, i) => {
+  const date = new Date(Date.UTC(2026, 8, 19 + i)).toISOString().slice(0, 10);
+  return {
+    date, status: 'complete', schemaVersion: 1, day: null, dayEvent: null,
+    sleep: { hours: 6 + i % 3, napHours: 0, category: null },
+    weather: { highF: 78, lowF: 55, flags: [] },
+    food: { breakfastType: 'Breakfast', lunchType: null, dinnerType: null },
+    diary: { words: 500 + i * 7 }, work: { hours: 4 + i % 6, category: 'Work' },
+    hobbies: { bibleChapter: null, dictionaryPage: 30, languageMinutes: 20 + i % 7, runningMiles: i % 4,
+      treadmillMinutes: 60, treadmillMiles: 2, totalDistanceMiles: 2 + i % 4,
+      guitarMinutes: 45 + i % 5, danceMinutes: 12 + i % 2 },
+    audiobook: { title: 'QA book ' + (i % 2 + 1), started: false, timestamp: null, minutes: 80 + i % 10 },
+    public: { summary: 'Synthetic archive test entry.', workDescription: null, breakfast: null, lunch: null,
+      dinner: null, sleepTime: null, wakeTime: null },
+  };
+});
+const last = rows.at(-1);
+const prior = rows.at(-2);
+const meta = { schemaVersion: 1, availableYears: [2026], dataThrough: last.date,
+  latestCompleteDate: last.date, timeZone: 'America/Chicago', updatedAt: last.date,
+  recordCount: rows.length, supportedViews: [], supportedMetrics: [] };
+const media = Object.fromEntries([prior, last].flatMap(row => ['albums', 'art'].map(key => [
+  key + ':' + row.date, { title: 'QA ' + key + ' ' + row.date, creator: 'Test creator',
+    image: '/images_webp/daily_snapshot.webp', href: key === 'albums' ? '/albums/' : '/art/' },
+])));
+const books = Object.fromEntries(['qa book 1', 'qa book 2'].map((key, i) => [key, {
+  title: 'QA book ' + (i + 1), creator: 'Test author', image: '/images_webp/daily_snapshot.webp', href: '/books/',
+}]));
+
 try {
   for (const width of [320, 390, 700, 701, 768, 1024, 1440, 1920]) {
     const mobile = width <= 700;
@@ -14,10 +45,25 @@ try {
       viewport: { width, height: 900 },
       reducedMotion: 'reduce',
     });
-    // This tests layout and controls even if an external public feed is temporarily offline.
+    // Render populated archive panels even when the external feed is offline.
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
-      return url.origin === origin ? route.continue() : route.abort();
+      const json = data => route.fulfill({ json: data, headers: { 'access-control-allow-origin': '*' } });
+      if (url.origin === origin) {
+        if (url.pathname === '/data/snapshot/2026.json') return json(media);
+        if (url.pathname === '/data/snapshot/books.json') return json(books);
+        return route.continue();
+      }
+      if (url.hostname === 'script.google.com') {
+        switch (url.searchParams.get('view')) {
+          case 'meta': return json(meta);
+          case 'day': return json(rows.find(row => row.date === url.searchParams.get('date')) || last);
+          case 'year': return json(rows);
+          case 'same-date': return json([]);
+          default: return json({ diaryWords: 50000 });
+        }
+      }
+      return route.abort();
     });
     try {
       await page.goto(origin, { waitUntil: 'domcontentloaded' });
@@ -26,6 +72,25 @@ try {
       const pulse = main.locator('[data-live-archive-pulse]');
       const snapshot = main.locator('[data-mobile-snapshot]');
       const guides = main.locator('.guide-grid');
+      await page.waitForFunction(date => document.querySelector('[data-mobile-snapshot] time')?.dateTime === date, last.date);
+      assert.equal(await main.locator('.hero-actions').count(), 0, 'Redundant hero buttons removed');
+      assert.equal(await snapshot.locator('[data-desktop-media]:visible').count(), mobile ? 0 : 3);
+      assert.equal(await snapshot.locator('.pick').isVisible(), mobile);
+      if (!mobile) {
+        await page.waitForFunction(() => ['home-patterns', 'home-lifetime'].every(id => document.getElementById(id)?.dataset.state === 'ready'));
+        await main.locator('[data-home-activity] .sev2-chart svg').waitFor();
+        await page.waitForFunction(title => document.querySelector('[data-desktop-media="1"] strong')?.textContent === title, 'QA albums ' + last.date);
+        assert.equal(await snapshot.locator('[data-desktop-media="2"] strong').textContent(), 'QA art ' + last.date);
+        assert.equal(await snapshot.locator('[data-desktop-media="0"] strong').textContent(), last.audiobook.title);
+        assert.equal(await main.locator('#home-lifetime .lifetime-tiles button:visible').count(), 12);
+        assert.equal(await main.locator('#home-lifetime .snapshot-card:visible').count(), 0);
+        assert.equal(await main.locator('#home-patterns .stats-support-chart svg:visible').count(), 2);
+        assert.equal(await main.locator('.sev2-tabs button:visible').count(), 4);
+        assert(await main.locator('.sev2-summary').evaluate(el => {
+          const bounds = el.getBoundingClientRect();
+          return [...el.children].every(card => card.getBoundingClientRect().right <= bounds.right + 1);
+        }), 'Activity summary cards are contained within their row');
+      }
       assert.equal(await pulse.isVisible(), false, `pulse visibility at ${width}`);
       assert.equal(await snapshot.isVisible(), true, `daily snapshot visibility at ${width}`);
       assert.equal(await main.locator('[data-home-activity]').isVisible(), true);
@@ -40,6 +105,7 @@ try {
           width: document.documentElement.clientWidth,
           pulseTop: get('.archive-pulse').top,
           guideTop: get('.featured-section').top,
+          snapshotTop: get('.day-preview').top,
           guideCards: [...root.querySelectorAll('.guide-card')].map(el => ({
             left: el.getBoundingClientRect().left, top: el.getBoundingClientRect().top,
           })),
@@ -51,7 +117,12 @@ try {
       assert(layout.scroll <= layout.width + 2, `horizontal page overflow at ${width}: ${layout.scroll}`);
       assert(layout.exploreTop > layout.guideTop && layout.familyTop > layout.exploreTop);
       if (!mobile) {
+        assert(layout.guideTop < layout.snapshotTop, 'Guides directly follow hero on desktop');
         assert(await main.locator('[data-home-activity]').evaluate(el => el.open), 'Activity is open');
+        const sizes = await main.locator('.template-action:visible').evaluateAll(elements => elements.map(el => ({ h: el.offsetHeight, w: el.offsetWidth, sw: el.scrollWidth })));
+        assert(sizes.every(el => el.h >= 40 && el.sw <= el.w + 2), 'Readable template buttons');
+        const panels = await main.locator('#home-lifetime').boundingBox();
+        assert(panels.height < 1500, 'Lifetime Stats no longer stacks eleven full records');
         assert(await main.locator('#home-patterns').isVisible(), 'Patterns is open');
         assert(await main.locator('#home-lifetime').isVisible(), 'Lifetime Stats is open');
         assert(layout.guideCards.every(card => Math.abs(card.top - layout.guideCards[0].top) < 2), 'Guides share a row');
@@ -65,6 +136,9 @@ try {
         assert.equal(await main.locator('.desktop-archive-links').isVisible(), false);
         assert.equal(await main.locator('.desktop-mission').isVisible(), false);
         assert(await guides.evaluate(el => el.scrollWidth > el.clientWidth), 'Mobile guides remain swipeable');
+        assert(layout.snapshotTop < layout.guideTop, 'Mobile information order unchanged');
+        assert.equal(await main.locator('#home-patterns').isVisible(), false);
+        assert.equal(await main.locator('#home-lifetime').isVisible(), false);
       }
       // Full-page screenshots do not necessarily trigger below-the-fold lazy images.
       // Scroll through the guide and personal sections and let their local previews decode.
@@ -79,6 +153,36 @@ try {
       }
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true, animations: 'disabled' });
       if (width === 390 || width === 1440) {
+        // Date change should refresh media without showing an older result.
+        await snapshot.locator('[data-prev]').click();
+        await page.waitForFunction(date => document.querySelector('[data-mobile-snapshot] time')?.dateTime === date, prior.date);
+        if (mobile) {
+          await snapshot.locator('.pick button').nth(1).click();
+          await page.waitForFunction(title => document.querySelector('#media-preview strong')?.textContent === title, 'QA albums ' + prior.date);
+        } else {
+          await page.waitForFunction(title => document.querySelector('[data-desktop-media="1"] strong')?.textContent === title, 'QA albums ' + prior.date);
+          assert.equal(await snapshot.locator('[data-desktop-media="2"] strong').textContent(), 'QA art ' + prior.date);
+          assert.equal(await snapshot.locator('[data-desktop-media="0"] strong').textContent(), prior.audiobook.title);
+          for (const view of ['changes', 'years', 'weekdays', 'timeline']) {
+            await main.locator(`[data-activity-view="${view}"]`).click();
+            assert.equal(await main.locator('.stats-explorer-v2').getAttribute('data-activity'), view);
+            assert.equal(await main.locator('.sev2-chart-panel').isVisible(), view === 'timeline');
+          }
+          const hobby = main.locator('[data-hobby-mobile-toggle="guitar"]');
+          await hobby.click();
+          assert.equal(await hobby.getAttribute('aria-pressed'), 'false');
+          await main.locator('[data-hobby-all]').click();
+          assert.equal(await hobby.getAttribute('aria-pressed'), 'true');
+          const tile = main.locator('[data-lifetime-key="guitar"]');
+          await tile.click();
+          assert.equal(await main.locator('#lifetime-guitar').isVisible(), true);
+          assert.equal(await main.locator('#home-lifetime .snapshot-card:visible').count(), 1);
+          await tile.click();
+          assert.equal(await main.locator('#home-lifetime .snapshot-card:visible').count(), 0);
+          await main.locator('[data-goal-record="guitar"]').click();
+          assert.equal(await main.locator('#lifetime-guitar').isVisible(), true);
+          await tile.click();
+        }
         const zoom = main.locator('.sheet-zoom').nth(mobile ? 1 : 0);
         await zoom.click();
         assert(await page.locator('#sheet-viewer').isVisible(), 'Spreadsheet viewer opens');

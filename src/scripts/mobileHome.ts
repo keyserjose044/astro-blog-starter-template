@@ -19,14 +19,13 @@ export function initMobileHome(pulse: HTMLElement) {
   const book = document.querySelector<HTMLTemplateElement>('[data-pulse-audiobook-cover-template]');
   const cover = book?.content.querySelector('img');
   const link = panel.querySelector<HTMLAnchorElement>('#media-preview')!;
-  const img = link.querySelector('img')!;
-  const icon = link.querySelector<HTMLElement>('.cover span')!;
+  const desktopLinks = Array.from(panel.querySelectorAll<HTMLAnchorElement>('[data-desktop-media]'));
   const buttons = panel.querySelectorAll('.pick button');
   const mediaRequests = new Map<string, Promise<MediaIndex>>();
   let selected = 0;
   let initialized = false;
   let current: DailyRecord | undefined;
-  let mediaVersion = 0;
+  const mediaVersions = new WeakMap<HTMLAnchorElement, number>();
 
   function loadMedia(file: string) {
     let task = mediaRequests.get(file);
@@ -42,11 +41,15 @@ export function initMobileHome(pulse: HTMLElement) {
     return task;
   }
 
-  function preview(title: string, detail: string, href: string, sources: string[]) {
-    link.href = href;
-    link.querySelector('strong')!.textContent = title;
-    link.querySelector('small')!.textContent = detail;
+  function preview(target: HTMLAnchorElement, title: string, detail: string, href: string, sources: string[]) {
+    target.href = href;
+    target.querySelector('strong')!.textContent = title;
+    target.querySelector('small')!.textContent = detail;
+    const img = target.querySelector('img')!;
+    const icon = target.querySelector<HTMLElement>('.cover span')!;
+    const version = mediaVersions.get(target);
     const nextImage = () => {
+      if (version !== mediaVersions.get(target)) return;
       const src = sources.shift();
       img.hidden = !src;
       icon.hidden = !!src;
@@ -57,52 +60,62 @@ export function initMobileHome(pulse: HTMLElement) {
     nextImage();
   }
 
-  async function showMedia(index: number) {
-    const version = ++mediaVersion;
-    selected = index;
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    icon.textContent = ['📚', '🎧', '🎨'][index];
+  async function showMedia(index: number, target: HTMLAnchorElement) {
+    const version = (mediaVersions.get(target) ?? 0) + 1;
+    mediaVersions.set(target, version);
+    if (target === link) {
+      selected = index;
+      buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+    }
+    target.querySelector<HTMLElement>('.cover span')!.textContent = ['📚', '🎧', '🎨'][index];
     const href = ['/books/', '/music/albums/', '/art/'][index];
     const browse = ['Browse books', 'Browse albums', 'Browse art'][index];
     const recent = [null, media.album, media.art][index];
     const date = current?.date;
     if (recent && (!date || Date.parse(recent.date) === new Date(date + 'T00:00:00').getTime())) {
-      return preview(recent.title, [recent.creator, recent.date].filter(Boolean).join(' · '), href, [recent.image, ...recent.fallbacks]);
+      return preview(target, recent.title, [recent.creator, recent.date].filter(Boolean).join(' · '), href, [recent.image, ...recent.fallbacks]);
     }
-    if (!date || !current) return preview(browse, '', href, []);
+    if (!date || !current) return preview(target, browse, '', href, []);
     const audio = current.audiobook;
     const minutes = audio.minutes == null ? '' : value(audio.minutes, 'min');
     const title = audio.title?.trim() || '';
     if (!index) {
-      if (!title) return preview(audio.minutes === 0 ? 'No listening recorded' : browse, minutes, href, []);
+      if (!title) return preview(target, audio.minutes === 0 ? 'No listening recorded' : browse, minutes, href, []);
       if (title === book?.dataset.audiobookTitle && cover) {
-        return preview(title, [book.dataset.author, minutes].filter(Boolean).join(' · '), href,
+        return preview(target, title, [book.dataset.author, minutes].filter(Boolean).join(' · '), href,
           [cover.src, ...JSON.parse(cover.dataset.coverFallbacks || '[]')]);
       }
     }
     const lookup = index === 0 ? bookKey(title) : (index === 1 ? 'albums:' : 'art:') + date;
-    preview(index ? 'Checking the archive…' : title, index ? '' : minutes, href, []);
+    preview(target, index ? 'Checking the archive…' : title, index ? '' : minutes, href, []);
     try {
       const entries = await loadMedia(index ? date.slice(0, 4) : 'books');
-      if (version !== mediaVersion) return;
+      if (version !== mediaVersions.get(target)) return;
       const item = Object.hasOwn(entries, lookup) ? entries[lookup] : undefined;
       if (!item) {
-        if (index) preview('No ' + (index === 1 ? 'album' : 'artwork') + ' for this date', browse, href, []);
+        if (index) preview(target, 'No ' + (index === 1 ? 'album' : 'artwork') + ' for this date', browse, href, []);
         return;
       }
-      preview(index ? item.title : title, [item.creator, index ? '' : minutes].filter(Boolean).join(' · '),
+      preview(target, index ? item.title : title, [item.creator, index ? '' : minutes].filter(Boolean).join(' · '),
         item.href || href, [item.image]);
     } catch {
-      if (version === mediaVersion && index) preview(browse, 'Preview unavailable', href, []);
+      if (version === mediaVersions.get(target) && index) preview(target, browse, 'Preview unavailable', href, []);
     }
+  }
+
+  function refreshMedia() {
+    // Request all three previews only on desktop; mobile retains its lazy tab behavior.
+    if (viewport.matches) void showMedia(selected, link);
+    else desktopLinks.forEach((target, index) => void showMedia(index, target));
   }
 
   function activate() {
     document.querySelector('.home-footer')?.classList.toggle('stats-footer', viewport.matches);
-    if (initialized) return;
-    initialized = true;
-    buttons.forEach((button, i) => button.addEventListener('click', () => showMedia(i)));
-    showMedia(selected);
+    if (!initialized) {
+      initialized = true;
+      buttons.forEach((button, i) => button.addEventListener('click', () => showMedia(i, link)));
+    }
+    refreshMedia();
   }
   viewport.addEventListener('change', activate);
   activate();
@@ -142,7 +155,7 @@ export function initMobileHome(pulse: HTMLElement) {
     detail('Breakfast', record.public?.breakfast || record.food?.breakfastType);
     detail('Lunch', record.public?.lunch || record.food?.lunchType);
     detail('Dinner', record.public?.dinner || record.food?.dinnerType);
-    if (initialized) void showMedia(selected);
+    if (initialized) refreshMedia();
   });
 
   return {
