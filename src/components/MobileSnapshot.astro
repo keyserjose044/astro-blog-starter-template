@@ -137,7 +137,7 @@ const metrics: [string, string, MetricKey][] = [
     button:enabled:active { background: #e1ebff; }
   }
   @media (min-width: 701px) {
-    .day-preview { width: 100%; margin: 1.5rem 0 0; padding: 1rem 1.25rem; }
+    .day-preview { box-sizing: border-box; width: 100%; margin: 1.5rem 0 0; padding: 1rem 1.25rem; }
     .metrics { grid-template-columns: repeat(8, minmax(0, 1fr)); }
     .metrics dt { font-size: .85rem; }
     .metrics dd { font-size: 1.05rem; }
