@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 const origin = process.env.HOME_QA_URL || 'http://127.0.0.1:4173';
 const out = 'homepage-responsive-audit';
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.HOME_QA_CHROMIUM ? { executablePath: process.env.HOME_QA_CHROMIUM } : {});
 const failures = [];
 // Deterministic synthetic data used exclusively inside the browser test. No
 // fixture data is shipped to the homepage or written into the public archive.
@@ -128,11 +128,36 @@ try {
         assert(layout.guideCards.every(card => Math.abs(card.top - layout.guideCards[0].top) < 2), 'Guides share a row');
         assert(layout.photo < layout.bio, 'Photo and biography side by side');
 
-        for (const href of ['/books/', '/albums/', '/art/', '/stats/', '/timeline/', '/faq/', '/about/', '/months/may-2025/', '/guess-the-year/']) {
+        const destinations = main.locator('.desktop-destination:visible');
+        const destinationPaths = ['/books/', '/albums/', '/music/composers/', '/art/', '/pursuits/guitar/', '/pursuits/dance/', '/pursuits/running/', '/pursuits/languages/', '/about/lifeloggerz/', '/templates/', '/inspirations/', '/blog/'];
+        assert.equal(await destinations.count(), 12, 'Twelve separate desktop destinations');
+        assert.deepEqual(await destinations.evaluateAll(links => links.map(link => link.getAttribute('href'))), destinationPaths);
+        assert.equal(await main.locator('.destinations').isVisible(), false, 'Grouped mobile destinations are hidden on desktop');
+        assert.equal(await main.locator('.archive-feature-link:visible').count(), 0, 'Tiny feature links are hidden on desktop');
+        assert.equal(await main.locator('.archive-story:visible').count(), 2);
+        assert.equal(await main.locator('.practice-preview i').count(), 31, 'Month preview shows all 31 real archive days');
+        assert.equal(await main.locator('.clue-preview').count(), 3, 'Game preview shows three actual clues');
+        assert((await main.locator('.desktop-archive-features').boundingBox()).y > layout.familyTop, 'Features follow the biography');
+        const geometry = await destinations.evaluateAll(cards => cards.map(card => {
+          const visual = card.querySelector('.desktop-visual').getBoundingClientRect();
+          const bounds = card.getBoundingClientRect();
+          return { name: card.querySelector('strong').textContent, top: bounds.top,
+            imageHeight: visual.height, imageWidth: visual.width, cardHeight: bounds.height, cardWidth: bounds.width };
+        }));
+        assert(geometry.every(card => card.imageHeight >= 78 && card.imageWidth >= card.cardWidth - 3 && card.imageHeight >= card.cardHeight * .45),
+          'Images occupy a substantial portion of every desktop card: ' + JSON.stringify(geometry));
+        assert(geometry.every(card => geometry.filter(peer => Math.abs(peer.top - card.top) < 2).every(peer => Math.abs(peer.imageHeight - card.imageHeight) < 2)),
+          'Every image in a row has the same height');
+        for (const href of [...destinationPaths, '/stats/', '/timeline/', '/faq/', '/about/', '/about/me/', '/months/may-2025/', '/guess-the-year/']) {
           assert(await main.locator(`a[href="${href}"]:visible`).count(), `Missing visible link ${href} at ${width}`);
         }
         assert.equal(await main.locator('.template-action:visible').count(), 3);
       } else {
+        assert.equal(await main.locator('.desktop-destination:visible').count(), 0);
+        assert.equal(await main.locator('.destinations a:visible').count(), 6);
+        assert.equal(await main.locator('.archive-feature-link:visible').count(), 2);
+        assert.equal(await main.locator('.desktop-archive-features').isVisible(), false);
+        assert.equal(await main.locator('.family-links > a:visible').count(), 1);
         assert.equal(await main.locator('.desktop-archive-links').isVisible(), false);
         assert.equal(await main.locator('.desktop-mission').isVisible(), false);
         assert(await guides.evaluate(el => el.scrollWidth > el.clientWidth), 'Mobile guides remain swipeable');
@@ -142,14 +167,21 @@ try {
       }
       // Full-page screenshots do not necessarily trigger below-the-fold lazy images.
       // Scroll through the guide and personal sections and let their local previews decode.
-      for (const img of await main.locator('.guide-media img, .about-photo-img').all()) {
+      for (const img of await main.locator('.guide-media img, .about-photo-img, .desktop-destination img:visible').all()) {
         await img.scrollIntoViewIfNeeded();
         await img.evaluate(el => el.decode());
       }
       await page.evaluate(() => window.scrollTo(0, 0));
-      if (!mobile) {
+      if (!mobile && (width === 768 || width === 1440 || width === 1920)) {
+        for (const name of ['phone-explore', 'phone-family', 'desktop-archive-features']) {
+          await main.locator('.' + name).screenshot({ path: `${out}/${name}-${width}.png`, animations: 'disabled' });
+        }
+      }
+      if (mobile && width === 390) {
         assert.equal(await main.locator('.destinations .culture').evaluate(el => getComputedStyle(el).display), 'grid');
         assert.equal(await main.locator('.destinations .pursuits').evaluate(el => getComputedStyle(el).display), 'grid');
+        await main.locator('.phone-explore').screenshot({ path: `${out}/phone-explore-390.png`, animations: 'disabled' });
+        await main.locator('.phone-family').screenshot({ path: `${out}/phone-family-390.png`, animations: 'disabled' });
       }
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true, animations: 'disabled' });
       if (width === 390 || width === 1440) {
