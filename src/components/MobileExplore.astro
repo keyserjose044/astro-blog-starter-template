@@ -1,7 +1,31 @@
 ---
 import AboutPhotoBubble from './AboutPhotoBubble.astro';
+import { may2025GuitarMinutes } from '../data/may2025Practice';
+import { archiveYearRounds } from '../data/archiveYearRounds';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+
+// Use existing editorial assets where they represent the destination, plus four
+// illustrative still-life photos for collections without a dedicated thumbnail.
+const image = (file: string) => base + 'images_webp/' + file;
+const desktopDestinations = [
+  { title: 'Books', path: 'books/', description: 'Authors, audiobooks & reading history', photo: 'books' },
+  { title: 'Albums', path: 'albums/', description: 'Listening history, artists & genres', photo: 'albums' },
+  { title: 'Composers', path: 'music/composers/', description: 'Classical music across centuries', images: ['composers.webp'] },
+  { title: 'Art', path: 'art/', description: 'Artworks, artists & movements', images: ['art.webp'] },
+  { title: 'Guitar', path: 'pursuits/guitar/', description: 'Practice, repertoire & progress', images: ['stilllife.webp'] },
+  { title: 'Dance', path: 'pursuits/dance/', description: 'Cumbia, bachata & salsa', photo: 'dance' },
+  { title: 'Running', path: 'pursuits/running/', description: 'Miles, consistency & personal records', photo: 'running' },
+  { title: 'Languages', path: 'pursuits/languages/', description: 'Study, courses & conversation', images: ['dictionary.webp'] },
+  { title: 'How it works', path: 'about/lifeloggerz/', description: 'From daily logs to a living archive', images: ['behind-the-scenes-summarygs.webp'] },
+  { title: 'Templates', path: 'templates/', description: 'Copy or download the tools', images: ['2026cleanrawdatatemplate.webp'] },
+  { title: 'Inspirations', path: 'inspirations/', description: 'People and ideas behind the project', images: ['phil_von_stade.webp', 'michael_phelps.webp'] },
+  { title: 'Blog', path: 'blog/', description: 'Essays, updates & experiments', images: ['dailyvis.webp'] },
+] as const;
+const practiceTotal = may2025GuitarMinutes.reduce((sum, minutes) => sum + minutes, 0);
+const practiceDays = may2025GuitarMinutes.filter(minutes => minutes > 0).length;
+const practiceMax = Math.max(...may2025GuitarMinutes);
+const previewRound = archiveYearRounds[2];
 ---
 <section class="phone-explore" id="archive-heading" aria-labelledby="explore-title">
   <h2 id="explore-title">Explore LifeLoggerz</h2>
@@ -43,11 +67,25 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
       </span>Blog
     </a>
   </div>
+  <div class="desktop-destinations">
+    {desktopDestinations.map(card => (
+      <a class="desktop-destination" href={base + card.path}>
+        <span class:list={['desktop-visual', { 'desktop-photo-sprite': 'photo' in card }]} aria-hidden="true">
+          {'photo' in card ? (
+            <img class={`sprite-${card.photo}`} src={image('explore-still-lifes.webp')} alt="" loading="lazy" decoding="async" />
+          ) : card.images.map(file => (
+            <img src={image(file)} alt="" loading="lazy" decoding="async" />
+          ))}
+        </span>
+        <span class="destination-copy">
+          <strong>{card.title}<span class="destination-arrow" aria-hidden="true">→</span></strong>
+          <span>{card.description}</span>
+        </span>
+      </a>
+    ))}
+  </div>
   <nav class="desktop-archive-links" aria-label="Direct archive and project links">
-    <span>Jump to</span>
-    <a href={base + 'books/'}>Books</a>
-    <a href={base + 'albums/'}>Albums</a>
-    <a href={base + 'art/'}>Art</a>
+    <span>More from the archive</span>
     <a href={base + 'stats/'}>Stats Dashboard</a>
     <a href={base + 'timeline/'}>Timeline</a>
     <a href={base + 'faq/'}>FAQ</a>
@@ -73,97 +111,177 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     </figcaption>
   </AboutPhotoBubble>
   <p>I built LifeLoggerz to remember the little things and see how my habits change. I share my <a href="#templates">templates</a> so you can start your own log.</p>
-  <a href="/about/me/">More about me →</a>
   <p class="desktop-mission" id="mission-heading">The point is not to optimize every minute. It is to remember life clearly, study habits honestly, and leave a trail that another curious person can build from.</p>
-  <div class="desktop-personal-links">
-    <a href={base + 'about/'}>Read the about page →</a>
+  <div class="family-links">
+    <a href="/about/me/">More about me →</a>
+    <a class="desktop-personal-links" href={base + 'about/'}>About LifeLoggerz →</a>
+  </div>
+</section>
+
+<section class="desktop-archive-features" aria-labelledby="archive-features-title">
+  <h2 id="archive-features-title">Experience the archive</h2>
+  <div class="archive-feature-grid">
+    <a class="archive-story month-story" href={base + 'months/may-2025/'}>
+      <div class="story-copy">
+        <span class="story-kicker">A month in my life</span>
+        <h3>May 2025</h3>
+        <p>Guitar every day, Jane Austen on audiobook, and Ryo Fukui at the piano.</p>
+        <span class="story-action">Explore the month →</span>
+      </div>
+      <div class="month-visual">
+        <strong>{Math.floor(practiceTotal / 60)}h {practiceTotal % 60}m <small>of guitar</small></strong>
+        <span>{practiceDays} of {may2025GuitarMinutes.length} days practiced</span>
+        <div class="practice-preview" aria-hidden="true">
+          {may2025GuitarMinutes.map(minutes => <i style={`--bar: ${minutes / practiceMax * 100}%`}></i>)}
+        </div>
+        <div class="preview-axis" aria-hidden="true"><span>May 1</span><span>May 31</span></div>
+      </div>
+    </a>
+    <a class="archive-story year-story" href={base + 'guess-the-year/'}>
+      <div class="story-copy">
+        <span class="story-kicker">Archive game · {archiveYearRounds.length} rounds</span>
+        <h3>Guess the year</h3>
+        <p>Three clues from a single day. Could you work out when it happened?</p>
+        <span class="story-action">Play the game →</span>
+      </div>
+      <div class="year-visual">
+        <span class="clue-preview"><span aria-hidden="true">📖</span><span><small>Audiobook</small><strong>{previewRound.book.title}</strong></span></span>
+        <span class="clue-preview"><span aria-hidden="true">💿</span><span><small>Album</small><strong>{previewRound.album.title}</strong></span></span>
+        <span class="clue-preview"><span aria-hidden="true">🎸</span><span><small>Practice</small><strong>{previewRound.guitarMinutes} min guitar</strong></span></span>
+      </div>
+    </a>
   </div>
 </section>
 
 <style>
-  .phone-explore, .phone-family, .desktop-archive-links, .desktop-mission, .desktop-personal-links, .family-hint-desktop { display: none; }
+  .phone-explore, .phone-family, .desktop-destinations, .desktop-archive-links,
+  .desktop-mission, .desktop-personal-links, .family-hint-desktop, .desktop-archive-features { display: none; }
   @media (min-width: 701px) {
-    section.phone-explore {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: .8rem;
-      margin: 1.8rem 0 0;
+    section.phone-explore { display: block; margin: 1.8rem 0 0; }
+    h2 { margin: 0 0 .85rem; font-size: clamp(1.7rem, 2.8vw, 2.25rem); letter-spacing: -.045em; line-height: 1.12; }
+
+    /* Keep the six mobile destinations as-is. Desktop has space for direct destinations. */
+    .destinations, .archive-feature-link { display: none; }
+    .desktop-destinations {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem;
     }
-    .phone-explore > h2, .destinations, .desktop-archive-links { grid-column: 1 / -1; }
-    h2 { margin: 0; font-size: clamp(1.7rem, 2.8vw, 2.25rem); letter-spacing: -.045em; line-height: 1.12; }
-    .destinations { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
-    .destinations a {
-      display: flex; align-items: center; gap: .6rem; min-width: 0; min-height: 66px; padding: .55rem;
-      border: 1px solid #d8e2f5; background: #fffffff0; border-radius: 14px;
-      color: #162847; font-size: .9rem; line-height: 1.2; font-weight: 750; text-decoration: none;
+    .desktop-destination {
+      display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+      border: 1px solid #d8e2f5; background: #fff; border-radius: 15px;
+      color: #162847; text-decoration: none;
       box-shadow: 0 4px 12px #1b37780c;
+      transition: border-color .18s ease, box-shadow .18s ease;
     }
-    .destinations a:hover, .destinations a:focus-visible, .archive-feature-link:hover { border-color: #8aadfa; background: #f5f8ff; }
-    .destinations a > span {
-      display: flex; align-items: center; justify-content: center; flex: 0 0 48px;
-      width: 48px; height: 48px; overflow: hidden; border-radius: 9px;
+    .desktop-destination:hover, .desktop-destination:focus-visible {
+      border-color: #87a6f5; box-shadow: 0 6px 18px #1b377824;
     }
-    .destinations svg { width: 100%; }
-    .destinations img { width: 100%; height: 100%; min-width: 0; object-fit: cover; border-radius: 0; }
-    .destinations a > :is(.pursuits, .culture) { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); align-items: stretch; }
-    :is(.pursuits, .culture) i { display: grid; place-items: center; font: normal .85rem/1 system-ui; }
-    .pursuits i:nth-child(1) { background: #ffe6cc; }
-    .pursuits i:nth-child(2) { background: #ffdfed; }
-    .pursuits i:nth-child(3) { background: #d4f4e6; }
-    .pursuits i:nth-child(4) { background: #dce5ff; }
-    .culture i:nth-child(1) { background: #dce7ff; }
-    .culture i:nth-child(2) { background: #eadfff; }
-    .culture i:nth-child(3) { background: #ede1ce; }
-    .culture i:nth-child(4) { background: #ffebd6; }
-    .project { background: #eaf0fb; }
-    .destinations .project img { width: 68%; height: 68%; object-fit: contain; }
-    .sheet-preview { background: linear-gradient(140deg,#007b69,#18bc8d); }
-    .influences { background: #d4e9fb; }
-    .influences img { flex: 1; }
-    .blog { background: linear-gradient(130deg,#3249aa,#638bee); }
+    .desktop-visual {
+      display: flex; position: relative; overflow: hidden; aspect-ratio: 2.15;
+      background: #eaf0fb; border-bottom: 1px solid #d8e2f5;
+    }
+    .desktop-visual img {
+      display: block; flex: 1; width: 100%; height: 100%; min-width: 0; object-fit: cover;
+      border-radius: 0; transition: transform .25s ease;
+    }
+    .desktop-visual img + img { border-left: 1px solid #ffffff90; }
+    .desktop-destination:hover .desktop-visual:not(.desktop-photo-sprite) img { transform: scale(1.035); }
+    .desktop-photo-sprite img {
+      position: absolute; width: 200%; max-width: none; height: auto; top: 50%;
+      object-fit: initial; transform: translateY(-25%);
+    }
+    .desktop-photo-sprite .sprite-books { left: 0; }
+    .desktop-photo-sprite .sprite-albums { left: -100%; }
+    .desktop-photo-sprite .sprite-dance { left: 0; transform: translateY(-75%); }
+    .desktop-photo-sprite .sprite-running { left: -100%; transform: translateY(-75%); }
+    .destination-copy {
+      display: grid; gap: .15rem; padding: .65rem .8rem .75rem;
+      line-height: 1.3; min-width: 0;
+    }
+    .destination-copy strong {
+      display: flex; align-items: center; gap: .3rem; justify-content: space-between;
+      font-size: clamp(.95rem, 1.45vw, 1.12rem); font-weight: 750; color: #122343;
+    }
+    .destination-arrow { color: #1649c9; font-size: 1.15em; flex: none; }
+    .destination-copy > span { font-size: .82rem; color: #53627a; }
     .desktop-archive-links {
-      display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .85rem;
-      padding: .45rem .7rem; font-size: .88rem; background: #ffffffe0; border-radius: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem;
+      margin-top: .65rem; padding: .2rem .3rem; font-size: .88rem;
     }
     .desktop-archive-links span { color: #53627a; font-weight: 700; }
     .desktop-archive-links a { color: #1649c9; font-weight: 650; text-decoration: none; padding: .15rem 0; }
     .desktop-archive-links a:hover { text-decoration: underline; }
-    .archive-feature-link {
-      display: flex; justify-content: space-between; align-items: center; gap: .55rem;
-      min-height: 48px; padding: .65rem .85rem; border: 1px solid #d3e2fc;
-      border-radius: 12px; background: #edf3ff; color: #1649c9; font-size: .92rem; text-decoration: none;
-    }
-    .archive-feature-link > span { color: #40567a; font-size: .82rem; white-space: nowrap; }
+
+    /* Auto-height text rows; only the two invisible tracks absorb spare photo height. */
     section.phone-family {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-content: center; align-items: center; column-gap: clamp(1.25rem, 4vw, 3rem);
-      margin: 1.8rem 0 0; padding: clamp(1rem, 2.5vw, 1.75rem);
+      grid-template-rows: minmax(0, 1fr) auto auto auto auto auto minmax(0, 1fr);
+      align-items: center; column-gap: clamp(1.25rem, 3vw, 2.5rem);
+      margin: 1.8rem 0 0; padding: clamp(1rem, 2.3vw, 1.65rem);
       border: 1px solid #d8e2f5; background: #fffffff0; border-radius: 24px;
       box-shadow: 0 14px 34px rgba(15, 18, 25, .08);
     }
-    .phone-family :global(.about-photo-feature) { grid-area: 1 / 1 / 7 / 2; min-width: 0; }
+    .phone-family :global(.about-photo-feature) { grid-area: 1 / 1 / -1 / 2; min-width: 0; }
     .phone-family :global(.about-photo-mobile-hint) { display: none; }
     .phone-family :global(.about-photo-block), .phone-family :global(.about-photo-wrapper) { width: 100%; margin: 0; }
     .phone-family :global(.about-photo-img) { width: 100%; aspect-ratio: 985 / 551; border-radius: 16px; }
-    .phone-family > h2, .phone-family > p, .phone-family > a { grid-column: 2; }
-    .phone-family h2 { grid-row: 1; align-self: end; }
-    .phone-family p { margin: .5rem 0; font-size: 1rem; line-height: 1.5; color: #33435a; }
-    .phone-family .hint { grid-row: 2; margin-top: .25rem; font-size: .88rem; color: #53627a; }
-    .phone-family > p:not(.hint, .desktop-mission) { grid-row: 3; }
-    .phone-family .desktop-mission { display: block; grid-row: 4; }
-    .phone-family > a, .desktop-personal-links a { color: #1649c9; font-size: .95rem; font-weight: 750; text-decoration: none; }
-    .phone-family > a { grid-row: 5; align-self: start; padding-top: .3rem; }
-    .desktop-personal-links { display: block; grid-column: 2; grid-row: 6; }
+    .phone-family > h2, .phone-family > p, .family-links { grid-column: 2; min-width: 0; }
+    .phone-family h2 { grid-row: 2; margin: 0; }
+    .phone-family p { margin: .55rem 0 0; font-size: clamp(.92rem, 1.22vw, 1.05rem); line-height: 1.55; color: #33435a; max-width: 63ch; }
+    .phone-family .hint { grid-row: 3; margin-top: .35rem; color: #53627a; }
+    .phone-family > p:not(.hint, .desktop-mission) { grid-row: 4; margin-top: .85rem; }
+    .phone-family .desktop-mission { display: block; grid-row: 5; }
+    .family-links { grid-row: 6; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; margin-top: .85rem; }
+    .family-links a { display: inline-flex; align-items: center; min-height: 40px; color: #1649c9; font-size: .95rem; font-weight: 750; text-decoration: none; }
+    .family-links > a:first-child { padding: .35rem .75rem; border-radius: 9px; background: #edf3ff; }
+    .family-links > a:hover { text-decoration: underline; }
     .family-tools { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: .5rem; margin-top: .45rem; color: #53627a; font-size: .84rem; }
     .family-tools button { min-height: 40px; border: 0; border-radius: 10px; padding: 0 .7rem; background: #edf3ff; color: #1649c9; font: inherit; font-weight: 700; cursor: pointer; }
     .family-tools button[aria-pressed="true"] { background: #1649c9; color: white; }
     .family-hint-phone { display: none; }
     .family-hint-desktop { display: inline; }
+
+    .desktop-archive-features { display: block; margin: 1.8rem 0 0; }
+    .archive-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+    .archive-story {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
+      align-items: center; gap: 1rem; min-width: 0; padding: clamp(.8rem, 1.7vw, 1.25rem);
+      border: 1px solid #d8e2f5; border-radius: 17px; color: #162847; text-decoration: none;
+      background: #fff; box-shadow: 0 4px 12px #1b37780c;
+    }
+    .archive-story:hover, .archive-story:focus-visible { border-color: #87a6f5; }
+    .story-copy { display: grid; gap: .3rem; min-width: 0; line-height: 1.35; }
+    .story-kicker { color: #1649c9; font-size: .8rem; font-weight: 750; }
+    .story-copy h3 { margin: 0; font-size: clamp(1.15rem, 1.85vw, 1.55rem); letter-spacing: -.035em; color: #122343; }
+    .story-copy p { margin: 0; font-size: .9rem; color: #53627a; }
+    .story-action { display: block; margin-top: .4rem; color: #1649c9; font-size: .9rem; font-weight: 750; }
+    .archive-story:hover .story-action { text-decoration: underline; }
+    .month-visual, .year-visual {
+      display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-width: 0;
+      padding: .75rem; border-radius: 12px; background: #f0f5ff; line-height: 1.3;
+    }
+    .month-visual > strong { color: #1649c9; font-size: clamp(1.15rem, 1.8vw, 1.4rem); }
+    .month-visual small { font-size: .76rem; font-weight: 650; }
+    .month-visual > span, .preview-axis { font-size: .76rem; color: #53627a; }
+    .practice-preview { display: flex; align-items: end; gap: 2px; height: 50px; margin-top: .25rem; }
+    .practice-preview i { flex: 1; min-width: 0; height: var(--bar); background: #638be5; border-radius: 3px 3px 0 0; }
+    .preview-axis { display: flex; justify-content: space-between; }
+    .year-visual { background: #faf4e9; gap: .5rem; }
+    .clue-preview { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+    .clue-preview > span:first-child { font-size: 1.45rem; line-height: 1; flex: none; }
+    .clue-preview small, .clue-preview strong { display: block; }
+    .clue-preview small { color: #675d50; font-size: .72rem; }
+    .clue-preview strong { color: #162847; font-size: .85rem; line-height: 1.15; }
     a:focus-visible, button:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
   }
-
-  @media (min-width: 701px) and (max-width: 1100px) {
-    .destinations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  @media (min-width: 1500px) {
+    .desktop-destinations { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+  @media (min-width: 701px) and (max-width: 1050px) {
+    .desktop-destinations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .archive-story { grid-template-columns: 1fr; align-content: start; gap: .65rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .desktop-destination, .desktop-visual img { transition: none; }
   }
 
   @media (max-width: 700px) {
@@ -236,6 +354,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     }
     .family-tools button[aria-pressed="true"] { color: white; background: #1649c9; }
     .phone-family p a { display: inline; color: #1649c9; font-size: inherit; text-decoration: underline; text-underline-offset: 3px; }
-    .phone-family > a { display: inline-flex; align-items: center; min-height: 44px; color: #1649c9; font-size: 1rem; }
+    .family-links { display: contents; }
+    .family-links > a:first-child { display: inline-flex; align-items: center; min-height: 44px; color: #1649c9; font-size: 1rem; }
   }
 </style>
