@@ -176,17 +176,18 @@ const previewRound = archiveYearRounds[2];
       border-color: #87a6f5; box-shadow: 0 6px 18px #1b377824;
     }
     .desktop-visual {
-      display: flex; position: relative; overflow: clip; aspect-ratio: 2.15;
+      display: block; position: relative; overflow: clip; flex: none; width: 100%; aspect-ratio: 2 / 1;
       background: #eaf0fb; border-bottom: 1px solid #d8e2f5;
     }
     .desktop-visual img {
-      display: block; flex: 1; width: 100%; height: 100%; min-width: 0; object-fit: cover;
+      position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 0; object-fit: cover;
       border-radius: 0; transition: transform .25s ease;
     }
-    .desktop-visual img + img { border-left: 1px solid #ffffff90; }
+    .desktop-visual:has(img + img) img { width: 50%; }
+    .desktop-visual img + img { left: 50%; right: auto; border-left: 1px solid #ffffff90; }
     .desktop-destination:hover .desktop-visual:not(.desktop-photo-sprite) img { transform: scale(1.035); }
     .desktop-photo-sprite img {
-      position: absolute; width: 200%; max-width: none; height: auto; top: 50%;
+      position: absolute; inset: auto; width: 200%; max-width: none; height: auto; top: 50%;
       object-fit: initial; transform: translateY(-25%);
     }
     .desktop-photo-sprite .sprite-books { left: 0; }

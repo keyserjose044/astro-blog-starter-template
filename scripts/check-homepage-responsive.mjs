@@ -138,11 +138,16 @@ try {
         assert.equal(await main.locator('.practice-preview i').count(), 31, 'Month preview shows all 31 real archive days');
         assert.equal(await main.locator('.clue-preview').count(), 3, 'Game preview shows three actual clues');
         assert((await main.locator('.desktop-archive-features').boundingBox()).y > layout.familyTop, 'Features follow the biography');
-        assert(await destinations.evaluateAll(cards => cards.every(card => {
+        const geometry = await destinations.evaluateAll(cards => cards.map(card => {
           const visual = card.querySelector('.desktop-visual').getBoundingClientRect();
           const bounds = card.getBoundingClientRect();
-          return visual.height >= 78 && visual.width >= bounds.width - 2 && visual.height >= bounds.height * .45;
-        })), 'Images occupy a substantial portion of every desktop card');
+          return { name: card.querySelector('strong').textContent, top: bounds.top,
+            imageHeight: visual.height, imageWidth: visual.width, cardHeight: bounds.height, cardWidth: bounds.width };
+        }));
+        assert(geometry.every(card => card.imageHeight >= 78 && card.imageWidth >= card.cardWidth - 3 && card.imageHeight >= card.cardHeight * .45),
+          'Images occupy a substantial portion of every desktop card: ' + JSON.stringify(geometry));
+        assert(geometry.every(card => geometry.filter(peer => Math.abs(peer.top - card.top) < 2).every(peer => Math.abs(peer.imageHeight - card.imageHeight) < 2)),
+          'Every image in a row has the same height');
         for (const href of [...destinationPaths, '/stats/', '/timeline/', '/faq/', '/about/', '/about/me/', '/months/may-2025/', '/guess-the-year/']) {
           assert(await main.locator(`a[href="${href}"]:visible`).count(), `Missing visible link ${href} at ${width}`);
         }
