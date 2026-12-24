@@ -3,7 +3,7 @@ import AboutPhotoBubble from './AboutPhotoBubble.astro';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 ---
-<section class="phone-explore" aria-labelledby="explore-title">
+<section class="phone-explore" id="archive-heading" aria-labelledby="explore-title">
   <h2 id="explore-title">Explore LifeLoggerz</h2>
   <div class="destinations">
     <a href="/culture/">
@@ -43,6 +43,15 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
       </span>Blog
     </a>
   </div>
+  <nav class="desktop-archive-links" aria-label="Direct archive and project links">
+    <span>Jump to</span>
+    <a href={base + 'books/'}>Books</a>
+    <a href={base + 'albums/'}>Albums</a>
+    <a href={base + 'art/'}>Art</a>
+    <a href={base + 'stats/'}>Stats Dashboard</a>
+    <a href={base + 'timeline/'}>Timeline</a>
+    <a href={base + 'faq/'}>FAQ</a>
+  </nav>
   <a class="archive-feature-link" href={base + 'months/may-2025/'}>
     <strong>A month in my life</strong>
     <span>May 2025 <span aria-hidden="true">→</span></span>
@@ -52,23 +61,111 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     <span>3 rounds <span aria-hidden="true">→</span></span>
   </a>
 </section>
-<section class="phone-family" aria-labelledby="behind-title">
+<section class="phone-family" id="story-heading" aria-labelledby="behind-title">
   <h2 id="behind-title">Hi, I’m José.</h2>
   <p class="hint">I’m the kid writing at the table while everyone else poses.</p>
   <AboutPhotoBubble compact src="/images/about-lifeloggerz.gif"
     alt="My family posing for a photo while I write at the table."
     bubbleText="Déjenme terminar esto...">
     <figcaption class="family-tools">
-      <span>Tap anyone in the photo.</span>
+      <span><span class="family-hint-phone">Tap anyone in the photo.</span><span class="family-hint-desktop">Select anyone in the photo.</span></span>
       <button type="button" data-whos-who aria-controls="family-whos-who-layer" aria-pressed="false">Who’s who?</button>
     </figcaption>
   </AboutPhotoBubble>
   <p>I built LifeLoggerz to remember the little things and see how my habits change. I share my <a href="#templates">templates</a> so you can start your own log.</p>
   <a href="/about/me/">More about me →</a>
+  <p class="desktop-mission" id="mission-heading">The point is not to optimize every minute. It is to remember life clearly, study habits honestly, and leave a trail that another curious person can build from.</p>
+  <div class="desktop-personal-links">
+    <a href={base + 'about/'}>Read the about page →</a>
+  </div>
 </section>
 
 <style>
-  .phone-explore, .phone-family { display: none; }
+  .phone-explore, .phone-family, .desktop-archive-links, .desktop-mission, .desktop-personal-links, .family-hint-desktop { display: none; }
+  @media (min-width: 701px) {
+    section.phone-explore {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .8rem;
+      margin: 1.8rem 0 0;
+    }
+    .phone-explore > h2, .destinations, .desktop-archive-links { grid-column: 1 / -1; }
+    h2 { margin: 0; font-size: clamp(1.7rem, 2.8vw, 2.25rem); letter-spacing: -.045em; line-height: 1.12; }
+    .destinations { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .7rem; }
+    .destinations a {
+      display: flex; align-items: center; gap: .6rem; min-width: 0; min-height: 66px; padding: .55rem;
+      border: 1px solid #d8e2f5; background: #fffffff0; border-radius: 14px;
+      color: #162847; font-size: .9rem; line-height: 1.2; font-weight: 750; text-decoration: none;
+      box-shadow: 0 4px 12px #1b37780c;
+    }
+    .destinations a:hover, .destinations a:focus-visible, .archive-feature-link:hover { border-color: #8aadfa; background: #f5f8ff; }
+    .destinations a > span {
+      display: flex; align-items: center; justify-content: center; flex: 0 0 48px;
+      width: 48px; height: 48px; overflow: hidden; border-radius: 9px;
+    }
+    .destinations svg { width: 100%; }
+    .destinations img { width: 100%; height: 100%; min-width: 0; object-fit: cover; border-radius: 0; }
+    .destinations :is(.pursuits, .culture) { display: grid; grid-template: repeat(2, 1fr) / repeat(2, 1fr); align-items: stretch; }
+    :is(.pursuits, .culture) i { display: grid; place-items: center; font: normal .85rem/1 system-ui; }
+    .pursuits i:nth-child(1) { background: #ffe6cc; }
+    .pursuits i:nth-child(2) { background: #ffdfed; }
+    .pursuits i:nth-child(3) { background: #d4f4e6; }
+    .pursuits i:nth-child(4) { background: #dce5ff; }
+    .culture i:nth-child(1) { background: #dce7ff; }
+    .culture i:nth-child(2) { background: #eadfff; }
+    .culture i:nth-child(3) { background: #ede1ce; }
+    .culture i:nth-child(4) { background: #ffebd6; }
+    .project { background: #eaf0fb; }
+    .destinations .project img { width: 68%; height: 68%; object-fit: contain; }
+    .sheet-preview { background: linear-gradient(140deg,#007b69,#18bc8d); }
+    .influences { background: #d4e9fb; }
+    .influences img { flex: 1; }
+    .blog { background: linear-gradient(130deg,#3249aa,#638bee); }
+    .desktop-archive-links {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .85rem;
+      padding: .45rem .7rem; font-size: .88rem; background: #ffffffe0; border-radius: 12px;
+    }
+    .desktop-archive-links span { color: #53627a; font-weight: 700; }
+    .desktop-archive-links a { color: #1649c9; font-weight: 650; text-decoration: none; padding: .15rem 0; }
+    .desktop-archive-links a:hover { text-decoration: underline; }
+    .archive-feature-link {
+      display: flex; justify-content: space-between; align-items: center; gap: .55rem;
+      min-height: 48px; padding: .65rem .85rem; border: 1px solid #d3e2fc;
+      border-radius: 12px; background: #edf3ff; color: #1649c9; font-size: .92rem; text-decoration: none;
+    }
+    .archive-feature-link > span { color: #40567a; font-size: .82rem; white-space: nowrap; }
+    section.phone-family {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-content: center; align-items: center; column-gap: clamp(1.25rem, 4vw, 3rem);
+      margin: 1.8rem 0 0; padding: clamp(1rem, 2.5vw, 1.75rem);
+      border: 1px solid #d8e2f5; background: #fffffff0; border-radius: 24px;
+      box-shadow: 0 14px 34px rgba(15, 18, 25, .08);
+    }
+    .phone-family :global(.about-photo-feature) { grid-area: 1 / 1 / 7 / 2; min-width: 0; }
+    .phone-family :global(.about-photo-mobile-hint) { display: none; }
+    .phone-family :global(.about-photo-block), .phone-family :global(.about-photo-wrapper) { width: 100%; margin: 0; }
+    .phone-family :global(.about-photo-img) { width: 100%; aspect-ratio: 985 / 551; border-radius: 16px; }
+    .phone-family > h2, .phone-family > p, .phone-family > a { grid-column: 2; }
+    .phone-family h2 { grid-row: 1; align-self: end; }
+    .phone-family p { margin: .5rem 0; font-size: 1rem; line-height: 1.5; color: #33435a; }
+    .phone-family .hint { grid-row: 2; margin-top: .25rem; font-size: .88rem; color: #53627a; }
+    .phone-family > p:not(.hint, .desktop-mission) { grid-row: 3; }
+    .phone-family .desktop-mission { display: block; grid-row: 4; }
+    .phone-family > a, .desktop-personal-links a { color: #1649c9; font-size: .95rem; font-weight: 750; text-decoration: none; }
+    .phone-family > a { grid-row: 5; align-self: start; padding-top: .3rem; }
+    .desktop-personal-links { display: block; grid-column: 2; grid-row: 6; }
+    .family-tools { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: .5rem; margin-top: .45rem; color: #53627a; font-size: .84rem; }
+    .family-tools button { min-height: 40px; border: 0; border-radius: 10px; padding: 0 .7rem; background: #edf3ff; color: #1649c9; font: inherit; font-weight: 700; cursor: pointer; }
+    .family-tools button[aria-pressed="true"] { background: #1649c9; color: white; }
+    .family-hint-phone { display: none; }
+    .family-hint-desktop { display: inline; }
+    a:focus-visible, button:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
+  }
+
+  @media (min-width: 701px) and (max-width: 1100px) {
+    .destinations { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
   @media (max-width: 700px) {
     section.phone-explore { margin-top: 22px; }
     section.phone-explore, section.phone-family { display: block; }

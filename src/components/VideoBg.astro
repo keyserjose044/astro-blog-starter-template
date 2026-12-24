@@ -1,7 +1,4 @@
 ---
-import LiveArchivePulse from './LiveArchivePulse.astro';
-import PulseAudiobookCover from './PulseAudiobookCover.astro';
-
 /**
  * Full-page animated background wrapper for LifeLoggerz.
  *
@@ -12,9 +9,6 @@ import PulseAudiobookCover from './PulseAudiobookCover.astro';
 const base = import.meta.env.BASE_URL || '/';
 const backgroundVideoSrc = `${base}backgrounds/waves.mp4?v=4`;
 const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
-const normalizedPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const normalizedBase = base.replace(/\/+$/, '') || '/';
-const isHome = normalizedPath === '/' || normalizedPath === normalizedBase;
 ---
 
 <div class="page-with-video-bg">
@@ -35,12 +29,6 @@ const isHome = normalizedPath === '/' || normalizedPath === normalizedBase;
   <div class="page-with-video-bg__content">
     <slot />
 
-    {isHome ? (
-      <div class="live-archive-pulse-host" data-live-archive-pulse-host hidden>
-        <LiveArchivePulse />
-        <PulseAudiobookCover />
-      </div>
-    ) : null}
   </div>
 </div>
 
@@ -57,19 +45,6 @@ const isHome = normalizedPath === '/' || normalizedPath === normalizedBase;
             element.play().catch(() => {});
           }
         });
-    };
-
-    const mountLiveArchivePulse = () => {
-      const host = document.querySelector('[data-live-archive-pulse-host]');
-      if (!(host instanceof HTMLElement) || host.dataset.mounted === 'true') return;
-
-      const featuredSection = document.querySelector('main.home-main .featured-section');
-      if (!(featuredSection instanceof HTMLElement)) return;
-
-      featuredSection.insertAdjacentElement('afterend', host);
-      host.hidden = false;
-      host.dataset.mounted = 'true';
-      document.dispatchEvent(new CustomEvent('lifeloggerz:pulse-mounted'));
     };
 
     const setupGuideSwipeCue = () => {
@@ -115,7 +90,6 @@ const isHome = normalizedPath === '/' || normalizedPath === normalizedBase;
 
     const startPageEnhancements = () => {
       playBackgrounds();
-      mountLiveArchivePulse();
       setupGuideSwipeCue();
     };
 
@@ -142,144 +116,8 @@ const isHome = normalizedPath === '/' || normalizedPath === normalizedBase;
   }
 </script>
 
-<style>
-  .live-archive-pulse-host {
-    display: contents;
-  }
-
-  .live-archive-pulse-host[hidden] {
-    display: none;
-  }
-</style>
-
 <style is:global>
-  /* Homepage-specific responsive composition. */
-  @media (min-width: 901px) {
-    .page-with-video-bg main.home-main {
-      padding-top: 1rem;
-    }
-
-    .page-with-video-bg main.home-main .hero {
-      display: flex;
-      width: 100%;
-      max-width: 1180px;
-      flex-direction: column;
-      align-items: center;
-      margin: 0 auto clamp(0.95rem, 1.55vw, 1.25rem);
-      text-align: center;
-    }
-
-    .page-with-video-bg main.home-main .hero > .eyebrow {
-      margin-bottom: 0.3rem;
-    }
-
-    .page-with-video-bg main.home-main .hero-title {
-      max-width: 100%;
-      font-size: clamp(4.25rem, 5.35vw, 5.55rem);
-      letter-spacing: -0.072em;
-      line-height: 0.88;
-    }
-
-    .page-with-video-bg main.home-main .hero-lower {
-      display: block;
-      width: 100%;
-      margin-top: 0.5rem;
-    }
-
-    .page-with-video-bg main.home-main .hero-lede {
-      max-width: 50ch;
-      margin: 0 auto;
-      font-size: clamp(1.82rem, 2.28vw, 2.28rem);
-      line-height: 1.02;
-    }
-
-    .page-with-video-bg main.home-main .hero-aside {
-      max-width: 1060px;
-      margin: 0.42rem auto 0;
-    }
-
-    .page-with-video-bg main.home-main .hero-subcopy {
-      max-width: 92ch;
-      margin: 0 auto 0.58rem;
-      font-size: clamp(0.92rem, 0.98vw, 0.98rem);
-      line-height: 1.4;
-    }
-
-    .page-with-video-bg main.home-main .hero-actions {
-      justify-content: center;
-    }
-
-    .page-with-video-bg main.home-main .hero-actions .button {
-      min-height: 39px;
-      padding: 0.52rem 0.9rem;
-      font-size: 0.88rem;
-    }
-
-    .page-with-video-bg main.home-main .featured-section {
-      max-width: 1160px;
-      margin-inline: auto;
-    }
-
-    .page-with-video-bg main.home-main .featured-heading {
-      margin-bottom: 0.62rem;
-    }
-
-    .page-with-video-bg main.home-main .featured-intro {
-      margin-top: 0.38rem;
-    }
-
-    .page-with-video-bg main.home-main .guide-grid {
-      gap: 1rem;
-    }
-
-    .page-with-video-bg main.home-main .guide-card {
-      border-color: rgba(180, 190, 205, 0.72);
-      box-shadow: 0 15px 34px rgba(15, 18, 25, 0.09);
-    }
-
-    .page-with-video-bg main.home-main .guide-media {
-      height: clamp(148px, 11.7vw, 174px);
-    }
-
-    .page-with-video-bg main.home-main .guide-copy {
-      min-height: 138px;
-      padding: 0.86rem 0.96rem 0.9rem;
-    }
-
-    .page-with-video-bg main.home-main .guide-description--desktop {
-      -webkit-line-clamp: 2;
-    }
-
-    .page-with-video-bg main.home-main .guide-copy .card-link {
-      padding-top: 0.48rem;
-    }
-  }
-
-  /* Let large monitors use their canvas instead of concentrating the whole opening in the middle. */
-  @media (min-width: 1280px) {
-    .page-with-video-bg main.home-main {
-      width: min(1440px, calc(100% - 4rem));
-      max-width: 1440px;
-    }
-
-    .page-with-video-bg main.home-main .hero {
-      max-width: 1320px;
-    }
-
-    .page-with-video-bg main.home-main .featured-section {
-      width: 100%;
-      max-width: 1400px;
-    }
-
-    .page-with-video-bg main.home-main .guide-grid {
-      gap: 1.25rem;
-    }
-
-    .page-with-video-bg main.home-main .guide-media {
-      height: clamp(154px, 10.5vw, 188px);
-    }
-  }
-
+  /* Mobile homepage composition. */
   @media (max-width: 700px) {
     .page-with-video-bg main.home-main {
       width: 100%;
