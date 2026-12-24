@@ -11,6 +11,8 @@
 
   /* Activity Explorer: the four mobile views are useful on a large screen too. */
   .home-main .home-activity { margin-top: 1.25rem; }
+  /* Runtime-injected chart elements do not inherit Astro’s scoped box sizing. */
+  .home-main .home-activity * { box-sizing: border-box; }
   .home-main .home-activity > summary {
     padding: .8rem 1.25rem;
     min-height: 58px;

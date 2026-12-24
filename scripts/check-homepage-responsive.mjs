@@ -86,6 +86,10 @@ try {
         assert.equal(await main.locator('#home-lifetime .snapshot-card:visible').count(), 0);
         assert.equal(await main.locator('#home-patterns .stats-support-chart svg:visible').count(), 2);
         assert.equal(await main.locator('.sev2-tabs button:visible').count(), 4);
+        assert(await main.locator('.sev2-summary').evaluate(el => {
+          const bounds = el.getBoundingClientRect();
+          return [...el.children].every(card => card.getBoundingClientRect().right <= bounds.right + 1);
+        }), 'Activity summary cards are contained within their row');
       }
       assert.equal(await pulse.isVisible(), false, `pulse visibility at ${width}`);
       assert.equal(await snapshot.isVisible(), true, `daily snapshot visibility at ${width}`);
