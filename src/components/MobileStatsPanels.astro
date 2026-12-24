@@ -14,10 +14,12 @@ import StatsLifetime from './StatsLifetime.astro';
     </button>
   </div>
   <section id="home-patterns" aria-labelledby="show-patterns" hidden>
-    <template><StatsCompare /></template>
+    <h2 class="home-panel-title">Patterns</h2>
+    <div data-panel-content><template><StatsCompare /></template></div>
   </section>
   <section id="home-lifetime" aria-labelledby="show-lifetime" hidden>
-    <template><StatsLifetime embedded /></template>
+    <h2 class="home-panel-title">Lifetime Stats</h2>
+    <div data-panel-content><template><StatsLifetime embedded /></template></div>
   </section>
 </div>
 
@@ -28,7 +30,7 @@ import StatsLifetime from './StatsLifetime.astro';
 </script>
 
 <style>
-  .home-stats-panels, .home-stats-panels > [hidden] { display: none; }
+  .home-stats-panels, .home-stats-panels > [hidden], .home-panel-title { display: none; }
   @media all {
     .home-stats-panels {
       --stats-panel: white;
@@ -95,8 +97,6 @@ import StatsLifetime from './StatsLifetime.astro';
     .home-stats-panels { margin-top: 1.25rem; }
     .panel-switch { display: none; }
     .home-stats-panels > section:not([hidden]) { display: block; margin-top: 1rem; padding: 1.25rem; }
-    .home-stats-panels > section::before { display: block; margin-bottom: .75rem; color: #122343; font-size: 1.5rem; font-weight: 800; }
-    #home-patterns::before { content: 'Patterns'; }
-    #home-lifetime::before { content: 'Lifetime Stats'; }
+    .home-panel-title { display: block; margin: 0 0 .9rem; color: #122343; font-size: 1.4rem; letter-spacing: -.025em; font-weight: 800; }
   }
 </style>

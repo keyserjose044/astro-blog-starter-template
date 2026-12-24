@@ -74,6 +74,7 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
     if(params.get('metric')==='audiobooks')metricKey='audiobook';
     if(!Object.hasOwn(METRICS, metricKey))metricKey='guitar';
     const mobile = window.matchMedia('(max-width:767px)');
+    const activityViewsEnabled = () => !!embed || mobile.matches;
     const interval = shell.querySelector<HTMLSelectElement>('.sev2-interval')!;
     const renderActivity = mountActivityViews(shell, records, meta);
     const requested = params.get('activityView') as ActivityView;
@@ -115,7 +116,7 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
       // Keep the two rows of five activities. Offer the combined total alongside either distance series.
       shell.querySelector<HTMLButtonElement>('.sev2-distance')!.hidden = !['distance','running','treadmill'].includes(metricKey);
       interval.value = view;
-      renderActivity(mobile.matches ? activity : 'timeline', METRICS[metricKey]);
+      renderActivity(activityViewsEnabled() ? activity : 'timeline', METRICS[metricKey]);
       shell.querySelectorAll<HTMLElement>('[data-sev2-metric]').forEach(button=>{const active=button.dataset.sev2Metric===metricKey;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       shell.querySelectorAll<HTMLElement>('[data-sev2-view]').forEach(button=>{const active=button.dataset.sev2View===view;button.classList.toggle('is-active',active);button.setAttribute('aria-pressed',String(active));});
       custom.classList.toggle('is-visible',range==='custom');
@@ -153,12 +154,12 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
       const year=Number(yearSelect.value);
       const url=new URL(embed ? '/stats/#graphs' : location.href, location.origin);
       url.searchParams.set('metric',metricKey);
-      if (mobile.matches && activity !== 'timeline') {
+      if (activityViewsEnabled() && activity !== 'timeline') {
         url.searchParams.set('activityView', activity);
         save(url);
         return;
       }
-      if (mobile.matches) url.searchParams.delete('activityView');
+      if (activityViewsEnabled()) url.searchParams.delete('activityView');
       const bounds=calendarBounds(year,range,metric,meta,startInput.value,endInput.value);
       if(bounds.start>bounds.end){const swap=bounds.start;bounds.start=bounds.end;bounds.end=swap;}
       let years:number[]=[year];
@@ -196,7 +197,7 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
       const period = range === 'year' ? String(year) : range === 'ytd' ? year+' YTD' :
         range === 'lifetime' ? 'Lifetime' : range === 'custom' ? 'Custom' : `Last ${range} days`;
       setText(shell,'.sev2-mobile-total',total === null ? '—' : `${fmt(total,metric.digits)} ${metric.unit}`);
-      if (mobile.matches) setText(shell,'[data-sev2-title]',`${metric.icon} ${metric.label} · ${period}`);
+      if (activityViewsEnabled()) setText(shell,'[data-sev2-title]',`${metric.icon} ${metric.label} · ${period}`);
       setText(shell,'[data-sev2-subtitle]',`${view[0].toUpperCase()+view.slice(1)} values · ${prettyDate(bounds.start)}–${prettyDate(bounds.end)}`);
       setText(shell,'[data-sev2-unit]',metric.unit);
 

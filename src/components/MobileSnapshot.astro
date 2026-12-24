@@ -1,6 +1,12 @@
 ---
 import type { MetricKey } from '../scripts/statsExplorerV2Core';
 
+const desktopMedia = [
+  ['Audiobook', '📚', 'Browse books', '/books/'],
+  ['Album', '🎧', 'Browse albums', '/music/albums/'],
+  ['Artwork', '🎨', 'Browse art', '/art/'],
+];
+
 const metrics: [string, string, MetricKey][] = [
   ['😴', 'Sleep', 'sleep'], ['🧠', 'Work', 'work'], ['🎸', 'Guitar', 'guitar'], ['👟', 'Distance', 'distance'],
   ['📚', 'Listening', 'audiobook'], ['📓', 'Diary', 'diary'], ['💃', 'Dance', 'dance'], ['🌍', 'Language', 'language'],
@@ -11,6 +17,7 @@ const metrics: [string, string, MetricKey][] = [
     <h2>Daily snapshot</h2>
     <span data-total></span>
   </div>
+  <div class="snapshot-navigation">
   <div class="date-line">
     <button type="button" data-prev aria-label="Previous recorded day" disabled>‹</button>
     <label>
@@ -25,6 +32,7 @@ const metrics: [string, string, MetricKey][] = [
   <div class="scrub">
     <input type="range" min="0" max="364" value="364" aria-label="Day of the selected year" disabled />
     <button type="button" data-latest disabled>Latest</button>
+  </div>
   </div>
   <div role="status" data-status></div>
   <dl class="metrics">
@@ -49,6 +57,15 @@ const metrics: [string, string, MetricKey][] = [
     <span class="details"><strong>Browse books</strong><small></small></span>
     <span aria-hidden="true">→</span>
   </a>
+  <div class="desktop-media" role="group" aria-label="Media from the selected day">
+    {desktopMedia.map(([label, icon, browse, href], index) => (
+      <a class="media-card" data-desktop-media={index} href={href} aria-live="polite">
+        <span class="cover" aria-hidden="true"><span>{icon}</span><img alt="" hidden /></span>
+        <span class="details"><span class="media-kind">{label}</span><strong>{browse}</strong><small></small></span>
+        <span class="media-arrow" aria-hidden="true">→</span>
+      </a>
+    ))}
+  </div>
   <div class="record-line">
     <button type="button" data-toggle aria-expanded="false" aria-controls="snapshot-details" disabled>Day details</button>
     <a href="/stats/?date=random#daily" data-random><span aria-hidden="true">🎲</span> Random day</a>
@@ -61,7 +78,7 @@ const metrics: [string, string, MetricKey][] = [
 </div>
 
 <style>
-  .day-preview, .day-preview [hidden] { display: none; }
+  .day-preview, .day-preview [hidden], .desktop-media { display: none; }
   @media all {
     .day-preview {
       display: block;
@@ -83,6 +100,7 @@ const metrics: [string, string, MetricKey][] = [
     h2::before { display: inline-block; content: ''; width: 7px; height: 7px; margin-right: 7px; background: #215cf5; border-radius: 50%; box-shadow: 0 0 0 3px #215cf51a; vertical-align: 1px; }
     a { display: flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; font-weight: 700; gap: 5px; }
     .entry-line { padding-top: 8px; color: #53627a; font-size: .79rem; }
+    .snapshot-navigation { display: contents; }
     .date-line, .scrub { display: flex; align-items: center; }
     .date-line { margin: 0 -8px; }
     .date-line button { color: #1649c9; width: 44px; font: 1.8rem/1 Arial,sans-serif; }
@@ -137,13 +155,42 @@ const metrics: [string, string, MetricKey][] = [
     button:enabled:active { background: #e1ebff; }
   }
   @media (min-width: 701px) {
-    .day-preview { box-sizing: border-box; width: 100%; margin: 1.5rem 0 0; padding: 1rem 1.25rem; }
+    .day-preview { box-sizing: border-box; width: 100%; margin: 1.75rem 0 0; padding: 1.1rem 1.25rem .35rem; border-radius: 18px; }
+    .entry-line { padding-top: 0; margin-bottom: .5rem; font-size: .85rem; }
+    h2 { font-size: 1.4rem; line-height: 1.2; text-transform: none; letter-spacing: -.025em; color: #122343; }
+    h2::before { display: none; }
+    .snapshot-navigation { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.4fr); align-items: center; gap: 1.25rem; border-top: 1px solid #dce5f5; padding: .25rem 0; }
+    .date-line { margin: 0; }
+    .date-line label { font-size: 1rem; }
+    .date-line button { flex: none; border: 1px solid #dce5f5; background: #fff; min-height: 36px; width: 36px; }
+    .scrub button { border: 1px solid #dce5f5; background: white; }
+    .metrics { margin: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; padding: .65rem 0; }
+    .metrics > div { min-height: 64px; border: 1px solid #dce5f5; background: white; border-radius: 10px; padding: .35rem; }
+    .metrics dt { font-size: .84rem; }
+    .metrics dd, .metrics > div:nth-child(6) dd { font-size: 1.05rem; }
+    .pick, #media-preview { display: none; }
+    .desktop-media { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; padding: .25rem 0 .8rem; }
+    .media-card { min-width: 0; min-height: 100px; padding: .65rem; background: white; border: 1px solid #dce5f5; border-radius: 12px; gap: .65rem; }
+    .media-card:hover { border-color: #86adff; background: #f8fbff; }
+    .media-card:focus-visible { outline: 2px solid #1649d8; outline-offset: 2px; }
+    .media-kind { display: block; color: #53627a; font-size: .75rem; font-weight: 650; margin-bottom: .25rem; }
+    .media-card strong { font-size: .9rem; overflow-wrap: anywhere; }
+    .media-card small { font-size: .78rem; }
+    .cover, .cover img { width: clamp(44px, 5.2vw, 74px); height: clamp(56px, 6.4vw, 90px); }
+    .media-arrow { color: #1649c9; }
+    .record-line { min-height: 46px; }
+    #snapshot-details dl { grid-template-columns: max-content 1fr max-content 1fr; gap: .6rem 1rem; }
+    #snapshot-details :global(dd) { text-align: left; }
+    #snapshot-details a { justify-content: flex-start; }
+  }
+  @media (min-width: 1050px) {
     .metrics { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-    .metrics dt { font-size: .85rem; }
-    .metrics dd { font-size: 1.05rem; }
-    .pick { max-width: 480px; }
-    .cover { width: 64px; height: 72px; }
-    .cover img { width: 64px; height: 72px; }
+  }
+  @media (min-width: 701px) and (max-width: 850px) {
+    .desktop-media .media-card { flex-wrap: wrap; gap: .4rem; }
+    .media-card .media-arrow { display: none; }
+    .media-card .details { min-width: 90px; }
+    #snapshot-details dl { grid-template-columns: max-content 1fr; }
   }
   @media (max-width: 359px) {
     .day-preview { padding: 0 8px; }

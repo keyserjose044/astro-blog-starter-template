@@ -9,13 +9,13 @@ async function getArchive() {
   return { meta, records };
 }
 
-async function populate(host: HTMLElement, template: HTMLTemplateElement) {
+async function populate(host: HTMLElement, body: HTMLElement, template: HTMLTemplateElement) {
   if (host.id === 'home-patterns') {
     const [{ bindCompareViews, mountPatterns }, { meta, records }] = await Promise.all([
       import('./statsSupportRuntime'), getArchive(), import('../styles/stats-support-runtime.css'),
     ]);
-    host.replaceChildren(template.content.cloneNode(true));
-    const card = host.querySelector<HTMLElement>('.stats-compare')!;
+    body.replaceChildren(template.content.cloneNode(true));
+    const card = body.querySelector<HTMLElement>('.stats-compare')!;
     bindCompareViews(card, false);
     mountPatterns(card, records, meta);
   } else {
@@ -23,8 +23,8 @@ async function populate(host: HTMLElement, template: HTMLTemplateElement) {
       import('./statsRecordsRuntime'), import('./statsMilestonesRuntime'), getArchive(),
       import('../styles/stats-records-runtime.css'), import('../styles/stats-milestones-runtime.css'),
     ]);
-    host.replaceChildren(template.content.cloneNode(true));
-    const card = host.querySelector<HTMLElement>('.stats-lifetime')!;
+    body.replaceChildren(template.content.cloneNode(true));
+    const card = body.querySelector<HTMLElement>('.stats-lifetime')!;
     mountRecords(card, records);
     mountMilestones(card, records);
   }
@@ -35,7 +35,8 @@ export function initHomePanels(root: HTMLElement) {
   bindStatsDisclosures(root);
   buttons.forEach(button => {
     const host = root.querySelector<HTMLElement>('#' + button.getAttribute('aria-controls'))!;
-    const template = host.querySelector('template')!;
+    const body = host.querySelector<HTMLElement>('[data-panel-content]')!;
+    const template = body.querySelector('template')!;
     const load = async () => {
       if (host.dataset.state === 'ready' || host.dataset.state === 'loading') return;
       host.dataset.state = 'loading';
@@ -43,9 +44,9 @@ export function initHomePanels(root: HTMLElement) {
       status.className = 'panel-status';
       status.setAttribute('role', 'status');
       status.textContent = 'Loading ' + button.textContent!.trim().toLowerCase() + '…';
-      host.replaceChildren(status);
+      body.replaceChildren(status);
       try {
-        await populate(host, template);
+        await populate(host, body, template);
         host.dataset.state = 'ready';
       } catch {
         host.dataset.state = 'error';
@@ -58,7 +59,7 @@ export function initHomePanels(root: HTMLElement) {
         fallback.href = host.id === 'home-patterns' ? '/stats/#hobby-time' : '/stats/#personal-records';
         fallback.textContent = 'Open Stats →';
         status.append(retry, fallback);
-        host.replaceChildren(status);
+        body.replaceChildren(status);
       }
     };
 

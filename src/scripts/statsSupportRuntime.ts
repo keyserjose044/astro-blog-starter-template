@@ -248,9 +248,10 @@ function hobbyMonthly(records: DailyRecord[], year: number, value: (record: Dail
 
 function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: string; values: Array<number | null> }>, year: number) {
   const mobile = compactCharts.matches;
-  const width = mobile ? Math.max(240, host.clientWidth) : 1000;
-  const height = mobile ? Math.min(245, Math.round(width * .59)) : 405;
-  const margin = mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
+  const home = !!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches;
+  const width = home ? Math.max(320, host.clientWidth) : mobile ? Math.max(240, host.clientWidth) : 1000;
+  const height = home ? Math.max(245, Math.min(350, Math.round(width * .53))) : mobile ? Math.min(245, Math.round(width * .59)) : 405;
+  const margin = home ? { left: 48, right: 16, top: 16, bottom: 34 } : mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const totals = MONTHS.map((_, month) => sum(series.map((item) => item.values[month] || 0)));
@@ -284,9 +285,10 @@ function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: 
 
 function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color: string; values: Array<number | null> }>, year: number) {
   const mobile = compactCharts.matches;
-  const width = mobile ? Math.max(240, host.clientWidth) : 1000;
-  const height = mobile ? Math.min(245, Math.round(width * .59)) : 405;
-  const margin = mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
+  const home = !!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches;
+  const width = home ? Math.max(320, host.clientWidth) : mobile ? Math.max(240, host.clientWidth) : 1000;
+  const height = home ? Math.max(245, Math.min(350, Math.round(width * .53))) : mobile ? Math.min(245, Math.round(width * .59)) : 405;
+  const margin = home ? { left: 48, right: 16, top: 16, bottom: 34 } : mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const scale = niceScale(Math.max(0, ...series.flatMap((item) => item.values.map((value) => value ?? 0))));
@@ -329,7 +331,7 @@ function mountHobby(cardRoot: HTMLElement, records: DailyRecord[], meta: DailyMe
   shell.className = 'stats-hobby-runtime';
   shell.innerHTML = `<div class="stats-support-controls"><label><span>Year</span><select data-hobby-year>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label><div><span class="control-label">Activities shown</span><div class="stats-support-toggles">${HOBBIES.map((item) => `<label class="stats-support-toggle"><input type="checkbox" value="${item.key}" checked><span style="--metric-color:${item.color}">${item.icon} ${item.label}</span></label>`).join('')}</div></div><div><span class="control-label">Chart</span><div class="stats-support-button-row"><button class="stats-support-button is-active" data-hobby-style="bars" aria-pressed="true"><span>Stacked </span>Bars</button><button class="stats-support-button" data-hobby-style="curves" aria-pressed="false"><span>Curved </span>Lines</button></div></div></div><div class="stats-support-summary"><article><span>Total selected time</span><strong data-hobby-total>—</strong></article><article><span>Largest share</span><strong data-hobby-largest>—</strong></article><article><span>Source</span><strong>Daily archive</strong></article></div><div class="stats-support-chart" data-hobby-chart></div><div class="stats-support-legend" data-hobby-legend></div><div class="stats-support-shares" data-hobby-shares></div><div class="hobby-mobile-list" data-hobby-mobile-list role="group" aria-label="Activities shown on the chart">
     ${HOBBIES.map((item) => `<button type="button" class="hobby-mobile-item" data-hobby-mobile-toggle="${item.key}" style="--hue:${item.color}">
-      <span aria-hidden="true">${item.icon}</span><strong></strong><small></small>
+      <span aria-hidden="true">${item.icon}</span><span class="hobby-tile-name" hidden>${escapeHtml(item.label)}</span><strong></strong><small></small>
     </button>`).join('')}
     <button type="button" data-hobby-all>Show all</button>
   </div>
@@ -452,9 +454,10 @@ function shortName(metric: CorrelationMetric) {
 
 function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; label: string }>, xMetric: CorrelationMetric, yMetric: CorrelationMetric, granularity: 'daily' | 'monthly') {
   const mobile = compactCharts.matches;
-  const width = mobile ? Math.max(240, host.clientWidth) : 900;
-  const height = mobile ? Math.min(285, Math.round(width * .73)) : 430;
-  const margin = mobile ? { left: 51, right: 19, top: 12, bottom: 40 } : { left: 82, right: 28, top: 28, bottom: 72 };
+  const home = !!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches;
+  const width = home ? Math.max(320, host.clientWidth) : mobile ? Math.max(240, host.clientWidth) : 900;
+  const height = home ? Math.max(245, Math.min(350, Math.round(width * .53))) : mobile ? Math.min(285, Math.round(width * .73)) : 430;
+  const margin = home ? { left: 58, right: 18, top: 16, bottom: 45 } : mobile ? { left: 51, right: 19, top: 12, bottom: 40 } : { left: 82, right: 28, top: 28, bottom: 72 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const xScale = niceScale(Math.max(0, ...pairs.map((pair) => pair.x)));
