@@ -105,8 +105,9 @@ const featuredGuides = [
               </div>
             </div>
           </div>
-          <MobileSnapshot />
         </section>
+
+        <MobileSnapshot />
 
         <div class="live-archive-pulse-host">
           <LiveArchivePulse />
@@ -453,6 +454,15 @@ const featuredGuides = [
   .live-archive-pulse-host { display: contents; }
 
   @media (min-width: 701px) {
+    .home-main { display: flex; flex-direction: column; }
+    .hero { order: 0; }
+    .featured-section { order: 1; }
+    .home-main :global(.day-preview) { order: 2; }
+    .home-main :global(.home-activity) { order: 3; }
+    .home-main :global(.home-stats-panels) { order: 4; }
+    .home-main :global(.phone-explore) { order: 5; }
+    .home-main :global(.phone-family) { order: 6; }
+    .live-archive-pulse-host { display: none; }
     .home-main {
       width: min(1360px, calc(100% - clamp(2rem, 5vw, 4rem)));
       max-width: 1360px;
@@ -655,3 +665,4 @@ const featuredGuides = [
     .hero :global(.hero-title-ripple) { font-size: 2.1rem; }
   }
 </style>
+

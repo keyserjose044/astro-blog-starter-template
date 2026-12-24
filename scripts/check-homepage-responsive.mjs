@@ -26,10 +26,10 @@ try {
       const pulse = main.locator('[data-live-archive-pulse]');
       const snapshot = main.locator('[data-mobile-snapshot]');
       const guides = main.locator('.guide-grid');
-      assert.equal(await pulse.isVisible(), !mobile, `pulse visibility at ${width}`);
-      assert.equal(await snapshot.isVisible(), mobile, `daily snapshot visibility at ${width}`);
-      assert.equal(await main.locator('[data-home-activity]').isVisible(), mobile);
-      assert.equal(await main.locator('[data-home-panels]').isVisible(), mobile);
+      assert.equal(await pulse.isVisible(), false, `pulse visibility at ${width}`);
+      assert.equal(await snapshot.isVisible(), true, `daily snapshot visibility at ${width}`);
+      assert.equal(await main.locator('[data-home-activity]').isVisible(), true);
+      assert.equal(await main.locator('[data-home-panels]').isVisible(), true);
       for (const selector of ['.featured-section', '.phone-explore', '.phone-family']) {
         assert(await main.locator(selector).isVisible(), `${selector} at ${width}`);
       }
@@ -51,10 +51,12 @@ try {
       assert(layout.scroll <= layout.width + 2, `horizontal page overflow at ${width}: ${layout.scroll}`);
       assert(layout.exploreTop > layout.guideTop && layout.familyTop > layout.exploreTop);
       if (!mobile) {
-        assert(layout.pulseTop < layout.guideTop, 'Archive precedes guides');
+        assert(await main.locator('[data-home-activity]').evaluate(el => el.open), 'Activity is open');
+        assert(await main.locator('#home-patterns').isVisible(), 'Patterns is open');
+        assert(await main.locator('#home-lifetime').isVisible(), 'Lifetime Stats is open');
         assert(layout.guideCards.every(card => Math.abs(card.top - layout.guideCards[0].top) < 2), 'Guides share a row');
         assert(layout.photo < layout.bio, 'Photo and biography side by side');
-        if (width > 920) assert(layout.album > layout.archiveDay, 'Archive collections beside daily record');
+
         for (const href of ['/books/', '/albums/', '/art/', '/stats/', '/timeline/', '/faq/', '/about/', '/months/may-2025/', '/guess-the-year/']) {
           assert(await main.locator(`a[href="${href}"]:visible`).count(), `Missing visible link ${href} at ${width}`);
         }
@@ -102,3 +104,4 @@ try {
 }
 
 assert.equal(failures.length, 0, failures.join('\n'));
+
