@@ -8,6 +8,8 @@ import VideoBg from '../components/VideoBg.astro';
 import HeroTitleRipple from '../components/HeroTitleRipple.astro';
 import MobileSheetViewer from '../components/MobileSheetViewer.astro';
 import MobileSnapshot from '../components/MobileSnapshot.astro';
+import LiveArchivePulse from '../components/LiveArchivePulse.astro';
+import PulseAudiobookCover from '../components/PulseAudiobookCover.astro';
 import MobileStatsPanels from '../components/MobileStatsPanels.astro';
 import MobileActivityExplorer from '../components/MobileActivityExplorer.astro';
 import MobileExplore from '../components/MobileExplore.astro';
@@ -59,83 +61,6 @@ const featuredGuides = [
   post: postsBySlug.get(item.slug),
 }));
 
-const archiveLinks = [
-  {
-    eyebrow: 'Reading archive',
-    title: 'Books',
-    body: 'Audiobooks logged with dates, genres, notes, and listening context.',
-    href: link('books/'),
-    mediaClass: 'media-books',
-    mediaLabel: 'BOOKS',
-    mediaTag: 'LISTENED + LOGGED',
-  },
-  {
-    eyebrow: 'Listening archive',
-    title: 'Albums',
-    body: 'Full albums preserved as part of the archive instead of disappearing into shuffled playlists.',
-    href: link('albums/'),
-    mediaClass: 'media-albums',
-    mediaLabel: 'ALBUMS',
-    mediaTag: 'FULL RECORDS',
-  },
-  {
-    eyebrow: 'Visual archive',
-    title: 'Art',
-    body: 'Daily artworks collected into a visual diary of what shaped the years.',
-    href: link('art/'),
-    mediaClass: 'media-art',
-    mediaLabel: 'ART',
-    mediaTag: 'ONE WORK A DAY',
-  },
-  {
-    eyebrow: 'Quantified archive',
-    title: 'Stats Dashboard',
-    body: 'The quantitative side of LifeLoggerz: graphs built from the long-running archive.',
-    href: link('stats/'),
-    mediaClass: 'media-stats',
-    mediaLabel: 'STATS',
-    mediaTag: 'LIVE GRAPHS',
-  },
-];
-
-const storyLinks = [
-  {
-    eyebrow: 'About',
-    title: 'Who built this?',
-    body: 'The personal origin of LifeLoggerz and why the archive exists in the first place.',
-    href: link('about/'),
-    mediaClass: 'media-about',
-    mediaLabel: 'ABOUT',
-    mediaTag: 'THE ORIGIN',
-  },
-  {
-    eyebrow: 'Timeline',
-    title: 'Life at a glance',
-    body: 'A year-level view of the project, the routines, and the systems coming together.',
-    href: link('timeline/'),
-    mediaClass: 'media-timeline',
-    mediaLabel: 'TIME',
-    mediaTag: 'YEAR BY YEAR',
-  },
-  {
-    eyebrow: 'Influences',
-    title: 'Inspirations',
-    body: 'The people, projects, and ideas that helped spark LifeLoggerz.',
-    href: link('inspirations/'),
-    mediaClass: 'media-inspirations',
-    mediaLabel: 'IDEAS',
-    mediaTag: 'WHAT SHAPED IT',
-  },
-  {
-    eyebrow: 'Questions',
-    title: 'FAQ',
-    body: 'Practical answers about privacy, what to track first, how long logging takes, and why the system works this way.',
-    href: link('faq/'),
-    mediaClass: 'media-faq',
-    mediaLabel: 'FAQ',
-    mediaTag: 'START HERE',
-  },
-];
 ---
 
 <!doctype html>
@@ -183,12 +108,17 @@ const storyLinks = [
           <MobileSnapshot />
         </section>
 
+        <div class="live-archive-pulse-host">
+          <LiveArchivePulse />
+          <PulseAudiobookCover />
+        </div>
+
         <section class="featured-section" aria-labelledby="start-heading">
           <div class="featured-heading">
             <div>
               <p class="eyebrow">Start here</p>
               <h2 id="start-heading">How LifeLoggerz works</h2>
-              <p class="featured-intro">The foundation, the day-level view, and the copyable system—the clearest route into the project.</p>
+              <p class="featured-intro">From the daily record to a system you can copy.</p>
             </div>
             <a class="see-all" href={link('blog/')}>See all posts →</a>
           </div>
@@ -217,7 +147,7 @@ const storyLinks = [
                     </a>
                   </h3>
                   <p class="guide-description guide-description--desktop">
-                    {guide.post?.data.description || guide.body}
+                    {guide.body}
                   </p>
                   {guide.actions.map(item => (
                     <a
@@ -259,93 +189,6 @@ const storyLinks = [
         <MobileActivityExplorer />
         <MobileStatsPanels />
         <MobileExplore />
-        <section class="home-section" aria-labelledby="archive-heading">
-          <div class="section-heading centered">
-            <p class="eyebrow">Data, not vibes</p>
-            <h2 id="archive-heading">Explore the archive</h2>
-            <p>
-              The system records more than routines. Browse the books, albums, art, and live graphs
-              that show what filled the years.
-            </p>
-          </div>
-
-          <div class="nav-card-grid" aria-label="Archive destinations">
-            {archiveLinks.map((item) => (
-              <a class="nav-card" href={item.href}>
-                <div
-                  class={`nav-card-media ${item.mediaClass}`}
-                  data-label={item.mediaLabel}
-                  aria-hidden="true"
-                >
-                  <span>{item.mediaTag}</span>
-                </div>
-                <div class="nav-card-body">
-                  <span class="card-eyebrow">{item.eyebrow}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                  <span class="card-link">Explore →</span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="home-section" aria-labelledby="story-heading">
-          <div class="section-heading centered">
-            <p class="eyebrow">Story behind the system</p>
-            <h2 id="story-heading">The map beyond the data</h2>
-            <p>
-              Meet the person behind the archive, follow its timeline, trace its influences,
-              and get practical answers before going deeper.
-            </p>
-          </div>
-
-          <div class="nav-card-grid" aria-label="LifeLoggerz background pages">
-            {storyLinks.map((item) => (
-              <a class="nav-card" href={item.href}>
-                <div
-                  class={`nav-card-media ${item.mediaClass}`}
-                  data-label={item.mediaLabel}
-                  aria-hidden="true"
-                >
-                  <span>{item.mediaTag}</span>
-                </div>
-                <div class="nav-card-body">
-                  <span class="card-eyebrow">{item.eyebrow}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                  <span class="card-link">Open →</span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section class="home-section mission-card" aria-labelledby="mission-heading">
-          <figure class="mission-image">
-            <img
-              src="/images/about-lifeloggerz.gif"
-              alt="A childhood image from the LifeLoggerz about page"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>Déjenme terminar esto...</figcaption>
-          </figure>
-
-          <div class="mission-copy">
-            <p class="eyebrow">Why this exists</p>
-            <h2 id="mission-heading">The point is not to optimize every minute.</h2>
-            <p>
-              <span class="mission-text-desktop">The point is to remember life clearly, study habits honestly, and leave a trail
-              that another curious person can build from. Even if one person creates a better
-              system after seeing this, LifeLoggerz has done its job.</span>
-            </p>
-            <div class="mission-actions">
-              <a class="button button-primary" href={link('about/')}>Read the about page</a>
-              <a class="button button-secondary" href={link('faq/')}>Read the FAQ</a>
-            </div>
-          </div>
-        </section>
       </main>
 
       <Footer compactHome />
@@ -416,8 +259,7 @@ const storyLinks = [
     line-height: 1.6;
   }
 
-  .hero-actions,
-  .mission-actions {
+  .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
@@ -442,9 +284,7 @@ const storyLinks = [
   .button:hover,
   .button:focus-visible,
   .guide-card:hover,
-  .guide-card:focus-within,
-  .nav-card:hover,
-  .nav-card:focus-visible {
+  .guide-card:focus-within {
     transform: translateY(-2px);
   }
 
@@ -477,9 +317,7 @@ const storyLinks = [
     margin-bottom: 1rem;
   }
 
-  .featured-heading h2,
-  .section-heading h2,
-  .mission-card h2 {
+  .featured-heading h2 {
     margin: 0;
     color: rgb(var(--black));
     font-size: clamp(2rem, 4vw, 3.2rem);
@@ -513,9 +351,7 @@ const storyLinks = [
     gap: 1.1rem;
   }
 
-  .guide-card,
-  .nav-card,
-  .mission-card {
+  .guide-card {
     border: 1px solid rgba(var(--gray-light), 0.95);
     background: rgba(255, 255, 255, 0.91);
     box-shadow: 0 14px 34px rgba(15, 18, 25, 0.08);
@@ -536,9 +372,7 @@ const storyLinks = [
   }
 
   .guide-card:hover,
-  .guide-card:focus-within,
-  .nav-card:hover,
-  .nav-card:focus-visible {
+  .guide-card:focus-within {
     color: inherit;
     border-color: rgba(15, 76, 255, 0.32);
     box-shadow: 0 20px 42px rgba(15, 18, 25, 0.13);
@@ -577,8 +411,7 @@ const storyLinks = [
     text-transform: uppercase;
   }
 
-  .guide-copy h3,
-  .nav-card-body h3 {
+  .guide-copy h3 {
     margin: 0.48rem 0 0.42rem;
     color: rgb(var(--black));
     font-size: clamp(1.18rem, 1.7vw, 1.45rem);
@@ -586,8 +419,7 @@ const storyLinks = [
     line-height: 1.1;
   }
 
-  .guide-description,
-  .nav-card-body p {
+  .guide-description {
     margin: 0;
     color: rgb(var(--gray-dark));
     font-size: 0.91rem;
@@ -611,173 +443,88 @@ const storyLinks = [
     font-weight: 800;
   }
 
-  .home-section {
-    margin-block: clamp(3.25rem, 7vw, 5.4rem);
-  }
-
-  .section-heading {
-    max-width: 760px;
-    margin: 0 auto 1.4rem;
-  }
-
-  .centered {
-    text-align: center;
-  }
-
-  .section-heading p:not(.eyebrow),
-  .mission-copy > p:not(.eyebrow) {
-    margin: 0.8rem 0 0;
-    color: rgb(var(--gray-dark));
-    font-size: 1rem;
-    line-height: 1.58;
-  }
-
-  .nav-card-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1rem;
-  }
-
-  .nav-card {
-    display: flex;
-    min-width: 0;
-    overflow: hidden;
-    flex-direction: column;
-    border-radius: 24px;
-    color: inherit;
-    text-decoration: none;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-  }
-
-  .nav-card-media {
-    position: relative;
-    display: flex;
-    height: 145px;
-    overflow: hidden;
-    align-items: flex-end;
-    padding: 0.9rem;
-    border-bottom: 1px solid rgba(var(--gray-light), 0.85);
-    isolation: isolate;
-  }
-
-  .nav-card-media::before {
-    position: absolute;
-    z-index: -1;
-    inset: 0;
-    background:
-      radial-gradient(circle at 18% 20%, rgba(255, 255, 255, 0.72), transparent 31%),
-      repeating-linear-gradient(118deg, transparent 0 18px, rgba(255, 255, 255, 0.18) 18px 20px);
-    content: '';
-  }
-
-  .nav-card-media::after {
-    position: absolute;
-    right: -0.08em;
-    bottom: -0.22em;
-    color: rgba(255, 255, 255, 0.76);
-    content: attr(data-label);
-    font-size: clamp(2.45rem, 4vw, 4.2rem);
-    font-weight: 900;
-    letter-spacing: -0.08em;
-    line-height: 0.8;
-    white-space: nowrap;
-  }
-
-  .nav-card-media span {
-    position: relative;
-    z-index: 1;
-    padding: 0.32rem 0.48rem;
-    border: 1px solid rgba(255, 255, 255, 0.54);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
-    font-size: 0.67rem;
-    font-weight: 900;
-    letter-spacing: 0.09em;
-    line-height: 1;
-  }
-
-  .media-books { background: linear-gradient(135deg, #1b3f8b, #3779e8); }
-  .media-albums { background: linear-gradient(135deg, #4d176f, #b045c8); }
-  .media-art { background: linear-gradient(135deg, #b33b1c, #ef9d3b); }
-  .media-stats { background: linear-gradient(135deg, #005f5a, #23a89c); }
-  .media-about { background: linear-gradient(135deg, #383d49, #7b8498); }
-  .media-timeline { background: linear-gradient(135deg, #6a321f, #c97543); }
-  .media-inspirations { background: linear-gradient(135deg, #173e73, #28a4d4); }
-  .media-faq { background: linear-gradient(135deg, #244f2e, #63aa56); }
-
-  .nav-card-body {
-    display: flex;
-    min-height: 205px;
-    flex: 1;
-    flex-direction: column;
-    padding: 1.05rem;
-  }
-
-  .mission-card {
-    display: grid;
-    max-width: 980px;
-    grid-template-columns: minmax(220px, 0.45fr) minmax(0, 0.55fr);
-    gap: clamp(1rem, 4vw, 2rem);
-    align-items: center;
-    margin-inline: auto;
-    border-radius: 30px;
-    padding: clamp(1.25rem, 4vw, 2rem);
-  }
-
-  .mission-image {
-    margin: 0;
-  }
-
-  .mission-image img {
-    display: block;
-    width: 100%;
-    border-radius: 22px;
-    object-fit: cover;
-    box-shadow: 0 14px 28px rgba(15, 18, 25, 0.11);
-  }
-
-  .mission-image figcaption {
-    margin-top: 0.55rem;
-    color: rgb(var(--gray-dark));
-    font-size: 0.85rem;
-    font-style: italic;
-    text-align: center;
-  }
-
-  .mission-actions {
-    margin-top: 1.1rem;
-  }
-
   @media (max-width: 900px) {
-    .hero-lower {
-      grid-template-columns: 1fr;
-      gap: 1rem;
-    }
+    .hero-lower { grid-template-columns: 1fr; gap: 1rem; }
+    .hero { max-width: 760px; margin-inline: auto; text-align: center; }
+    .hero-lede, .hero-subcopy { margin-inline: auto; }
+    .hero-actions { justify-content: center; }
+  }
 
+  .live-archive-pulse-host { display: contents; }
+
+  @media (min-width: 701px) {
+    .home-main {
+      width: min(1360px, calc(100% - clamp(2rem, 5vw, 4rem)));
+      max-width: 1360px;
+      padding: 1.25rem 0 2.5rem;
+    }
     .hero {
-      max-width: 760px;
-      margin-inline: auto;
-      text-align: center;
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      align-items: center;
+      gap: .35rem clamp(1.5rem, 4vw, 3.5rem);
+      margin: 0 0 1.25rem;
+      text-align: left;
     }
+    .hero > .eyebrow { grid-column: 1; align-self: end; margin: 0; }
+    .hero :global(.hero-title-ripple) {
+      grid-column: 1; align-self: start;
+      font-size: clamp(3.25rem, 5.7vw, 5.65rem);
+      line-height: .98; white-space: nowrap;
+    }
+    .hero-lower { grid-area: 1 / 2 / 3 / 3; display: block; margin: 0; }
+    .hero-lede {
+      max-width: 42ch; margin: 0;
+      font-size: clamp(1.35rem, 2.05vw, 1.95rem);
+      letter-spacing: -.035em; line-height: 1.13;
+    }
+    .hero-subcopy { max-width: 62ch; margin: .5rem 0 .65rem; font-size: .94rem; line-height: 1.45; }
+    .hero-actions { justify-content: flex-start; }
+    .hero-actions .button { min-height: 40px; padding: .48rem .9rem; font-size: .88rem; }
+    .featured-section { margin: 1.75rem 0 0; }
+    .featured-heading { margin-bottom: .8rem; }
+    .featured-heading h2 { font-size: clamp(1.7rem, 2.8vw, 2.25rem); }
+    .featured-heading .eyebrow { display: none; }
+    .featured-intro { margin-top: .35rem; }
+    .guide-grid { gap: .9rem; }
+    .guide-media { height: clamp(112px, 10vw, 150px); position: relative; }
+    .guide-media img { object-fit: contain; object-position: center; }
+    .guide-copy { min-height: 0; padding: .85rem 1rem; }
+    .guide-copy h3 { font-size: clamp(1.05rem, 1.5vw, 1.32rem); }
+    .guide-description--desktop { display: block; }
+    .card-link { padding-top: .55rem; }
+    .sheet-zoom:not([hidden]) {
+      display: grid; place-items: center; position: absolute; z-index: 2; right: 8px; bottom: 8px;
+      width: 36px; height: 36px; padding: 8px; border: 0; border-radius: 50%;
+      background: #102344e8; color: white; cursor: zoom-in;
+    }
+    .sheet-zoom svg { width: 20px; height: 20px; }
+    .sheet-zoom:focus-visible { outline: 3px solid #0f4cff; outline-offset: 2px; }
+    .guide-copy .template-action {
+      display: inline-flex; align-items: center; gap: .4rem; align-self: flex-start;
+      position: relative; z-index: 2; margin-top: .3rem; padding: .2rem .5rem;
+      color: #1649c9; background: #edf3ff; border-radius: 7px;
+      font-size: .8rem; font-weight: 700; line-height: 1.3; text-decoration: none;
+    }
+    .template-action svg { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .word-mark { font-size: .7rem; font-weight: 900; }
+    .template-action.copy-sheet { background: #1649d8; color: #fff; }
+    .template-action:focus-visible { outline: 2px solid #122343; outline-offset: 2px; }
+    #templates .guide-copy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: .3rem; align-content: start; }
+    #templates .guide-copy > :not(.template-action) { grid-column: 1 / -1; }
+    #templates .guide-copy .copy-sheet { grid-column: 1 / -1; justify-self: start; }
+    #templates .guide-copy .template-action { justify-self: start; max-width: 100%; }
+    #templates .card-link { margin-top: .1rem; }
+  }
 
-    .hero-lede,
-    .hero-subcopy {
-      margin-inline: auto;
-    }
-
-    .hero-actions {
-      justify-content: center;
-    }
-
-    .nav-card-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .mission-card {
-      grid-template-columns: 1fr;
-      max-width: 620px;
-    }
+  @media (min-width: 701px) and (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; text-align: center; }
+    .hero > .eyebrow, .hero :global(.hero-title-ripple), .hero-lower { grid-area: auto; }
+    .hero-lede, .hero-subcopy { margin-inline: auto; }
+    .hero-actions { justify-content: center; }
+    .guide-copy { padding-inline: .7rem; }
+    #templates .guide-copy .template-action { grid-column: 1 / -1; }
   }
 
   /* The title link covers the card, with the download links stacked above it. */
@@ -793,7 +540,7 @@ const storyLinks = [
       padding-block: 6px 18px;
       overflow-x: clip;
     }
-    .home-section, .featured-heading .eyebrow, .hero-lower, .featured-intro,
+    .featured-heading .eyebrow, .hero-lower, .featured-intro,
     .wide-title, .guide-description--desktop { display: none; }
     .guide-description--mobile { display: block; }
     .phone-title { display: inline; }
@@ -901,7 +648,7 @@ const storyLinks = [
       .word-mark { display: none; }
     }
     :global(.page-with-video-bg > video.page-with-video-bg__video) { filter: opacity(.73); }
-    .home-main :global(.live-archive-pulse-host:not([hidden])) { display: none; }
+    .live-archive-pulse-host { display: none; }
   }
 
   @media (max-width: 700px) and (max-height: 700px) {

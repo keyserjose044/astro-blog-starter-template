@@ -1180,6 +1180,30 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
     50% { box-shadow: 0 0 0 9px rgba(22, 163, 106, 0.04); }
   }
 
+  @media (min-width: 701px) {
+    .archive-pulse { margin: 0; padding: clamp(1rem, 2vw, 1.5rem); border-radius: 24px; }
+    .archive-pulse__header { align-items: center; margin-bottom: .9rem; }
+    .archive-pulse__eyebrow { margin-bottom: .3rem; }
+    .archive-pulse h2 { font-size: clamp(1.5rem, 2.55vw, 2.25rem); }
+    .archive-pulse__copy > p:last-child { margin-top: .35rem; font-size: .88rem; line-height: 1.4; }
+    .archive-pulse__grid { gap: .75rem; }
+    .pulse-card { border-radius: 17px; }
+    .pulse-card--day { padding: 1rem; }
+    .pulse-day__date { font-size: clamp(1.35rem, 2.1vw, 1.9rem); }
+    .pulse-day__metrics > div { padding: .55rem; }
+    .pulse-day__note { margin-bottom: .65rem; }
+    .pulse-card--collection { min-height: 0; }
+    .pulse-card__media { height: clamp(82px, 8vw, 115px); }
+    .pulse-card__media--album img { object-fit: contain; }
+    .pulse-card__collection-body { padding: .65rem .75rem; }
+    .pulse-card__topline { flex-wrap: wrap; gap: .25rem; }
+    .pulse-card--collection .pulse-card__badge { display: none; }
+    .pulse-card--collection h3 { display: block; overflow-wrap: anywhere; }
+    .pulse-card--echo { padding: .75rem 1rem; gap: .7rem; }
+    .pulse-card__echo-mark { width: 40px; height: 40px; }
+    .archive-pulse__footer { margin-top: .75rem; padding-top: .75rem; }
+  }
+
   @media (max-width: 920px) {
     .archive-pulse__header {
       align-items: flex-start;
@@ -1193,7 +1217,7 @@ const initialUpdated = buildSnapshot?.meta.updatedAt
 
     .pulse-card--collection {
       grid-column: span 6;
-      min-height: 300px;
+      min-height: 0;
     }
 
     .pulse-card__media {
