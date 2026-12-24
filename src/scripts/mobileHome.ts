@@ -72,7 +72,7 @@ export function initMobileHome(pulse: HTMLElement) {
     const browse = ['Browse books', 'Browse albums', 'Browse art'][index];
     const recent = [null, media.album, media.art][index];
     const date = current?.date;
-    if (recent && (!date || Date.parse(recent.date) === Date.parse(date))) {
+    if (recent && (!date || Date.parse(recent.date) === new Date(date + 'T00:00:00').getTime())) {
       return preview(target, recent.title, [recent.creator, recent.date].filter(Boolean).join(' · '), href, [recent.image, ...recent.fallbacks]);
     }
     if (!date || !current) return preview(target, browse, '', href, []);

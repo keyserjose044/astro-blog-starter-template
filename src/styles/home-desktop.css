@@ -74,14 +74,15 @@
     display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .5rem;
   }
   .home-main .home-activity .sev2-controls > div:first-child { display: block; grid-column: 1/-1; }
-  .home-main .home-activity .sev2-views { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .home-main .home-activity .sev2-views { grid-template-columns: repeat(3,minmax(0,1fr)) minmax(0,1.35fr); }
   .home-main .home-activity .sev2-label,
   .home-main .home-activity .sev2-control-name { display: block; }
   .home-main .home-activity .sev2-controls .sev2-field { grid-column: auto; display: grid; gap: .25rem; }
   .home-main .home-activity .sev2-field > span { position: static; text-align: left; }
   .home-main .home-activity .sev2-controls select { padding: .4rem; min-height: 40px; }
   .home-main .home-activity .sev2-interval,
-  .home-main .home-activity .sev2-utility { display: none; }
+  .home-main .home-activity .sev2-utility,
+  .home-main .home-activity .sev2-more-stats { display: none; }
   .home-main .home-activity .sev2-custom.is-visible { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
   .home-main .home-activity .sev2-chart-panel {
     order: 1; margin: 0; padding: .85rem; min-width: 0; border: 1px solid var(--home-edge);
@@ -99,9 +100,9 @@
   .home-main .home-activity .sev2-chart.is-mobile-fit svg { min-width: 0; }
   .home-main .home-activity .sev2-summary,
   .home-main .home-activity .stats-explorer-v2:not(.show-stats) .sev2-summary {
-    order: 2; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; padding: 0;
+    order: 2; display: grid; width: 100%; min-width: 0; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; padding: 0; margin: 0;
   }
-  .home-main .home-activity .sev2-summary article { padding: .75rem !important; min-width: 0; }
+  .home-main .home-activity .sev2-summary article { padding: .65rem .75rem !important; min-width: 0; width: 100%; margin: 0; }
   .home-main .home-activity .sev2-summary strong { font-size: 1rem; }
   .home-main .home-activity .sev2-summary span { font-size: .72rem; }
   .home-main .home-activity .chart-actions { padding: 0 1.25rem; justify-content: flex-end; gap: 1rem; }
@@ -276,15 +277,8 @@
 }
 
 @media (min-width: 1000px) {
-  .home-main .home-activity .sev2-controls { grid-template-columns: minmax(0,1.55fr) repeat(4,minmax(0,1fr)); }
+  .home-main .home-activity .sev2-controls { grid-template-columns: minmax(340px,1.9fr) repeat(4,minmax(0,1fr)); }
   .home-main .home-activity .sev2-controls > div:first-child { grid-column: auto; }
-  .home-main .home-activity .stats-explorer-v2[data-activity="timeline"] {
-    display: grid; grid-template-columns: minmax(0,1fr) minmax(170px,.25fr); align-items: start;
-  }
-  .home-main .home-activity .sev2-toolbar { grid-column: 1/-1; }
-  .home-main .home-activity .sev2-chart-panel { grid-column: 1; grid-row: 2; }
-  .home-main .home-activity .sev2-summary,
-  .home-main .home-activity .stats-explorer-v2:not(.show-stats) .sev2-summary { grid-column: 2; grid-row: 2; grid-template-columns: minmax(0,1fr); }
   .home-main #home-lifetime .lifetime-tiles { grid-template-columns: repeat(6,minmax(0,1fr)); }
   .home-main #home-lifetime .snapshot-card__facts { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .home-main #home-lifetime .stats-milestones__layout { grid-template-columns: minmax(0,1fr) minmax(0,1.4fr); }

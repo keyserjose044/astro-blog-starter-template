@@ -126,9 +126,10 @@ export function drawTimeline(host:HTMLElement,series:Series[],metric:Metric,view
   const years=Array.from(new Set(labels.map(point=>point.date?.slice(0,4)).filter((value):value is string=>Boolean(value))));
   const multiYear=years.length>1;
   const mobileFit=window.matchMedia('(max-width:767px)').matches&&!multiYear&&(view==='daily'||view==='weekly'||view==='monthly'||view==='cumulative');
-  const width=mobileFit?Math.max(260,host.clientWidth):1100;
-  const height=mobileFit?280:multiYear?440:420;
-  const margin=mobileFit?{left:40,right:12,top:20,bottom:38}:{left:76,right:24,top:30,bottom:multiYear?86:64};
+  const wideHome = !!host.closest('[data-home-activity]') && window.matchMedia('(min-width:768px)').matches;
+  const width=mobileFit?Math.max(260,host.clientWidth):wideHome?Math.max(620,host.clientWidth):1100;
+  const height=mobileFit?280:wideHome?(multiYear?350:310):multiYear?440:420;
+  const margin=mobileFit?{left:40,right:12,top:20,bottom:38}:wideHome?{left:64,right:24,top:22,bottom:multiYear?70:45}:{left:76,right:24,top:30,bottom:multiYear?86:64};
   const innerW=width-margin.left-margin.right,innerH=height-margin.top-margin.bottom;
   const all=series.flatMap(item=>item.points).map(point=>point.value).filter((value):value is number=>value!==null);
   const scale=niceScale(Math.max(0,reference ?? 0,...all));
