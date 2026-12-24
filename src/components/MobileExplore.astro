@@ -176,7 +176,7 @@ const previewRound = archiveYearRounds[2];
       border-color: #87a6f5; box-shadow: 0 6px 18px #1b377824;
     }
     .desktop-visual {
-      display: flex; position: relative; overflow: hidden; aspect-ratio: 2.15;
+      display: flex; position: relative; overflow: clip; aspect-ratio: 2.15;
       background: #eaf0fb; border-bottom: 1px solid #d8e2f5;
     }
     .desktop-visual img {
@@ -240,7 +240,7 @@ const previewRound = archiveYearRounds[2];
     .family-hint-phone { display: none; }
     .family-hint-desktop { display: inline; }
 
-    .desktop-archive-features { display: block; margin: 1.8rem 0 0; }
+    .desktop-archive-features { display: block; order: 7; margin: 1.8rem 0 0; }
     .archive-feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
     .archive-story {
       display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
