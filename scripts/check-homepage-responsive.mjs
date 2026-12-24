@@ -6,6 +6,7 @@ const origin = process.env.HOME_QA_URL || 'http://127.0.0.1:4173';
 const out = 'homepage-responsive-audit';
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
+const failures = [];
 try {
   for (const width of [320, 390, 700, 701, 768, 1024, 1440, 1920]) {
     const mobile = width <= 700;
@@ -70,13 +71,17 @@ try {
         assert(await page.locator('#sheet-viewer').isVisible(), 'Spreadsheet viewer opens');
         await page.locator('#sheet-viewer [data-close]').click();
         assert(!(await page.locator('#sheet-viewer').isVisible()), 'Spreadsheet viewer closes');
-        const who = main.locator('[data-whos-who]');
+        const who = main.locator('button[data-whos-who]');
         await who.click();
         assert.equal(await who.getAttribute('aria-pressed'), 'true');
         await who.click();
         assert.equal(await who.getAttribute('aria-pressed'), 'false');
       }
       console.log(`PASS homepage at ${width}px`);
+    } catch (error) {
+      failures.push(`${width}px: ${error.message}`);
+      console.error(`FAIL homepage at ${width}px`, error);
+      await page.screenshot({ path: `${out}/home-${width}-failure.png`, fullPage: true, animations: 'disabled' }).catch(() => {});
     } finally {
       await page.close();
     }
@@ -84,3 +89,5 @@ try {
 } finally {
   await browser.close();
 }
+
+assert.equal(failures.length, 0, failures.join('\n'));
