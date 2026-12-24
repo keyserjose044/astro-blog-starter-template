@@ -64,6 +64,17 @@ try {
         assert.equal(await main.locator('.desktop-mission').isVisible(), false);
         assert(await guides.evaluate(el => el.scrollWidth > el.clientWidth), 'Mobile guides remain swipeable');
       }
+      // Full-page screenshots do not necessarily trigger below-the-fold lazy images.
+      // Scroll through the guide and personal sections and let their local previews decode.
+      for (const img of await main.locator('.guide-media img, .about-photo-img').all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      if (!mobile) {
+        assert.equal(await main.locator('.destinations .culture').evaluate(el => getComputedStyle(el).display), 'grid');
+        assert.equal(await main.locator('.destinations .pursuits').evaluate(el => getComputedStyle(el).display), 'grid');
+      }
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true, animations: 'disabled' });
       if (width === 390 || width === 1440) {
         const zoom = main.locator('.sheet-zoom').nth(mobile ? 1 : 0);
