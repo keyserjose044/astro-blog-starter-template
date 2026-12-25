@@ -21,6 +21,7 @@ try {
     const name = String(width) + (touch ? '-touch' : '');
     const mobile = width <= 768 || (width <= 1024 && touch);
     const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, reducedMotion: 'reduce' });
+    const activate = locator => touch ? locator.tap() : locator.click();
     page.setDefaultTimeout(10000);
     await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     try {
@@ -63,7 +64,7 @@ try {
       if (width === 1440) desktopHeight = height;
       await page.screenshot({ path: output + '/inspirations-' + name + '.png', fullPage: true });
       for (let i = 0; i < ids.length; i++) {
-        await main.locator('.inspiration-tile[href="#' + ids[i] + '"]').click();
+        await activate(main.locator('.inspiration-tile[href="#' + ids[i] + '"]'));
         assert.equal(await selected.getAttribute('id'), ids[i]);
         assert.equal(await main.locator('.inspiration-tile[aria-current=true]').getAttribute('href'), '#' + ids[i]);
         assert.equal(new URL(page.url()).hash, '#' + ids[i]);
@@ -79,19 +80,19 @@ try {
       }
       // RYOT's links survive, and the pager wraps in both directions.
       if (mobile) {
-        await selected.locator('.story-actions button').click();
+        await activate(selected.locator('.story-actions button'));
         assert(await storyParagraphs.first().isVisible());
         assert.equal(await selected.locator('.story-actions button').getAttribute('aria-expanded'), 'true');
         assert.equal(await selected.locator('.internal-link:visible').count(), 3);
-        await selected.locator('.story-actions button').click();
+        await activate(selected.locator('.story-actions button'));
         assert.equal(await storyParagraphs.first().isVisible(), false);
       } else {
         assert.equal(await selected.locator('.internal-link:visible').count(), 3);
         if (width === 1440) await page.screenshot({ path: output + '/inspirations-ryot-desktop.png', fullPage: true });
       }
-      await pager.locator('[data-step="1"]').click();
+      await activate(pager.locator('[data-step="1"]'));
       assert.equal(await selected.getAttribute('id'), ids[0]);
-      await pager.locator('[data-step="-1"]').click();
+      await activate(pager.locator('[data-step="-1"]'));
       assert.equal(await selected.getAttribute('id'), ids[8]);
       await page.evaluate(() => { location.hash = 'optimize-experiment'; });
       await main.locator('#efficiency-is-everything[data-selected]').waitFor();

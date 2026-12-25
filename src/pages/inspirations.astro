@@ -329,12 +329,14 @@ const structuredData = {
                 </a>
 
                 <div class="inspiration-copy">
-                  <div class="card-meta">
-                    <span class="card-number">{item.number}</span>
-                    <span class="category-pill">{item.category}</span>
+                  <div class="story-heading">
+                    <div class="card-meta">
+                      <span class="card-number">{item.number}</span>
+                      <span class="category-pill">{item.category}</span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p class="card-subtitle">{item.subtitle}</p>
                   </div>
-                  <h3>{item.title}</h3>
-                  <p class="card-subtitle">{item.subtitle}</p>
 
                   <div class="story-preview">
                     <p>{item.brief}</p>
@@ -1193,7 +1195,7 @@ const structuredData = {
     }
   }
 
-  .inspiration-browser, .inspiration-reader { display: contents; }
+  .inspiration-browser, .inspiration-reader, .story-heading { display: contents; }
   .inspiration-intro, .story-pager, .story-preview, .story-position { display: none; }
   .inspiration-copy .story-body { display: contents; }
 
@@ -1456,6 +1458,7 @@ const structuredData = {
       line-height: 1.06;
     }
     .inspirations-page .hero-lede {
+      margin: 0 auto !important;
       max-width: 1000px;
       font-size: .98rem;
       line-height: 1.5;
@@ -1640,7 +1643,7 @@ const structuredData = {
     .inspirations-page[data-reader] .inspiration-media {
       order: 0;
       grid-column: 1;
-      grid-row: 1 / 4;
+      grid-row: 1;
       display: flex;
       width: 100%;
       aspect-ratio: 16 / 10;
@@ -1661,15 +1664,19 @@ const structuredData = {
     .inspirations-page[data-reader] .card-number,
     .inspirations-page[data-reader] .back-to-map,
     .inspirations-page[data-reader] .story-preview { display: none; }
-    .inspirations-page[data-reader] .card-meta {
+    .inspirations-page[data-reader] .story-heading {
+      display: flex;
+      flex-direction: column;
+      align-self: center;
+      gap: .4rem;
+      min-width: 0;
       grid-column: 2;
       grid-row: 1;
+    }
+    .inspirations-page[data-reader] .card-meta {
       margin: 0;
-      align-self: end;
     }
     .inspirations-page[data-reader] .inspiration-copy h3 {
-      grid-column: 2;
-      grid-row: 2;
       margin: 0;
       font-size: clamp(1.5rem, 2.25vw, 2.05rem);
       line-height: 1.08;
@@ -1677,8 +1684,6 @@ const structuredData = {
       overflow-wrap: anywhere;
     }
     .inspirations-page[data-reader] .card-subtitle {
-      grid-column: 2;
-      grid-row: 3;
       margin: 0;
       font-size: .92rem;
       line-height: 1.35;
@@ -1776,7 +1781,9 @@ const structuredData = {
     (min-width: 769px) and (max-width: 1099px) and (pointer: none),
     (min-width: 1025px) and (max-width: 1099px) {
     .inspirations-page[data-reader] .inspiration-tile { aspect-ratio: 16 / 8.5; }
-    .inspirations-page[data-reader] .inspiration-media { max-width: 280px; }
+    .inspirations-page[data-reader] .inspiration-card[data-selected] {
+      grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
