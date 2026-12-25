@@ -51,6 +51,10 @@ try {
       assert.equal(await page.locator('article.wrap > .hero-image').isVisible(), false);
       assert.equal(await page.locator('.prose > .title').isVisible(), false);
       assert.equal(await main.locator('.faq-intro-image').isVisible(), true);
+      assert.equal(await visible.first().locator('summary').evaluate(el => getComputedStyle(el, '::after').content), 'none', 'No duplicate disclosure icon');
+      const intro = await main.locator('.faq-intro').boundingBox();
+      const header = await page.locator('.site-header').boundingBox();
+      assert(intro.y - (header.y + header.height) < 50, 'No oversized blank gap above the FAQ');
       await page.waitForFunction(() => document.querySelector('.faq-intro-image').naturalWidth > 0);
       await page.evaluate(() => document.fonts.ready);
       await noOverflow(page);

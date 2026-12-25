@@ -1401,6 +1401,10 @@ const faqSchema = {
     /* The desktop reader shares mobile’s category model, but answers are open
        by default. The no-script experience remains a complete anchor-linked FAQ. */
     @media (min-width: 769px) and (pointer: fine), (min-width: 769px) and (pointer: none), (min-width: 1025px) {
+      :global(.page-with-video-bg__content > main:has(.faq-page)) {
+        max-width: 100%;
+        padding: .55rem 0 .5rem;
+      }
       :global(article.wrap:has(.faq-page)) {
         max-width: 100%;
         padding: 0 0 1rem;
@@ -1583,9 +1587,10 @@ const faqSchema = {
         align-items: start;
         gap: .65rem;
       }
-      .faq-item {
+      .faq-page details.faq-item {
         min-width: 0;
         margin: 0;
+        padding: 0;
         scroll-margin-top: 5rem;
         border-radius: 12px;
         border-color: #dde5f1;
@@ -1602,6 +1607,9 @@ const faqSchema = {
         gap: .65rem;
         padding: .75rem .85rem .65rem;
       }
+      /* Suppress the global FAQ plus/minus pseudo-element. This page already
+         uses its own accessible native summary with a visual toggle. */
+      .faq-page details.faq-item > summary::after { content: none; display: none; }
       .question-number { display: none; }
       .question-text { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
       .question-toggle {
