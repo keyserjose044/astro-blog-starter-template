@@ -181,7 +181,7 @@ export function initGuitarPage() {
     if (!page.isConnected) return;
     if (event.key === '/' && event.target === document.body) {
       event.preventDefault();
-      if (phone.compact.matches) phone.open('library');
+      if (phone.compact.matches || page.dataset.embeddedPursuit) phone.open('library');
       search?.focus();
     }
     if (event.key === 'Escape' && search && (!phone.compact.matches || phone.panel() === 'library')) {
@@ -192,3 +192,4 @@ export function initGuitarPage() {
   });
   return phone;
 }
+

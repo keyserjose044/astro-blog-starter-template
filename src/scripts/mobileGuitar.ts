@@ -12,7 +12,9 @@ export function initMobileGuitar() {
   const streams = Array.from(page.querySelectorAll<HTMLElement>('.stream'));
   const period = page.querySelector<HTMLSelectElement>('[data-pursuit-period]')!;
   const chart = page.querySelector<HTMLElement>('[data-pursuit-chart-host]')!;
+  const embedded = !!page.dataset.embeddedPursuit;
   let active: Panel = 'songs';
+  let desktopActive: Panel = 'practice';
 
   // The original search, capo and category filters own the hidden attribute.
   // Pagination only hides matches outside the current mobile page.
@@ -22,10 +24,10 @@ export function initMobileGuitar() {
   };
   const position = { songs: 0, library: 0 };
   function refresh(key: List, index = 0) {
-    if (!compact.matches) return;
+    if (!compact.matches && !embedded) return;
     const pager = page.querySelector<HTMLElement>(`[data-pager="${key}"]`)!;
     const matches = lists[key].filter((card) => !card.hidden);
-    const size = 6;
+    const size = compact.matches ? 6 : 12;
     const count = matches.length;
     position[key] = Math.max(0, Math.min(index, Math.ceil(count / size) - 1));
     const start = position[key] * size;
@@ -97,24 +99,30 @@ export function initMobileGuitar() {
   period.addEventListener('change', () => { chosePeriod = true; syncPeriod(); });
 
   function open(next: Panel, update = true) {
-    active = next;
-    page.dataset.panel = next;
+    if (!compact.matches && embedded) {
+      desktopActive = next;
+      page.dataset.desktopPanel = next;
+    } else {
+      active = next;
+      page.dataset.panel = next;
+    }
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.guitarTab === next)));
     if (update) {
-      const prefix = page.id === 'pursuit-detail' ? 'guitar/' : '';
+      const prefix = embedded ? 'guitar/' : '';
       history.replaceState(history.state, '', '#' + prefix + next);
     }
   }
   buttons.forEach((button) => button.addEventListener('click', () => open(button.dataset.guitarTab as Panel)));
 
   function followLink() {
-    if (!compact.matches) return;
+    if (!compact.matches && !embedded) return;
     const fragment = location.hash.slice(1);
+    if (embedded && !fragment.startsWith('guitar') && !page.contains(document.getElementById(fragment))) return;
     const hash = fragment.replace(/^guitar\//, '');
     const target = document.getElementById(fragment) || document.getElementById(hash);
     const group = target?.closest<HTMLElement>('[data-guitar-section]')?.dataset.guitarSection;
     const tab = buttons.find((button) => button.dataset.guitarTab === hash);
-    const next = tab?.dataset.guitarTab || group || (target?.closest('[data-pursuits-live]') ? 'practice' : active);
+    const next = tab?.dataset.guitarTab || group || (target?.closest('[data-pursuits-live]') ? 'practice' : compact.matches ? active : desktopActive);
     open(next as Panel, false);
     const stream = streams.find((entry) => entry.id === hash);
     if (stream) {
@@ -139,11 +147,18 @@ export function initMobileGuitar() {
   nav.before(placeholder);
   function syncLayout() {
     if (!compact.matches) {
-      if (!page.dataset.panel) return;
+      if (!embedded && !page.dataset.panel) return;
       delete page.dataset.panel;
       [songSearch.placeholder, librarySearch.placeholder] = hints;
       placeholder.after(nav);
       page.querySelector('.content')!.before(tabs);
+      if (embedded) {
+        // Keep the tab strip above the archive content and show practice by default.
+        page.querySelector('.pursuits-live-teleport')!.before(tabs);
+        open(desktopActive, false);
+        refresh('songs', position.songs);
+        refresh('library', position.library);
+      }
       return;
     }
     // Keep navigation and keyboard order aligned with the visible layout.
@@ -155,15 +170,16 @@ export function initMobileGuitar() {
     refresh('songs', position.songs);
     refresh('library', position.library);
     syncPeriod();
-    if (page.id === 'pursuit-detail') open(active, false);
+    if (embedded) open(active, false);
     else followLink();
   }
-  if (page.id === 'pursuit-detail') {
+  if (embedded) {
+    page.addEventListener('pursuits:layout', syncLayout);
     page.addEventListener('pursuits:section', followLink);
   } else {
     compact.addEventListener('change', syncLayout);
     window.addEventListener('hashchange', followLink);
   }
   syncLayout();
-  return { compact, open, refresh, selectPath, panel: () => active };
+  return { compact, open, refresh, selectPath, panel: () => compact.matches || !embedded ? active : desktopActive };
 }

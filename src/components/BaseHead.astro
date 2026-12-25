@@ -8,12 +8,13 @@ interface Props {
   title: string;
   description: string;
   image?: string; // path or absolute URL
+  canonicalPath?: string;
 }
 
-const { title, description, image = '/about-lifeloggerz.webp' } = Astro.props;
+const { title, description, image = '/about-lifeloggerz.webp', canonicalPath } = Astro.props;
 
 // Build absolute URLs for canonical + social tags
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const canonicalURL = new URL(canonicalPath || Astro.url.pathname, Astro.site);
 const absoluteImageURL = new URL(image, Astro.site);
 
 // For reliable favicon paths on GitHub Pages or subpaths

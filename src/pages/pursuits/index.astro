@@ -4,6 +4,7 @@ import Dance from './dance.astro';
 import Running from './running.astro';
 import Languages from './languages.astro';
 import '../../styles/mobile-pursuits-hub.css';
+import '../../styles/desktop-pursuits-hub.css';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -60,6 +61,14 @@ import { SITE_TITLE } from '../../consts';
     <Languages embedded />
 
     <div id="calendar"><PursuitCalendar /></div>
+
+    <div class="desktop-pursuits-sections" data-desktop-pursuits>
+      {['guitar', 'dance', 'running', 'languages'].map(key => (
+        <section id={key} data-desktop-pursuit={key} aria-label={key[0].toUpperCase() + key.slice(1)}>
+          <a class="pursuit-fallback" href={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}pursuits/${key}/?standalone=1`}>Open {key}</a>
+        </section>
+      ))}
+    </div>
 
     <section class="growth-section" aria-labelledby="growth-title">
       <div>
@@ -301,3 +310,4 @@ import { SITE_TITLE } from '../../consts';
     .pursuits-hero__control:hover { transform:none; }
   }
 </style>
+

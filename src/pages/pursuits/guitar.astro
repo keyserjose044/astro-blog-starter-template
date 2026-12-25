@@ -173,6 +173,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
 ---
 
 {!embedded && <BaseHead
+  canonicalPath="/pursuits/"
   title={`${SITE_TITLE} — Music — Guitar Journey`}
   description="A living map of my guitar practice, repertoire, skills, recordings, and future paths."
 />}
@@ -806,3 +807,4 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   import { initGuitarPage } from '../../scripts/guitarPage';
   if (document.querySelector('main.guitar-page')) initGuitarPage();
 </script>
+
