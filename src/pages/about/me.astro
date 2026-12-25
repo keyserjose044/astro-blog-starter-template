@@ -3,61 +3,11 @@ import AboutLayout from '../../layouts/AboutLayout.astro';
 import MobileProfile from '../../components/MobileProfile.astro';
 import '../../styles/mobile-profile.css';
 import AboutPhotoBubble from '../../components/AboutPhotoBubble.astro';
-import JoseConstellation from '../../components/JoseConstellation.astro';
 import AboutCultureFavorites from '../../components/AboutCultureFavorites.astro';
 import AboutHowILive from '../../components/AboutHowILive.astro';
 import AboutPrinciples from '../../components/AboutPrinciples.astro';
 import '../../styles/about-split.css';
-import '../../styles/about-capability-map.css';
-
-const portraitCards = [
-  {
-    icon: '🌎',
-    status: 'Live now',
-    title: 'Where I come from',
-    text: 'Family Roots traces both sides of my family from México into the specific communities my parents and grandparents knew, then connects the geography to photographs and family stories.',
-    href: '#family-roots',
-    cta: 'Open Family Roots above',
-  },
-  {
-    icon: '📊',
-    status: 'Growing',
-    title: 'The Quantified Me',
-    text: 'Instead of saying I read, practice guitar, study languages, or move through phases, the archive can show the evidence: totals, calendars, records, and long-term patterns.',
-    href: '/stats/',
-    cta: 'Explore the data',
-  },
-  {
-    icon: '✍️',
-    status: 'Planned',
-    title: 'The Written Me',
-    text: 'A public-safe diary corpus will eventually offer the qualitative counterpart: recurring themes, concerns, joys, phrases, values, and changes that statistics alone cannot describe.',
-  },
-  {
-    icon: '✦',
-    status: 'Live now',
-    title: 'The José constellation',
-    text: 'José José, José María Napoleón, Joseph, Yusuf, José Martí, José Rizal, and other namesakes orbit a central signature—part cultural collage, part playful identity map.',
-    href: '#jose-constellation',
-    cta: 'Enter the constellation',
-  },
-  {
-    icon: '🎯',
-    status: 'Live now',
-    title: 'What I do',
-    text: 'Guitar, dance, running, languages, research, building things, reading, and the pursuits that recur through different periods of my life.',
-    href: '/pursuits/',
-    cta: 'Explore my pursuits',
-  },
-  {
-    icon: '♥',
-    status: 'Growing',
-    title: 'Things I love',
-    text: 'Books I keep thinking about, music that moves me, paintings I stop for, people who shaped my thinking, words I love, and places that matter to me.',
-    href: '#cultural-favorites',
-    cta: 'See what stayed with me',
-  },
-];
+import '../../styles/about-me-desktop.css';
 
 const capabilityLanes = [
   {
@@ -109,6 +59,30 @@ const capabilityLanes = [
   },
 ];
 
+// Keep the mobile lane data intact. Desktop exposes the additional current
+// pursuits that already appear in the mobile profile, without speculative metrics.
+const desktopLanes = [
+  {
+    title: 'Current',
+    id: 'do',
+    items: [
+      ...capabilityLanes[0].items,
+      { emoji: '🎹', title: 'Piano', href: '/stats/?metric=piano&view=monthly&range=year&chart=timeline#graphs' },
+      { emoji: '📚', title: 'Audiobooks', href: '/books/' },
+      { emoji: '📓', title: 'Diary', href: '/stats/?metric=diary&view=monthly&range=year&chart=timeline#graphs' },
+    ],
+  },
+  { title: 'More often', id: 'more', items: capabilityLanes[1].items },
+  { title: 'To learn', id: 'learn', items: capabilityLanes[2].items.filter(item => item.title !== 'Piano') },
+];
+
+const profileLinks = [
+  { icon: '📊', title: 'My data', text: 'Calendars, records & totals', href: '/stats/' },
+  { icon: '🎯', title: 'My pursuits', text: 'Skills & practice', href: '/pursuits/' },
+  { icon: '🗓️', title: 'Life timeline', text: 'Milestones & memories', href: '/timeline/' },
+  { icon: '💡', title: 'Inspirations', text: 'People & ideas', href: '/inspirations/' },
+];
+
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
@@ -131,12 +105,13 @@ const structuredData = {
   compactProfile
   showViews={false}
 >
-  <div slot="hero" id="family-roots" style="width:100%">
+  <div slot="hero" id="family-roots" class="about-me-hero">
     <div class="profile-intro">
       <h1>Hi, I’m José.</h1>
       <p>I study concrete for my PhD in civil engineering. I’ve kept a diary since 2022. That habit grew into LifeLoggerz.</p>
     </div>
     <AboutPhotoBubble
+      collapseRoots
       src="/images/about-lifeloggerz.gif"
       alt="Family gathered while young José draws at the table."
       bubbleText="Déjenme terminar esto..."
@@ -146,41 +121,57 @@ const structuredData = {
       hotspotHeight="32%"
       bubbleBottom="40%"
       bubbleLeft="45%"
-    />
+    >
+      <div slot="portrait-aside" class="desktop-about-intro">
+        <h1 id="about-me-title">Hi, I’m José.</h1>
+        <p class="about-me-lede">I study concrete for my PhD in civil engineering. I’ve kept a diary since 2022. That habit grew into LifeLoggerz.</p>
+        <p>Through the archive, I can look back at the family I come from, the things I repeatedly do, the culture I return to, and what years of records reveal about me.</p>
+        <div id="portrait-title" class="profile-evidence">
+          <h2 id="evidence-title">Explore my record</h2>
+          <nav class="profile-evidence-grid" aria-labelledby="evidence-title">
+            {profileLinks.map(link => (
+              <a href={link.href}>
+                <span class="profile-evidence-icon" aria-hidden="true">{link.icon}</span>
+                <span><strong>{link.title}</strong><small>{link.text}</small></span>
+                <span class="profile-evidence-arrow" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </AboutPhotoBubble>
   </div>
 
   <MobileProfile lanes={capabilityLanes} />
 
-  <main class="about-split profile-full">
-    <section class="about-me-intro" aria-labelledby="about-me-title">
-      <p class="about-eyebrow">The subject of the archive</p>
-      <h2 id="about-me-title">A portrait assembled from evidence</h2>
-      <p class="about-lede">
-        A normal biography can tell you what I claim to be. LifeLoggerz gives me a more interesting option:
-        show the family I come from, the things I repeatedly do, the culture I return to, and eventually what years of data and writing suggest about me.
-      </p>
-      <div class="about-inline-actions">
-        <a class="about-button primary" href="/pursuits/">Explore Pursuits</a>
-        <a class="about-button" href="/timeline/">Life Timeline</a>
-        <a class="about-button" href="/inspirations/">Inspirations</a>
+  <div class="about-split profile-full about-me-page">
+    <section class="about-section about-desktop-pursuits" aria-labelledby="capability-title">
+      <div class="profile-section-heading">
+        <h2 id="capability-title">My pursuits</h2>
+        <a href="/pursuits/">Explore pursuits →</a>
       </div>
-    </section>
-
-    <section class="about-section" aria-labelledby="portrait-title">
-      <div class="about-section-head">
-        <p class="about-eyebrow">Several answers to the same question</p>
-        <h2 id="portrait-title">Who am I?</h2>
-        <p>No single paragraph gets to own the answer. Each part of the archive sees the person from a different angle.</p>
-      </div>
-
-      <div class="about-card-grid about-person-grid">
-        {portraitCards.map((card) => (
-          <article class="about-card">
-            <span class="about-card-icon" aria-hidden="true">{card.icon}</span>
-            <span class:list={['about-card-status', { planned: card.status === 'Planned' }]}>{card.status}</span>
-            <h3>{card.title}</h3>
-            <p>{card.text}</p>
-            {card.href && <a class="about-card-link" href={card.href}>{card.cta} →</a>}
+      <div class="desktop-pursuit-lanes">
+        {desktopLanes.map(lane => (
+          <article class="desktop-pursuit-lane" data-lane={lane.id}>
+            <h3>{lane.title}</h3>
+            <ul class="desktop-pursuit-list">
+              {lane.items.map(item => (
+                <li>
+                  {item.href ? (
+                    <a href={item.href}>
+                      <span class="pursuit-icon" aria-hidden="true">{item.emoji}</span>
+                      <strong>{item.title}</strong>
+                      <span class="pursuit-arrow" aria-hidden="true">→</span>
+                    </a>
+                  ) : (
+                    <span class="pursuit-static">
+                      <span class="pursuit-icon" aria-hidden="true">{item.emoji}</span>
+                      <strong>{item.title}</strong>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </article>
         ))}
       </div>
@@ -190,132 +181,25 @@ const structuredData = {
 
     <AboutPrinciples />
 
-    <section class="about-section about-capability-map" aria-labelledby="capability-title">
-      <div class="about-capability-intro">
-        <div>
-          <p class="about-eyebrow">Abilities, appetite & unfinished curiosity</p>
-          <h2 id="capability-title">What I can do, want more of, and still want to learn</h2>
-          <p>
-            A life is more than completed achievements. This is a moving map of the skills already built, experiences I would like to make more room for,
-            and the odd or ambitious things I hope to learn someday.
-          </p>
-        </div>
-        <div class="about-capability-key" aria-label="Capability map legend">
-          <span>Do<br />built already</span>
-          <span>Do more<br />make room</span>
-          <span>Learn<br />curiosity queue</span>
-        </div>
-      </div>
-
-      <div class="about-capability-lanes">
-        {capabilityLanes.map((lane) => (
-          <article class="about-capability-lane" data-lane={lane.id}>
-            <div class="about-capability-lane-head">
-              <span class="about-capability-lane-icon" aria-hidden="true">{lane.icon}</span>
-              <p class="about-eyebrow">{lane.eyebrow}</p>
-              <h3>{lane.title}</h3>
-              <p>{lane.text}</p>
-            </div>
-            <div class="about-capability-items">
-              {lane.items.map((item) => item.href ? (
-                <a class="about-capability-item" href={item.href}>
-                  <span class="about-capability-item-top">
-                    <span class="about-capability-item-emoji" aria-hidden="true">{item.emoji}</span>
-                    <strong>{item.title}</strong>
-                    <span class="about-capability-item-arrow" aria-hidden="true">→</span>
-                  </span>
-                  <span class="about-capability-meta">
-                    {item.meta.map((meta) => <span>{meta}</span>)}
-                  </span>
-                </a>
-              ) : (
-                <div class="about-capability-item">
-                  <span class="about-capability-item-top">
-                    <span class="about-capability-item-emoji" aria-hidden="true">{item.emoji}</span>
-                    <strong>{item.title}</strong>
-                  </span>
-                  <span class="about-capability-meta">
-                    {item.meta.map((meta) => <span>{meta}</span>)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <div class="about-capability-note">
-        <span aria-hidden="true">⏱️</span>
-        <p>
-          <strong>Designed to become data-backed.</strong> The second tag on each card is the metric slot: actual hours, sessions, years active, frequency,
-          last practiced, mileage, classes, or another useful measure can replace the label as the archive gains a clean source of truth. No invented precision.
-        </p>
-      </div>
-      <div class="about-capability-note">
-        <span aria-hidden="true">🎲</span>
-        <p>
-          <strong>Future challenge mode:</strong> items in the learning queue can eventually become one-day, one-week, or longer experiments—pick a curiosity,
-          define what “learned enough” means, track the effort, and preserve the result.
-        </p>
-      </div>
-    </section>
-
-    <!-- Keep the directory and its scripts inert on phones, including in landscape. -->
-    <template id="desktop-constellation">
-      <JoseConstellation />
-    </template>
-    <script is:inline>
-      (() => {
-        const source = document.getElementById('desktop-constellation');
-        const mobile = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
-        function mountDesktop() {
-          if (mobile.matches) return;
-          mobile.removeEventListener('change', mountDesktop);
-          source.replaceWith(document.importNode(source.content, true));
-          for (const url of [
-            '/js/about-jose-constellation-enhancements.js?v=20260809-modes-v1',
-            '/js/about-jose-constellation-state-bridge.js?v=20260809-state-v1',
-          ]) {
-            const script = document.createElement('script');
-            script.async = false;
-            script.src = url;
-            document.head.append(script);
-          }
-        }
-        mobile.addEventListener('change', mountDesktop);
-        mountDesktop();
-      })();
-    </script>
-
-    <section class="about-section" aria-labelledby="evidence-title">
-      <div class="about-section-head">
-        <p class="about-eyebrow">The archive as a mirror</p>
-        <h2 id="evidence-title">What the record can say that a résumé cannot</h2>
-        <p>
-          The most LifeLoggerz version of an About page is not a list of adjectives. It is a set of doors into the evidence behind them.
-        </p>
-      </div>
-
-      <div class="about-evidence-strip">
-        <a class="about-evidence-link" href="/stats/">
-          <strong>My data says…</strong>
-          <span>See the calendars, records, totals, and periods behind the habits.</span>
-        </a>
-        <a class="about-evidence-link" href="/pursuits/">
-          <strong>My pursuits say…</strong>
-          <span>See what I repeatedly choose to practice, abandon, revive, and learn.</span>
-        </a>
-        <a class="about-evidence-link" href="/timeline/">
-          <strong>My timeline says…</strong>
-          <span>See how projects, education, travel, interests, and milestones accumulated.</span>
-        </a>
-      </div>
-    </section>
-
     <div id="cultural-favorites">
       <AboutCultureFavorites />
     </div>
-  </main>
+  </div>
+
+  <script>
+    // Old bookmarks to the intentionally retired constellation lead back to the portrait.
+    function redirectRetiredAnchor() {
+      if (!['#jose-constellation', '#jose-constellation-title'].includes(location.hash)) return;
+      const mobile = matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)').matches;
+      const target = document.getElementById(mobile ? 'family-roots' : 'about-me-title');
+      if (target) {
+        history.replaceState(history.state, '', '#' + target.id);
+        target.scrollIntoView({ block: 'nearest' });
+      }
+    }
+    redirectRetiredAnchor();
+    window.addEventListener('hashchange', redirectRetiredAnchor);
+  </script>
 
   <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   <script is:inline src="/js/about-family-roots-satellite.js?v=20260808-satellite-v2"></script>

@@ -8,6 +8,7 @@ import '../styles/about-photo-roots.css';
 
 export interface Props {
   compact?: boolean;
+  collapseRoots?: boolean;
   src: string;
   alt?: string;
   bubbleText?: string;
@@ -21,6 +22,7 @@ export interface Props {
 
 const {
   compact = false,
+  collapseRoots = false,
   src,
   alt = '',
   bubbleText = "One day I'll turn all of this into graphs.",
@@ -40,7 +42,7 @@ const familyMembers = [
 ];
 ---
 
-<div class="about-photo-feature" data-about-photo-feature>
+<div class="about-photo-feature" data-about-photo-feature data-roots-collapsed={collapseRoots ? "" : undefined}>
   <figure class="about-photo-block">
     <p id="family-photo-instructions" class="about-photo-sr-only">
       Interactive family portrait. Use Tab to move between people, then press Enter or Space to open a thought. Press Escape to close an open thought.
@@ -105,6 +107,8 @@ const familyMembers = [
       </span>
     </figcaption>}
   </figure>
+
+  <slot name="portrait-aside" />
 
   {!compact && <section
     class="about-photo-where"
@@ -311,4 +315,4 @@ const familyMembers = [
 <script is:inline src="/js/about-photo-bubble.js?v=20260801-portrait-polish-v1"></script>
 {!compact && <script is:inline src="/js/about-photo-random-deck.js?v=20260801-random-deck-v4"></script>}
 <script is:inline src="/js/about-photo-name-tag.js?v=20260801-labels-v2"></script>
-{!compact && <script is:inline src="/js/about-photo-where.js?v=20260802-family-roots-v1"></script>}
+{!compact && <script is:inline src="/js/about-photo-where.js?v=20261224-collapsed-profile-v2"></script>}

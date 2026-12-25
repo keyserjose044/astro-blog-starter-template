@@ -1,0 +1,50 @@
+name: Validate responsive About Me
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/about/me.astro'
+      - 'src/components/AboutPhotoBubble.astro'
+      - 'src/components/AboutPrinciples.astro'
+      - 'src/components/AboutCultureFavorites.astro'
+      - 'src/components/AboutHowILive.astro'
+      - 'src/components/MobileProfile.astro'
+      - 'src/data/aboutProfile.ts'
+      - 'src/styles/about-me-desktop.css'
+      - 'src/styles/mobile-profile.css'
+      - 'public/js/about-photo-where.js'
+      - 'scripts/check-about-me-responsive.mjs'
+      - '.github/workflows/about-me-responsive.yml'
+permissions:
+  contents: read
+jobs:
+  about-me-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Test profile layout and interactions
+        run: |
+          python3 -m http.server 4173 --directory dist >/tmp/about-me-preview.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/about/me/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check-about-me-responsive.mjs
+      - name: Save screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: about-me-responsive-audit
+          path: about-me-responsive-audit
+          retention-days: 7
+          if-no-files-found: warn

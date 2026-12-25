@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const origin = process.env.CANDIDATE_BASE || 'http://127.0.0.1:4173';
+const output = 'about-me-responsive-audit';
+await mkdir(output, { recursive: true });
+const browser = await chromium.launch(process.env.HOME_QA_CHROMIUM ? { executablePath: process.env.HOME_QA_CHROMIUM } : {});
+const failures = [];
+
+async function open(page, hash = '') {
+  await page.goto(origin + '/about/me/' + hash, { waitUntil: 'domcontentloaded' });
+}
+async function setup(page) {
+  page.setDefaultTimeout(10000);
+  await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+}
+async function noOverflow(page) {
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'No horizontal overflow');
+}
+async function height(page) { return page.evaluate(() => document.documentElement.scrollHeight); }
+async function screenshot(page, name) {
+  await page.screenshot({ path: output + '/' + name + '.jpg', type: 'jpeg', quality: 85, fullPage: true });
+}
+async function photoControls(page, touch = false) {
+  const feature = page.locator('[data-about-photo-feature]');
+  const who = feature.locator('button[data-whos-who]');
+  const root = feature.locator('[data-where-toggle]');
+  const panel = feature.locator('#family-where-panel');
+  const click = locator => touch ? locator.tap() : locator.click();
+  assert.equal(await feature.locator('polygon[data-person]').count(), 10);
+  if (!touch) {
+    const spot = feature.locator('polygon[data-person="little-jose"]');
+    await spot.focus();
+    await spot.press('Enter');
+    assert.equal(await feature.locator('#family-thought-bubble').getAttribute('data-visible'), '1');
+    assert.match(await feature.locator('#family-thought-bubble').textContent(), /Déjenme terminar esto/);
+    await page.keyboard.press('Escape');
+    assert.equal(await feature.locator('#family-thought-bubble').getAttribute('data-visible'), '0');
+  }
+  await click(who);
+  assert.equal(await who.getAttribute('aria-pressed'), 'true');
+  await click(who);
+  assert.equal(await who.getAttribute('aria-pressed'), 'false');
+  await click(feature.locator('[data-random-thought]'));
+  assert.equal(await feature.locator('#family-thought-bubble').getAttribute('data-visible'), '1');
+  assert.equal(await root.getAttribute('aria-expanded'), 'false');
+  assert.equal(await panel.isVisible(), false);
+  await click(root);
+  await panel.waitFor({state:'visible'});
+  assert.equal(await root.getAttribute('aria-expanded'), 'true');
+  assert(await panel.locator('#family-roots-dad-title').isVisible());
+  if (page.viewportSize().width <= 768) {
+    await click(panel.locator('[data-roots-tab=mom]'));
+    assert(await panel.locator('#family-roots-mom-title').isVisible());
+    await click(panel.locator('[data-roots-tab=dad]'));
+  } else {
+    assert(await panel.locator('#family-roots-mom-title').isVisible());
+  }
+  if (!touch && page.viewportSize().width >= 900) {
+    assert((await panel.boundingBox()).width > (await feature.locator('figure').boundingBox()).width, 'Family roots uses full row');
+  }
+  await click(panel.locator('[data-where-close]'));
+  await panel.waitFor({state:'hidden'});
+  assert.equal(await root.getAttribute('aria-expanded'), 'false');
+}
+
+try {
+  for (const width of [769, 1024, 1100, 1440, 1920]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    await setup(page);
+    const constellationRequests = [];
+    page.on('request', req => { if (/jose-constellation/i.test(req.url())) constellationRequests.push(req.url()); });
+    try {
+      await open(page);
+      const main = page.locator('.about-me-page');
+      const principles = main.locator('[data-principles-browser][data-ready]');
+      await principles.waitFor();
+      assert.equal(await page.locator('.mobile-profile').isVisible(), false);
+      assert.equal(await page.locator('.prose > .title').isVisible(), false);
+      const intro = page.locator('.desktop-about-intro');
+      assert(await intro.isVisible());
+      assert.equal(await intro.locator('.profile-evidence-grid a').count(), 4);
+      assert.equal(await page.locator('[data-jose-constellation], #jose-constellation, #desktop-constellation').count(), 0);
+      assert.equal(constellationRequests.length, 0);
+      await page.waitForFunction(() => document.querySelector('.about-me-hero .about-photo-img').naturalWidth > 0);
+      await page.evaluate(() => document.fonts.ready);
+      if (width >= 900) {
+        const a = await page.locator('.about-me-hero .about-photo-block').boundingBox();
+        const b = await intro.boundingBox();
+        assert(a.x + a.width <= b.x + 1, 'Portrait and biography sit side by side');
+      }
+      for (const [lane, count] of [['do', 9], ['more', 6], ['learn', 7]]) {
+        assert.equal(await main.locator('[data-lane=' + lane + '] li:visible').count(), count);
+      }
+      for (const [selector, count] of [
+        ['.daily .life-item', 5], ['.weekly .life-item', 5], ['.rule-item', 4], ['.boundary-item', 3],
+        ['.culture-memory-card', 3],
+      ]) assert.equal(await main.locator(selector + ':visible').count(), count);
+      assert.equal(await main.locator('.culture-memory-links a').count(), 5);
+      assert.equal(await principles.locator('.principle-card').count(), 18);
+      assert.equal(await principles.locator('.principle-card:visible').count(), 5);
+      await noOverflow(page);
+      assert.equal(await page.locator('#family-where-panel').isVisible(), false, 'Family Roots is available on request, not auto-open');
+      const compactHeight = await height(page);
+      const mainRect = await main.boundingBox();
+      const heroRect = await page.locator('.about-me-hero').boundingBox();
+      assert(Math.abs(mainRect.width - heroRect.width) < 4, 'Hero and main sections share a common width');
+      console.log('LAYOUT desktop ' + width + ': ' + compactHeight + 'px default');
+      await screenshot(page, 'desktop-' + width);
+      for (const [key, count] of [['1', 7], ['2', 6], ['all', 18], ['0', 5]]) {
+        const button = principles.locator('[data-principles-topic="' + key + '"]');
+        await button.click();
+        assert.equal(await button.getAttribute('aria-pressed'), 'true');
+        assert.equal(await principles.locator('.principle-card:visible').count(), count);
+      }
+      await open(page, '#worldview-living-fully');
+      await page.locator('#worldview-living-fully').waitFor({state:'visible'});
+      await open(page, '#jose-constellation');
+      await page.waitForURL(url => url.hash === '#about-me-title');
+      await open(page);
+      await photoControls(page);
+      await noOverflow(page);
+      console.log('PASS desktop ' + width + ': ' + compactHeight + 'px default; 22 pursuits, 17 habits/rules/limits, all 18 principles, 3 books, portrait and legacy links');
+    } catch (err) {
+      failures.push(width + ': ' + err.stack);
+      await screenshot(page, 'failure-' + width).catch(() => {});
+    } finally { await page.close(); }
+  }
+  for (const width of [390, 768, 1024]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    await setup(page);
+    try {
+      await open(page);
+      const profile = page.locator('.mobile-profile');
+      await profile.waitFor();
+      assert.equal(await page.locator('.about-me-page').isVisible(), false);
+      assert.equal(await page.locator('.desktop-about-intro').isVisible(), false);
+      assert(await page.locator('.profile-intro').isVisible());
+      assert.equal(await profile.locator('#pursuits-now a:visible').count(), 8);
+      for (const [id, count] of [['pursuits-more',6], ['pursuits-learn',7]]) {
+        await profile.locator('[aria-controls=' + id + ']').tap();
+        assert.equal(await profile.locator('#' + id + ' li:visible').count(), count);
+      }
+      await profile.locator('[aria-controls=life-3]').tap();
+      const beliefs = profile.locator('#life-3');
+      assert.equal(await beliefs.locator('[data-page]').count(), 18);
+      await beliefs.locator('[data-next]').tap();
+      assert.equal(await beliefs.locator('[data-count]').textContent(), '2 / 18');
+      const books = profile.locator('[aria-labelledby=memory-heading]');
+      await books.locator('[data-next]').tap();
+      assert.equal(await books.locator('[data-count]').textContent(), '2 / 3');
+      await open(page, '#principles');
+      await profile.locator('#life-3').waitFor({state:'visible'});
+      await photoControls(page, true);
+      await noOverflow(page);
+      await open(page);
+      await screenshot(page, 'touch-' + width);
+      console.log('PASS touch ' + width + ': unchanged mobile profile, readers, links and family portrait');
+    } catch (err) {
+      failures.push('touch ' + width + ': ' + err.stack);
+      await screenshot(page, 'failure-touch-' + width).catch(() => {});
+    } finally { await page.close(); }
+  }
+  const fallback = await browser.newPage({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
+  await setup(fallback);
+  await open(fallback);
+  assert.equal(await fallback.locator('.about-me-page .principle-card:visible').count(), 18);
+  assert.equal(await fallback.locator('.principles-topic-controls').isVisible(), false);
+  await fallback.close();
+  console.log('PASS no-JavaScript: all principles visible without scripting');
+
+  // Best-effort baseline measurement against the currently deployed version.
+  if (!failures.length) {
+    const baseline = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+    try {
+      await baseline.goto('https://lifeloggerz.com/about/me/', {waitUntil:'domcontentloaded', timeout:20000});
+      await baseline.evaluate(() => document.fonts.ready);
+      console.log('LIVE BASELINE desktop 1440: ' + await height(baseline) + 'px');
+    } catch (err) { console.log('Live baseline unavailable: ' + err.message); }
+    finally { await baseline.close(); }
+  }
+} finally { await browser.close(); }
+if (failures.length) throw new Error(failures.join('\n'));
