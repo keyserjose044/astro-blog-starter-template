@@ -73,6 +73,21 @@ try {
     }
     await noDuplicates(page);
     await noOverflow(page);
+    // Catch visible clipping even when the main shell masks horizontal overflow.
+    const layoutIssues = await page.evaluate(() => {
+      const issues = [];
+      const selectors = ['.pursuits-live-overview', '[data-desktop-pursuit] .pursuits-live-detail', '[data-desktop-pursuit] .pursuits-context'];
+      for (const el of document.querySelectorAll(selectors.join(','))) {
+        const bounds = el.getBoundingClientRect();
+        const parent = el.closest('.pursuits-live-teleport').getBoundingClientRect();
+        if (bounds.right > parent.right + 2 || bounds.left < parent.left - 2) issues.push(el.className + ' clips its container');
+      }
+      for (const hero of document.querySelectorAll('[data-desktop-pursuit] .hero')) {
+        if (hero.getBoundingClientRect().height > 200) issues.push('Tall section banner: ' + hero.textContent.trim().slice(0, 40));
+      }
+      return issues;
+    });
+    assert.deepEqual(layoutIssues, [], 'Desktop panels fit and section headings remain compact');
     await page.locator('#guitar [data-guitar-tab="songs"]').click();
     assert.equal(await page.locator('#guitar [data-guitar-section="songs"]').last().isVisible(), true);
     assert.equal(await page.locator('#guitar [data-guitar-section="skills"]').first().isVisible(), false);
