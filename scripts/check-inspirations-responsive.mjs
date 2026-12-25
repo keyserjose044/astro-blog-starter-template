@@ -20,7 +20,7 @@ try {
   for (const { width, touch = false } of layouts) {
     const name = String(width) + (touch ? '-touch' : '');
     const mobile = width <= 768 || (width <= 1024 && touch);
-    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, reducedMotion: 'reduce' });
+    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, reducedMotion: 'reduce' });
     const activate = locator => touch ? locator.tap() : locator.click();
     page.setDefaultTimeout(10000);
     await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
@@ -62,14 +62,16 @@ try {
       assert(await main.locator('.inspiration-tile img').evaluateAll(imgs => imgs.every(img => img.complete && img.naturalWidth > 0)), 'all gallery images loaded');
       const height = await page.evaluate(() => document.documentElement.scrollHeight);
       if (width === 1440) desktopHeight = height;
-      await page.screenshot({ path: output + '/inspirations-' + name + '.png', fullPage: true });
+      // Full-page screenshots may temporarily override device emulation in Chromium.
+      // Capture the touchscreen only after verifying its interactions.
+      if (!touch) await page.screenshot({ path: output + '/inspirations-' + name + '.png', fullPage: true });
       for (let i = 0; i < ids.length; i++) {
         await activate(main.locator('.inspiration-tile[href="#' + ids[i] + '"]'));
         assert.equal(await selected.getAttribute('id'), ids[i]);
         assert.equal(await main.locator('.inspiration-tile[aria-current=true]').getAttribute('href'), '#' + ids[i]);
         assert.equal(new URL(page.url()).hash, '#' + ids[i]);
         assert.equal(await main.locator('.inspiration-card:visible').count(), 1);
-        assert.equal(await storyParagraphs.first().isVisible(), !mobile);
+        assert.equal(await storyParagraphs.first().isVisible(), !mobile, 'story presentation after selecting ' + ids[i] + '; media=' + await page.evaluate(() => JSON.stringify({ width: innerWidth, coarse: matchMedia('(pointer: coarse)').matches, fine: matchMedia('(pointer: fine)').matches, touch: navigator.maxTouchPoints })));
         if (!mobile) {
           assert.equal(await selected.locator('.takeaway').isVisible(), true);
           assert.equal(await selected.locator('.external-link').isVisible(), true);
@@ -109,6 +111,11 @@ try {
         assert.equal(await selected.getAttribute('id'), 'feltron');
       }
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal page overflow');
+      if (touch) {
+        await page.goto(origin + '/inspirations/', { waitUntil: 'domcontentloaded' });
+        await main.waitFor();
+        await page.screenshot({ path: output + '/inspirations-' + name + '.png', fullPage: true });
+      }
       console.log('PASS ' + name + ': initial height ' + height + 'px');
     } catch (error) {
       failures.push(name + ': ' + error.stack);
