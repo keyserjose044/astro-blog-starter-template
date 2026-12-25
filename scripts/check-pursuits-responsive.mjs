@@ -65,6 +65,12 @@ try {
       await page.locator('[data-pursuit-summary="' + key + '"] > a').click();
       await page.waitForFunction(k => location.hash === '#' + k && Math.abs(document.getElementById(k).getBoundingClientRect().top) < 180, key);
     }
+    if (width === 1440) {
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.screenshot({ path: out + '/desktop-overview.png' });
+      await page.locator('#running').screenshot({ path: out + '/desktop-running.png' });
+      await page.locator('#guitar').screenshot({ path: out + '/desktop-guitar.png' });
+    }
     await noDuplicates(page);
     await noOverflow(page);
     await page.locator('#guitar [data-guitar-tab="songs"]').click();

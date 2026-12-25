@@ -281,6 +281,7 @@ function drawSparkline(host: HTMLElement, points: MonthPoint[], color: string) {
 
 function drawChart(host: HTMLElement, points: MonthPoint[], config: Config, style: ChartStyle) {
   const width = Math.max(920, points.length * 46 + 96);
+  const missingPattern = 'pursuit-missing-pattern-' + config.key;
   const height = 390;
   const margin = { left: 70, right: 24, top: 28, bottom: 70 };
   const innerWidth = width - margin.left - margin.right;
@@ -296,6 +297,7 @@ function drawChart(host: HTMLElement, points: MonthPoint[], config: Config, styl
     label.textContent = compact(value);
     chart.append(label);
   }
+  chart.style.setProperty('--pursuit-chart-min', Math.round(width * .75) + 'px');
   const slot = innerWidth / Math.max(1, points.length);
   const x = (index: number) => margin.left + slot * index + slot / 2;
   const y = (value: number) => margin.top + innerHeight - value / scale.maximum * innerHeight;
@@ -307,13 +309,13 @@ function drawChart(host: HTMLElement, points: MonthPoint[], config: Config, styl
         y: margin.top,
         width: Math.max(2, slot * .76),
         height: innerHeight,
-        fill: point.state === 'before' ? '#e2e8f0' : point.state === 'future' ? '#f8fafc' : 'url(#pursuit-missing-pattern)',
+        fill: point.state === 'before' ? '#e2e8f0' : point.state === 'future' ? '#f8fafc' : 'url(#' + missingPattern + ')',
         opacity: point.state === 'future' ? .55 : .32,
       }));
     }
   });
   const defs = svg('defs');
-  const pattern = svg('pattern', { id: 'pursuit-missing-pattern', width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
+  const pattern = svg('pattern', { id: missingPattern, width: 8, height: 8, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' });
   pattern.append(svg('rect', { width: 8, height: 8, fill: '#f8fafc' }));
   pattern.append(svg('line', { x1: 0, y1: 0, x2: 0, y2: 8, stroke: '#cbd5e1', 'stroke-width': 2 }));
   defs.append(pattern);
@@ -428,6 +430,8 @@ function fillDetail(root: HTMLElement, key: PursuitKey, records: DailyRecord[], 
     option.textContent = String(year);
     period.append(option);
   });
+  // The desktop hub shows several legible current-year charts at once. All years remain selectable.
+  if (root.closest('[data-desktop-pursuit]') && period.options.length > 1) period.selectedIndex = 1;
   let style: ChartStyle = 'bars';
   const render = () => {
     const points = buildMonthPoints(records, config, meta, period.value);
@@ -493,3 +497,4 @@ export async function loadPursuitData(teleport: HTMLElement) {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
 else void init();
+

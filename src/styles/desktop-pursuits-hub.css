@@ -32,6 +32,14 @@
   main.pursuits-page .pursuits-live-card dl div { padding: 6px; }
   main.pursuits-page .pursuits-live-card .pursuits-live-spark { height: 40px; }
 
+  main.pursuits-page #calendar .calendar-section { width: var(--pursuit-width); max-width: 1480px; padding: 0; }
+  main.pursuits-page #calendar .calendar-heading { margin-bottom: 12px; gap: 16px; }
+  main.pursuits-page #calendar .calendar-heading h2 { font-size: clamp(1.5rem,2.7vw,2.2rem); }
+  main.pursuits-page #calendar .calendar-grid[data-view="month"] { grid-auto-rows: minmax(84px,1fr); }
+  main.pursuits-page #calendar .calendar-grid .day { min-height: 84px; padding: 5px; }
+  main.pursuits-page #calendar .calendar-grid .day-number { margin-bottom: 3px; }
+  main.pursuits-page #calendar .calendar-grid .day-events { gap: 2px; }
+  main.pursuits-page #calendar .calendar-grid .event { padding: 2px 4px; font-size: .68rem; }
   main.pursuits-page .desktop-pursuits-sections:not([hidden]) {
     display: grid; gap: 28px; width: var(--pursuit-width); max-width: 1480px; margin: 28px auto 0;
   }
@@ -64,7 +72,7 @@
   [data-desktop-pursuit] .pursuits-live-facts strong { font-size: clamp(1.1rem,2vw,1.55rem); }
   [data-desktop-pursuit] .pursuits-live-chart-toolbar { padding: 9px 12px; }
   [data-desktop-pursuit] .pursuits-live-chart { min-height: 0; }
-  [data-desktop-pursuit] .pursuits-live-chart svg { max-height: 285px; }
+  [data-desktop-pursuit] .pursuits-live-chart svg { min-width: max(100%,var(--pursuit-chart-min,690px)); max-height: 285px; }
   [data-desktop-pursuit] .pursuits-live-actions { margin-top: 8px; }
   [data-desktop-pursuit] .pursuits-context { margin-top: 12px; padding: 0; }
   [data-desktop-pursuit] .pursuits-context-grid { gap: 8px; }
