@@ -11,6 +11,7 @@ on:
       - 'src/pages/about/lifeloggerz.astro'
       - 'src/pages/timeline.astro'
       - 'scripts/check-mobile-project-views.mjs'
+      - 'scripts/check-faq-responsive.mjs'
       - '.github/workflows/mobile-project-views.yml'
 permissions:
   contents: read
@@ -38,12 +39,15 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 1
           done
+          node scripts/check-faq-responsive.mjs
           node scripts/check-mobile-project-views.mjs
       - name: Save visual verification
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: project-view-audit
-          path: project-view-audit
+          path: |
+            project-view-audit
+            faq-responsive-audit
           retention-days: 7
           if-no-files-found: warn
