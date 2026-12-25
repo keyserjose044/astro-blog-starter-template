@@ -1,0 +1,170 @@
+---
+import { years, items2025 } from '../data/projectTimeline';
+import { desktopChapters } from '../data/projectTimelineDesktop';
+
+const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
+const phaseLabels = ['Spreadsheet refinement', 'Automation', 'Website construction', 'Public archive'];
+const phaseRanges = ['Jan – Apr', 'May – Aug', 'Sep – Oct', 'Nov – Dec'];
+const phases = [0, 4, 8, 10, 12];
+const monthPhase = (index: number) => phases.findIndex((_, i) => index >= phases[i] && index < phases[i + 1]);
+const chapterLabels: Record<string,string> = {
+  '2022': 'The diary begins',
+  '2023': 'Structured tracking',
+  '2024': 'The first graphs',
+  '2025': 'Building LifeLoggerz',
+  '2026': 'An explorable archive',
+};
+---
+
+<section class="project-history" id="desktop-project-history" aria-labelledby="origin-title" data-desktop-timeline>
+  <header class="project-section-heading">
+    <div>
+      <h2 id="origin-title">The LifeLoggerz Story</h2>
+      <p>From a private diary to a public archive. Follow how the project evolved, year by year.</p>
+    </div>
+    <a href={base + 'blog/'}>Read the blog →</a>
+  </header>
+  <nav class="project-year-track" aria-label="Explore project history by year">
+    {years.map(item => (
+      <a href={'#' + item.id} data-desktop-year={item.id} aria-controls={item.id}>
+        <div class="project-year-preview"><img src={base + item.image.replace(/^\//, '')} alt={item.imageAlt} loading="lazy" decoding="async" /></div>
+        <div class="project-year-label">
+          <strong>{item.year}</strong><span>{item.era}</span>
+        </div>
+        <span class="project-year-title">{chapterLabels[item.year] || item.title}</span>
+      </a>
+    ))}
+  </nav>
+
+  <div class="project-chapters">
+    {years.map(item => {
+      const chapter = desktopChapters[item.year];
+      return (
+        <article class="project-chapter" id={item.id} data-project-chapter={item.id} aria-labelledby={item.id + '-title'}>
+          <header class="project-chapter-header">
+            <div>
+              <h3 id={item.id + '-title'}>{chapterLabels[item.year] || item.title}</h3>
+              <p>{chapter.copy}</p>
+            </div>
+            <a class="project-preview-link" href={base + item.image.replace(/^\//, '')} target="_blank" rel="noopener">View image ↗</a>
+          </header>
+          {item.year === '2025' ? (
+            <div class="project-month-browser">
+              <div class="project-phase-grid" aria-label="Phases of the 2025 build">
+                {phaseLabels.map((phase, i) => (
+                  <div class="project-phase" data-phase={i} style={`--phase-span:${phases[i + 1] - phases[i]}`}>
+                    <strong>{phase}</strong><small>{phaseRanges[i]}</small>
+                  </div>
+                ))}
+              </div>
+              <nav class="project-month-grid" aria-label="Choose a month in 2025">
+                {items2025.map((month, i) => (
+                  <a href={'#year-2025-' + month.id} data-desktop-month={month.id} data-phase={monthPhase(i)} aria-controls={'horz-panel-' + month.id}>{month.label}</a>
+                ))}
+              </nav>
+              <div class="project-month-notes">
+                {items2025.map((month, i) => (
+                  <section class="project-month-note" id={'horz-panel-' + month.id} data-project-month={month.id} data-phase={monthPhase(i)} aria-labelledby={'year-2025-' + month.id}>
+                    <div class="project-month-story">
+                      <p class="project-month-tag">{month.tag}</p>
+                      <h4 id={'year-2025-' + month.id}>{month.title}</h4>
+                      <p>{month.description}</p>
+                    </div>
+                    <ul>
+                      {month.bullets.map(bullet => <li>{bullet}</li>)}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div class="project-milestones">
+              {chapter.milestones.map(milestone => (
+                <article><h4>{milestone.title}</h4><p>{milestone.copy}</p></article>
+              ))}
+            </div>
+          )}
+          <div class="project-chapter-links">
+            {chapter.links.map(link => <a href={base + link.path}>{link.label} →</a>)}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-desktop-timeline]');
+  if (root) {
+    const compact = matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
+    const yearLinks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-desktop-year]'));
+    const months = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-desktop-month]'));
+    const chapters = Array.from(root.querySelectorAll<HTMLElement>('[data-project-chapter]'));
+    const monthPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-project-month]'));
+    let year = 'year-2025';
+    let month = 'jan';
+
+    function render() {
+      chapters.forEach(panel => panel.hidden = panel.dataset.projectChapter !== year);
+      monthPanels.forEach(panel => panel.hidden = panel.dataset.projectMonth !== month);
+      yearLinks.forEach(link => link.setAttribute('aria-current', link.dataset.desktopYear === year ? 'true' : 'false'));
+      months.forEach(link => link.setAttribute('aria-current', link.dataset.desktopMonth === month ? 'true' : 'false'));
+    }
+
+    function setHash(hash: string) {
+      const href = new URL(location.href);
+      href.searchParams.delete('view');
+      href.hash = hash;
+      if (href.href !== location.href) history.pushState(history.state, '', href);
+    }
+
+    function followHash(scroll: boolean) {
+      if (compact.matches) return;
+      const hash = location.hash.slice(1);
+      const monthMatch = /^(?:year-2025-|horz-panel-)([a-z]+)$/.exec(hash);
+      const archive = /^archive-(\d+)$/.exec(hash);
+      const targetYear = archive ? yearLinks[Number(archive[1])]?.dataset.desktopYear : hash;
+      const validMonth = monthMatch && months.some(link => link.dataset.desktopMonth === monthMatch[1]);
+      const validYear = yearLinks.some(link => link.dataset.desktopYear === targetYear);
+      if (validMonth) {
+        year = 'year-2025';
+        month = monthMatch![1];
+      } else if (validYear && targetYear) {
+        year = targetYear;
+        month = 'jan';
+      } else if (!hash || ['project-history', 'desktop-project-history', 'origin-title', 'story-intro-heading', 'future-heading'].includes(hash)) {
+        year = 'year-2025';
+        month = 'jan';
+      }
+      render();
+      root?.setAttribute('data-ready', '');
+      if (scroll && (validYear || validMonth || archive || ['project-history', 'desktop-project-history', 'origin-title', 'story-intro-heading', 'future-heading'].includes(hash) || (new URL(location.href).searchParams.get('view') === 'timeline' && !hash))) {
+        requestAnimationFrame(() => root?.scrollIntoView({block:'start'}));
+      }
+    }
+
+    function intercept(event: MouseEvent) {
+      return !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0);
+    }
+    yearLinks.forEach(link => link.addEventListener('click', event => {
+      if (!intercept(event)) return;
+      event.preventDefault();
+      year = link.dataset.desktopYear!;
+      month = 'jan';
+      render();
+      setHash(year);
+    }));
+    months.forEach(link => link.addEventListener('click', event => {
+      if (!intercept(event)) return;
+      event.preventDefault();
+      month = link.dataset.desktopMonth!;
+      year = 'year-2025';
+      render();
+      setHash('year-2025-' + month);
+    }));
+    window.addEventListener('hashchange', () => followHash(true));
+    window.addEventListener('popstate', () => followHash(true));
+    compact.addEventListener('change', () => followHash(false));
+    followHash(true);
+  }
+</script>

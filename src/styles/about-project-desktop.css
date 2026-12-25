@@ -1,0 +1,117 @@
+/* Desktop-only consolidation of the story, history, and tracking philosophy.
+   MobileProject continues to own the touch layout and its three views. */
+@media (min-width: 769px) and (pointer: fine), (min-width: 769px) and (pointer: none), (min-width: 1025px) {
+  .profile-page .page-with-video-bg__content > main:has(.lifeloggerz-project-page) { max-width: 100%; padding: .5rem 0 0; }
+  article.wrap:has(.lifeloggerz-project-page) { width: 100%; max-width: 100%; padding: 0 clamp(.75rem, 2vw, 1.5rem) 1rem; }
+  .prose:has(> .lifeloggerz-project-page) { width: 100%; max-width: none; }
+  .prose:has(> .lifeloggerz-project-page) > .title { display: none; }
+  .about-split.lifeloggerz-project-page {
+    width: 100%; max-width: 1520px; margin: 0 auto; padding: .25rem 0 .5rem;
+    color: #182334; line-height: 1.5; display: grid; gap: 1.1rem;
+  }
+  .lifeloggerz-project-page [hidden] { display: none !important; }
+  .lifeloggerz-project-page :is(h1,h2,h3,h4) { color: #141822; text-wrap: pretty; }
+  .lifeloggerz-project-page :is(a,button):focus-visible { outline: 3px solid #315ae3; outline-offset: 3px; }
+  .lifeloggerz-project-page :is(section,article,[id]) { scroll-margin-top: 5rem; min-width: 0; }
+  .lifeloggerz-project-page a { color: #2453d1; text-decoration: none; font-weight: 750; }
+  .lifeloggerz-project-page a:hover { color: #173da8; text-decoration: underline; }
+  .project-hero {
+    text-align: center; display: grid; justify-items: center; gap: .5rem;
+    padding: .6rem 1rem .9rem;
+  }
+  .project-hero h1 { margin: 0; font-size: clamp(2.45rem, 4.4vw, 4rem); letter-spacing: -.055em; line-height: 1.04; }
+  .project-hero .project-hero-lede { font-size: clamp(1.18rem, 2.2vw, 1.7rem); font-weight: 800; letter-spacing: -.025em; }
+  .project-hero > p:not(.project-hero-lede) { max-width: 970px; font-size: .98rem; color: #465269; line-height: 1.5; text-wrap: pretty; }
+  .project-proof { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); width: min(100%, 940px); gap: .65rem; margin-top: .55rem; }
+  .project-proof > div { display: grid; align-content: center; justify-items: center; gap: .12rem; padding: .65rem .55rem; background: rgba(255,255,255,.92); border: 1px solid #dfe5ee; border-radius: 14px; box-shadow: 0 5px 20px rgba(25,42,74,.045); }
+  .project-proof strong { font-size: clamp(1.2rem, 2.3vw, 1.7rem); color: #244bc4; line-height: 1.15; }
+  .project-proof span { font-size: .84rem; font-weight: 800; }
+  .project-proof small { font-size: .72rem; color: #59657a; }
+
+  .project-history, .project-tracking, .project-philosophy {
+    padding: 1rem; border: 1px solid #dfe4eb; border-radius: 20px;
+    background: rgba(255,255,255,.94); box-shadow: 0 8px 26px rgba(22,35,57,.055);
+  }
+  .project-section-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin: 0 0 .75rem; }
+  .lifeloggerz-project-page .project-section-heading h2 { margin: 0 0 .28rem; font-size: clamp(1.65rem, 2.9vw, 2.35rem); letter-spacing: -.045em; }
+  .project-section-heading p { font-size: .91rem; color: #536077; line-height: 1.45; }
+  .project-section-heading > a { flex: 0 0 auto; font-size: .88rem; border-radius: 999px; border: 1px solid #d9e3f7; background: #f6f8ff; padding: .5rem .8rem; }
+  .project-year-track { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .65rem; margin-bottom: .75rem; }
+  .project-year-track a {
+    display: flex; flex-direction: column; min-width: 0; border: 1px solid #dce4ef; border-radius: 13px; overflow: hidden;
+    background: #fff; text-decoration: none; color: #17243c; transition: border-color .15s, background .15s;
+  }
+  .project-year-track a:hover { text-decoration: none; border-color: #8daaf1; background: #f5f8ff; }
+  .project-year-track a[aria-current="true"] { border-color: #335ce7; box-shadow: 0 0 0 2px #335ce7; background: #edf2ff; }
+  .project-year-preview { aspect-ratio: 2.05; overflow: hidden; background: #f0f3f9; border-bottom: 1px solid #e0e6f1; }
+  .project-year-preview img { display: block; width: 100%; height: 100%; aspect-ratio: 2.05; object-fit: cover; object-position: top center; border-radius: 0; box-shadow: none; }
+  .project-year-label { display: flex; justify-content: space-between; align-items: center; gap: .3rem; padding: .45rem .55rem .15rem; }
+  .project-year-label strong { font-size: 1.25rem; letter-spacing: -.03em; color: #254ccd; }
+  .project-year-label span { color: #617089; font-size: .7rem; font-weight: 700; text-align: right; }
+  .project-year-title { display: block; line-height: 1.25; font-size: .89rem; font-weight: 800; padding: 0 .55rem .6rem; }
+  .project-chapter { border: 1px solid #dce4ed; border-radius: 14px; background: #f7f9fc; padding: .85rem; }
+  .project-chapter + .project-chapter { margin-top: .7rem; }
+  .project-history[data-ready] .project-chapter { margin-top: 0; }
+  .project-chapter-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .7rem; margin-bottom: .8rem; }
+  .project-chapter-header h3 { font-size: 1.36rem; letter-spacing: -.028em; margin-bottom: .3rem; }
+  .project-chapter-header p { font-size: .92rem; color: #46536b; max-width: 96ch; line-height: 1.5; }
+  .project-preview-link { flex-shrink: 0; font-size: .82rem; background: white; border: 1px solid #dce5f4; border-radius: 9px; padding: .45rem .65rem; }
+  .project-milestones { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+  .project-milestones article { border: 1px solid #dfe5ee; border-radius: 11px; background: white; padding: .7rem; }
+  .project-milestones h4 { margin: 0 0 .35rem; font-size: .98rem; line-height: 1.3; }
+  .project-milestones p { font-size: .87rem; color: #465269; line-height: 1.45; }
+  .project-chapter-links { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; margin-top: .65rem; font-size: .87rem; }
+  .project-phase-grid, .project-month-grid { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)); gap: .35rem; margin-bottom: .4rem; }
+  .project-phase { grid-column: span var(--phase-span); display: flex; justify-content: space-between; align-items: center; gap: .3rem; padding: .45rem .55rem; border-radius: 8px 8px 3px 3px; border: 1px solid var(--phase-border); background: var(--phase-tint); color: var(--phase-ink); min-width: 0; }
+  .project-phase strong { font-size: .78rem; line-height: 1.25; }
+  .project-phase small { font-size: .68rem; white-space: nowrap; }
+  .project-history [data-phase="0"] { --phase-tint: #e5f2ff; --phase-border: #c5d9ee; --phase-ink: #174f95; }
+  .project-history [data-phase="1"] { --phase-tint: #e4f3eb; --phase-border: #bedfcb; --phase-ink: #176746; }
+  .project-history [data-phase="2"] { --phase-tint: #fef0d9; --phase-border: #ead4aa; --phase-ink: #865019; }
+  .project-history [data-phase="3"] { --phase-tint: #eee8fc; --phase-border: #d8ccee; --phase-ink: #67479c; }
+  .project-month-grid a { display: grid; place-items: center; padding: .5rem .2rem; border-radius: 8px; border: 1px solid var(--phase-border); background: var(--phase-tint); color: var(--phase-ink); font-weight: 800; font-size: .82rem; text-decoration: none; line-height: 1.1; }
+  .project-month-grid a:hover { text-decoration: none; border-color: var(--phase-ink); }
+  .project-month-grid a[aria-current="true"] { background: var(--phase-ink); color: white; box-shadow: 0 0 0 2px var(--phase-border); border-color: var(--phase-ink); }
+  .project-month-notes { display: grid; gap: .45rem; margin-top: .65rem; }
+  .project-month-note { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); align-items: start; gap: .9rem; background: #fff; border: 1px solid var(--phase-border); border-left: 4px solid var(--phase-ink); border-radius: 10px; padding: .75rem .8rem; }
+  .project-month-note .project-month-tag { color: var(--phase-ink); font-weight: 800; font-size: .72rem; margin-bottom: .3rem; }
+  .project-month-note h4 { font-size: 1.1rem; line-height: 1.25; margin: 0 0 .35rem; }
+  .project-month-note p, .project-month-note li { color: #455269; font-size: .9rem; line-height: 1.45; }
+  .project-month-note ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+  .project-month-note li::marker { color: var(--phase-ink); }
+  .project-tracking-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .65rem; }
+  .project-tracking-grid article { display: grid; grid-template-columns: 2.35rem minmax(0,1fr); align-items: start; gap: .7rem; padding: .75rem; background: #f6f8fc; border: 1px solid #dce5f1; border-radius: 12px; }
+  .track-icon { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; font-size: 1.55rem; border-radius: 9px; background: #e8effb; }
+  .project-tracking-grid h3 { margin: 0 0 .3rem; font-size: 1.06rem; }
+  .project-tracking-grid p { color: #48566b; font-size: .88rem; line-height: 1.45; }
+
+  .project-philosophy { background: linear-gradient(135deg,#f2f8f4,#fff 46%,#fffaf0); border-color: #d7e5db; }
+  .project-rules-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; }
+  .project-rules-grid article { padding: .8rem; border-radius: 12px; background: #fff; border: 1px solid #d7e3db; }
+  .project-rules-grid article[data-rule="automate"] { border-color: #d9e4f5; }
+  .project-rules-grid article[data-rule="skip"] { border-color: #eddfc4; }
+  .project-rules-grid article[data-rule="privacy"] { border-color: #e4d9ef; }
+  .rule-title { display: flex; align-items: center; gap: .45rem; margin-bottom: .35rem; }
+  .rule-title span { display: grid; place-items: center; width: 1.55rem; height: 1.55rem; border-radius: 7px; font-weight: 800; background: #e5f1e8; color: #286447; }
+  [data-rule="automate"] .rule-title span { background: #e7effb; color: #2455a5; }
+  [data-rule="skip"] .rule-title span { background: #fdf0db; color: #9a6421; }
+  [data-rule="privacy"] .rule-title span { background: #f1e9fc; color: #7453a2; }
+  .rule-title h3 { font-size: 1.1rem; }
+  .project-rules-grid h4 { margin: 0 0 .4rem; font-size: .9rem; color: #344761; }
+  .project-rules-grid p { color: #48566b; line-height: 1.46; font-size: .87rem; }
+  .project-philosophy blockquote { margin: .75rem 0 0; padding: .75rem .9rem; border-left: 3px solid #6c9a7d; border-radius: 0 10px 10px 0; background: #e7f2eb; color: #254b37; font-family: Georgia,serif; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+  .project-next { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+  .project-next a { padding: .55rem .85rem; border: 1px solid #dce4f1; background: #fff; border-radius: 999px; font-size: .87rem; }
+}
+
+@media (min-width: 769px) and (max-width: 1050px) and (pointer: fine), (min-width: 769px) and (max-width: 1050px) and (pointer: none), (min-width: 1025px) and (max-width: 1050px) {
+  .project-year-track { gap: .45rem; }
+  .project-year-label { flex-wrap: wrap; gap: .1rem; }
+  .project-year-label span { text-align: left; }
+  .project-year-title { font-size: .8rem; }
+  .project-phase { display: grid; gap: .12rem; }
+  .project-phase strong { font-size: .72rem; }
+  .project-phase small { font-size: .65rem; }
+  .project-tracking-grid, .project-rules-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .project-section-heading > a { font-size: .82rem; padding: .45rem .65rem; }
+}

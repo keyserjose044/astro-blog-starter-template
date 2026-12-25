@@ -1,9 +1,13 @@
-name: Validate mobile project views
+name: Validate consolidated responsive project views
 on:
   pull_request:
     branches: [main]
     paths:
       - 'src/components/MobileProject.astro'
+      - 'src/components/DesktopProjectTimeline.astro'
+      - 'src/data/projectTimeline.ts'
+      - 'src/data/projectTimelineDesktop.ts'
+      - 'src/styles/about-project-desktop.css'
       - 'src/components/MobileFaq.astro'
       - 'src/scripts/mobileProject.ts'
       - 'src/data/faq.ts'
@@ -51,3 +55,4 @@ jobs:
             faq-responsive-audit
           retention-days: 7
           if-no-files-found: warn
+
