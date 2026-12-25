@@ -52,10 +52,12 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
           <button type="button" data-stats-day-view aria-expanded="false" aria-controls="mobile-day-years">Other years</button>
         </div>
         <div class="stats-fold-body" id="mobile-day-context" data-stats-day-panel hidden>
+          <h3 class="stats-desktop-day-heading">Day details</h3>
           <div class="stats-curated-summary" data-day-summary hidden></div>
           <dl class="stats-context-list" data-day-context></dl>
         </div>
         <div class="stats-fold-body" id="mobile-day-nearby" data-stats-day-panel hidden>
+          <h3 class="stats-desktop-day-heading">Nearby days</h3>
           <div class="day-week-visual" data-day-week-visual role="group" aria-label="Days around the selected date" aria-live="polite">
             <p>Loading nearby days…</p>
           </div>
@@ -67,6 +69,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
           </div>
         </div>
         <div class="stats-fold-body" id="mobile-day-years" data-stats-day-panel hidden>
+          <h3 class="stats-desktop-day-heading">Other years</h3>
           <div class="same-date-toolbar" role="group" aria-label="Same-date comparison metric">
             <button type="button" data-same-date-metric="sleep" aria-pressed="true">Sleep</button>
             <button type="button" data-same-date-metric="work" aria-pressed="false">Work</button>
@@ -89,13 +92,7 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
 <DayExplorerTemporalRuntime />
 <style>
   .mobile-day-label { display: none; }
-  .stats-day-mobile { display: none; scroll-margin-top: 4.5rem; }
-  /* Keep the ordinary desktop preview. Date links open the full picker in its place. */
-  .stats-day-mobile:target { display: block; }
-  @media (min-width: 768px) {
-    .stats-day-mobile:target { max-width: 680px; margin-inline: auto; --stats-gap: .75rem; }
-    :global(.stats-dashboard:has(#daily:target) .stats-desktop-daily) { display: none; }
-  }
+  .stats-day-mobile { display: block; scroll-margin-top: 4.5rem; }
   @media (max-width: 767px) {
     .desktop-day-label { display: none; }
     .mobile-day-label { display: inline; }

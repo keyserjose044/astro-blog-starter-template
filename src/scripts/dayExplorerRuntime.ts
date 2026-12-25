@@ -82,6 +82,17 @@ function initDayExplorer() {
 
   const viewButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-stats-day-view]'));
   const viewPanels = Array.from(root.querySelectorAll<HTMLElement>('[data-stats-day-panel]'));
+  if (isMobileStats) {
+    const desktop = matchMedia('(min-width: 768px)');
+    const syncPanels = () => {
+      for (const panel of viewPanels) {
+        const button = viewButtons.find(button => button.getAttribute('aria-controls') === panel.id);
+        panel.hidden = !desktop.matches && button?.getAttribute('aria-expanded') !== 'true';
+      }
+    };
+    desktop.addEventListener('change', syncPanels);
+    syncPanels();
+  }
   viewButtons.forEach((button) => button.addEventListener('click', () => {
     const opening = button.getAttribute('aria-expanded') === 'false';
     const panelId = opening ? button.getAttribute('aria-controls') : null;
@@ -142,7 +153,7 @@ function initDayExplorer() {
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', detail.id);
         button.setAttribute('aria-label', accessibilityLabel);
-        button.innerHTML = `<span aria-hidden="true">${metric.icon}</span><strong>${format(metric.value, metric.digits)}</strong><small>${shortUnit}</small>`;
+        button.innerHTML = `<span aria-hidden="true">${metric.icon}</span><span class="stats-desktop-metric-name" aria-hidden="true">${label}</span><strong>${format(metric.value, metric.digits)}</strong><small>${shortUnit}</small>`;
 
         const star = document.createElement('span');
         star.className = 'stats-comparison-star';

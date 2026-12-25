@@ -248,7 +248,7 @@ function hobbyMonthly(records: DailyRecord[], year: number, value: (record: Dail
 
 function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: string; values: Array<number | null> }>, year: number) {
   const mobile = compactCharts.matches;
-  const home = !!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches;
+  const home = (!!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches) || (!!host.closest('.stats-dashboard') && matchMedia('(min-width:768px)').matches);
   const width = home ? Math.max(320, host.clientWidth) : mobile ? Math.max(240, host.clientWidth) : 1000;
   const height = home ? Math.max(245, Math.min(350, Math.round(width * .53))) : mobile ? Math.min(245, Math.round(width * .59)) : 405;
   const margin = home ? { left: 48, right: 16, top: 16, bottom: 34 } : mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
@@ -285,7 +285,7 @@ function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: 
 
 function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color: string; values: Array<number | null> }>, year: number) {
   const mobile = compactCharts.matches;
-  const home = !!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches;
+  const home = (!!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches) || (!!host.closest('.stats-dashboard') && matchMedia('(min-width:768px)').matches);
   const width = home ? Math.max(320, host.clientWidth) : mobile ? Math.max(240, host.clientWidth) : 1000;
   const height = home ? Math.max(245, Math.min(350, Math.round(width * .53))) : mobile ? Math.min(245, Math.round(width * .59)) : 405;
   const margin = home ? { left: 48, right: 16, top: 16, bottom: 34 } : mobile ? { left: 34, right: 14, top: 11, bottom: 25 } : { left: 70, right: 24, top: 28, bottom: 58 };
@@ -454,7 +454,7 @@ function shortName(metric: CorrelationMetric) {
 
 function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; label: string }>, xMetric: CorrelationMetric, yMetric: CorrelationMetric, granularity: 'daily' | 'monthly') {
   const mobile = compactCharts.matches;
-  const home = !!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches;
+  const home = (!!host.closest('[data-home-panels]') && matchMedia('(min-width:701px)').matches) || (!!host.closest('.stats-dashboard') && matchMedia('(min-width:768px)').matches);
   const width = home ? Math.max(320, host.clientWidth) : mobile ? Math.max(240, host.clientWidth) : 900;
   const height = home ? Math.max(245, Math.min(350, Math.round(width * .53))) : mobile ? Math.min(285, Math.round(width * .73)) : 430;
   const margin = home ? { left: 58, right: 18, top: 16, bottom: 45 } : mobile ? { left: 51, right: 19, top: 12, bottom: 40 } : { left: 82, right: 28, top: 28, bottom: 72 };
@@ -608,6 +608,7 @@ function bindArchiveLinks(dashboard: HTMLElement) {
     if (!key) return;
     const target = document.querySelector<HTMLButtonElement>(`[data-sev2-metric="${key}"]`);
     if (!target) return;
+    dashboard.querySelector<HTMLButtonElement>('[data-activity-view="timeline"][aria-pressed="false"]')?.click();
     target.click();
     if (button.hasAttribute('data-movement-toggle')) {
       const next = key === 'running' ? 'treadmill' : 'running';
