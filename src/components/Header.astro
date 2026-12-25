@@ -29,26 +29,11 @@ const isWithin = (...routes: string[]) =>
     return routePath === target || routePath.startsWith(`${target}/`);
   });
 
-const statsExploreItems: NavChild[] = [
-  {
-    href: 'stats/',
-    icon: '📊',
-    label: 'Stats',
-    description: 'Dashboards, records, totals, and long-term patterns',
-  },
-  {
-    href: 'stats/#daily',
-    icon: '🗓️',
-    label: 'Daily snapshot',
-    description: 'Pick a day and compare it with other dates on Stats',
-  },
-];
-
-const pursuitExploreItems: NavChild[] = [
+const pursuitItems: NavChild[] = [
   {
     href: 'pursuits/',
     icon: '🎯',
-    label: 'Pursuits Overview',
+    label: 'Overview',
     description: 'Compare practices, history, gaps, and how limited time is allocated',
   },
   {
@@ -169,7 +154,7 @@ const mobileSections = [
   },
 ];
 
-const statsExploreActive = isWithin('stats', 'pursuits');
+const pursuitsActive = isWithin('pursuits', 'music/guitar');
 const cultureActive = isWithin('books', 'music/albums', 'music/composers', 'art');
 const buildActive = false;
 const aboutActive = isWithin('about', 'timeline', 'inspirations');
@@ -189,24 +174,15 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
       <NavTooltipLink href={link('blog/')} tip="Essays on systems, stats, and experiments">Blog</NavTooltipLink>
       <NavTooltipLink href={link('templates/')} tip="Downloadable tools and Google Sheets systems">Templates</NavTooltipLink>
 
-      <details class:list={['desktop-dropdown', { 'section-active': statsExploreActive }]}> 
+      <NavTooltipLink href={link('stats/')} tip="Dashboards, records, totals, and long-term patterns">Stats</NavTooltipLink>
+
+      <details class:list={['desktop-dropdown', { 'section-active': pursuitsActive }]}>
         <summary>
-          <span>Stats &amp; Explore</span>
+          <span>Pursuits</span>
           <span class="chevron" aria-hidden="true">⌄</span>
         </summary>
-        <div class="dropdown-panel stats-explore-panel">
-          {statsExploreItems.map((item) => (
-            <HeaderLink href={link(item.href)} class="dropdown-link">
-              <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
-              <span class="dropdown-copy">
-                <strong>{item.label}</strong>
-                <small>{item.description}</small>
-              </span>
-              <span class="dropdown-arrow" aria-hidden="true">→</span>
-            </HeaderLink>
-          ))}
-          <div class="dropdown-group-label">Pursuits</div>
-          {pursuitExploreItems.map((item) => (
+        <div class="dropdown-panel pursuits-panel">
+          {pursuitItems.map((item) => (
             <HeaderLink href={link(item.href)} class="dropdown-link">
               <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
               <span class="dropdown-copy">
@@ -444,7 +420,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
   .stats-explore-panel { width:min(340px,86vw); max-height:calc(100vh - 82px); overflow-y:auto; }
   .about-panel { left:auto; right:0; transform:translate(0,.45rem); }
   .desktop-dropdown[open] > .about-panel { transform:translate(0,0); }
-  .dropdown-group-label { margin:.38rem .5rem .2rem; padding:.52rem .2rem .25rem; border-top:1px solid rgba(148,163,184,.22); color:#7c8595; font-size:.64rem; font-weight:900; letter-spacing:.11em; text-transform:uppercase; }
   :global(a.dropdown-link) { position:relative; display:grid; grid-template-columns:1.65rem minmax(0,1fr) 1.15rem; gap:.58rem; align-items:center; width:100%; min-height:44px; padding:.62rem .65rem; border:1px solid transparent; border-radius:.65rem; color:#0f172a; text-decoration:none!important; cursor:pointer; transition:background .14s ease-out,border-color .14s ease-out,color .14s ease-out,transform .14s ease-out,box-shadow .14s ease-out; }
   :global(a.dropdown-link:hover),:global(a.dropdown-link:focus-visible) { color:#1d4ed8; background:#f5f8ff; border-color:rgba(37,99,235,.12); box-shadow:0 4px 12px rgba(37,99,235,.07); transform:translateX(3px); outline:none; }
   :global(a.dropdown-link.active) { color:#1d4ed8; background:#edf3ff; border-color:rgba(37,99,235,.14); }

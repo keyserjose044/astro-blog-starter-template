@@ -50,6 +50,29 @@ try {
     const { page, errors } = await pageFor(width);
     await page.goto(origin + '/pursuits/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-desktop-pursuit][data-mounted]').last().waitFor();
+    const desktopNav = page.locator('header .desktop-nav');
+    const statsLink = desktopNav.locator('.desktop-links > .nav-tooltip-wrapper > a[href="/stats/"]');
+    const pursuitsMenu = desktopNav.locator('.desktop-dropdown:has(> .pursuits-panel)');
+    assert.equal(await statsLink.count(), 1, 'Stats is a direct top-level link');
+    assert.equal(await desktopNav.locator('a[href="/stats/#daily"]').count(), 0, 'Daily Snapshot is not a separate header destination');
+    assert.equal(await statsLink.getAttribute('aria-current'), null, 'Stats is not active while browsing Pursuits');
+    assert.equal(await pursuitsMenu.count(), 1, 'Pursuits has its own dropdown');
+    assert.ok(await pursuitsMenu.evaluate(el => el.classList.contains('section-active')));
+    assert.deepEqual(await pursuitsMenu.locator('.dropdown-panel a').evaluateAll(links => links.map(link => link.getAttribute('href'))), ['/pursuits/', ...keys.map(key => '/pursuits/#' + key)]);
+    if (width > 1000) {
+      assert.ok(await statsLink.isVisible());
+      const railFits = await desktopNav.evaluate(nav => {
+        const brand = nav.querySelector('.brand-link').getBoundingClientRect();
+        const links = nav.querySelector('.desktop-links').getBoundingClientRect();
+        const rail = nav.querySelector('.right-rail').getBoundingClientRect();
+        return brand.right <= links.left + 2 && links.right <= rail.left + 2;
+      });
+      assert.ok(railFits, 'Top-level menu fits between brand and contact links');
+      await pursuitsMenu.locator('summary').hover();
+      await pursuitsMenu.locator('a[href="/pursuits/#guitar"]').waitFor({ state: 'visible' });
+      await page.keyboard.press('Escape');
+      assert.equal(await pursuitsMenu.getAttribute('open'), null);
+    }
     for (const key of keys) {
       const section = page.locator('#' + key);
       assert.equal(await section.locator('[data-embedded-pursuit]').count(), 1);
