@@ -1,0 +1,42 @@
+name: Validate responsive Inspirations reader
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/inspirations.astro'
+      - 'src/components/InspirationCollage.astro'
+      - 'scripts/check-inspirations-responsive.mjs'
+      - '.github/workflows/inspirations-responsive.yml'
+permissions:
+  contents: read
+jobs:
+  inspirations-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Test gallery, story navigation, and layout
+        run: |
+          python3 -m http.server 4173 --directory dist >/tmp/inspirations-preview.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check-inspirations-responsive.mjs
+      - name: Save screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: inspirations-responsive-audit
+          path: inspirations-responsive-audit
+          retention-days: 7
+          if-no-files-found: warn
