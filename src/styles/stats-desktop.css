@@ -2,6 +2,7 @@
 .stats-desktop-day-heading, .stats-desktop-metric-name, .system-desktop-steps { display: none; }
 .stats-legacy-anchor { position: absolute; scroll-margin-top: 6rem; }
 @media (min-width: 768px) {
+  .page-with-video-bg__content main:has(.stats-dashboard) { max-width: 100%; padding: .5rem 0 1rem; }
   .stats-dashboard {
     --stats-gap: .75rem;
     --dashboard-edge: rgba(148,163,184,.32);
@@ -9,7 +10,7 @@
     --dashboard-accent: #2457d8;
     --dashboard-paper: #fff;
     width: min(calc(100% - 3rem), 1480px);
-    margin: 1rem auto 3rem;
+    margin: .75rem auto 1.5rem;
     display: grid; gap: 1.15rem;
   }
   :is(html,body).dark .stats-dashboard {
@@ -207,7 +208,7 @@
   .stats-dashboard .stats-lifetime .stats-milestones__panel-head > small, .stats-dashboard .stats-lifetime .stats-milestones__panel-head > div > span, .stats-dashboard .stats-lifetime .stats-milestones__desktop-title { display: none; }
   .stats-dashboard .stats-lifetime .stats-milestones__mobile-title { display: block; font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--stats-ink); }
   .stats-dashboard .stats-lifetime .stats-milestones__progress-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; padding: 0; }
-  .stats-dashboard .stats-lifetime .stats-milestone-progress { padding: 0 !important; border: 0; border-radius: 0; background: none; }
+  .stats-dashboard .stats-lifetime .stats-milestone-progress { min-width: 0; padding: 0 !important; border: 0; border-radius: 0; background: none; }
   .stats-dashboard .stats-lifetime .stats-milestone-progress > :not(button) { display: none; }
   .stats-dashboard .stats-lifetime .lifetime-goal {
     display: grid; gap: .25rem; width: 100%; min-width: 0; min-height: 94px;
@@ -215,9 +216,9 @@
     padding: .5rem; color: var(--stats-ink); text-align: left; font: inherit; font-size: .82rem; cursor: pointer;
   }
   .stats-dashboard .stats-lifetime .lifetime-goal:hover { background: var(--dashboard-tint); }
-  .stats-dashboard .stats-lifetime .lifetime-goal strong { display: flex; justify-content: space-between; gap: .2rem; }
+  .stats-dashboard .stats-lifetime .lifetime-goal strong { overflow-wrap: anywhere; display: flex; justify-content: space-between; gap: .2rem; }
   .stats-dashboard .stats-lifetime .lifetime-goal strong::after { content: '›'; color: var(--dashboard-accent); }
-  .stats-dashboard .stats-lifetime .lifetime-goal small { font-size: .74rem; color: var(--stats-muted); }
+  .stats-dashboard .stats-lifetime .lifetime-goal small { overflow-wrap: anywhere; font-size: .74rem; color: var(--stats-muted); }
   .stats-dashboard .stats-lifetime .lifetime-track { height: 6px; background: #dfe7f4; border-radius: 6px; }
   .stats-dashboard .stats-lifetime .lifetime-track i { display: block; height: 100%; background: #2563eb; border-radius: inherit; }
   .stats-dashboard .stats-lifetime .stats-milestones__timeline { padding: 0; }
@@ -226,14 +227,14 @@
   .stats-dashboard .stats-lifetime .stats-milestone-event > div { grid-column: 2; grid-row: 1; }
   .stats-dashboard .stats-lifetime .stats-milestone-event strong { font-size: .85rem; font-weight: 700; }
   .stats-dashboard .stats-lifetime .stats-milestone-event time { grid-column: 3; grid-row: 1; font-size: .74rem; text-align: right; }
-  .stats-dashboard .stats-lifetime .stats-milestone-event p { margin: .15rem 0 0; font-size: .75rem; line-height: 1.35; }
+  .stats-dashboard .stats-lifetime .stats-milestone-event p { display: none; }
   .stats-dashboard #graphs .stats-explorer-v2 {
     display: flex; flex-direction: column; gap: .65rem; --edge: var(--dashboard-edge);
   }
   .stats-dashboard #graphs .sev2-toolbar-head { margin: 0; min-height: 0; }
   .stats-dashboard #graphs .sev2-toolbar-head .sev2-label { display: block; margin-right: auto; }
   .stats-dashboard #graphs .sev2-chart svg { min-width: 0; }
-  .stats-dashboard #graphs .stats-explorer-v2[data-activity="timeline"] .sev2-summary { grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0; }
+  .stats-dashboard #graphs .stats-explorer-v2[data-activity="timeline"] .sev2-summary { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 0; }
   .stats-dashboard #graphs .sev2-summary article { background: var(--dashboard-tint); }
   .stats-dashboard .stats-day-mobile .day-explorer { width: 100% !important; padding: 1rem !important; margin: 0 !important; }
   .stats-dashboard .stats-day-mobile .stats-day-title-row output { font-size: .87rem; }
@@ -297,7 +298,7 @@
   .stats-dashboard .stats-lifetime #personal-records .snapshot-card.is-expanded { margin-top: .5rem; background: var(--dashboard-tint); }
   .stats-dashboard .stats-lifetime .snapshot-card__facts { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .stats-dashboard .stats-lifetime .snapshot-card__fact--wide { grid-column: auto; }
-  .stats-dashboard .stats-lifetime .stats-milestones__layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .stats-dashboard .stats-lifetime .stats-milestones__layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start; }
   .stats-dashboard .stats-lifetime .stats-milestones__panel:last-child { order: 0; }
   .stats-dashboard .stats-lifetime #milestones { margin: 0; }
   .stats-dashboard .stats-lifetime .stats-milestones__timeline:not(.is-expanded) .stats-milestone-event:nth-of-type(n+4) { display: grid; }
@@ -320,8 +321,16 @@
 @media (min-width:768px) and (max-width: 1099px) {
   .stats-dashboard .stats-hero__content { grid-template-columns: 1fr; }
   .stats-dashboard .stats-hero__actions { grid-column: 1; grid-row: 3; }
-  .stats-dashboard .stats-hero__facts { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .stats-dashboard .stats-hero__facts { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .stats-dashboard .hero-fact { grid-column: span 2; }
+  .stats-dashboard :is(.hero-fact--archive-data,.hero-fact--status) { grid-column: span 3; }
+  .stats-dashboard .stats-lifetime .stats-milestones__progress-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (min-width:768px) and (max-width: 979px) {
   .stats-dashboard .stats-compare { grid-template-columns: 1fr; }
+  .stats-dashboard .stats-day-mobile .day-toolbar { grid-template-columns: 2.65rem minmax(0,1fr) 2.65rem minmax(5.5rem,.3fr); }
+  .stats-dashboard .stats-day-mobile .day-action-button[data-day-latest] { grid-column: 1/3; }
+  .stats-dashboard .stats-day-mobile .day-action-button[data-day-random] { grid-column: 3/-1; }
+  .stats-dashboard .stats-day-mobile .stats-day-extras { grid-template-columns: 1fr; }
+  .stats-dashboard .stats-day-mobile #mobile-day-context { grid-row: auto; }
 }

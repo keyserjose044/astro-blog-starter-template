@@ -35,6 +35,7 @@ try {
   for (const width of [320,390,767,768,1024,1440,1920]) {
     const mobile = width < 768;
     const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+    page.setDefaultTimeout(10000);
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       const json = data => route.fulfill({ json: data, headers: { 'access-control-allow-origin': '*' } });
@@ -44,7 +45,7 @@ try {
           case 'meta': return json(meta);
           case 'day': return json(rows.find(row => row.date === url.searchParams.get('date')) || last);
           case 'year': return json(rows.filter(row => row.date.startsWith(url.searchParams.get('year') || '2026')));
-          case 'same-date': return json([]);
+          case 'same-date': return json(rows.filter(row => Number(row.date.slice(5,7)) === Number(url.searchParams.get('month')) && Number(row.date.slice(8,10)) === Number(url.searchParams.get('day'))));
           default: return json({ diaryWords: 50000 });
         }
       }
@@ -57,7 +58,7 @@ try {
       const day = dashboard.locator('#daily');
       await graph.locator('.sev2-chart svg').waitFor();
       await page.waitForFunction(() => document.querySelectorAll('[data-day-metrics] button').length === 8);
-      await page.waitForFunction(() => document.querySelectorAll('.stats-support-chart svg').length === 2);
+      if (!mobile) await page.waitForFunction(() => document.querySelectorAll('.stats-support-chart svg').length === 2);
       assert.equal(await dashboard.locator('.stats-desktop-daily').count(), 0);
       assert.equal(await graph.locator('[data-activity-view]:visible').count(), 4);
       for (const selector of ['#daily','#hobby-time','#correlations','#personal-records','#milestones','#system']) {
@@ -93,8 +94,10 @@ try {
         assert.equal(await day.locator('[data-stats-day-panel]:visible').count(), 1);
         await dashboard.locator('[data-stats-view="patterns"]').click();
       }
+      await dashboard.locator('#hobby-time .stats-support-chart svg').waitFor();
       await dashboard.locator('[data-hobby-mobile-toggle]').first().click();
       if (mobile) await dashboard.locator('.compare-switch [aria-controls="correlations"]').click();
+      await dashboard.locator('#correlations .stats-support-chart svg').waitFor();
       await dashboard.locator('[data-swap-axes]').click();
       if (mobile) await dashboard.locator('[data-stats-view="lifetime"]').click();
       await dashboard.locator('[data-lifetime-key="guitar"]').click();
@@ -108,7 +111,7 @@ try {
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no page-level horizontal overflow');
       console.log('PASS ' + width);
     } catch (error) {
-      failures.push(width + ': ' + error.message);
+      failures.push(width + ': ' + error.stack);
       await page.screenshot({ path: out + '/failure-' + width + '.png', fullPage: true }).catch(() => {});
     } finally { await page.close(); }
   }
