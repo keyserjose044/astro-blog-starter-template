@@ -102,33 +102,113 @@ try {
     report.push({width,height,mobile:true,passed:true});
     await context.close();
   }
-  const context = await browser.newContext({viewport:{width:1365,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
-  const page = await context.newPage();
-  for (const [path,key] of [['/about/lifeloggerz/','guide'],['/timeline/','timeline'],['/faq/','faq']]) {
-    await goto(page,base+path);
-    await page.waitForTimeout(500);
-    assert.equal(new URL(page.url()).pathname,path,'Original desktop route remains');
-    if(key==='guide') {
-      expect(await page.locator('.profile-full').isVisible(),'Desktop guide visible');
-      expect(!(await page.locator('.mobile-project').isVisible()),'Mobile views hidden on desktop');
+  const desktopWidths = [769, 1024, 1100, 1440, 1920];
+  for (const width of desktopWidths) {
+    const context = await browser.newContext({viewport:{width,height:900},deviceScaleFactor:1,reducedMotion:'reduce'});
+    const page = await context.newPage();
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    // Keep responsive verification deterministic and independent of third-party endpoints.
+    await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
+    const desktop = page.locator('.lifeloggerz-project-page');
+    const timeline = desktop.locator('[data-desktop-timeline][data-ready]');
+    const yearLinks = timeline.locator('[data-desktop-year]');
+    const monthLinks = timeline.locator('[data-desktop-month]');
+    const chapters = timeline.locator('[data-project-chapter]');
+    const months = timeline.locator('[data-project-month]');
+    await goto(page,base+'/about/lifeloggerz/');
+    await timeline.waitFor({state:'visible'});
+    expect(await desktop.isVisible(),'Consolidated desktop page visible');
+    expect(!(await page.locator('.mobile-project').isVisible()),'Original mobile profile hidden on desktop');
+    assert.equal(await page.locator('.prose > .title').isVisible(),false);
+    assert.equal(await yearLinks.count(),5);
+    assert.equal(await chapters.count(),5);
+    assert.equal(await timeline.locator('[data-project-chapter]:visible').count(),1);
+    assert.equal(await timeline.locator('[data-project-chapter=year-2025]').isVisible(),true);
+    assert.equal(await monthLinks.count(),12);
+    assert.equal(await months.count(),12);
+    assert.equal(await timeline.locator('[data-project-month]:visible').count(),1);
+    assert.equal(await desktop.locator('.project-tracking-grid article:visible').count(),6);
+    assert.equal(await desktop.locator('.project-rules-grid article:visible').count(),4);
+    assert.equal(await desktop.locator('.project-proof > div:visible').count(),3);
+    assert.equal(await desktop.locator('.llz-track-orbit,.llz-digital-demo,.llz-story-montage,.llz-evolution').count(),0);
+    await page.evaluate(() => document.fonts.ready);
+    for (const image of await yearLinks.locator('img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await page.waitForFunction(el => el.naturalWidth > 0, await image.elementHandle());
     }
-    if(key==='faq') {
+    await page.evaluate(()=>scrollTo(0,0));
+    const initialHeight = await page.evaluate(()=>document.documentElement.scrollHeight);
+    const positions = await yearLinks.evaluateAll(links => links.map(link=>({x:link.getBoundingClientRect().x,y:link.getBoundingClientRect().y,w:link.getBoundingClientRect().width})));
+    expect(positions.every(pos=>Math.abs(pos.y-positions[0].y)<3),'All five year choices on one row');
+    expect(positions.every(pos=>pos.x>=0 && pos.x+pos.w<=width+2),'Year choices remain on screen');
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'No horizontal overflow');
+    await snap(page,'desktop-'+width);
+    for (const [year,count] of [['2022',3],['2023',3],['2024',3],['2026',6],['2025',0]]) {
+      await timeline.locator('[data-desktop-year=year-'+year+']').click();
+      assert.equal(await timeline.locator('[data-project-chapter]:visible').count(),1);
+      assert.equal(await timeline.locator('#year-'+year).isVisible(),true);
+      assert.equal(await timeline.locator('#year-'+year+' .project-milestones > article:visible').count(),count);
+      assert.equal(new URL(page.url()).hash,'#year-'+year);
+    }
+    for (const month of ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']) {
+      await timeline.locator('[data-desktop-month='+month+']').click();
+      assert.equal(await timeline.locator('[data-project-month]:visible').count(),1);
+      expect(await timeline.locator('[data-project-month='+month+']').isVisible(),'Month '+month+' visible');
+      assert.equal(await timeline.locator('[data-project-month='+month+'] li').count(),2);
+    }
+    await page.goBack();
+    await timeline.locator('[data-project-month=nov]').waitFor({state:'visible'});
+    await page.goForward();
+    await timeline.locator('[data-project-month=dec]').waitFor({state:'visible'});
+    if (width === 1440) {
+      for (const [path,hash,year,month] of [
+        ['/timeline/?test=preserved#horz-panel-jun','#horz-panel-jun','2025','jun'],
+        ['/timeline/#year-2024','#year-2024','2024',null],
+        ['/timeline/#archive-1','#archive-1','2023',null],
+        ['/about/lifeloggerz/?view=timeline#year-2025-sep','#year-2025-sep','2025','sep'],
+        ['/about/lifeloggerz/#project-history','#project-history','2025','jan'],
+        ['/about/lifeloggerz/#origin-title','#origin-title','2025','jan'],
+      ]) {
+        await goto(page,base+path);
+        await page.waitForURL(u=>u.pathname==='/about/lifeloggerz/' && u.hash===hash);
+        if(path.includes('test=preserved')) assert.equal(new URL(page.url()).searchParams.get('test'),'preserved');
+        await timeline.locator('#year-'+year).waitFor({state:'visible'});
+        if(month) await timeline.locator('[data-project-month='+month+']').waitFor({state:'visible'});
+      }
+      await goto(page,base+'/about/lifeloggerz/?view=faq#who-is-lifeloggerz-for');
+      await page.waitForURL(u=>u.pathname==='/faq/');
       assert.equal(await page.locator('.faq-item').count(),24);
-      expect(await page.locator('#faq-search').isVisible(),'Original FAQ search on desktop');
+      expect(await page.locator('#faq-search').isVisible(),'Desktop FAQ retains its standalone search');
     }
-    if(key==='timeline') expect(await page.locator('#year-2025').count()>0,'Original timeline year exists');
-    await snap(page,'desktop-candidate-'+key);
-    await goto(page,live+path);
-    await snap(page,'desktop-current-'+key);
+    assert.equal(errors.length,0,errors.join('; '));
+    console.log('PASS desktop '+width+': '+initialHeight+'px; five years, all twelve months, history navigation, six tracking categories, four principles');
+    report.push({width,height:900,mobile:false,passed:true,initialHeight});
+    await context.close();
   }
-  await goto(page,base+'/about/lifeloggerz/?view=faq#who-is-lifeloggerz-for');
-  await page.waitForURL(u=>u.pathname==='/faq/');
-  await goto(page,base+'/about/lifeloggerz/?view=timeline#year-2025-jun');
-  await page.waitForURL(u=>u.pathname==='/timeline/');
-  report.push({width:1365,height:900,mobile:false,passed:true});
-  await context.close();
+
+  const fallback = await browser.newPage({viewport:{width:1440,height:900},javaScriptEnabled:false});
+  await goto(fallback,base+'/about/lifeloggerz/');
+  assert.equal(await fallback.locator('.lifeloggerz-project-page [data-project-chapter]:visible').count(),5);
+  assert.equal(await fallback.locator('.lifeloggerz-project-page [data-project-month]:visible').count(),12);
+  await goto(fallback,base+'/timeline/');
+  expect(await fallback.locator('a[href*="/about/lifeloggerz/"]').isVisible(),'Plain link from old timeline without JavaScript');
+  await fallback.close();
+  console.log('PASS no-JavaScript: all historical content visible and old route offers a direct link');
+
+  // Measure old pages for comparison. The baseline is informational, not a gate.
+  const previous = await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+  for (const path of ['/about/lifeloggerz/','/timeline/']) {
+    try {
+      await goto(previous,live+path);
+      await previous.evaluate(()=>document.fonts.ready);
+      console.log('LIVE BASELINE '+path+': '+await previous.evaluate(()=>document.documentElement.scrollHeight)+'px');
+    } catch (err) { console.log('Live baseline unavailable: '+err.message); }
+  }
+  await previous.close();
 } finally {
   await browser.close();
   await fs.writeFile(out+'/report.json',JSON.stringify(report,null,2));
 }
 console.log(JSON.stringify(report,null,2));
+
