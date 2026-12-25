@@ -49,66 +49,17 @@ const faqSchema = {
   <main class="faq-page" id="faq-top">
     <div class="profile-intro"><h1>LifeLoggerz FAQ</h1></div>
     <section class="faq-intro" aria-labelledby="faq-intro-title">
-      <p class="eyebrow">A practical guide to LifeLoggerz</p>
-      <h2 id="faq-intro-title">Find the part of the system that matters to you.</h2>
-      <p class="intro-copy">
-        LifeLoggerz is an experiment in turning everyday records into memory, perspective,
-        and better decisions. Start with a path below, search for a question, or browse the
-        complete guide.
-      </p>
-
-      <div class="intro-meta" aria-label="FAQ overview">
-        <span><strong>{allQuestions.length}</strong> answers</span>
-        <span><strong>{faqGroups.length}</strong> topics</span>
-        <span><strong>5 min</strong> to explore</span>
-      </div>
-    </section>
-
-    <section class="start-here" aria-labelledby="start-here-title">
-      <div class="section-heading compact">
-        <div>
-          <p class="eyebrow">Choose a path</p>
-          <h2 id="start-here-title">Where would you like to begin?</h2>
+      <div class="faq-intro-copy">
+        <h1 id="faq-intro-title">Frequently Asked Questions</h1>
+        <p class="intro-copy">
+          How LifeLoggerz works, what to track first, and how to adapt the system for your own life.
+        </p>
+        <div class="intro-meta" aria-label="FAQ overview">
+          <span><strong>{allQuestions.length}</strong> answers</span>
+          <span><strong>{faqGroups.length}</strong> topics</span>
         </div>
       </div>
-
-      <div class="path-grid">
-        <a class="path-card" href="#getting-started">
-          <span class="path-icon" aria-hidden="true">🌱</span>
-          <span>
-            <strong>I’m new to tracking</strong>
-            <small>Build a useful system without overcomplicating it.</small>
-          </span>
-          <span class="path-arrow" aria-hidden="true">→</span>
-        </a>
-
-        <a class="path-card" href="#what-i-track">
-          <span class="path-icon" aria-hidden="true">🔎</span>
-          <span>
-            <strong>Show me what you track</strong>
-            <small>See how scattered details become a life archive.</small>
-          </span>
-          <span class="path-arrow" aria-hidden="true">→</span>
-        </a>
-
-        <a class="path-card" href="#tools-templates">
-          <span class="path-icon" aria-hidden="true">🧰</span>
-          <span>
-            <strong>I want to build my own</strong>
-            <small>Explore templates, tools, and optional automation.</small>
-          </span>
-          <span class="path-arrow" aria-hidden="true">→</span>
-        </a>
-
-        <a class="path-card" href="#philosophy-purpose">
-          <span class="path-icon" aria-hidden="true">🧭</span>
-          <span>
-            <strong>Why do any of this?</strong>
-            <small>Understand the philosophy, limits, and larger purpose.</small>
-          </span>
-          <span class="path-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
+      <img class="faq-intro-image" src="/images_webp/faq-movie.webp" alt="Animated examples of the LifeLoggerz daily snapshot" width="1825" height="827" decoding="async" />
     </section>
 
     <section class="faq-tools" aria-label="Search and expand FAQ answers">
@@ -122,7 +73,7 @@ const faqSchema = {
         <input
           id="faq-search"
           type="search"
-          placeholder="Search questions, tools, privacy, habits…"
+          placeholder={`Search all ${allQuestions.length} questions…`}
           autocomplete="off"
         />
         <kbd id="search-shortcut" aria-hidden="true">Ctrl K</kbd>
@@ -145,57 +96,40 @@ const faqSchema = {
       </div>
     </section>
 
-    <section class="popular-section" aria-labelledby="popular-title">
-      <div class="section-heading compact">
-        <div>
-          <p class="eyebrow">Popular questions</p>
-          <h2 id="popular-title">The questions most people ask first</h2>
-        </div>
-      </div>
-
-      <div class="popular-grid">
-        {
-          popularQuestions.map((item, index) => (
-            <a class="popular-link" href={`#${item.id}`} data-open-question={item.id}>
-              <span class="popular-number" aria-hidden="true">
-                0{index + 1}
-              </span>
-              <span>
-                <strong>{item.question}</strong>
-                <small>{item.groupTitle}</small>
-              </span>
-              <span class="popular-arrow" aria-hidden="true">↗</span>
-            </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <div class="faq-shell">
+    <div class="faq-shell" id="faq-all">
       <aside class="faq-sidebar" aria-label="FAQ categories">
         <div class="sidebar-card">
-          <p class="sidebar-label">Browse by topic</p>
-          <nav class="category-nav">
-            {
-              faqGroups.map((group, index) => (
-                <a href={`#${group.id}`} data-nav-target={group.id} class:list={{ 'is-active': index === 0 }}>
-                  <span aria-hidden="true">{group.icon}</span>
-                  <span>{group.title}</span>
-                  <small>{group.questions.length}</small>
-                </a>
-              ))
-            }
+          <h2 class="sidebar-label" id="start-here-title">Browse by topic</h2>
+          <nav class="category-nav" aria-labelledby="start-here-title">
+            {faqGroups.map((group, index) => (
+              <a href={`#${group.id}`} data-nav-target={group.id} aria-controls={group.id} class:list={{ 'is-active': index === 0 }}>
+                <span class="nav-icon" aria-hidden="true">{group.icon}</span>
+                <span>{group.title}</span>
+                <small>{group.questions.length}</small>
+              </a>
+            ))}
+            <a href="#faq-all" data-nav-target="all" aria-controls="faq-content">
+              <span class="nav-icon" aria-hidden="true">☰</span>
+              <span>All questions</span>
+              <small>{allQuestions.length}</small>
+            </a>
           </nav>
-
-          <div class="sidebar-note">
-            <strong>Still deciding where to begin?</strong>
-            <p>Start with only three useful logs and earn complexity over time.</p>
-            <a href="/templates">View starter templates →</a>
-          </div>
         </div>
+
+        <section class="popular-section" aria-labelledby="popular-title">
+          <h2 class="sidebar-label" id="popular-title">Popular questions</h2>
+          <div class="popular-grid">
+            {popularQuestions.map((item) => (
+              <a class="popular-link" href={`#${item.id}`} data-open-question={item.id}>
+                <strong>{item.question}</strong>
+                <span class="popular-arrow" aria-hidden="true">↗</span>
+              </a>
+            ))}
+          </div>
+        </section>
       </aside>
 
-      <div class="faq-content">
+      <div class="faq-content" id="faq-content">
         {
           faqGroups.map((group, groupIndex) => (
             <section
@@ -219,6 +153,11 @@ const faqSchema = {
               <div class="faq-list">
                 {group.questions.map((item, questionIndex) => {
                   const mobileLink = item.mobile.link ?? item.link;
+                  // Retain existing desktop destinations and surface useful extra links
+                  // from the mobile answer, without duplicating equivalent paths.
+                  const desktopLinks = [item.link, item.mobile.link].filter((link, index, links) =>
+                    link && links.findIndex((other) => other?.href.replace(/\/$/, '') === link.href.replace(/\/$/, '')) === index
+                  );
                   const sequence = String(
                     faqGroups
                       .slice(0, groupIndex)
@@ -251,12 +190,13 @@ const faqSchema = {
                           )}
                         </div>
                         <p class="faq-wide">{item.answer}</p>
-                        {item.link && (
-                          <a class="answer-link faq-wide" href={item.link.href}>
-                            {item.link.label}
-                            <span aria-hidden="true">→</span>
-                          </a>
-                        )}
+                        <div class="faq-wide answer-links">
+                          {desktopLinks.map((link) => link && (
+                            <a class="answer-link" href={link.href}>
+                              {link.label} <span aria-hidden="true">→</span>
+                            </a>
+                          ))}
+                        </div>
                       </div>
                     </details>
                   );
@@ -277,7 +217,6 @@ const faqSchema = {
 
     <section class="faq-cta" aria-labelledby="faq-cta-title">
       <div>
-        <p class="eyebrow">Keep exploring</p>
         <h2 id="faq-cta-title">A life can become searchable without becoming mechanical.</h2>
         <p>
           See the complete story, adapt the public templates, or send a question that this page
@@ -329,68 +268,96 @@ const faqSchema = {
     };
 
     let activeGroup = groups[0].id;
+    const navLinks = Array.from(page.querySelectorAll<HTMLAnchorElement>('[data-nav-target]'));
     const entries = items.map((item) => {
       const group = item.closest<HTMLElement>('.faq-group')!;
       const topic = topics.find((button) => button.dataset.topic === group.id);
       const shortText = Array.from(item.querySelectorAll('.faq-narrow'), (node) => node.textContent).join(' ');
+      const links = Array.from(item.querySelectorAll('.answer-link'), (node) => node.textContent).join(' ');
       return {
         item, group,
-        desktop: normalizeText(item.dataset.search ?? ''),
+        desktop: normalizeText([item.dataset.search, topic?.textContent, shortText, links].join(' ')),
         mobile: normalizeText([topic?.textContent, group.querySelector('h2')?.textContent,
           item.querySelector('.question-text .faq-wide')?.textContent, shortText].join(' ')),
       };
     });
 
-    const filterQuestions = () => {
+    const filterQuestions = (openMatches = false) => {
       const query = normalizeText(searchInput.value);
       const words = query.split(/\s+/);
       let visibleCount = 0;
       entries.forEach(({ item, group, desktop, mobile }) => {
-        const mobileMatch = query
-          ? words.every((word) => mobile.includes(word))
-          : group.id === activeGroup;
-        const match = compact.matches ? mobileMatch : desktop.includes(query);
+        const text = compact.matches ? mobile : desktop;
+        const match = query
+          ? words.every((word) => text.includes(word))
+          : group.id === activeGroup || (!compact.matches && activeGroup === 'all');
         item.hidden = !match;
         if (match) {
           visibleCount++;
-          if (query && !compact.matches) item.open = true;
+          if (!compact.matches && (query || openMatches)) item.open = true;
         }
       });
 
       groups.forEach((group) => {
-        group.hidden = !group.querySelector('.faq-item:not([hidden])');
+        const visible = Array.from(group.querySelectorAll<HTMLElement>('.faq-item:not([hidden])'));
+        group.hidden = !visible.length;
+        const count = group.querySelector('.group-count');
+        if (count) {
+          const noun = query ? 'result' : 'answer';
+          count.textContent = visible.length + ' ' + noun + (visible.length === 1 ? '' : 's');
+        }
+        group.querySelectorAll('.faq-item[data-last-visible]').forEach((item) => item.removeAttribute('data-last-visible'));
+        if (visible.length % 2 === 1) visible[visible.length - 1].setAttribute('data-last-visible', '');
       });
       topics.forEach((button) => {
         button.setAttribute('aria-pressed', String(!query && button.dataset.topic === activeGroup));
       });
+      navLinks.forEach((link) => {
+        const selected = !query && link.dataset.navTarget === activeGroup;
+        link.classList.toggle('is-active', selected);
+        if (selected) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
       page.toggleAttribute('data-browsing', compact.matches && !query);
       if (resultCount) {
-        const noun = compact.matches && query ? 'result' : 'question';
+        const noun = query ? 'result' : 'question';
         resultCount.textContent = visibleCount + ' ' + noun + (visibleCount === 1 ? '' : 's');
       }
       if (noResults) noResults.hidden = visibleCount !== 0;
-      if (toggleAllButton) toggleAllButton.hidden = compact.matches && !visibleCount;
+      if (toggleAllButton) toggleAllButton.hidden = !visibleCount;
       updateToggleLabel();
     };
 
-    // A shared question URL may point into a topic that starts out hidden.
+    const reveal = (target: HTMLElement) => {
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      });
+    };
+
+    // All old question and category fragments still work, including mobile view bookmarks.
     const followLink = () => {
-      const target = document.getElementById(window.location.hash.slice(1));
+      const key = window.location.hash.slice(1);
+      if (key === 'faq-all' && !compact.matches) {
+        activeGroup = 'all';
+        searchInput.value = '';
+        filterQuestions(true);
+        return;
+      }
+      const target = document.getElementById(key) ??
+        (key.startsWith('faq-') ? document.getElementById(key.slice(4)) : null);
       const group = target?.closest<HTMLElement>('.faq-group');
       if (!group) return;
       activeGroup = group.id;
       searchInput.value = '';
       if (target instanceof HTMLDetailsElement) target.open = true;
-      filterQuestions();
-      if (compact.matches) {
-        const row = target instanceof HTMLDetailsElement ? target : group;
-        row.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-      }
+      filterQuestions(true);
+      if (compact.matches || target instanceof HTMLDetailsElement) reveal(target!);
     };
 
     const syncLayout = () => {
+      if (compact.matches && activeGroup === 'all') activeGroup = groups[0].id;
       searchInput.placeholder = compact.matches ? `Search all ${items.length} questions` : desktopPlaceholder;
-      filterQuestions();
+      filterQuestions(!compact.matches);
     };
     if (compact.matches && !window.location.hash) items[0].open = true;
     page.setAttribute('data-ready', '');
@@ -399,18 +366,26 @@ const faqSchema = {
     compact.addEventListener('change', syncLayout);
     window.addEventListener('hashchange', followLink);
 
-    topics.forEach((button) => button.addEventListener('click', () => {
-      activeGroup = button.dataset.topic!;
+    const chooseGroup = (key: string) => {
+      activeGroup = key;
       searchInput.value = '';
-      filterQuestions();
-      history.replaceState(history.state, '', '#' + activeGroup);
+      filterQuestions(true);
+      history.replaceState(history.state, '', '#' + (key === 'all' ? 'faq-all' : key));
+    };
+    topics.forEach((button) => button.addEventListener('click', () => {
+      chooseGroup(button.dataset.topic!);
     }));
-    searchInput.addEventListener('input', filterQuestions);
+    navLinks.forEach((link) => link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      chooseGroup(link.dataset.navTarget!);
+    }));
+    searchInput.addEventListener('input', () => filterQuestions(!searchInput.value.trim()));
 
     clearSearchButton?.addEventListener('click', () => {
       if (!(searchInput instanceof HTMLInputElement)) return;
       searchInput.value = '';
-      filterQuestions();
+      filterQuestions(true);
       searchInput.focus();
     });
 
@@ -426,11 +401,16 @@ const faqSchema = {
     items.forEach((item) => item.addEventListener('toggle', updateToggleLabel));
 
     popularLinks.forEach((link) => {
-      link.addEventListener('click', () => {
-        const id = link.dataset.openQuestion;
-        if (!id) return;
-        const target = document.getElementById(id);
-        if (target instanceof HTMLDetailsElement) target.open = true;
+      link.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const target = document.getElementById(link.dataset.openQuestion!);
+        const group = target?.closest<HTMLElement>('.faq-group');
+        if (!group || !(target instanceof HTMLDetailsElement)) return;
+        event.preventDefault();
+        chooseGroup(group.id);
+        target.open = true;
+        history.replaceState(history.state, '', '#' + target.id);
+        reveal(target);
       });
     });
 
@@ -443,33 +423,13 @@ const faqSchema = {
       if (event.key === 'Escape' && document.activeElement === searchInput) {
         if (searchInput instanceof HTMLInputElement && searchInput.value) {
           searchInput.value = '';
-          filterQuestions();
+          filterQuestions(true);
         } else if (searchInput instanceof HTMLElement) {
           searchInput.blur();
         }
       }
     });
 
-    if ('IntersectionObserver' in window) {
-      const navLinks = Array.from(
-        document.querySelectorAll<HTMLAnchorElement>('[data-nav-target]'),
-      );
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const visibleEntry = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
-          if (!visibleEntry) return;
-          navLinks.forEach((link) => {
-            link.classList.toggle('is-active', link.dataset.navTarget === visibleEntry.target.id);
-          });
-        },
-        { rootMargin: '-18% 0px -68% 0px', threshold: [0.05, 0.2, 0.5] },
-      );
-
-      groups.forEach((group) => observer.observe(group));
-    }
   </script>
 
   <style>
@@ -1436,6 +1396,272 @@ const faqSchema = {
       .no-results h2 { font-size: 1.15rem; }
       .no-results p { font-size: .96rem; margin: 5px 0 12px; }
       .primary-button { font-family: inherit; font-size: .95rem; }
+    }
+
+    /* The desktop reader shares mobile’s category model, but answers are open
+       by default. The no-script experience remains a complete anchor-linked FAQ. */
+    @media (min-width: 769px) and (pointer: fine), (min-width: 769px) and (pointer: none), (min-width: 1025px) {
+      :global(article.wrap:has(.faq-page)) {
+        max-width: 100%;
+        padding: 0 0 1rem;
+      }
+      :global(article.wrap:has(.faq-page) > .hero-image),
+      :global(.prose:has(> .faq-page) > .title),
+      :global(body:has(.faq-page[data-ready]) .long-page-jump) { display: none; }
+      :global(.prose:has(> .faq-page)) { max-width: none; }
+
+      .faq-page {
+        --faq-accent: #2457dc;
+        --faq-accent-strong: #1641b9;
+        --faq-border: rgba(30, 64, 175, .14);
+        --faq-border-strong: rgba(30, 64, 175, .30);
+        --faq-muted: #475569;
+        --faq-surface: rgba(255, 255, 255, .94);
+        color: #111827;
+        width: min(1520px, calc(100vw - 2.2rem));
+        padding: .65rem 0 1rem;
+      }
+      .faq-intro {
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(0, 1fr) minmax(0, .43fr);
+        gap: clamp(1rem, 3vw, 2rem);
+        max-width: none;
+        padding: 1.1rem 1.35rem;
+        margin: 0 0 .85rem;
+        background: linear-gradient(115deg, rgba(255, 255, 255, .97), rgba(231, 240, 255, .86));
+        border: 1px solid var(--faq-border);
+        border-radius: 20px;
+      }
+      .faq-intro h1 {
+        margin: 0;
+        font-size: clamp(2rem, 3.3vw, 3rem);
+        line-height: 1.05;
+        letter-spacing: -.045em;
+        text-wrap: balance;
+      }
+      .intro-copy {
+        margin: .55rem 0 0;
+        max-width: 740px;
+        font-size: 1rem;
+        line-height: 1.5;
+      }
+      .intro-meta { gap: .8rem; margin: .65rem 0 0; }
+      .intro-meta span {
+        padding: 0;
+        min-height: auto;
+        border: 0;
+        background: transparent;
+        font-size: .86rem;
+      }
+      .intro-meta strong { color: var(--faq-accent); font-size: 1rem; }
+      .faq-intro-image {
+        display: block;
+        width: 100%;
+        aspect-ratio: 1825 / 827;
+        height: auto;
+        max-width: 430px;
+        object-fit: contain;
+        justify-self: end;
+        margin: 0;
+        border-radius: 12px;
+        border: 1px solid var(--faq-border);
+      }
+
+      .faq-page:not([data-ready]) .faq-tools { display: none; }
+      .faq-tools {
+        margin: 0 0 .9rem;
+        padding: .5rem;
+        border-radius: 14px;
+        gap: .65rem;
+        box-shadow: 0 5px 20px rgba(27, 48, 79, .06);
+      }
+      .search-wrap { min-width: 0; }
+      .search-wrap input {
+        min-height: 44px;
+        border: 1px solid var(--faq-border);
+        background: #f6f8fd;
+      }
+      .tool-actions { padding-right: .15rem; gap: .7rem; }
+      .result-count { min-width: 0; font-size: .87rem; white-space: nowrap; }
+      .quiet-button {
+        white-space: nowrap;
+        min-height: 42px;
+        color: var(--faq-accent);
+        background: #edf3ff;
+      }
+
+      .faq-shell {
+        grid-template-columns: minmax(215px, 260px) minmax(0, 1fr);
+        gap: .95rem;
+      }
+      .faq-sidebar { top: 5rem; min-width: 0; }
+      .sidebar-card, .popular-section {
+        padding: .65rem;
+        border-radius: 15px;
+        border: 1px solid var(--faq-border);
+        background: var(--faq-surface);
+        box-shadow: 0 5px 18px rgba(27, 48, 79, .05);
+      }
+      .sidebar-label {
+        color: #334155;
+        font-size: .93rem;
+        letter-spacing: 0;
+        text-transform: none;
+        margin: 0;
+        padding: .3rem .45rem .65rem;
+        line-height: 1.3;
+      }
+      .category-nav { gap: .2rem; }
+      .category-nav a {
+        grid-template-columns: 1.65rem minmax(0, 1fr) auto;
+        padding: .55rem .5rem;
+        gap: .55rem;
+        min-height: 43px;
+        font-size: .85rem;
+        line-height: 1.3;
+        border: 1px solid transparent;
+      }
+      .nav-icon { font-size: 1.35rem; line-height: 1.15; text-align: center; }
+      .category-nav a:hover, .category-nav a:focus-visible, .category-nav a.is-active {
+        transform: none;
+        background: #edf3ff;
+        color: var(--faq-accent);
+      }
+      .category-nav a.is-active {
+        border-color: #c4d7ff;
+        box-shadow: inset 3px 0 0 var(--faq-accent);
+      }
+      .category-nav small { background: #edf1f9; font-size: .72rem; }
+      .category-nav a.is-active small { background: #dbe7ff; }
+      .popular-section { margin: .7rem 0 0; }
+      .popular-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 0; background: transparent; }
+      .popular-link {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        min-height: 0;
+        padding: .55rem .45rem;
+        gap: .5rem;
+        border: 0;
+        border-top: 1px solid var(--faq-border);
+        border-radius: 0;
+      }
+      .popular-link:first-child { border-top: 0; }
+      .popular-link strong { margin: 0; font-size: .82rem; line-height: 1.35; color: #263752; }
+      .popular-arrow { color: var(--faq-accent); }
+
+      .faq-content { min-width: 0; }
+      .faq-group {
+        scroll-margin-top: 5rem;
+        padding: .95rem 1rem;
+        margin: 0 0 .85rem;
+        background: var(--faq-surface);
+        border: 1px solid var(--faq-border);
+        border-radius: 18px;
+        box-shadow: 0 5px 22px rgba(27, 48, 79, .05);
+      }
+      .faq-group:last-of-type { margin-bottom: 0; }
+      .group-header {
+        gap: .65rem;
+        align-items: center;
+        padding: 0 0 .75rem;
+        margin: 0 0 .75rem;
+      }
+      .group-label { display: none; }
+      .group-icon {
+        width: 2.65rem;
+        height: 2.65rem;
+        background: #edf3ff;
+        border-radius: 11px;
+        font-size: 1.45rem;
+      }
+      .group-header h2 { font-size: clamp(1.25rem, 2vw, 1.7rem); }
+      .group-header p:last-child { margin: .2rem 0 0; font-size: .88rem; line-height: 1.35; }
+      .group-count { padding: .35rem .6rem; background: #f6f8fd; }
+      .faq-list {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: start;
+        gap: .65rem;
+      }
+      .faq-item {
+        min-width: 0;
+        margin: 0;
+        scroll-margin-top: 5rem;
+        border-radius: 12px;
+        border-color: #dde5f1;
+        background: #fff;
+      }
+      .faq-item[open] {
+        border-color: #d4e0fa;
+        background: #fff;
+        box-shadow: none;
+      }
+      .faq-item summary {
+        grid-template-columns: minmax(0, 1fr) 1.65rem;
+        min-height: 0;
+        gap: .65rem;
+        padding: .75rem .85rem .65rem;
+      }
+      .question-number { display: none; }
+      .question-text { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+      .question-toggle {
+        width: 1.6rem;
+        height: 1.6rem;
+        border: 0;
+        background: #edf3ff;
+        color: var(--faq-accent);
+      }
+      .faq-item[open] .question-toggle { transform: none; }
+      .faq-answer {
+        margin: 0;
+        padding: .05rem .85rem .85rem;
+        border: 0;
+      }
+      .faq-answer p { color: #344158; font-size: .94rem; line-height: 1.52; }
+      .answer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .85rem; }
+      .answer-link {
+        margin: .55rem 0 0;
+        font-size: .85rem;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+      .no-results { padding: 2rem 1rem; border-radius: 15px; }
+
+      .faq-cta {
+        margin: .9rem 0 0;
+        padding: 1rem 1.25rem;
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+        align-items: center;
+        gap: .8rem 1.5rem;
+        background: linear-gradient(115deg, rgba(255,255,255,.96), rgba(231,240,255,.94));
+        border: 1px solid var(--faq-border);
+        border-radius: 17px;
+      }
+      .faq-cta h2 { font-size: clamp(1.15rem, 1.75vw, 1.45rem); text-wrap: pretty; }
+      .faq-cta p:not(.eyebrow) { margin: .35rem 0 0; font-size: .87rem; line-height: 1.45; }
+      .cta-actions { gap: .45rem; max-width: 360px; justify-content: flex-end; }
+      .primary-button, .secondary-button { min-height: 40px; padding: .55rem .75rem; }
+      .faq-page :is(a,button):focus-visible { outline: 2px solid var(--faq-accent); outline-offset: 2px; }
+    }
+
+    @media (min-width: 1050px) {
+      .faq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      /* Keep the final odd answer full-width rather than leaving an empty card slot. */
+      .faq-item[data-last-visible] { grid-column: 1 / -1; }
+    }
+    @media (min-width: 769px) and (max-width: 1049px) and (pointer: fine),
+      (min-width: 769px) and (max-width: 1049px) and (pointer: none),
+      (min-width: 1025px) and (max-width: 1049px) {
+      .faq-intro { grid-template-columns: minmax(0, 1fr) minmax(0, .38fr); }
+      .faq-shell { grid-template-columns: minmax(0, 1fr); }
+      .faq-sidebar { position: static; }
+      .category-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .popular-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .popular-link { border: 0; }
+      .faq-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .faq-item[data-last-visible] { grid-column: 1 / -1; }
+      .faq-cta { grid-template-columns: minmax(0, 1fr); }
+      .cta-actions { justify-content: flex-start; max-width: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
