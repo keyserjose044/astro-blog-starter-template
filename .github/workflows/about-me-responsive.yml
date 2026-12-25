@@ -12,6 +12,7 @@ on:
       - 'src/data/aboutProfile.ts'
       - 'src/styles/about-me-desktop.css'
       - 'src/styles/mobile-profile.css'
+      - 'public/js/about-photo-where.js'
       - 'scripts/check-about-me-responsive.mjs'
       - '.github/workflows/about-me-responsive.yml'
 permissions:

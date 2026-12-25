@@ -630,12 +630,13 @@
       setOpen(false, { returnFocus: true });
     }, true);
 
-    /* Keep both controls available even though desktop opens the section initially. */
+    /* Keep both controls available regardless of the initial disclosure state. */
     toggle.hidden = false;
     if (close) close.hidden = false;
     delete panel.dataset.permanent;
 
-    /* Desktop starts open but remains collapsible; touch/mobile starts closed. */
-    setOpen(desktopRoots.matches);
+    /* Preserve existing defaults for other callers. The compact desktop profile
+       starts collapsed, just like the touch version. */
+    setOpen(desktopRoots.matches && !feature.hasAttribute("data-roots-collapsed"));
   });
 })();

@@ -17,16 +17,17 @@
     margin: 0 auto;
     max-width: 1520px;
   }
-  .prose:has(> .about-me-page) { max-width: none; }
+  .prose:has(> .about-me-page) { max-width: none; width: 100%; }
   .prose:has(> .about-me-page) > .title { display: none; }
   .about-me-hero, .about-me-page { max-width: 1520px; margin-inline: auto; }
-  .about-me-page {
+  .about-split.about-me-page {
     width: 100%;
+    max-width: 1520px;
     padding: .9rem 0 .4rem;
     line-height: 1.5;
   }
   .about-me-page :is(h2, h3, h4, p) { overflow-wrap: anywhere; }
-  .about-me-page h2 { font-size: clamp(1.55rem, 2.6vw, 2.15rem); text-wrap: pretty; }
+  .about-split.about-me-page h2 { font-size: clamp(1.55rem, 2.6vw, 2.15rem); text-wrap: pretty; }
   .about-me-page .about-section,
   .about-me-page .culture-memory { margin: 0 0 1rem; scroll-margin-top: 5rem; }
   .about-me-page .about-section-head {

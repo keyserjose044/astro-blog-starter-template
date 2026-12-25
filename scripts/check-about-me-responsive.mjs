@@ -24,13 +24,13 @@ async function screenshot(page, name) {
 }
 async function photoControls(page, touch = false) {
   const feature = page.locator('[data-about-photo-feature]');
-  const who = feature.locator('[data-whos-who]');
+  const who = feature.locator('button[data-whos-who]');
   const root = feature.locator('[data-where-toggle]');
   const panel = feature.locator('#family-where-panel');
   const click = locator => touch ? locator.tap() : locator.click();
-  assert.equal(await feature.locator('[data-person]').count(), 10);
+  assert.equal(await feature.locator('polygon[data-person]').count(), 10);
   if (!touch) {
-    const spot = feature.locator('[data-person="little-jose"]');
+    const spot = feature.locator('polygon[data-person="little-jose"]');
     await spot.focus();
     await spot.press('Enter');
     assert.equal(await feature.locator('#family-thought-bubble').getAttribute('data-visible'), '1');
@@ -44,11 +44,19 @@ async function photoControls(page, touch = false) {
   assert.equal(await who.getAttribute('aria-pressed'), 'false');
   await click(feature.locator('[data-random-thought]'));
   assert.equal(await feature.locator('#family-thought-bubble').getAttribute('data-visible'), '1');
+  assert.equal(await root.getAttribute('aria-expanded'), 'false');
+  assert.equal(await panel.isVisible(), false);
   await click(root);
   await panel.waitFor({state:'visible'});
   assert.equal(await root.getAttribute('aria-expanded'), 'true');
   assert(await panel.locator('#family-roots-dad-title').isVisible());
-  assert(await panel.locator('#family-roots-mom-title').isVisible());
+  if (page.viewportSize().width <= 768) {
+    await click(panel.locator('[data-roots-tab=mom]'));
+    assert(await panel.locator('#family-roots-mom-title').isVisible());
+    await click(panel.locator('[data-roots-tab=dad]'));
+  } else {
+    assert(await panel.locator('#family-roots-mom-title').isVisible());
+  }
   if (!touch && page.viewportSize().width >= 900) {
     assert((await panel.boundingBox()).width > (await feature.locator('figure').boundingBox()).width, 'Family roots uses full row');
   }
@@ -93,7 +101,12 @@ try {
       assert.equal(await principles.locator('.principle-card').count(), 18);
       assert.equal(await principles.locator('.principle-card:visible').count(), 5);
       await noOverflow(page);
+      assert.equal(await page.locator('#family-where-panel').isVisible(), false, 'Family Roots is available on request, not auto-open');
       const compactHeight = await height(page);
+      const mainRect = await main.boundingBox();
+      const heroRect = await page.locator('.about-me-hero').boundingBox();
+      assert(Math.abs(mainRect.width - heroRect.width) < 4, 'Hero and main sections share a common width');
+      console.log('LAYOUT desktop ' + width + ': ' + compactHeight + 'px default');
       await screenshot(page, 'desktop-' + width);
       for (const [key, count] of [['1', 7], ['2', 6], ['all', 18], ['0', 5]]) {
         const button = principles.locator('[data-principles-topic="' + key + '"]');
