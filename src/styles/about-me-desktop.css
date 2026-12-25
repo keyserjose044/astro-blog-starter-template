@@ -1,0 +1,259 @@
+/* About José: the existing mobile profile stays the compact touch experience.
+   These rules apply only to the standalone desktop presentation. */
+.about-me-hero { width: 100%; }
+.desktop-about-intro { display: none; }
+.principles-topic-controls { display: none; }
+
+@media (min-width: 769px) and (pointer: fine), (min-width: 769px) and (pointer: none), (min-width: 1025px) {
+  .page-with-video-bg__content > main:has(.about-me-page) {
+    max-width: 100%;
+    padding: .6rem 0 .5rem;
+  }
+  article.wrap:has(.about-me-page) {
+    max-width: 100%;
+    padding: 0 clamp(.75rem, 2vw, 1.4rem) .8rem;
+  }
+  article.wrap:has(.about-me-page) > .hero-image {
+    margin: 0 auto;
+    max-width: 1520px;
+  }
+  .prose:has(> .about-me-page) { max-width: none; }
+  .prose:has(> .about-me-page) > .title { display: none; }
+  .about-me-hero, .about-me-page { max-width: 1520px; margin-inline: auto; }
+  .about-me-page {
+    width: 100%;
+    padding: .9rem 0 .4rem;
+    line-height: 1.5;
+  }
+  .about-me-page :is(h2, h3, h4, p) { overflow-wrap: anywhere; }
+  .about-me-page h2 { font-size: clamp(1.55rem, 2.6vw, 2.15rem); text-wrap: pretty; }
+  .about-me-page .about-section,
+  .about-me-page .culture-memory { margin: 0 0 1rem; scroll-margin-top: 5rem; }
+  .about-me-page .about-section-head {
+    max-width: none;
+    margin: 0 0 .8rem;
+    text-align: left;
+  }
+  .about-me-page .about-section-head h2 { margin: 0 0 .35rem; }
+  .about-me-page .about-section-head > p:last-child { font-size: .94rem; line-height: 1.45; }
+  .about-me-page .about-eyebrow { display: none; }
+  .about-me-page a:focus-visible, .about-me-page button:focus-visible,
+  .desktop-about-intro a:focus-visible { outline: 2px solid #2457dc; outline-offset: 3px; }
+
+  /* One real image and one personal introduction. Keep the map panel as a
+     full-width second row of the SAME feature so its event handlers still work. */
+  .about-me-hero .about-photo-feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    align-items: center;
+    gap: .9rem clamp(1rem, 3vw, 2rem);
+    max-width: none;
+    padding: 1rem;
+    border: 1px solid #dfe3e7;
+    border-radius: 22px;
+    background: rgba(255,255,255,.94);
+    box-shadow: 0 8px 26px rgba(25,33,44,.06);
+    box-sizing: border-box;
+  }
+  .about-me-hero .about-photo-block { min-width: 0; width: 100%; margin: 0; }
+  .about-me-hero .about-photo-wrapper { width: 100%; max-width: none; }
+  .about-me-hero .about-photo-img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 985 / 551;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: none;
+  }
+  .about-me-hero .about-photo-footer {
+    width: 100%;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .55rem;
+    margin: .6rem 0 0;
+    padding: 0;
+    text-align: center;
+  }
+  .about-me-hero .about-photo-caption { font-size: .83rem; line-height: 1.35; }
+  .about-me-hero .about-photo-actions {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);
+    width: 100%;
+    gap: .4rem;
+  }
+  .about-me-hero .about-photo-action {
+    width: 100%;
+    min-height: 38px;
+    padding: .45rem .35rem;
+    font-size: .8rem;
+    white-space: normal;
+  }
+  .about-me-hero .about-photo-where {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: .1rem auto 0;
+  }
+  .desktop-about-intro {
+    display: block;
+    min-width: 0;
+    text-align: left;
+    padding: .35rem .35rem .35rem 0;
+    color: #17191d;
+  }
+  .desktop-about-intro h1 {
+    margin: 0 0 .65rem;
+    font-size: clamp(2.25rem, 4.25vw, 3.65rem);
+    line-height: 1.03;
+    letter-spacing: -.05em;
+  }
+  .desktop-about-intro p {
+    margin: 0 0 .7rem;
+    max-width: 65ch;
+    color: #475569;
+    line-height: 1.58;
+    font-size: 1rem;
+  }
+  .desktop-about-intro .about-me-lede { font-size: clamp(1.04rem, 1.35vw, 1.2rem); font-weight: 650; color: #263752; }
+  .profile-evidence { margin-top: 1.05rem; }
+  .profile-evidence h2 { font-size: 1.05rem; margin: 0 0 .55rem; letter-spacing: -.012em; }
+  .profile-evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+  }
+  .profile-evidence-grid a {
+    display: grid;
+    grid-template-columns: 2.15rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .55rem;
+    min-width: 0;
+    min-height: 61px;
+    padding: .6rem .65rem;
+    border: 1px solid #dbe4ee;
+    border-radius: 12px;
+    background: #f7f9fc;
+    color: #172b4d !important;
+    text-decoration: none !important;
+  }
+  .profile-evidence-grid a:hover { border-color: #b0c9f8; background: #edf3ff; }
+  .profile-evidence-icon { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; font-size: 1.4rem; background: #e8effb; border-radius: 9px; }
+  .profile-evidence-grid strong, .profile-evidence-grid small { display: block; line-height: 1.3; }
+  .profile-evidence-grid strong { font-size: .9rem; }
+  .profile-evidence-grid small { margin-top: .2rem; color: #526176; font-size: .76rem; }
+  .profile-evidence-arrow { color: #2457dc; font-weight: 800; font-size: .95rem; }
+
+  .profile-section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; margin: 0 0 .7rem; }
+  .profile-section-heading a { color: #2457dc; font-weight: 750; font-size: .89rem; text-decoration: none; white-space: nowrap; }
+  .desktop-pursuit-lanes { display: grid; grid-template-columns: minmax(0,1.18fr) repeat(2,minmax(0,1fr)); gap: .8rem; align-items: stretch; }
+  .desktop-pursuit-lane { padding: .9rem; border: 1px solid #d9e5df; border-radius: 17px; min-width: 0; background: linear-gradient(135deg,#f5fbf7,#fff); }
+  .desktop-pursuit-lane[data-lane="more"] { border-color: #dce5ed; background: linear-gradient(135deg,#f1f6fc,#fff); }
+  .desktop-pursuit-lane[data-lane="learn"] { border-color: #e9deca; background: linear-gradient(135deg,#fdf8ed,#fff); }
+  .desktop-pursuit-lane h3 { font-size: 1.13rem; margin: 0 0 .6rem; }
+  .desktop-pursuit-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; list-style: none; margin: 0; padding: 0; }
+  .desktop-pursuit-list li { min-width: 0; margin: 0; padding: 0; }
+  .desktop-pursuit-list li > :is(a,span) { display: flex; align-items: center; gap: .45rem; padding: .45rem .5rem; min-height: 47px; box-sizing: border-box; height: 100%; min-width: 0; background: #fff; border: 1px solid rgba(140,155,148,.25); border-radius: 10px; color: #243449; text-decoration: none; }
+  .desktop-pursuit-list li > a:hover { border-color: #9fb8e7; color: #2457dc; background: #f4f7ff; }
+  .pursuit-icon { width: 1.7rem; flex: 0 0 auto; text-align: center; font-size: 1.35rem; line-height: 1; }
+  .desktop-pursuit-list strong { min-width: 0; font-size: .85rem; line-height: 1.25; overflow-wrap: anywhere; }
+  .pursuit-arrow { margin-left: auto; color: #2457dc; flex: 0 0 auto; font-size: .8rem; }
+
+  /* Daily and weekly rhythms, rules and boundaries all remain visible. */
+  .about-me-page .how-i-live { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem; align-items: start; }
+  .about-me-page .how-i-live > .about-section-head { grid-column: 1 / -1; margin: 0; }
+  .about-me-page .how-i-live-grid, .about-me-page .life-rules-row { display: contents; }
+  .about-me-page :is(.life-column,.life-rules-card,.life-boundaries-card) { padding: .85rem; border-radius: 16px; min-width: 0; margin: 0; box-shadow: none; }
+  .about-me-page .life-column-head { margin: 0 0 .55rem; }
+  .about-me-page .life-column-head h3 { font-size: 1.12rem; margin: .15rem 0 .25rem; }
+  .about-me-page .life-column-head p { font-size: .82rem; }
+  .about-me-page .life-kicker { font-size: .68rem; letter-spacing: .04em; }
+  .about-me-page .life-list, .about-me-page .rule-grid, .about-me-page .boundary-list { grid-template-columns: minmax(0,1fr); gap: .45rem; }
+  .about-me-page :is(.life-item,.rule-item,.boundary-item) { display: grid; grid-template-columns: minmax(0,1fr); padding: .65rem; gap: .35rem; border-radius: 10px; }
+  .about-me-page :is(.life-item,.boundary-item) { grid-template-columns: 1.65rem minmax(0,1fr); }
+  .about-me-page .life-item-icon { width: 1.65rem; height: 1.65rem; background: transparent; font-size: 1.25rem; }
+  .about-me-page .rule-number { display: none; }
+  .about-me-page .boundary-item > span { font-size: 1.2rem; }
+  .about-me-page :is(.life-item,.rule-item,.boundary-item) strong { font-size: .92rem; margin-bottom: .18rem; }
+  .about-me-page :is(.life-item,.rule-item,.boundary-item) p { font-size: .86rem; line-height: 1.46; }
+  .about-me-page .day-rhythm { grid-column: 1 / -1; grid-template-columns: minmax(180px,.25fr) minmax(0,.75fr); gap: .85rem; margin: 0; padding: .8rem; border-radius: 15px; align-items: center; }
+  .about-me-page .day-rhythm-intro h3 { font-size: 1.05rem; margin: 0 0 .25rem; }
+  .about-me-page .day-rhythm-intro p:last-child { font-size: .83rem; }
+  .about-me-page .day-rhythm-track { gap: .4rem; }
+  .about-me-page .day-rhythm-track::before { top: 18px; }
+  .about-me-page .day-rhythm-dot { width: 36px; height: 36px; font-size: 1.03rem; margin-bottom: .3rem; }
+  .about-me-page .day-rhythm-index { display: none; }
+  .about-me-page .day-rhythm-track strong { font-size: .83rem; }
+  .about-me-page .day-rhythm-track li > span:last-child { font-size: .76rem; }
+  .about-me-page .life-distinction { grid-column: 1 / -1; margin: 0; padding: .55rem .7rem; border-radius: 11px; align-items: center; }
+  .about-me-page .life-distinction p { font-size: .85rem; }
+
+  /* One selected worldview topic, full original text, and an explicit all option. */
+  .about-me-page .about-personal-principles { padding: 1rem; border-radius: 19px; }
+  .about-me-page .principles-hero { max-width: none; margin: 0 0 .75rem; text-align: left; }
+  .about-me-page .principles-hero h2 { margin: 0 0 .35rem; }
+  .about-me-page .principles-lede { max-width: 95ch; font-size: .93rem; line-height: 1.45; }
+  .about-me-page [data-principles-browser][data-ready] .principles-topic-controls {
+    display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 .7rem;
+  }
+  .principles-topic-controls button { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .65rem; min-height: 40px; border: 1px solid #cddbd4; border-radius: 10px; background: white; color: #334b40; font: inherit; font-size: .88rem; font-weight: 750; cursor: pointer; }
+  .principles-topic-controls button[aria-pressed="true"] { border-color: #8cb29b; background: #e3f1e8; color: #174433; }
+  .principles-topic-controls small { font-size: .76rem; border-radius: 999px; padding: .1rem .4rem; background: rgba(58,105,83,.11); }
+  .about-me-page .worldview-groups { gap: .7rem; }
+  .about-me-page .worldview-group { padding: .8rem; border-radius: 14px; }
+  .about-me-page .worldview-group[hidden] { display: none !important; }
+  .about-me-page .worldview-group-head { grid-template-columns: minmax(160px,.35fr) minmax(0,.65fr); align-items: center; gap: .8rem; margin: 0 0 .65rem; padding: 0 0 .6rem; }
+  .about-me-page .worldview-kicker { display: none; }
+  .about-me-page .worldview-group-head h3 { font-family: inherit; font-size: 1.2rem; margin: 0; }
+  .about-me-page .worldview-group-head > p { font-size: .87rem; line-height: 1.4; }
+  .about-me-page .principles-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem; }
+  .about-me-page .principle-card { display: block; padding: .75rem; border-radius: 12px; }
+  .about-me-page .principle-number { display: none; }
+  .about-me-page .principle-card h4 { font-size: 1rem; line-height: 1.3; margin: 0 0 .35rem; }
+  .about-me-page .principle-card p { font-size: .89rem; line-height: 1.45; }
+  .about-me-page .principles-footer { padding: .65rem .75rem; margin: .65rem 0 0; border-radius: 12px; }
+  .about-me-page .principles-footer p { font-size: .86rem; }
+
+  .about-me-page .culture-memory { padding: 1rem; border-radius: 18px; margin-bottom: 0; }
+  .about-me-page .culture-memory-head { max-width: none; margin: 0 0 .75rem; text-align: left; }
+  .about-me-page .culture-memory-head h2 { font-size: clamp(1.55rem,2.6vw,2.15rem); margin: 0 0 .3rem; }
+  .about-me-page .culture-memory-head > p:last-child { font-size: .93rem; line-height: 1.45; }
+  .about-me-page .culture-memory-eyebrow { display: none; }
+  .about-me-page .culture-memory-grid { gap: .7rem; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .about-me-page .culture-memory-card { min-height: 0; padding: .85rem; border-radius: 13px; }
+  .about-me-page .culture-memory-meta { margin-bottom: .5rem; }
+  .about-me-page .culture-memory-card h3 { font-size: 1.08rem; line-height: 1.28; margin: 0 0 .4rem; }
+  .about-me-page .culture-memory-card p { font-size: .9rem; line-height: 1.46; }
+  .about-me-page .culture-memory-source { padding-top: .65rem; font-size: .84rem; }
+  .about-me-page .culture-memory-footer { grid-template-columns: 1fr; margin: .65rem 0 0; padding-top: .65rem; }
+  .about-me-page .culture-memory-links { justify-content: flex-start; }
+  .about-me-page .culture-memory-links a { min-height: 39px; padding: .5rem .75rem; font-size: .85rem; }
+}
+@media (min-width: 769px) and (max-width: 1199px) and (pointer: fine),
+  (min-width: 769px) and (max-width: 1199px) and (pointer: none),
+  (min-width: 1025px) and (max-width: 1199px) {
+  .about-me-hero .about-photo-feature { grid-template-columns: minmax(0,1fr) minmax(0,.95fr); gap: .85rem; padding: .8rem; }
+  .desktop-about-intro h1 { font-size: clamp(2rem,4vw,2.85rem); }
+  .profile-evidence-grid a { grid-template-columns: 1.8rem minmax(0,1fr); padding: .5rem; gap: .4rem; }
+  .profile-evidence-arrow { display: none; }
+  .profile-evidence-icon { width: 1.8rem; height: 1.8rem; font-size: 1.25rem; }
+  .desktop-pursuit-list { grid-template-columns: minmax(0,1fr); }
+  .desktop-pursuit-lanes { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .about-me-page .how-i-live { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .about-me-page .principles-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 769px) and (max-width: 899px) and (pointer: fine),
+  (min-width: 769px) and (max-width: 899px) and (pointer: none) {
+  .about-me-hero .about-photo-feature { grid-template-columns: minmax(0,1fr); }
+  .desktop-about-intro { padding: .35rem .25rem; }
+  .about-me-hero .about-photo-block { max-width: 660px; justify-self: center; }
+  .about-me-page .day-rhythm { grid-template-columns: 1fr; }
+  .about-me-page .day-rhythm-track { grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: .7rem; }
+  .about-me-page .day-rhythm-track::before { display: none; }
+  .about-me-page .culture-memory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (min-width: 1050px) and (max-width: 1199px) {
+  .desktop-pursuit-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
