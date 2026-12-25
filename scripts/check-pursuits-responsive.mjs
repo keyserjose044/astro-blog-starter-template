@@ -46,7 +46,7 @@ async function noOverflow(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Page overflows viewport horizontally');
 }
 try {
-  for (const width of [820, 1024, 1440, 1920]) {
+  for (const width of [1440, 820, 1024, 1920]) {
     const { page, errors } = await pageFor(width);
     await page.goto(origin + '/pursuits/', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-desktop-pursuit][data-mounted]').last().waitFor();
@@ -89,7 +89,10 @@ try {
     assert.equal(await page.locator('#dance [data-pursuit-chart="curve"]').evaluate(el => el.classList.contains('is-active')), true);
     await page.locator('#running [data-prev]').click();
     await page.locator('#running [data-calendar-link]').click();
-    assert.match(page.url(), /pursuits=running#calendar/);
+    const calendarUrl = new URL(page.url());
+    assert.equal(calendarUrl.searchParams.get('pursuits'), 'running');
+    assert.equal(calendarUrl.hash, '#calendar');
+    assert.ok(calendarUrl.searchParams.has('year') && calendarUrl.searchParams.has('month'));
     assert.equal(await page.locator('[data-desktop-pursuit][data-mounted]').count(), 4);
     if (width === 1440) {
       await page.evaluate(() => scrollTo(0, 0));
