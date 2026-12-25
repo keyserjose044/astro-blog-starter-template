@@ -5,12 +5,12 @@ interface Props {
 const { activity } = Astro.props;
 const hub = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/') + 'pursuits/';
 ---
-<!-- Place after BaseHead so the media query sees the device viewport. -->
+<!-- Legacy pursuit URLs resolve to their canonical hub section on every device. -->
 <script is:inline define:vars={{ hub, activity }}>
-  const compact = matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
-  if (compact.matches && new URLSearchParams(location.search).get('standalone') !== '1') {
+  if (new URLSearchParams(location.search).get('standalone') !== '1') {
     const section = location.hash.slice(1);
     const suffix = section && section !== 'top' ? '/' + section : '';
     location.replace(hub + location.search + '#' + activity + suffix);
   }
 </script>
+

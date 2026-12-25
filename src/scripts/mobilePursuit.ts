@@ -201,6 +201,9 @@ export function initMobilePursuit(page = document.querySelector<HTMLElement>('ma
   const chart = page.querySelector<HTMLElement>('[data-pursuit-chart-host]')!;
   const period = page.querySelector<HTMLSelectElement>('[data-pursuit-period]')!;
   const active = page.dataset.mobilePursuit as keyof typeof tracking;
+  const embedded = !!page.dataset.embeddedPursuit;
+  const goalNotes = Array.from(mobile.querySelectorAll<HTMLDetailsElement>('.log-steps details'));
+  const mobileNotes = new WeakMap<HTMLDetailsElement, boolean>();
   let ready = false;
   let appliedYear = '';
   const newestYear = () => {
@@ -230,7 +233,7 @@ export function initMobilePursuit(page = document.querySelector<HTMLElement>('ma
     else show(tabs.find(t => t.dataset.logTab === hash)?.dataset.logTab || 'calendar');
   }
   function sync() {
-    if (!compact.matches) {
+    if (!compact.matches && !embedded) {
       if (!ready) return;
       delete page.dataset.logView;
       mobile.hidden = true;
@@ -255,13 +258,27 @@ export function initMobilePursuit(page = document.querySelector<HTMLElement>('ma
       adjustChart();
       void loadCalendar(mobile, active);
     }
+    if (!compact.matches) {
+      delete page.dataset.logView;
+      goalNotes.forEach(note => { mobileNotes.set(note, note.open); note.open = true; });
+      page.prepend(nav);
+      mobile.hidden = false;
+      if (appliedYear && period.value === appliedYear) {
+        period.value = 'all';
+        period.dispatchEvent(new Event('change'));
+      }
+      appliedYear = '';
+      return;
+    }
+    goalNotes.forEach(note => { if (mobileNotes.has(note)) note.open = !!mobileNotes.get(note); });
     newestYear();
     page.append(nav);
     mobile.hidden = false;
     show('calendar');
     if (page.id !== 'pursuit-detail') follow();
   }
-  if (page.id === 'pursuit-detail') {
+  if (embedded) {
+    page.addEventListener('pursuits:layout', sync);
     page.addEventListener('pursuits:section', follow);
   } else {
     compact.addEventListener('change', sync);

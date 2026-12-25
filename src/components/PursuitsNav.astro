@@ -12,10 +12,10 @@ const link = (path: string) => `${base}${path}`;
 
 const sections: Array<{ id: PursuitSection; label: string; href: string }> = [
   { id: 'overview', label: 'Overview', href: link('pursuits/') },
-  { id: 'guitar', label: 'Guitar', href: link('pursuits/guitar/') },
-  { id: 'dance', label: 'Dance', href: link('pursuits/dance/') },
-  { id: 'running', label: 'Running', href: link('pursuits/running/') },
-  { id: 'languages', label: 'Languages', href: link('pursuits/languages/') },
+  { id: 'guitar', label: 'Guitar', href: link('pursuits/#guitar') },
+  { id: 'dance', label: 'Dance', href: link('pursuits/#dance') },
+  { id: 'running', label: 'Running', href: link('pursuits/#running') },
+  { id: 'languages', label: 'Languages', href: link('pursuits/#languages') },
 ];
 ---
 
@@ -183,3 +183,4 @@ const sections: Array<{ id: PursuitSection; label: string; href: string }> = [
     }
   }
 </style>
+

@@ -1,0 +1,48 @@
+name: Validate responsive Pursuits
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/pursuits/**'
+      - 'src/components/Pursuit*.astro'
+      - 'src/components/MobilePursuit*.astro'
+      - 'src/components/Header.astro'
+      - 'src/scripts/*ursuit*.ts'
+      - 'src/scripts/guitarPage.js'
+      - 'src/scripts/mobileGuitar.ts'
+      - 'src/styles/*pursuit*.css'
+      - 'scripts/check-pursuits-responsive.mjs'
+      - '.github/workflows/pursuits-responsive.yml'
+permissions:
+  contents: read
+jobs:
+  pursuits-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Verify desktop sections, legacy URLs and mobile navigation
+        run: |
+          python3 -m http.server 4173 --directory dist >/tmp/pursuits-preview.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/pursuits/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check-pursuits-responsive.mjs
+      - name: Save screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pursuits-responsive-audit
+          path: pursuits-responsive-audit
+          retention-days: 7
+          if-no-files-found: warn

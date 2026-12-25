@@ -11,10 +11,10 @@ interface Props {
 const { active } = Astro.props;
 
 const pursuits = [
-  { key: 'guitar', label: 'Guitar', icon: '🎸', unit: 'hours', href: '/pursuits/guitar/', accent: '#c77a30' },
-  { key: 'dance', label: 'Dance', icon: '💃', unit: 'hours', href: '/pursuits/dance/', accent: '#c3428f' },
-  { key: 'running', label: 'Running', icon: '🏃', unit: 'miles', href: '/pursuits/running/', accent: '#278a63' },
-  { key: 'languages', label: 'Languages', icon: '🌍', unit: 'hours', href: '/pursuits/languages/', accent: '#405cf5' },
+  { key: 'guitar', label: 'Guitar', icon: '🎸', unit: 'hours', href: '/pursuits/#guitar', accent: '#c77a30' },
+  { key: 'dance', label: 'Dance', icon: '💃', unit: 'hours', href: '/pursuits/#dance', accent: '#c3428f' },
+  { key: 'running', label: 'Running', icon: '🏃', unit: 'miles', href: '/pursuits/#running', accent: '#278a63' },
+  { key: 'languages', label: 'Languages', icon: '🌍', unit: 'hours', href: '/pursuits/#languages', accent: '#405cf5' },
 ] as const;
 
 const selected = pursuits.find((item) => item.key === active);
@@ -140,3 +140,4 @@ const context: Partial<Record<Exclude<PursuitSection, 'overview' | 'guitar'>, Ar
   import '../scripts/pursuitsLiveRuntime';
   import '../scripts/pursuitsLiveOverviewPolish';
 </script>
+

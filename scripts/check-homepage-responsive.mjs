@@ -129,7 +129,7 @@ try {
         assert(layout.photo < layout.bio, 'Photo and biography side by side');
 
         const destinations = main.locator('.desktop-destination:visible');
-        const destinationPaths = ['/books/', '/albums/', '/music/composers/', '/art/', '/pursuits/guitar/', '/pursuits/dance/', '/pursuits/running/', '/pursuits/languages/', '/about/lifeloggerz/', '/templates/', '/inspirations/', '/blog/'];
+        const destinationPaths = ['/books/', '/albums/', '/music/composers/', '/art/', '/pursuits/#guitar', '/pursuits/#dance', '/pursuits/#running', '/pursuits/#languages', '/about/lifeloggerz/', '/templates/', '/inspirations/', '/blog/'];
         assert.equal(await destinations.count(), 12, 'Twelve separate desktop destinations');
         assert.deepEqual(await destinations.evaluateAll(links => links.map(link => link.getAttribute('href'))), destinationPaths);
         assert.equal(await main.locator('.destinations').isVisible(), false, 'Grouped mobile destinations are hidden on desktop');

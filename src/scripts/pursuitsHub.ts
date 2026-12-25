@@ -26,10 +26,23 @@ export function initPursuitsHub() {
 
   const panels = new Map<string, Panel>();
   let current = '';
-  let resumeHero = false;
+  const desktop = main.querySelector<HTMLElement>('[data-desktop-pursuits]')!;
+  // Only the shared structural IDs repeat. Guitar's legacy song/skill IDs stay intact.
+  const sharedIds = ['pursuit-title', 'pursuit-live-detail-title', 'pursuits-context-title'];
+  function setMode(node: HTMLElement, key: string, isDesktop: boolean) {
+    node.id = isDesktop ? key + '-detail' : 'pursuit-detail';
+    for (const id of sharedIds) {
+      const oldId = isDesktop ? id : key + '-' + id;
+      const nextId = isDesktop ? key + '-' + id : id;
+      const element = node.querySelector<HTMLElement>('[id="' + oldId + '"]');
+      if (!element) continue;
+      element.id = nextId;
+      node.querySelectorAll<HTMLElement>('[aria-labelledby="' + oldId + '"]').forEach(el => el.setAttribute('aria-labelledby', nextId));
+    }
+  }
 
-  function detach() {
-    const panel = panels.get(current);
+  function detach(key = current) {
+    const panel = panels.get(key);
     if (!panel) return;
     panel.node.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach(dialog => dialog.close());
     if (panel.video) {
@@ -41,21 +54,25 @@ export function initPursuitsHub() {
       sound.setAttribute('aria-label', 'Unmute guitar video');
     }
     panel.node.remove();
-    current = '';
+    if (key === current) current = '';
   }
 
-  function attach(item: typeof cards[number]) {
+  function attach(item: typeof cards[number], host = outlet) {
     const { key, template } = item;
     const cached = panels.get(key);
     if (cached) {
-      outlet.append(cached.node);
-      if (cached.video && cached.resume) cached.video.play().catch(() => {});
+      const changed = (cached.node.id !== 'pursuit-detail') !== (host !== outlet);
+      setMode(cached.node, key, host !== outlet);
+      host.append(cached.node);
+      if (changed) cached.node.dispatchEvent(new Event('pursuits:layout'));
+      if (host === outlet && cached.video && cached.resume) cached.video.play().catch(() => {});
       return cached;
     }
-    // Inert markup shares the standalone renderer. Keep exactly one set of
-    // controls in the document and preserve each detached panel's state.
+    // Reuse the same nodes and controls in both layouts, preserving state.
     const node = template.content.querySelector<HTMLElement>('#pursuit-detail')!;
-    outlet.append(node);
+    node.dataset.embeddedPursuit = key;
+    setMode(node, key, host !== outlet);
+    host.append(node);
     const video = node.querySelector<HTMLVideoElement>('.hero video');
     if (key === 'guitar') {
       initGuitarPage();
@@ -69,7 +86,7 @@ export function initPursuitsHub() {
         video.addEventListener('play', sync);
         video.addEventListener('pause', sync);
         video.muted = true;
-        if (reduced.matches) { video.autoplay = false; video.pause(); }
+        if (host !== outlet || reduced.matches) { video.autoplay = false; video.pause(); }
         else video.play().catch(sync);
         sync();
       }
@@ -106,7 +123,7 @@ export function initPursuitsHub() {
     } catch (error) {
       console.error('Could not open pursuit', error);
       // Avoid bouncing between the two URLs if a detail view fails to initialize.
-      const fallback = new URL(item.href);
+      const fallback = new URL(location.pathname + key + '/', location.origin);
       fallback.search = location.search;
       fallback.searchParams.set('standalone', '1');
       fallback.hash = tab || '';
@@ -147,21 +164,44 @@ export function initPursuitsHub() {
   compare.addEventListener('click', () => {
     compare.setAttribute('aria-expanded', String(main.toggleAttribute('data-comparing')));
   });
-  outlet.addEventListener('click', event => {
+  main.addEventListener('click', event => {
     if (!(event.target instanceof Element) || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
     const link = event.target.closest<HTMLAnchorElement>('a[data-calendar-link]');
-    if (!link) return;
+    if (!link || !link.closest('[data-embedded-pursuit]')) return;
     event.preventDefault();
     const url = new URL(link.href);
     if (new URLSearchParams(location.search).get('heat') === '1') url.searchParams.set('heat', '1');
     visit(url.href, 'calendar');
   });
+  function followDesktopHash() {
+    let [key, ...parts] = location.hash.slice(1).split('/');
+    const direct = document.getElementById(location.hash.slice(1));
+    const owner = direct?.closest<HTMLElement>('[data-embedded-pursuit]');
+    if (owner && !panels.has(key)) {
+      parts = [location.hash.slice(1)];
+      key = owner.dataset.embeddedPursuit!;
+    }
+    const item = panels.get(key);
+    const section = desktop.querySelector<HTMLElement>('[data-desktop-pursuit="' + CSS.escape(key) + '"]');
+    if (!item || !section) return;
+    const suffix = parts.join('/');
+    item.node.dispatchEvent(new Event('pursuits:section'));
+    const legacy = suffix && (document.getElementById(location.hash.slice(1)) ||
+      item.node.querySelector<HTMLElement>('[id="' + CSS.escape(suffix) + '"]') ||
+      item.node.querySelector<HTMLElement>('[id="' + CSS.escape(key + '-' + suffix) + '"]'));
+    const target = legacy || (suffix && key !== 'guitar' && item.node.querySelector<HTMLElement>(
+      suffix === 'calendar' ? '.log-calendar' : ['progress', 'archive-title'].includes(suffix) ? '.pursuits-live-detail' : '.log-skills'
+    )) || section;
+    requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  }
+
   window.addEventListener('hashchange', () => {
-    if (location.hash !== '#top') render();
+    if (location.hash === '#top') return;
+    if (compact.matches) render(); else followDesktopHash();
   });
   window.addEventListener('popstate', () => {
-    if (!compact.matches) return;
-    render();
+    if (compact.matches) render();
+    else followDesktopHash();
     if (!current) calendar.dispatchEvent(new Event('pursuits:calendar'));
   });
   document.querySelector<HTMLAnchorElement>('footer a[href="#top"]')?.addEventListener('click', event => {
@@ -171,24 +211,32 @@ export function initPursuitsHub() {
   });
 
   function syncLayout() {
+    hero.autoplay = false;
+    hero.pause();
     if (compact.matches) {
+      for (const key of panels.keys()) detach(key);
+      desktop.hidden = true;
+      delete main.dataset.desktopHub;
       options.hidden = false;
-      resumeHero = !hero.paused;
-      hero.autoplay = false;
-      hero.pause();
       cards.forEach(item => { item.link.href = '#' + item.key; });
       render();
-    } else if (main.dataset.hub) {
+    } else {
       detach();
       delete main.dataset.hub;
+      main.dataset.desktopHub = '';
       options.hidden = outlet.hidden = overview.hidden = compare.hidden = true;
+      desktop.hidden = false;
       cards.forEach(item => {
-        item.link.href = item.href;
+        item.link.href = '#' + item.key;
         item.link.removeAttribute('aria-current');
+        const host = desktop.querySelector<HTMLElement>('[data-desktop-pursuit="' + item.key + '"]')!;
+        attach(item, host);
+        host.dataset.mounted = '';
       });
-      if (resumeHero && !reduced.matches) hero.play().catch(() => {});
+      followDesktopHash();
     }
   }
   compact.addEventListener('change', syncLayout);
   syncLayout();
 }
+
