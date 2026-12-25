@@ -137,7 +137,7 @@ try {
   await noDuplicates(page);
   for (const key of keys.slice(1)) {
     await page.goto(origin + '/pursuits/' + key + '/?legacy=1#roadmap', { waitUntil: 'domcontentloaded' });
-    await page.waitForURL('**/pursuits/?legacy=1#' + key + '/roadmap');
+    await page.waitForURL(url => url.pathname === '/pursuits/' && url.hash === '#' + key + '/roadmap' && url.searchParams.get('legacy') === '1');
     await page.locator('#' + key + ' .log-skills').waitFor();
   }
   assert.deepEqual(errors, []);
