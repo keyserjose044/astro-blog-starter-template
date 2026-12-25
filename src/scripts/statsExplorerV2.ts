@@ -74,7 +74,7 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
     if(params.get('metric')==='audiobooks')metricKey='audiobook';
     if(!Object.hasOwn(METRICS, metricKey))metricKey='guitar';
     const mobile = window.matchMedia('(max-width:767px)');
-    const activityViewsEnabled = () => !!embed || mobile.matches;
+    const activityViewsEnabled = () => !!embed || mobile.matches || !!section.closest(".stats-dashboard");
     const interval = shell.querySelector<HTMLSelectElement>('.sev2-interval')!;
     const renderActivity = mountActivityViews(shell, records, meta);
     const requested = params.get('activityView') as ActivityView;
@@ -271,15 +271,15 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
       let width = section.clientWidth;
       new ResizeObserver(() => {
         const next = section.clientWidth;
-        if (mobile.matches && next && next !== width) {
+        if (next && next !== width) {
           requestAnimationFrame(() => {
-            if (mobile.matches && section.clientWidth === next) render();
+            if (section.clientWidth === next) render();
           });
         }
         width = next;
       }).observe(section);
       window.addEventListener('hashchange', () => {
-        if (!mobile.matches || !['#patterns', '#graphs'].includes(location.hash)) return;
+        if (!['#patterns', '#graphs'].includes(location.hash)) return;
         activity = location.hash === '#patterns' ? 'changes' : 'timeline';
         render();
         section.scrollIntoView();
@@ -287,7 +287,7 @@ export async function mountActivityExplorer(section: HTMLElement, embed?: Embedd
     }
     render();
     section.classList.add('has-activity-views');
-    if (!embed && (location.hash === '#graphs' || (mobile.matches && location.hash === '#patterns'))) {
+    if (!embed && (location.hash === '#graphs' || location.hash === '#patterns')) {
       section.scrollIntoView({ block: 'start' });
     }
     return { render, select: selectMetric };

@@ -1,12 +1,12 @@
 ---
 import Layout from '../layouts/BlogPost.astro';
-import StatsDailyPreview from '../components/StatsDailyPreview.astro';
 import StatsMobileDayExplorer from '../components/StatsMobileDayExplorer.astro';
 import StatsMobileViews from '../components/StatsMobileViews.astro';
 import StatsGraphs from '../components/StatsGraphs.astro';
-import StatsPatterns from '../components/StatsPatterns.astro';
+import StatsCompare from '../components/StatsCompare.astro';
 import StatsLifetime from '../components/StatsLifetime.astro';
 import '../styles/stats-page.css';
+import '../styles/stats-desktop.css';
 
 const TRACKING_START = '2023-01-01';
 
@@ -89,9 +89,11 @@ const jsonLd = JSON.stringify({
           <strong>January 1, 2023</strong>—with diary records reaching back even further.
         </p>
         <div class="stats-hero__actions" aria-label="Stats page shortcuts">
-          <a class="button button--primary" href="#graphs">Explore the graphs <span aria-hidden="true">↓</span></a>
-          <a class="button button--secondary" href="#patterns">Recent changes <span aria-hidden="true">↗</span></a>
-          <a class="button button--secondary" href="#personal-records">Personal records <span aria-hidden="true">→</span></a>
+          <a href="#graphs">Graphs</a>
+          <a href="#daily">Days</a>
+          <a href="#hobby-time">Patterns</a>
+          <a href="#personal-records">Lifetime</a>
+          <a href="#system">How it works</a>
         </div>
       </div>
 
@@ -123,11 +125,9 @@ const jsonLd = JSON.stringify({
       </div>
     </section>
 
-    <div class="stats-desktop-daily"><StatsDailyPreview /></div>
+    <StatsGraphs />
     <StatsMobileDayExplorer />
-    <StatsGraphs>
-      <StatsPatterns />
-    </StatsGraphs>
+    <StatsCompare />
     <StatsLifetime />
 
     <section id="system" class="dashboard-section system-section" aria-labelledby="system-heading">
@@ -148,6 +148,11 @@ const jsonLd = JSON.stringify({
           </>
         ))}
       </div>
+      <ol class="system-desktop-steps">
+        {systemSteps.map(step => (
+          <li><strong><span aria-hidden="true">{step.icon}</span> {step.label}</strong><p>{step.detail}</p></li>
+        ))}
+      </ol>
       <div class="system-footer">
         <p>Start small. Track one habit for a week.</p>
         <div class="system-resources" role="navigation" aria-label="LifeLoggerz resources">
@@ -168,7 +173,4 @@ const jsonLd = JSON.stringify({
     if (durationSource && durationTarget) { syncDuration(); new MutationObserver(syncDuration).observe(durationSource, { childList: true, subtree: true, characterData: true }); }
     bindStatsDisclosures(document);
   </script>
-  <style>
-    @media (max-width: 767px) { .stats-desktop-daily { display: none; } }
-  </style>
 </Layout>

@@ -1,0 +1,48 @@
+name: Validate responsive Stats dashboard
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/pages/stats.astro'
+      - 'src/components/Stats*.astro'
+      - 'src/styles/stats-*.css'
+      - 'src/scripts/stats*.ts'
+      - 'src/scripts/dayExplorer*.ts'
+      - 'scripts/check-stats-responsive.mjs'
+      - '.github/workflows/stats-responsive.yml'
+permissions:
+  contents: read
+jobs:
+  stats-layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Verify phone, tablet and desktop layouts
+        run: |
+          python3 -m http.server 4173 --directory dist >/tmp/homepage-preview.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/check-stats-responsive.mjs
+          node scripts/check-homepage-responsive.mjs
+      - name: Save screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stats-responsive-audit
+          path: |
+            stats-responsive-audit
+            homepage-responsive-audit
+          retention-days: 7
+          if-no-files-found: warn

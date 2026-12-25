@@ -1,22 +1,19 @@
 ---
-import StatsCompare from './StatsCompare.astro';
 import StatsSupportRuntime from './StatsSupportRuntime.astro';
 import StatsExplorerV2 from './StatsExplorerV2.astro';
 ---
 
 <section id="graphs" class="dashboard-section graph-explorer" aria-labelledby="graphs-heading">
+  <span id="patterns" class="stats-legacy-anchor" aria-hidden="true"></span>
   <div class="section-heading">
     <p class="eyebrow">Interactive archive explorer</p>
-    <h2 id="graphs-heading">See how the habits changed</h2>
+    <h2 id="graphs-heading">Activity Explorer</h2>
     <p>
       Explore daily, weekly, monthly, and cumulative values calculated from the same public-safe daily archive.
     </p>
   </div>
 </section>
 
-<slot />
-
-<StatsCompare />
 
 <StatsSupportRuntime />
 <StatsExplorerV2 />

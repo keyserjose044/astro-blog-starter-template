@@ -128,6 +128,7 @@ async function init() {
   try {
     const meta = await getDailyMeta();
     hydrateArchiveMetadata(meta);
+    if (!patterns.querySelector("[data-recent-grid]")) return;
     if (!meta.availableYears.length || !meta.dataThrough) throw new Error('Archive metadata is incomplete.');
     const records = await getYears(meta.availableYears);
     renderRecentChanges(patterns, records, meta.dataThrough);
