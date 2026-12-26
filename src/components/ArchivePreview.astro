@@ -2,35 +2,56 @@
 import { spring } from '../data/spring2025';
 import { may2025GuitarMinutes } from '../data/may2025Practice';
 import { spring2026 } from '../data/spring2026';
+import YearPreview from './YearPreview.astro';
+import { audio2025 } from '../data/audio2025';
+import { guitar2024, sleep2023 } from '../data/annualSnapshots';
+import { aggregate, format, labels, sum } from '../scripts/archiveMetrics';
 
-const panels = [
-  { label:'Guitar', metric:'guitar', month:'May', id:'2025-05', data:may2025GuitarMinutes, tone:'#2455b8', tint:'#eff5ff' },
-  { label:'Sleep', metric:'sleep', month:'March', id:'2026-03', data:spring2026['2026-03'].sleep, tone:'#6541a4', tint:'#f4f0ff' },
-  { label:'Distance', metric:'miles', month:'April', id:'2025-04', data:spring['2025-04'].miles, tone:'#0f7465', tint:'#e8f8f4' },
-  { label:'Audiobooks', metric:'audio', month:'February', id:'2025-02', data:spring['2025-02'].audio, tone:'#a14c22', tint:'#fff3e8' },
-];
-const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m';
+interface Props { period: 'month' | 'year' }
+const { period } = Astro.props;
+const rotation = period === 'year' ? 'heatmap rotation' : 'graph rotation';
+const months = [
+  { metric:'guitar', month:'May', id:'2025-05', data:may2025GuitarMinutes },
+  { metric:'sleep', month:'March', id:'2026-03', data:spring2026['2026-03'].sleep },
+  { metric:'miles', month:'April', id:'2025-04', data:spring['2025-04'].miles },
+  { metric:'audio', month:'February', id:'2025-02', data:spring['2025-02'].audio },
+] as const;
+const years = [
+  { metric:'audio', id:'2025', data:audio2025, colors:['#ebe2dd','#ffd3ad','#faa766','#e47b3e','#b25122','#793519'] },
+  { metric:'guitar', id:'2024', data:guitar2024, colors:['#dce4ef','#b3d2fc','#79aaf4','#427ee3','#2456be','#122f79'] },
+  { metric:'sleep', id:'2023', data:sleep2023, colors:['#e9e4ef','#ded2ff','#bea6f5','#926bd9','#6441a5','#3b216b'] },
+] as const;
+const palette = {
+  guitar: ['#2455b8','#eff5ff'], sleep: ['#6541a4','#f4f0ff'],
+  miles: ['#0f7465','#e8f8f4'], audio: ['#a14c22','#fff3e8'],
+};
+const panels = period === 'year' ? years : months;
 ---
-<div class="preview" data-archive-preview>
-  {panels.map(({label,metric,month,id,data,tone,tint},index)=>{
-    const values:number[] = [...data];
-    const total = values.reduce((sum,v)=>sum+v,0);
+<div class="preview" data-archive-preview={period} data-rotation={rotation}>
+  {panels.map((panel,index)=>{
+    const { metric, id } = panel;
+    const [tone,tint] = palette[metric];
+    const values:number[] = 'month' in panel ? [...panel.data] : panel.data.flat();
     const max = Math.max(...values);
     const count = values.filter(v=>v>0).length;
-    const stat = metric==='sleep' ? duration(Math.round(total/values.length*60))+' avg.' : metric==='miles' ? total+' mi' : duration(total);
+    const stat = format(metric,aggregate(metric,values)) + (metric==='sleep'?' avg.':'');
+    const month = 'month' in panel ? panel.month.slice(0,3) : '';
     let running = 0;
-    const points = values.map((value,i)=>{
+    const total = sum(values);
+    const points = month && (metric==='sleep'||metric==='miles') ? values.map((value,i)=>{
       running += value;
       const y = metric==='miles'?running/total:value/max;
       return (100*i/(values.length-1))+','+(48-46*y);
-    }).join(' ');
+    }).join(' ') : '';
     return (
       <a data-preview-panel class:list={['panel',{current:index===0}]} style={`--tone:${tone};--tint:${tint}`}
-         href={`/months/?month=${id}&metric=${metric}`} aria-hidden={index!==0?'true':'false'} tabindex={index===0?0:-1}>
-        <span class="tag">{label} <span>·</span> <time datetime={id}>{month.slice(0,3)} {id.slice(0,4)}</time></span>
+         href={`/${period}s/?${period}=${id}&metric=${metric}`} aria-hidden={index!==0?'true':'false'} tabindex={index===0?0:-1}>
+        <span class="tag">{labels[metric]} <span>·</span> <time datetime={id}>{month ? month+' '+id.slice(0,4) : id}</time></span>
         <strong>{stat}</strong>
         <small>{metric==='sleep'?`Range of ${Math.min(...values)} to ${max} hours`:metric==='miles'?`Cumulative · ${count} active days`:`${count} of ${values.length} days ${metric==='audio'?'listening':'practiced'}`}</small>
-        {metric==='guitar'||metric==='audio' ? (
+        {'colors' in panel ? (
+          <YearPreview months={panel.data} colors={panel.colors} />
+        ) : metric==='guitar'||metric==='audio' ? (
           <div class:list={['columns',{'practice-preview':index===0}]} aria-hidden="true">
             {values.map(value=><i style={`height:${value/max*100}%`}></i>)}
           </div>
@@ -42,19 +63,18 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
             </svg>
           </div>
         )}
-        <span class="axis"><span>{month.slice(0,3)} 1</span><span>{month.slice(0,3)} {values.length}</span></span>
+        {month && <span class="axis"><span>{month} 1</span><span>{month} {values.length}</span></span>}
       </a>
     );
   })}
-  <button type="button" aria-label="Pause graph rotation" hidden>
+  <button type="button" aria-label={`Pause ${rotation}`} hidden>
     <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
       <path d="M4 3h3v10H4zm5 0h3v10H9z"/>
     </svg>
   </button>
 </div>
 <script>
-  const box = document.querySelector<HTMLElement>('[data-archive-preview]');
-  if (box) {
+  document.querySelectorAll<HTMLElement>('[data-archive-preview]').forEach(box => {
     const panels = Array.from(box.querySelectorAll<HTMLAnchorElement>('[data-preview-panel]'));
     const toggle = box.querySelector('button')!;
     const canHover = matchMedia('(hover: hover)');
@@ -78,13 +98,13 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
     }
     function update() {
       clearInterval(timer);
-      if (!paused && !document.hidden && !panels.some(interacting) && box!.offsetWidth) {
+      if (!paused && !document.hidden && !panels.some(interacting) && box.offsetWidth) {
         timer = window.setInterval(next, 2000);
       }
     }
     function setPause(value:boolean) {
       paused = value;
-      toggle.setAttribute('aria-label', paused ? 'Play graph rotation' : 'Pause graph rotation');
+      toggle.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + box.dataset.rotation);
       toggle.querySelector('path')!.setAttribute('d', paused ? 'M4 2L14 8L4 14Z' : 'M4 3h3v10H4zm5 0h3v10H9z');
       update();
     }
@@ -100,7 +120,7 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
     canHover.addEventListener('change',update);
     new ResizeObserver(update).observe(box);
     setPause(paused);
-  }
+  });
 </script>
 <style>
   .preview {position:relative;display:grid;overflow:hidden;isolation:isolate;border-radius:14px;min-width:0;background:#f4f7fd}

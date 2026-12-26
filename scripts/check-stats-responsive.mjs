@@ -56,6 +56,16 @@ try {
       const dashboard = page.locator('.stats-dashboard');
       const graph = dashboard.locator('#graphs');
       const day = dashboard.locator('#daily');
+      const previews = dashboard.locator('.archive-features');
+      assert.equal(await previews.locator('.archive-story:visible').count(), 3);
+      assert.equal(await previews.locator('a[href="/stories/march-2026/"]').count(), 1);
+      assert.equal(await previews.locator('.current').count(), 2);
+      assert(await previews.evaluate(section => {
+        const cards = [...section.querySelectorAll('.archive-story')].map(c => c.getBoundingClientRect());
+        const [month, year, story] = cards;
+        return month.top === year.top && Math.abs(month.width - year.width) < 1 &&
+          (innerWidth <= 700 ? story.top > year.bottom && Math.abs(story.right-year.right)<1 : story.top === year.top);
+      }), 'Responsive archive cards');
       await graph.locator('.sev2-chart svg').waitFor();
       await page.waitForFunction(() => document.querySelectorAll('[data-day-metrics] button').length === 8);
       if (!mobile) await page.waitForFunction(() => document.querySelectorAll('.stats-support-chart svg').length === 2);
@@ -87,6 +97,10 @@ try {
       await day.locator('[data-day-previous]').click();
       await page.waitForFunction(date => document.querySelector('#day-date').value === date, prior.date);
       await page.waitForFunction(() => document.querySelector('[data-day-explorer]').getAttribute('aria-busy') === 'false');
+      assert.equal(await previews.locator('[data-open-month]').getAttribute('href'),
+        '/months/?month=' + prior.date.slice(0,7) + '&day=' + prior.date.slice(8));
+      assert.equal(await previews.locator('[data-open-year]').getAttribute('href'),
+        '/years/?year=' + prior.date.slice(0,4) + '&month=' + prior.date.slice(5,7) + '&day=' + prior.date.slice(8));
       await day.locator('.day-metric-tile').first().click();
       assert(await day.locator('[data-metric-detail]').isVisible());
       if (mobile) {
@@ -100,6 +114,7 @@ try {
       await dashboard.locator('#correlations .stats-support-chart svg').waitFor();
       await dashboard.locator('[data-swap-axes]').click();
       if (mobile) await dashboard.locator('[data-stats-view="lifetime"]').click();
+      assert(await previews.isVisible(), 'Archive remains available in Lifetime');
       await dashboard.locator('[data-lifetime-key="guitar"]').click();
       assert(await dashboard.locator('#lifetime-guitar').isVisible());
       assert(await dashboard.locator('#lifetime-guitar [data-record-day]').isVisible());

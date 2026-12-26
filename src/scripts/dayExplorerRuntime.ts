@@ -544,9 +544,11 @@ function initDayExplorer() {
     setText('[data-day-marker]', record.dayEvent === 'positive' ? 'Positive day' : record.dayEvent === 'negative' ? 'Negative day' : 'No day marker');
 
     input.value = record.date;
-    const monthLink = root?.querySelector<HTMLAnchorElement>('[data-open-month]');
+    // The card titles follow the selected day. Each chart links to its own example.
+    const archive = root?.closest('.stats-dashboard')?.querySelector('.archive-features');
+    const monthLink = archive?.querySelector<HTMLAnchorElement>('[data-open-month]');
     if (monthLink) monthLink.href = '/months/?month=' + record.date.slice(0, 7) + '&day=' + record.date.slice(8);
-    const yearLink = root?.querySelector<HTMLAnchorElement>('[data-open-year]');
+    const yearLink = archive?.querySelector<HTMLAnchorElement>('[data-open-year]');
     if (yearLink) yearLink.href = '/years/?year=' + record.date.slice(0, 4) + '&month=' + record.date.slice(5, 7) + '&day=' + record.date.slice(8);
     yearSelect.value = record.date.slice(0, 4);
     slider.max = String(yearDays(date.getFullYear()));

@@ -1,8 +1,5 @@
 ---
 import AboutPhotoBubble from './AboutPhotoBubble.astro';
-import ArchivePreview from './ArchivePreview.astro';
-import YearPreview from './YearPreview.astro';
-import FirstLight from './FirstLight.astro';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
@@ -109,73 +106,8 @@ const desktopDestinations = [
     <a href={base + 'faq/'}>FAQ</a>
   </nav>
 </section>
-<section class="archive-features" aria-labelledby="archive-features-title">
-  <h2 id="archive-features-title">Experience the archive</h2>
-  <div class="archive-feature-grid">
-    <div class="archive-story month-story">
-      <ArchivePreview />
-      <a class="story-copy" href={base + 'months/'}>
-        <h3>Month Explorer <span aria-hidden="true">→</span></h3>
-        <p>Choose a month and open any day on the graph.</p>
-      </a>
-    </div>
-    <div class="archive-story year-story">
-      <YearPreview />
-      <a class="story-copy" href={base + 'years/'}>
-        <h3>Year Explorer <span aria-hidden="true">→</span></h3>
-        <p>Compare months and spot streaks in a year of daily logs.</p>
-      </a>
-    </div>
-    <a class="archive-story march-story" href={base + 'stories/march-2026/'}>
-      <FirstLight />
-      <div class="story-copy">
-        <h3>The 5 AM Experiment <span aria-hidden="true">→</span></h3>
-        <time datetime="2026-03">March 2026</time>
-        <p>I played guitar every day in March 2026. How much sleep did I get?</p>
-      </div>
-    </a>
-  </div>
-</section>
 
 <style>
-  .archive-features { order: 7; margin-top: 1.8rem; }
-  .archive-feature-grid {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem;
-    --visual-height: 178px;
-  }
-  .archive-story {
-    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--visual-height) 1fr; min-width: 0;
-    background: white; border: 1px solid #d8e2f5; border-radius: 17px;
-    padding: .55rem; box-shadow: 0 4px 12px #1b37780c; text-decoration: none;
-  }
-  .archive-story:hover, .archive-story:focus-within { border-color: #87a6f5; box-shadow: 0 6px 18px #1b37781a; }
-  .story-copy { display: block; min-width: 0; padding: .8rem .45rem .4rem; text-decoration: none; text-align: left; }
-  .story-copy h3 {
-    display: flex; align-items: center; justify-content: space-between; gap: .2rem;
-    margin: 0; color: #122343; font-size: clamp(1.05rem, 1.75vw, 1.4rem); letter-spacing: -.035em;
-  }
-  .story-copy span { color: #1649c9; }
-  .story-copy p { margin: .3rem 0 0; font-size: .93rem; line-height: 1.4; color: #53627a; }
-  .story-copy time { display: none; }
-  .archive-features a:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
-  @media (min-width: 701px) and (max-width: 768px) {
-    .archive-features { margin-inline: 1rem; }
-  }
-  @media (max-width: 700px) {
-    .archive-features { margin-top: 22px; }
-    .archive-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; --visual-height: 120px; }
-    .archive-story { padding: 5px; border-radius: 14px; }
-    .story-copy { display: grid; align-content: center; padding: 5px 4px 0; min-height: 44px; box-sizing: border-box; }
-    .story-copy h3 { font-size: clamp(.87rem, 3.9vw, 1.1rem); }
-    .story-copy p { display: none; }
-    .march-story { grid-column: 1 / -1; grid-template: auto / 36% 1fr; gap: 8px; }
-    .march-story .story-copy { padding: 5px 6px 5px 0; }
-    .story-copy time { display: block; margin-top: 3px; color: #53627a; font-size: .8rem; font-weight: 400; }
-  }
-  @media (max-width: 355px) {
-    .story-copy h3 { font-size: .82rem; }
-    .story-copy { padding-inline: 1px; }
-  }
   .phone-explore, .phone-family, .desktop-destinations, .desktop-archive-links,
   .desktop-mission, .desktop-personal-links, .family-hint-desktop { display: none; }
   @media (min-width: 701px) {

@@ -1,45 +1,30 @@
 ---
-import { audio2025 } from '../data/audio2025';
-import { format, sum, heatLevel } from '../scripts/archiveMetrics';
+import { heatLevel } from '../scripts/archiveMetrics';
 
-const minutes = audio2025.flat();
-const active = minutes.filter(value => value > 0);
-const min = Math.min(...active);
-const max = Math.max(...active);
-const colors = ['#dce4ef', '#b3d2fc', '#79aaf4', '#427ee3', '#2456be', '#122f79'];
-// One SVG path per level keeps all 365 days in the same 12 × 31 layout as Year Explorer.
+interface Props {
+  months: readonly (readonly number[])[];
+  colors: readonly string[];
+}
+const { months, colors } = Astro.props;
+const values = months.flat();
+const min = Math.min(...values.filter(value => value > 0));
+const max = Math.max(...values);
+// One SVG path per level, in the same 12 × 31 layout as Year Explorer.
 const paths = colors.map(() => '');
-audio2025.forEach((month, row) => month.forEach((value, col) => {
+months.forEach((month, row) => month.forEach((value, col) => {
   paths[heatLevel(value, min, max)] += `M${col*10} ${row*10}h8v8h-8Z`;
 }));
 ---
-<a class="year-preview" href="/years/?year=2025&metric=audio">
-  <span class="tag">Audiobooks <span>·</span> <time datetime="2025">2025</time></span>
-  <strong>{format('audio', sum(minutes))}</strong>
-  <small>{active.length} of {minutes.length} days listening</small>
+<div class="year-preview">
   <svg viewBox="0 0 308 118" preserveAspectRatio="none" aria-hidden="true">
     {paths.map((d, i) => <path d={d} fill={colors[i]} />)}
   </svg>
-  <span class="scale" aria-hidden="true">Less {colors.map(color => <i style={`background:${color}`}></i>)} More</span>
-</a>
+</div>
+<span class="scale" aria-hidden="true">Less {colors.map(color => <i style={`background:${color}`}></i>)} More</span>
 <style>
-  .year-preview {
-    display: grid; grid-template-rows: auto auto auto 1fr auto; min-width: 0;
-    padding: 12px 14px; gap: 3px; border-radius: 13px; background: #eff5ff;
-    color: #2455b8; line-height: 1.25; text-decoration: none;
-  }
-  .tag { font-size: .81rem; font-weight: 700; }
-  .year-preview:hover .tag { text-decoration: underline; }
-  strong { font-size: clamp(1.2rem,2vw,1.55rem); letter-spacing: -.03em; }
-  small, .scale { font-size: .78rem; color: #435472; }
-  svg { width: 100%; height: 100%; min-height: 0; }
-  .scale { display: flex; align-items: center; justify-content: end; gap: 3px; }
+  .year-preview { position: relative; min-height: 0; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .scale { display: flex; align-items: center; justify-content: end; gap: 3px; font-size: .78rem; color: #435472; }
   i { width: 9px; height: 9px; border-radius: 2px; }
-  @media (max-width: 700px) {
-    .year-preview { padding: 8px; grid-template-rows: auto auto 1fr; border-radius: 10px; }
-    .tag { font-size: .76rem; }
-    time { display: block; color: #435472; font-weight: 400; }
-    strong { font-size: 1.03rem; }
-    small, .tag span, .scale { display: none; }
-  }
+  @media (max-width: 700px) { .scale { display: none; } }
 </style>

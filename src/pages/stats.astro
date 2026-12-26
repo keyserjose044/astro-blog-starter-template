@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/BlogPost.astro';
+import ArchiveFeatures from '../components/ArchiveFeatures.astro';
 import StatsMobileDayExplorer from '../components/StatsMobileDayExplorer.astro';
 import StatsMobileViews from '../components/StatsMobileViews.astro';
 import StatsGraphs from '../components/StatsGraphs.astro';
@@ -127,6 +128,7 @@ const jsonLd = JSON.stringify({
 
     <StatsGraphs />
     <StatsMobileDayExplorer />
+    <ArchiveFeatures />
     <StatsCompare />
     <StatsLifetime />
 

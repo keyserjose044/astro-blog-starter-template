@@ -121,7 +121,9 @@ try {
       const cards = features.locator('.archive-story:visible');
       assert.equal(await cards.count(), 3);
       const [month, year, story] = await cards.evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().toJSON()));
-      assert(month.top > Math.max(layout.familyTop, layout.exploreTop));
+      const panelBottom = await main.locator('[data-home-panels]').evaluate(el => el.getBoundingClientRect().bottom);
+      assert(month.top > panelBottom && story.bottom <= Math.min(layout.familyTop, layout.exploreTop),
+        'Archive previews sit between statistics and the personal and Explore sections');
       assert.equal(month.top, year.top);
       assert(Math.abs(month.width - year.width) < 1 && month.height === year.height);
       if (mobile) {
@@ -132,31 +134,42 @@ try {
         assert(Math.abs(story.width - month.width) < 1 && story.height === month.height);
       }
       assert.equal(await features.locator('.practice-preview i').count(), 31);
-      assert.equal(await features.locator('.year-preview path').evaluateAll(paths =>
-        paths.reduce((n, path) => n + path.getAttribute('d').split('M').length - 1, 0)), 365);
-      assert.equal(await features.locator('.year-preview strong').textContent(), '754h 35m');
+      assert.deepEqual(await features.locator('.year-story [data-preview-panel]').evaluateAll(panels =>
+        panels.map(panel => [panel.getAttribute('href'), panel.querySelector('strong').textContent,
+          [...panel.querySelectorAll('.year-preview path')].reduce((n, path) => n + path.getAttribute('d').split('M').length - 1, 0)])), [
+        ['/years/?year=2025&metric=audio', '754h 35m', 365],
+        ['/years/?year=2024&metric=guitar', '193h 25m', 366],
+        ['/years/?year=2023&metric=sleep', '7h 20m avg.', 365],
+      ]);
+      assert(await features.locator('[aria-label="Pause heatmap rotation"]').isVisible());
       assert(await features.locator('.march-story .dawn').isVisible());
       assert(await features.locator('[aria-label="Pause graph rotation"]').isVisible());
       for (const href of ['/months/', '/years/', '/years/?year=2025&metric=audio', '/stories/march-2026/']) {
         assert(await features.locator(`a[href="${href}"]`).isVisible());
       }
-      assert.deepEqual(await features.locator('[data-preview-panel]').evaluateAll(nodes => nodes.map(el => el.getAttribute('href'))), [
+      assert.deepEqual(await features.locator('.month-story [data-preview-panel]').evaluateAll(nodes => nodes.map(el => el.getAttribute('href'))), [
         '/months/?month=2025-05&metric=guitar', '/months/?month=2026-03&metric=sleep',
         '/months/?month=2025-04&metric=miles', '/months/?month=2025-02&metric=audio',
       ]);
-      assert(await features.locator('[data-preview-panel], .year-preview').evaluateAll(nodes =>
+      assert(await features.locator('[data-preview-panel]').evaluateAll(nodes =>
         nodes.every(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.parentElement.clientHeight + 1)));
       if (width === 390 || width === 1440) {
-        const toggle = features.locator('button');
-        const current = features.locator('[data-preview-panel].current');
+        const monthPreview = features.locator('.month-story .current');
+        const yearPreview = features.locator('.year-story .current');
+        const toggle = features.locator('.year-story button');
         await toggle.click();
-        const paused = await current.getAttribute('href');
-        await page.waitForTimeout(2100);
-        assert.equal(await current.getAttribute('href'), paused);
+        const paused = await yearPreview.getAttribute('href');
+        const rotating = await monthPreview.getAttribute('href');
+        await page.waitForFunction(old => document.querySelector('.month-story .current').getAttribute('href') !== old,
+          rotating, { timeout: 4000 });
+        assert.equal(await yearPreview.getAttribute('href'), paused, 'Pausing the year leaves the month rotating');
+        await features.locator('.month-story button').click();
+        const frozen = await monthPreview.getAttribute('href');
         await toggle.click();
-        await page.waitForFunction(old => document.querySelector('[data-preview-panel].current').getAttribute('href') !== old,
+        await page.waitForFunction(old => document.querySelector('.year-story .current').getAttribute('href') !== old,
           paused, { timeout: 4000 });
-        assert.equal(await features.locator('[data-preview-panel][tabindex="0"]').count(), 1);
+        assert.equal(await monthPreview.getAttribute('href'), frozen);
+        assert.equal(await features.locator('[data-preview-panel][tabindex="0"]').count(), 2);
       }
       if (!mobile) {
         assert(layout.guideTop < layout.snapshotTop, 'Guides directly follow hero on desktop');

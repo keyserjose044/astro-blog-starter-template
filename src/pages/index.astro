@@ -14,6 +14,7 @@ import LiveArchivePulse from '../components/LiveArchivePulse.astro';
 import PulseAudiobookCover from '../components/PulseAudiobookCover.astro';
 import MobileStatsPanels from '../components/MobileStatsPanels.astro';
 import MobileActivityExplorer from '../components/MobileActivityExplorer.astro';
+import ArchiveFeatures from '../components/ArchiveFeatures.astro';
 import MobileExplore from '../components/MobileExplore.astro';
 import { templates } from '../utils/templates';
 import { downloadDetails } from '../utils/download';
@@ -189,6 +190,7 @@ const featuredGuides = [
 
         <MobileActivityExplorer />
         <MobileStatsPanels />
+        <ArchiveFeatures />
         <MobileExplore>
           <LifePhilosophy />
         </MobileExplore>
@@ -420,6 +422,7 @@ const featuredGuides = [
     .home-main :global(.day-preview) { order: 2; }
     .home-main :global(.home-activity) { order: 3; }
     .home-main :global(.home-stats-panels) { order: 4; }
+    .home-main :global(.archive-features) { order: 4; }
     .home-main :global(.phone-explore) { order: 5; }
     .home-main :global(.phone-family) { order: 6; }
     .live-archive-pulse-host { display: none; }

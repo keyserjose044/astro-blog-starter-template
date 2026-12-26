@@ -1,6 +1,6 @@
 import { getDailyMeta, getYear } from '../utils/dailyData';
 import {
-  heatLevel, keys, labels, pad, name, size, format, saved, records, values, aggregate,
+  heatLevel, savedMonths, keys, labels, pad, name, size, format, saved, records, values, aggregate,
   tileMap, showTotals, highlight, type Days,
 } from './archiveMetrics';
 
@@ -163,7 +163,11 @@ export function mountYear() {
     if(!available.includes(key))key=available[0];
     const count=rows.filter(Boolean).length;
     const length=ids.reduce((n,id)=>n+size(id),0);
-    el('notice').textContent=offline?(y===2026?'Saved data · Feb–Apr sleep and guitar':'Saved data · Full year of audiobooks, other metrics partial'):count+' of '+length+' days logged';
+    const coverage: Record<number,string> = {
+      2023:'Sleep only', 2024:'Guitar only',
+      2025:'Full year of audiobooks, other metrics partial', 2026:'Feb–Apr sleep and guitar',
+    };
+    el('notice').textContent=offline?'Saved data · '+coverage[y]:count+' of '+length+' days logged';
     el('results').hidden=false;
     render();
   }
@@ -179,7 +183,7 @@ export function mountYear() {
       if(!years.length)throw Error();
     }catch{
       through='';
-      years=[2025,2026];
+      years=[...new Set(savedMonths.map(id=>Number(id.slice(0,4))))];
     }
     select.replaceChildren(...years.map(y=>new Option(String(y),String(y))));
     select.disabled=false;

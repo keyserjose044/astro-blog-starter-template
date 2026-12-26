@@ -82,11 +82,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
         </div>
       </div>
     </div>
-    <div class="archive-paths">
-      <a data-open-month href="/months/">Explore this month →</a>
-      <a data-open-year href="/years/">Explore this year →</a>
-      <a href="/stories/march-2026/">The 5 AM Experiment →</a>
-    </div>
     <p class="day-keyboard-hint">Keyboard: ←/→ move one day · L latest complete · R surprise me</p>
     <span class="day-sr-status" data-day-live-region aria-live="polite"></span>
   </section>
@@ -96,8 +91,6 @@ import DayExplorerTemporalRuntime from './DayExplorerTemporalRuntime.astro';
 <DailyDataRuntime />
 <DayExplorerTemporalRuntime />
 <style>
-  .archive-paths { display:flex; gap:0 1.2rem; flex-wrap:wrap; margin-top:.55rem; border-top:1px solid #d8e2f5; }
-  .archive-paths a {display:inline-flex; align-items:center; min-height:42px; font-size:.84rem; color:#1649c9; font-weight:700; text-underline-offset:3px;}
   .mobile-day-label { display: none; }
   .stats-day-mobile { display: block; scroll-margin-top: 4.5rem; }
   @media (max-width: 767px) {
