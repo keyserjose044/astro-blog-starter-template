@@ -3,33 +3,40 @@ const { full = false } = Astro.props;
 const words = ['being', 'thinking', 'breathing', 'seeing', 'speaking', 'laughing', 'learning', 'loving', 'living'];
 ---
 <section id="philosophy" class:list={['reflection', { full }]} aria-labelledby="reflection-title">
-  <h2 id="reflection-title">{full ? 'My philosophy of life' : 'I’m grateful to simply exist.'}</h2>
-  <div class="phrase">
-    <span>Human</span>
-    <span class="verbs" aria-hidden="true">
-      {words.map((word, index) => <span class:list={{current: index === 0}}>{word}.</span>)}
-    </span>
-    <span class="spoken">being.</span>
-    <button hidden type="button" aria-label="Pause changing words">Ⅱ</button>
+  <div class="lead">
+    <h2 id="reflection-title">{full ? 'My philosophy of life' : 'I’m grateful to simply exist.'}</h2>
+    <div class="phrase">
+      <span>Human</span>
+      <span class="verbs" aria-hidden="true">
+        {words.map((word, index) => <span class:list={{current: index === 0}}>{word}.</span>)}
+      </span>
+      <span class="spoken">being.</span>
+      <button hidden type="button" aria-label="Pause changing words">Ⅱ</button>
+    </div>
+    {!full && <>
+      <p class="intro">Every day is a blessing. Even on the days I’d rather forget, I’m grateful I was here.</p>
+      <a href="/about/me/#philosophy">My philosophy of life →</a>
+    </>}
   </div>
-  {full ? (
+  <div class="note">
+    <p class="count"><strong data-days hidden></strong> <span>since <time datetime="1999-09-03">September 3, 1999</time></span></p>
+  <blockquote>“Happy and master of himself is the man who for every day of his life can say: <em>Today I have lived.</em>”</blockquote>
+  <cite>Horace, Odes III.29</cite>
+  </div>
+  {full && (
     <div class="essay">
-      <h3>I’m grateful to simply exist.</h3>
+      <div><h3>I’m grateful to simply exist.</h3>
       <p>I could have been a rock. A wisp of air. An amoeba. And here I am, a human being, thinking about what it means to be a human being. Heck, I’m grateful for every atom that makes me up.</p>
-      <h3>Every day is a blessing.</h3>
+      </div><div><h3>Every day is a blessing.</h3>
       <p>Every morning I get to see the light again. I’m still here. I turn the tap and water comes out. There’s food in the pantry, a roof over my head, and my family under it.</p>
       <p>I repeat these things to myself throughout the day. Sometimes I’m frustrated or disappointed while I’m saying them. I can feel all of that and still be grateful I woke up this morning.</p>
       <p>Some days I’d gladly live twice. Others, once was plenty. I try to learn from the difficult ones and savor the good ones. I keep a record of both.</p>
-      <h3>If this were my last day, I have no complaints. I have lived.</h3>
+      </div><div><h3>If this were my last day, I have no complaints. I have lived.</h3>
       <p>I think about how easily my light could go out, and then about everything I’ve already gotten to see. The sky, a blade of grass, the way a drop of water catches the sun. Where would I even begin to count my blessings?</p>
+      </div>
     </div>
-  ) : <p class="intro">Every day is a blessing. Even on the days I’d rather forget, I’m grateful I was here.</p>}
-  <p class="count"><strong data-days hidden></strong> <span>since <time datetime="1999-09-03">September 3, 1999</time></span></p>
-  <blockquote>“Happy and master of himself is the man who for every day of his life can say: <em>Today I have lived.</em>”</blockquote>
-  <cite>Horace, Odes III.29</cite>
-  {!full && <a href="/about/me/#philosophy">My philosophy of life →</a>}
+  )}
 </section>
-
 <script is:inline>
   (() => {
     const root = document.getElementById('philosophy');
@@ -45,64 +52,75 @@ const words = ['being', 'thinking', 'breathing', 'seeing', 'speaking', 'laughing
     setInterval(updateDays, 60000);
     const words = root.querySelectorAll('.verbs span');
     const button = root.querySelector('button');
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let index = 0, timer, visible = false, paused = false;
-    function show(next) {
-      words[index].classList.remove('current');
-      index = next;
-      words[index].classList.add('current');
-    }
-    function sync() {
-      clearInterval(timer);
-      button.hidden = motion.matches;
-      if (motion.matches) show(0);
-      else if (visible && !paused && !document.hidden) {
-        timer = setInterval(() => show((index + 1) % words.length), 2000);
-      }
-    }
+    let index = 0;
+    let paused = false;
+    button.hidden = false;
     button.onclick = () => {
       paused = !paused;
       button.textContent = paused ? '▶' : 'Ⅱ';
       button.setAttribute('aria-label', (paused ? 'Resume' : 'Pause') + ' changing words');
-      sync();
     };
-    motion.addEventListener('change', sync);
-    document.addEventListener('visibilitychange', () => { updateDays(); sync(); });
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    }).observe(root);
+    setInterval(() => {
+      if (paused || document.hidden) return;
+      const previous = words[index];
+      index = (index + 1) % words.length;
+      previous.classList.remove('current');
+      previous.classList.add('outgoing');
+      words[index].classList.add('current');
+      setTimeout(() => previous.classList.remove('outgoing'), 520);
+    }, 2000);
   })();
 </script>
 
 <style>
   .reflection {
-    order: 8; grid-column: 1 / -1; box-sizing: border-box; width: 100%; min-width: 0;
-    margin: 1.2rem auto 0; padding: clamp(1rem, 3vw, 2rem) .9rem;
-    background: linear-gradient(155deg,#fffaf0,#fff 54%,#eff5ff);
-    border: 1px solid #dae2ef; border-radius: 18px; text-align: center;
-    color: #20314c; scroll-margin-top: 6rem; container-type: inline-size;
+    order: 6; box-sizing: border-box; width: 100%; min-width: 0; max-width: 1520px;
+    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center;
+    gap: 1rem; margin: 1rem auto 0; padding: clamp(.8rem,1.7vw,1.25rem);
+    background: white; border: 1px solid #d8e2f5; border-radius: 17px; box-shadow: 0 4px 12px #1b37780c;
+    text-align: left; color: #122343; scroll-margin-top: 6rem; line-height: 1.4;
   }
-  .reflection h2, .reflection h3 { color: #162847; margin: 0; font: bold 1.25rem/1.3 Georgia,serif; text-wrap: balance; }
-  .phrase { display: flex; align-items: center; justify-content: center; gap: .22em; margin: .45rem auto; font: 2rem/1.2 Georgia,serif; font-size: clamp(1rem,9cqi,2.6rem); }
-  .verbs { display: grid; text-align: left; font-style: italic; }
-  .verbs span { grid-area: 1 / 1; opacity: 0; color: #166957; }
-  .verbs span:nth-child(3n+2) { color: #64449b; }
+  .reflection.full { margin-block: 1rem; }
+  .lead { container-type: inline-size; min-width: 0; }
+  .reflection h2 { margin: 0; color: #1649c9; font-size: .88rem; font-weight: 750; line-height: 1.35; }
+  .phrase { display: flex; align-items: center; gap: .22em; margin: .2rem 0; line-height: 1.32;
+    font-weight: 750; letter-spacing: -.035em; font-size: clamp(1rem,9cqi,2.1rem); white-space: nowrap; }
+  .verbs { display: grid; overflow: hidden; padding-inline-end: .05em; }
+  .verbs span { grid-area: 1 / 1; opacity: 0; color: #13735e; transform: translateY(65%); }
+  .verbs span:nth-child(3n+2) { color: #6449ab; }
   .verbs span:nth-child(3n) { color: #a04827; }
-  .verbs span:nth-child(4n) { color: #215eac; }
-  .verbs .current { opacity: 1; }
-  @media (prefers-reduced-motion: no-preference) { .verbs span { transition: opacity .32s ease; } }
+  .verbs span:nth-child(4n) { color: #1649c9; }
+  .verbs span:last-child { color: #a03367; }
+  .verbs .current, .verbs .outgoing { transition: opacity .36s ease, transform .48s cubic-bezier(.22,.7,.27,1); }
+  .verbs .current { opacity: 1; transform: translateY(0); }
+  .verbs .outgoing { transform: translateY(-65%); }
+  @media (prefers-reduced-motion: reduce) {
+    .verbs span { transform: none !important; transition: opacity .3s ease; }
+  }
   .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .phrase button { border: 1px solid #d5dfed; color: #38516f; background: white; border-radius: 50%; width: 36px; height: 36px; padding: 0; cursor: pointer; font: bold 14px/1 sans-serif; }
-  .reflection p { color: #33435a; margin: .5rem auto; line-height: 1.55; }
-  .reflection .intro { font-size: .97rem; text-wrap: balance; }
-  .reflection .count { font-size: .88rem; margin: .85rem auto; }
-  .count strong { font-variant-numeric: tabular-nums; color: #1649a5; font-size: 1.1rem; }
+  .phrase button { border: 0; color: #1649c9; background: #edf3ff; border-radius: 10px; flex: none;
+    width: 36px; height: 36px; padding: 0; cursor: pointer; font: inherit; font-size: 14px; }
+  .reflection p { color: #42536e; margin: 0; font-size: .94rem; line-height: 1.45; }
+  .reflection .intro { max-width: 53ch; }
+  .reflection a { display: inline-block; margin-top: .5rem; text-decoration: none; color: #1649c9; font-size: .92rem; font-weight: 750; }
+  .reflection a:hover { text-decoration: underline; }
+  .note { background: #f0f5ff; border-radius: 12px; padding: .8rem 1rem; }
+  .reflection .count { font-size: .83rem; }
+  .count strong { font-variant-numeric: tabular-nums; color: #1649c9; font-size: 1.16rem; }
   .count span { display: inline-block; }
-  .reflection blockquote { border: none; padding: 0; margin: .8rem auto .3rem; max-width: 52ch; font: 1.07rem/1.45 Georgia,serif; color: #293955; text-wrap: balance; }
-  .reflection cite { display: block; color: #53627a; font-size: .82rem; }
-  .reflection a { display: inline-block; margin-top: .8rem; color: #1649bd; font-weight: 700; font-size: .93rem; }
-  .essay { max-width: 62ch; margin: 1.4rem auto; text-align: left; font-size: 1rem; }
-  .essay h3 { margin-top: 1.25rem; font-size: 1.14rem; }
-  .verbs span:last-child { color: #964467; }
+  .reflection blockquote { border: none; padding: 0; margin: .3rem 0; font: inherit; font-size: .95rem; color: #162847; }
+  .reflection em { font-style: normal; font-weight: 700; }
+  .reflection cite { display: block; color: #53627a; font-size: .8rem; font-style: normal; }
+  .essay { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.45fr 1fr; gap: 1.25rem; border-top: 1px solid #d8e2f5; padding-top: 1rem; }
+  .essay h3 { margin: 0 0 .4rem; color: #122343; font-size: 1.1rem; letter-spacing: -.02em; line-height: 1.25; }
+  .essay p + p { margin-top: .45rem; }
+  @media (max-width: 950px) { .essay { grid-template-columns: 1fr; gap: 1rem; } }
+  @media (max-width: 700px) {
+    .reflection { grid-template-columns: minmax(0,1fr); gap: .75rem; padding: .85rem; }
+    .note { padding: .7rem; }
+    .reflection .lead { text-align: center; }
+    .phrase { justify-content: center; }
+    .reflection .intro { margin-inline: auto; text-wrap: balance; }
+    .reflection .essay { padding-top: .75rem; }
+  }
 </style>

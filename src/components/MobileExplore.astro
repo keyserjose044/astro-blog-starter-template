@@ -27,6 +27,27 @@ const practiceDays = may2025GuitarMinutes.filter(minutes => minutes > 0).length;
 const practiceMax = Math.max(...may2025GuitarMinutes);
 const previewRound = archiveYearRounds[2];
 ---
+<section class="phone-family" id="story-heading" aria-labelledby="behind-title">
+  <h2 id="behind-title">Hi, I’m José.</h2>
+  <p class="hint">I’m the kid writing at the table while everyone else poses. You’ll need that clue. There are at least <strong>11 Josés</strong> in my family!</p>
+  <AboutPhotoBubble compact src="/images/about-lifeloggerz.gif"
+    alt="My family posing for a photo while I write at the table."
+    bubbleText="Déjenme terminar esto...">
+    <figcaption class="family-tools">
+      <span><span class="family-hint-phone">Tap anyone in the photo.</span><span class="family-hint-desktop">Select anyone in the photo.</span></span>
+      <button type="button" data-whos-who aria-controls="family-whos-who-layer" aria-pressed="false">Who’s who?</button>
+    </figcaption>
+  </AboutPhotoBubble>
+  <p>I built LifeLoggerz to remember the little things and see how my habits change. I share my <a href="#templates">templates</a> so you can start your own log.</p>
+  <p class="desktop-mission" id="mission-heading">The point is not to optimize every minute. It is to remember life clearly, study habits honestly, and leave a trail that another curious person can build from.</p>
+  <div class="family-links">
+    <a href="/about/me/">More about me →</a>
+    <a class="desktop-personal-links" href={base + 'about/'}>About LifeLoggerz →</a>
+  </div>
+</section>
+
+<slot />
+
 <section class="phone-explore" id="archive-heading" aria-labelledby="explore-title">
   <h2 id="explore-title">Explore LifeLoggerz</h2>
   <div class="destinations">
@@ -99,25 +120,6 @@ const previewRound = archiveYearRounds[2];
     <span>3 rounds <span aria-hidden="true">→</span></span>
   </a>
 </section>
-<section class="phone-family" id="story-heading" aria-labelledby="behind-title">
-  <h2 id="behind-title">Hi, I’m José.</h2>
-  <p class="hint">I’m the kid writing at the table while everyone else poses. You’ll need that clue. There are at least <strong>11 Josés</strong> in my family!</p>
-  <AboutPhotoBubble compact src="/images/about-lifeloggerz.gif"
-    alt="My family posing for a photo while I write at the table."
-    bubbleText="Déjenme terminar esto...">
-    <figcaption class="family-tools">
-      <span><span class="family-hint-phone">Tap anyone in the photo.</span><span class="family-hint-desktop">Select anyone in the photo.</span></span>
-      <button type="button" data-whos-who aria-controls="family-whos-who-layer" aria-pressed="false">Who’s who?</button>
-    </figcaption>
-  </AboutPhotoBubble>
-  <p>I built LifeLoggerz to remember the little things and see how my habits change. I share my <a href="#templates">templates</a> so you can start your own log.</p>
-  <p class="desktop-mission" id="mission-heading">The point is not to optimize every minute. It is to remember life clearly, study habits honestly, and leave a trail that another curious person can build from.</p>
-  <div class="family-links">
-    <a href="/about/me/">More about me →</a>
-    <a class="desktop-personal-links" href={base + 'about/'}>About LifeLoggerz →</a>
-  </div>
-</section>
-
 <section class="desktop-archive-features" aria-labelledby="archive-features-title">
   <h2 id="archive-features-title">Experience the archive</h2>
   <div class="archive-feature-grid">
