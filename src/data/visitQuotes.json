@@ -1,0 +1,962 @@
+[
+  {
+    "id": 1,
+    "text": "A pleasure is full grown only when it is remembered.",
+    "author": "C. S. Lewis",
+    "work": "Out of the Silent Planet",
+    "lang": "en",
+    "source": "https://www.fadedpage.com/books/20140326/html.php"
+  },
+  {
+    "id": 2,
+    "text": "I fail to see, because I do not happen to be a ‘Somebody’, why my diary should not be interesting.",
+    "author": "George and Weedon Grossmith",
+    "work": "The Diary of a Nobody",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/cache/epub/1026/pg1026-images.html"
+  },
+  {
+    "id": 3,
+    "text": "Memories need to be shared.",
+    "author": "Lois Lowry",
+    "work": "The Giver",
+    "lang": "en",
+    "source": "https://www.scholastic.com/content/dam/teachers/activities/migrated-files-in-body/the-giver-bookfile.pdf#page=34"
+  },
+  {
+    "id": 4,
+    "text": "I was within and without, simultaneously enchanted and repelled by the inexhaustible variety of life.",
+    "author": "F. Scott Fitzgerald",
+    "work": "The Great Gatsby",
+    "lang": "en",
+    "source": "https://en.wikisource.org/wiki/Page%3AThe_Great_Gatsby_-_Fitzgerald_-_1925.djvu/40"
+  },
+  {
+    "id": 5,
+    "text": "Can it be that I have not lived as one ought?",
+    "author": "Leo Tolstoy",
+    "work": "The Death of Ivan Ilyich",
+    "lang": "en",
+    "source": "https://www.medhumchat.com/discussionguides/2019/7/21/leo-tolstoy-the-death-of-ivan-ilyich"
+  },
+  {
+    "id": 6,
+    "text": "Was he an animal if music could captivate him so?",
+    "author": "Franz Kafka",
+    "work": "The Metamorphosis",
+    "lang": "en",
+    "source": "https://www.wgtn.ac.nz/lals/resources/paul-nations-resources/readers/mid-frequency-graded-readers/Metamorphosis-8000-version.pdf#page=18"
+  },
+  {
+    "id": 7,
+    "text": "All human power is a compound of time and patience.",
+    "author": "Honoré de Balzac",
+    "work": "Eugénie Grandet",
+    "lang": "en",
+    "source": "https://www.metrici.com/ebta/titles/eugenie_grandet/eugenie_grandet_pdf.pdf#page=43"
+  },
+  {
+    "id": 8,
+    "text": "We are memory. We are nostalgia.",
+    "author": "Carlo Rovelli",
+    "work": "The Order of Time",
+    "lang": "en",
+    "source": "https://www.penguin.co.uk/books/301539/the-order-of-time-by-rovelli-carlo/9780141984964"
+  },
+  {
+    "id": 9,
+    "text": "What good shall I do this day?",
+    "author": "Benjamin Franklin",
+    "work": "Autobiography",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/files/148/148-h/148-h.htm"
+  },
+  {
+    "id": 10,
+    "text": "What good have I done to-day?",
+    "author": "Benjamin Franklin",
+    "work": "Autobiography",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/files/148/148-h/148-h.htm"
+  },
+  {
+    "id": 11,
+    "text": "I will live in the Past, the Present, and the Future!",
+    "author": "Charles Dickens",
+    "work": "A Christmas Carol",
+    "lang": "en",
+    "source": "https://www.themorgan.org/collections/works/dickens/ChristmasCarol/64"
+  },
+  {
+    "id": 12,
+    "text": "Think only of the past as its remembrance gives you pleasure.",
+    "author": "Jane Austen",
+    "work": "Pride and Prejudice",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/files/42671/old/42671-h/42671-h.htm"
+  },
+  {
+    "id": 13,
+    "text": "Like as the waves make towards the pebbled shore, So do our minutes hasten to their end",
+    "author": "William Shakespeare",
+    "work": "Sonnet 60",
+    "lang": "en",
+    "source": "https://www.sonnetcast.com/sonnet-60.html"
+  },
+  {
+    "id": 14,
+    "text": "It is not that we have a short time to live, but that we waste a lot of it.",
+    "author": "Seneca",
+    "work": "On the Shortness of Life",
+    "lang": "en",
+    "source": "https://jamesclear.com/book-summaries/on-the-shortness-of-life"
+  },
+  {
+    "id": 15,
+    "text": "El que lee mucho y anda mucho, ve mucho y sabe mucho.",
+    "author": "Miguel de Cervantes",
+    "work": "Don Quijote",
+    "lang": "es",
+    "source": "https://cvc.cervantes.es/literatura/conjuro_libros/introduccion.htm"
+  },
+  {
+    "id": 16,
+    "text": "The average human lifespan is absurdly, terrifyingly, insultingly short.",
+    "author": "Oliver Burkeman",
+    "work": "Four Thousand Weeks",
+    "lang": "en",
+    "source": "https://cdn.penguin.co.uk/dam-assets/books/9781784704001/9781784704001-sample.pdf#page=14"
+  },
+  {
+    "id": 17,
+    "text": "A whole minute of bliss! Is that really so little for the whole of a man’s life?",
+    "author": "Fyodor Dostoevsky",
+    "work": "White Nights",
+    "lang": "en",
+    "source": "https://www.litcharts.com/lit/white-nights/quotes"
+  },
+  {
+    "id": 18,
+    "text": "¡Vida, nada me debes! ¡Vida, estamos en paz!",
+    "author": "Amado Nervo",
+    "work": "En paz",
+    "lang": "es",
+    "source": "https://era.ed.ac.uk/server/api/core/bitstreams/385756dc-f4cb-40c0-8c20-71fc12318a3e/content#page=115"
+  },
+  {
+    "id": 19,
+    "text": "How we spend our days is, of course, how we spend our lives.",
+    "author": "Annie Dillard",
+    "work": "The Writing Life",
+    "lang": "en",
+    "source": "https://www.schoolofphilosophy.org/quotes/how-we-spend-our-days-annie-dillard"
+  },
+  {
+    "id": 20,
+    "text": "Tell me, what is it you plan to do with your one wild and precious life?",
+    "author": "Mary Oliver",
+    "work": "The Summer Day",
+    "lang": "en",
+    "source": "https://poets.org/anthology/collection-15"
+  },
+  {
+    "id": 21,
+    "text": "Instructions for living a life: Pay attention. Be astonished. Tell about it.",
+    "author": "Mary Oliver",
+    "work": "Sometimes",
+    "lang": "en",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13840490/"
+  },
+  {
+    "id": 22,
+    "text": "My experience is what I agree to attend to.",
+    "author": "William James",
+    "work": "The Principles of Psychology",
+    "lang": "en",
+    "source": "https://pages.jh.edu/rrynasi1/spacetime/eprints/James1890ThePrinciplesOfPsychology_Vol.1.pdf#page=421"
+  },
+  {
+    "id": 23,
+    "text": "Time is but the stream I go a-fishing in.",
+    "author": "Henry David Thoreau",
+    "work": "Walden",
+    "lang": "en",
+    "source": "https://en.wikisource.org/wiki/Walden_%281893%29_Thoreau/Chapter_II"
+  },
+  {
+    "id": 24,
+    "text": "Forever is composed of Nows",
+    "author": "Emily Dickinson",
+    "work": "Forever is composed of Nows",
+    "lang": "en",
+    "source": "https://www.poetryfoundation.org/poems/52202/forever-is-composed-of-nows-690"
+  },
+  {
+    "id": 25,
+    "text": "Caminante, no hay camino, se hace camino al andar.",
+    "author": "Antonio Machado",
+    "work": "Proverbios y cantares",
+    "lang": "es",
+    "source": "https://cendocps.carm.es/documentacion/2025_Retos_acogida_insercion_social_inmigrantes_entornos_rurales.pdf#page=4"
+  },
+  {
+    "id": 26,
+    "text": "So teach us to number our days, that we may apply our hearts unto wisdom.",
+    "author": "Psalm 90:12",
+    "work": "King James Version",
+    "lang": "en",
+    "source": "https://www.biblegateway.com/passage/?search=salmos+90%3A12&version=KJV%3BNKJV"
+  },
+  {
+    "id": 27,
+    "text": "What do we live for, if it is not to make life less difficult to each other?",
+    "author": "George Eliot",
+    "work": "Middlemarch",
+    "lang": "en",
+    "source": "https://en.wikisource.org/wiki/Page%3AMiddlemarch_%28Second_Edition%29.djvu/557"
+  },
+  {
+    "id": 28,
+    "text": "There are years that ask questions and years that answer.",
+    "author": "Zora Neale Hurston",
+    "work": "Their Eyes Were Watching God",
+    "lang": "en",
+    "source": "https://www.virago.co.uk/virago-news/2018/09/12/their-eyes-were-watching-god-by-zora-neale-hurston-vmc40/"
+  },
+  {
+    "id": 29,
+    "text": "The world is so full of a number of things, I’m sure we should all be as happy as kings.",
+    "author": "Robert Louis Stevenson",
+    "work": "Happy Thought",
+    "lang": "en",
+    "source": "https://www.newyorker.com/magazine/1961/11/25/thing-explosion"
+  },
+  {
+    "id": 30,
+    "text": "I am large, I contain multitudes.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself",
+    "lang": "en",
+    "source": "https://poets.org/poem/song-myself-51"
+  },
+  {
+    "id": 31,
+    "text": "Begin at once to live, and count each separate day as a separate life.",
+    "author": "Seneca",
+    "work": "Letters to Lucilius, 101",
+    "lang": "en",
+    "source": "https://texts.stoameditation.com/read/moral-letters-vol-iii/101/10"
+  },
+  {
+    "id": 32,
+    "text": "Life is long if you know how to use it.",
+    "author": "Seneca",
+    "work": "On the Shortness of Life",
+    "lang": "en",
+    "source": "https://prhcomics.com/book/?isbn=9780143036326"
+  },
+  {
+    "id": 33,
+    "text": "Time is the longest distance between two places.",
+    "author": "Tennessee Williams",
+    "work": "The Glass Menagerie",
+    "lang": "en",
+    "source": "https://www.education.wa.edu.au/dl/p1p6rn6#page=2"
+  },
+  {
+    "id": 34,
+    "text": "The time is out of joint.",
+    "author": "William Shakespeare",
+    "work": "Hamlet",
+    "lang": "en",
+    "source": "https://beta.perseus.tufts.edu/urn%3Acts%3AengLit%3Ashakespeare.ham.f1%3A1.5/"
+  },
+  {
+    "id": 35,
+    "text": "Better three hours too soon than a minute too late.",
+    "author": "William Shakespeare",
+    "work": "The Merry Wives of Windsor",
+    "lang": "en",
+    "source": "https://folger-main-site-assets.s3.amazonaws.com/uploads/2022/11/the-merry-wives-of-windsor_PDF_FolgerShakespeare.pdf#page=43"
+  },
+  {
+    "id": 36,
+    "text": "The strongest of all warriors are these two, Time and Patience.",
+    "author": "Leo Tolstoy",
+    "work": "War and Peace",
+    "lang": "en",
+    "source": "https://cseweb.ucsd.edu/~abrahimi/pubs/Defense.pdf#page=5"
+  },
+  {
+    "id": 37,
+    "text": "Dost thou love life? Then do not squander time, for that is the stuff life is made of.",
+    "author": "Benjamin Franklin",
+    "work": "Poor Richard’s Almanack",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/files/16732/16732-h/16732-h.htm"
+  },
+  {
+    "id": 38,
+    "text": "The days are long, but the years are short.",
+    "author": "Gretchen Rubin",
+    "work": "The Happiness Project",
+    "lang": "en",
+    "source": "https://gretchenrubin.com/articles/your-happiness-project-keep-a-one-sentence-journal/"
+  },
+  {
+    "id": 39,
+    "text": "For the present is the point at which time touches eternity.",
+    "author": "C. S. Lewis",
+    "work": "The Screwtape Letters",
+    "lang": "en",
+    "source": "https://www.cslewisinstitute.org/resources/reflections-january-2021/"
+  },
+  {
+    "id": 40,
+    "text": "To every thing there is a season, and a time to every purpose under the heaven.",
+    "author": "Ecclesiastes 3:1",
+    "work": "King James Version",
+    "lang": "en",
+    "source": "https://www.biblegateway.com/passage/?search=Ecclesiastes+3%3A1-8%3B11&version=KJV%3BNIV%3BNKJV"
+  },
+  {
+    "id": 41,
+    "text": "Tomorrow, and tomorrow, and tomorrow, creeps in this petty pace from day to day.",
+    "author": "William Shakespeare",
+    "work": "Macbeth",
+    "lang": "en",
+    "source": "https://www.folger.edu/explore/shakespeares-works/macbeth/"
+  },
+  {
+    "id": 42,
+    "text": "Yesterday is but today’s memory, and tomorrow is today’s dream.",
+    "author": "Kahlil Gibran",
+    "work": "The Prophet",
+    "lang": "en",
+    "source": "https://poets.org/poem/time-2"
+  },
+  {
+    "id": 43,
+    "text": "I can only note that the past is beautiful because one never realises an emotion at the time.",
+    "author": "Virginia Woolf",
+    "work": "A Sketch of the Past",
+    "lang": "en",
+    "source": "https://bloggingwoolf.org/2013/11/29/why-virginia-woolf-thought-the-past-is-beautiful/"
+  },
+  {
+    "id": 44,
+    "text": "I never travel without my diary. One should always have something sensational to read in the train.",
+    "author": "Oscar Wilde",
+    "work": "The Importance of Being Earnest",
+    "lang": "en",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/6/6a/The_importance_of_being_earnest_-_a_trivial_comedy_for_serious_people_%28IA_importanceofbein00wildrich%29.pdf#page=120"
+  },
+  {
+    "id": 45,
+    "text": "You think your pain and your heartbreak are unprecedented in the history of the world, but then you read.",
+    "author": "James Baldwin",
+    "work": "Life magazine",
+    "lang": "en",
+    "source": "https://quoteinvestigator.com/2022/01/20/pain/"
+  },
+  {
+    "id": 46,
+    "text": "The past is never dead. It’s not even past.",
+    "author": "William Faulkner",
+    "work": "Requiem for a Nun",
+    "lang": "en",
+    "source": "https://www.cambridge.org/core/books/abs/william-faulkner-and-the-materials-of-writing/not-even-past-media-history-and-repurposing-the-text/1F96A6049C26F0D54638C750D62BF77C"
+  },
+  {
+    "id": 47,
+    "text": "The past is a foreign country: they do things differently there.",
+    "author": "L. P. Hartley",
+    "work": "The Go-Between",
+    "lang": "en",
+    "source": "https://www.penguinrandomhouse.com/books/76435/the-go-between-by-lp-hartley-introduction-by-colm-toibin/"
+  },
+  {
+    "id": 48,
+    "text": "I remember, I remember, the house where I was born.",
+    "author": "Thomas Hood",
+    "work": "I Remember, I Remember",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/cache/epub/8093/pg8093-images.html"
+  },
+  {
+    "id": 49,
+    "text": "The struggle of man against power is the struggle of memory against forgetting.",
+    "author": "Milan Kundera",
+    "work": "The Book of Laughter and Forgetting",
+    "lang": "en",
+    "source": "https://www.cambridge.org/core/books/abs/communism-and-the-emergence-of-democracy/power-of-memory/16C7370B1BAAF516BC4DFA52DBB4F3BC"
+  },
+  {
+    "id": 50,
+    "text": "We tell ourselves stories in order to live.",
+    "author": "Joan Didion",
+    "work": "The White Album, opening essay",
+    "lang": "en",
+    "source": "https://www.penguinrandomhouse.com/books/40775/we-tell-ourselves-stories-in-order-to-live-by-joan-didion-introduction-by-john-leonard/9780307264879/"
+  },
+  {
+    "id": 51,
+    "text": "‘What is the use of a book,’ thought Alice, ‘without pictures or conversations?’",
+    "author": "Lewis Carroll",
+    "work": "Alice’s Adventures in Wonderland",
+    "lang": "en",
+    "source": "https://assets.press.princeton.edu/chapters/s10538.pdf#page=1"
+  },
+  {
+    "id": 52,
+    "text": "We are such stuff as dreams are made on, and our little life is rounded with a sleep.",
+    "author": "William Shakespeare",
+    "work": "The Tempest",
+    "lang": "en",
+    "source": "https://www.kingsmenshakespeare.org/tour/script.pdf#page=36"
+  },
+  {
+    "id": 53,
+    "text": "I’m so glad I live in a world where there are Octobers.",
+    "author": "L. M. Montgomery",
+    "work": "Anne of Green Gables",
+    "lang": "en",
+    "source": "https://etc.usf.edu/lit2go/pdf/passage/1022/anne-of-green-gables-016-chapter-16-diana-is-invited-to-tea-with-tragic-results.pdf#page=1"
+  },
+  {
+    "id": 54,
+    "text": "A thing of beauty is a joy for ever.",
+    "author": "John Keats",
+    "work": "Endymion",
+    "lang": "en",
+    "source": "https://www.poetryfoundation.org/poems/44469/endymion-56d2239287ca5"
+  },
+  {
+    "id": 55,
+    "text": "The poetry of earth is never dead.",
+    "author": "John Keats",
+    "work": "On the Grasshopper and Cricket",
+    "lang": "en",
+    "source": "https://www.poetryfoundation.org/poems/53210/on-the-grasshopper-and-cricket"
+  },
+  {
+    "id": 56,
+    "text": "Earth’s crammed with heaven, and every common bush afire with God.",
+    "author": "Elizabeth Barrett Browning",
+    "work": "Aurora Leigh",
+    "lang": "en",
+    "source": "https://dukespace.lib.duke.edu/server/api/core/bitstreams/57fbfd50-bb6b-4a71-94a1-43950b74f870/content#page=17"
+  },
+  {
+    "id": 57,
+    "text": "I wandered lonely as a cloud that floats on high o’er vales and hills.",
+    "author": "William Wordsworth",
+    "work": "I Wandered Lonely as a Cloud",
+    "lang": "en",
+    "source": "https://poets.org/anthology/favorites-132"
+  },
+  {
+    "id": 58,
+    "text": "They flash upon that inward eye which is the bliss of solitude.",
+    "author": "William Wordsworth",
+    "work": "I Wandered Lonely as a Cloud",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/cache/epub/72281/pg72281-images.html"
+  },
+  {
+    "id": 59,
+    "text": "To see a World in a Grain of Sand and a Heaven in a Wild Flower",
+    "author": "William Blake",
+    "work": "Auguries of Innocence",
+    "lang": "en",
+    "source": "https://psychiatryonline.org/doi/full/10.1176/appi.ajp.162.5.866"
+  },
+  {
+    "id": 60,
+    "text": "For every atom belonging to me as good belongs to you.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself, 1",
+    "lang": "en",
+    "source": "https://poets.org/poem/song-myself-1-i-celebrate-myself"
+  },
+  {
+    "id": 61,
+    "text": "For what is it to die but to stand naked in the wind and to melt into the sun?",
+    "author": "Kahlil Gibran",
+    "work": "The Prophet",
+    "lang": "en",
+    "source": "https://poets.org/anthology/iah-207-24"
+  },
+  {
+    "id": 62,
+    "text": "I believe a leaf of grass is no less than the journey-work of the stars.",
+    "author": "Walt Whitman",
+    "work": "Song of Myself, 31",
+    "lang": "en",
+    "source": "https://poets.org/poem/song-myself-31/print"
+  },
+  {
+    "id": 63,
+    "text": "This is the day which the Lord hath made. We will rejoice and be glad in it.",
+    "author": "Psalm 118:24",
+    "work": "King James Version",
+    "lang": "en",
+    "source": "https://www.biblegateway.com/passage/?search=Ps.+118%3A24&version=KJV%3BNIV"
+  },
+  {
+    "id": 64,
+    "text": "In every thing give thanks.",
+    "author": "1 Thessalonians 5:18",
+    "work": "King James Version",
+    "lang": "en",
+    "source": "https://www.biblegateway.com/passage/?search=1+Thessalonians+5%3A18+&version=KJV"
+  },
+  {
+    "id": 65,
+    "text": "For where your treasure is, there will your heart be also.",
+    "author": "Matthew 6:21",
+    "work": "King James Version",
+    "lang": "en",
+    "source": "https://www.biblegateway.com/passage/?search=Matthew+6%3A21-22&version=KJV"
+  },
+  {
+    "id": 66,
+    "text": "Sufficient unto the day is the evil thereof.",
+    "author": "Matthew 6:34",
+    "work": "King James Version",
+    "lang": "en",
+    "source": "https://www.biblegateway.com/passage/?search=Matthew+6%3A31-34&version=KJV%3BNKJV"
+  },
+  {
+    "id": 67,
+    "text": "For what is your life? It is even a vapour, that appeareth for a little time, and then vanisheth away.",
+    "author": "James 4:14",
+    "work": "King James Version",
+    "lang": "en",
+    "source": "https://www.biblegateway.com/passage/?search=James%204%3A14&version=KJV"
+  },
+  {
+    "id": 68,
+    "text": "He doth much who loveth much.",
+    "author": "Thomas à Kempis",
+    "work": "The Imitation of Christ",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/files/1653/1653-h/1653-h.htm"
+  },
+  {
+    "id": 69,
+    "text": "Love feels no burden, thinks nothing of trouble, attempts what is above its strength.",
+    "author": "Thomas à Kempis",
+    "work": "The Imitation of Christ",
+    "lang": "en",
+    "source": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Of_the_imitation_of_Christ_-_four_books_%28IA_ofimitationofchr00thom%29.pdf#page=185"
+  },
+  {
+    "id": 70,
+    "text": "Our heart is restless, until it repose in Thee.",
+    "author": "Augustine",
+    "work": "Confessions",
+    "lang": "en",
+    "source": "https://learn.ligonier.org/articles/our-hearts-are-restless"
+  },
+  {
+    "id": 71,
+    "text": "For me, prayer is a surge of the heart.",
+    "author": "Thérèse of Lisieux",
+    "work": "Story of a Soul",
+    "lang": "en",
+    "source": "https://www.sacre-coeur-montmartre.com/en/mass-and-prayer/your-prayer/"
+  },
+  {
+    "id": 72,
+    "text": "The world will never starve for want of wonders, but only for want of wonder.",
+    "author": "G. K. Chesterton",
+    "work": "Tremendous Trifles",
+    "lang": "en",
+    "source": "https://www.chesterton.org/lecture-14/"
+  },
+  {
+    "id": 73,
+    "text": "Gratitude is happiness doubled by wonder.",
+    "author": "G. K. Chesterton",
+    "work": "A Short History of England",
+    "lang": "en",
+    "source": "https://en.wikisource.org/wiki/Page%3AChesterton_-_A_Short_History_of_England.djvu/71"
+  },
+  {
+    "id": 74,
+    "text": "We are all in the gutter, but some of us are looking at the stars.",
+    "author": "Oscar Wilde",
+    "work": "Lady Windermere’s Fan",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/files/790/790-h/790-h.htm"
+  },
+  {
+    "id": 75,
+    "text": "La vida no es la que uno vivió, sino la que uno recuerda y cómo la recuerda para contarla.",
+    "author": "Gabriel García Márquez",
+    "work": "Vivir para contarla",
+    "lang": "es",
+    "source": "https://centrogabo.org/gabo/contemos-gabo/las-memorias-de-gabriel-garcia-marquez-leidas-por-el-mismo"
+  },
+  {
+    "id": 76,
+    "text": "En perseguirme, Mundo, ¿qué interesas?",
+    "author": "Sor Juana Inés de la Cruz",
+    "work": "En perseguirme, Mundo, ¿qué interesas?",
+    "lang": "es",
+    "source": "https://edsitement.neh.gov/sites/default/files/2018-08/soneto-en-perseguirme.pdf#page=1"
+  },
+  {
+    "id": 77,
+    "text": "¿Qué es la vida? Un frenesí. ¿Qué es la vida? Una ilusión.",
+    "author": "Pedro Calderón de la Barca",
+    "work": "La vida es sueño",
+    "lang": "es",
+    "source": "https://www.rae.es/sites/default/files/La_vida_es_sueno_para_RAE_2015.pdf#page=27"
+  },
+  {
+    "id": 78,
+    "text": "¡Qué descansada vida la del que huye del mundanal ruido!",
+    "author": "Fray Luis de León",
+    "work": "Oda a la vida retirada",
+    "lang": "es",
+    "source": "https://mediateca.educa.madrid.org/video/p2dehqwdqlz67rqm"
+  },
+  {
+    "id": 79,
+    "text": "Nuestras vidas son los ríos que van a dar en la mar, que es el morir.",
+    "author": "Jorge Manrique",
+    "work": "Coplas por la muerte de su padre",
+    "lang": "es",
+    "source": "https://mediateca.educa.madrid.org/video/naecuw3hmzxi1ujv"
+  },
+  {
+    "id": 80,
+    "text": "Hoy es siempre todavía.",
+    "author": "Antonio Machado",
+    "work": "Nuevas canciones",
+    "lang": "es",
+    "source": "https://es.wikisource.org/wiki/Proverbios_y_cantares_%28Nuevas_canciones%29"
+  },
+  {
+    "id": 81,
+    "text": "Todo pasa y todo queda, pero lo nuestro es pasar.",
+    "author": "Antonio Machado",
+    "work": "Proverbios y cantares",
+    "lang": "es",
+    "source": "https://lae.uncuyo.edu.ar/upload/memorias-y-cantares-del-secundario1.pdf#page=4"
+  },
+  {
+    "id": 82,
+    "text": "La libertad, Sancho, es uno de los más preciosos dones que a los hombres dieron los cielos.",
+    "author": "Miguel de Cervantes",
+    "work": "Don Quijote, II, 58",
+    "lang": "es",
+    "source": "https://cvc.cervantes.es/literatura/clasicos/quijote/edicion/parte2/cap58/default.htm"
+  },
+  {
+    "id": 83,
+    "text": "El tiempo es la sustancia de que estoy hecho.",
+    "author": "Jorge Luis Borges",
+    "work": "Nueva refutación del tiempo",
+    "lang": "es",
+    "source": "https://www.museodetalca.gob.cl/sites/www.museodetalca.gob.cl/files/2023-07/Libro%20de%20la%20Carcel.pdf#page=14"
+  },
+  {
+    "id": 84,
+    "text": "He cometido el peor de los pecados que un hombre puede cometer. No he sido feliz.",
+    "author": "Jorge Luis Borges",
+    "work": "El remordimiento",
+    "lang": "es",
+    "source": "https://ciudadseva.com/texto/he-cometido-el-peor-de-los-pecados-2/"
+  },
+  {
+    "id": 85,
+    "text": "Podrá no haber poetas, pero siempre habrá poesía.",
+    "author": "Gustavo Adolfo Bécquer",
+    "work": "Rima IV",
+    "lang": "es",
+    "source": "https://www.letrasgalegas.org/obra-visor/esquemas-estructurales-en-la-poesa-de-gustavo-adolfo-bcquer-0/html/01be20dc-82b2-11df-acc7-002185ce6064_2.html"
+  },
+  {
+    "id": 86,
+    "text": "Yo soy un hombre sincero de donde crece la palma.",
+    "author": "José Martí",
+    "work": "Versos sencillos",
+    "lang": "es",
+    "source": "https://users.wfu.edu/galacs/spa213/texts/Marti_Versos_sencillos.htm"
+  },
+  {
+    "id": 87,
+    "text": "The unexamined life is not worth living.",
+    "author": "Socrates, in Plato",
+    "work": "Apology",
+    "lang": "en",
+    "source": "https://socrates-plato.org/en/quotecheck/unexamined-life/"
+  },
+  {
+    "id": 88,
+    "text": "The beginning is the most important part of the work.",
+    "author": "Plato",
+    "work": "The Republic",
+    "lang": "en",
+    "source": "https://www.apa.org/pubs/books/cultural-humility-intro-sample.pdf#page=1"
+  },
+  {
+    "id": 89,
+    "text": "We are what we pretend to be, so we must be careful about what we pretend to be.",
+    "author": "Kurt Vonnegut",
+    "work": "Mother Night",
+    "lang": "en",
+    "source": "https://www.vonnegut.com/kurts-words"
+  },
+  {
+    "id": 90,
+    "text": "The fault, dear Brutus, is not in our stars, but in ourselves.",
+    "author": "William Shakespeare",
+    "work": "Julius Caesar",
+    "lang": "en",
+    "source": "https://shakespeare-navigators.ewu.edu/JC_Navigator/notable_quotes.html"
+  },
+  {
+    "id": 91,
+    "text": "To thine own self be true.",
+    "author": "William Shakespeare",
+    "work": "Hamlet",
+    "lang": "en",
+    "source": "https://shakespeare.folger.edu/downloads/pdf/hamlet_PDF_FolgerShakespeare.pdf#page=27"
+  },
+  {
+    "id": 92,
+    "text": "No man is an island, entire of itself.",
+    "author": "John Donne",
+    "work": "Meditation XVII",
+    "lang": "en",
+    "source": "https://www.commonlit.org/texts/no-man-is-an-island/"
+  },
+  {
+    "id": 93,
+    "text": "If I can stop one heart from breaking, I shall not live in vain.",
+    "author": "Emily Dickinson",
+    "work": "If I can stop one heart from breaking",
+    "lang": "en",
+    "source": "https://songofamerica.net/song/if-i-can-stop-one-heart-from-breaking-2"
+  },
+  {
+    "id": 94,
+    "text": "The only way to have a friend is to be one.",
+    "author": "Ralph Waldo Emerson",
+    "work": "Friendship",
+    "lang": "en",
+    "source": "https://emersoncentral.com/ebook/Friendship.pdf#page=14"
+  },
+  {
+    "id": 95,
+    "text": "How far that little candle throws his beams! So shines a good deed in a naughty world.",
+    "author": "William Shakespeare",
+    "work": "The Merchant of Venice",
+    "lang": "en",
+    "source": "https://www.gutenberg.org/cache/epub/1779/pg1779.html"
+  },
+  {
+    "id": 96,
+    "text": "Love all, trust a few, do wrong to none.",
+    "author": "William Shakespeare",
+    "work": "All’s Well That Ends Well",
+    "lang": "en",
+    "source": "https://adfonteslibrary.org/work-shakespeare-alls-well-that-ends-well"
+  },
+  {
+    "id": 97,
+    "text": "Love is not love which alters when it alteration finds.",
+    "author": "William Shakespeare",
+    "work": "Sonnet 116",
+    "lang": "en",
+    "source": "https://www.cambridge.org/core/books/abs/critical-feeling/living-together/2E8783153CC0570219A7E365BF238E45"
+  },
+  {
+    "id": 98,
+    "text": "The important thing is not to stop questioning.",
+    "author": "Albert Einstein",
+    "work": "Life magazine",
+    "lang": "en",
+    "source": "https://quoteinvestigator.com/2024/10/17/curiosity-reason/"
+  },
+  {
+    "id": 99,
+    "text": "It is a capital mistake to theorize before one has data.",
+    "author": "Arthur Conan Doyle",
+    "work": "A Scandal in Bohemia",
+    "lang": "en",
+    "source": "https://etc.usf.edu/lit2go/32/the-adventures-of-sherlock-holmes/345/adventure-1-a-scandal-in-bohemia/"
+  },
+  {
+    "id": 100,
+    "text": "You see, but you do not observe.",
+    "author": "Arthur Conan Doyle",
+    "work": "A Scandal in Bohemia",
+    "lang": "en",
+    "source": "https://etc.usf.edu/lit2go/pdf/passage/345/the-adventures-of-sherlock-holmes-001-adventure-1-a-scandal-in-bohemia.pdf#page=3"
+  },
+  {
+    "id": 101,
+    "text": "There is nothing like looking, if you want to find something.",
+    "author": "J. R. R. Tolkien",
+    "work": "The Hobbit",
+    "lang": "en",
+    "source": "https://escholarship.org/content/qt20d1v3p2/qt20d1v3p2.pdf?nosplash=dabcf9e0d60f16ce1f8e38e414ea1430&t=mtgrd3#page=5"
+  },
+  {
+    "id": 102,
+    "text": "Reading maketh a full man, conference a ready man, and writing an exact man.",
+    "author": "Francis Bacon",
+    "work": "Of Studies",
+    "lang": "en",
+    "source": "https://en.wikisource.org/wiki/Page%3AThe_Harvard_Classics_Vol._3.djvu/136"
+  },
+  {
+    "id": 103,
+    "text": "Some books are to be tasted, others to be swallowed, and some few to be chewed and digested.",
+    "author": "Francis Bacon",
+    "work": "Of Studies",
+    "lang": "en",
+    "source": "https://en.wikisource.org/wiki/Page%3AThe_Harvard_Classics_Vol._3.djvu/136"
+  },
+  {
+    "id": 104,
+    "text": "There is no Frigate like a Book to take us Lands away.",
+    "author": "Emily Dickinson",
+    "work": "There is no Frigate like a Book",
+    "lang": "en",
+    "source": "https://classicslaunch.org/works/dickinson-there-is-no-frigate-like-a-book/read/"
+  },
+  {
+    "id": 105,
+    "text": "A book must be the axe for the frozen sea within us.",
+    "author": "Franz Kafka",
+    "work": "Letter to Oskar Pollak",
+    "lang": "en",
+    "source": "https://cdn.penguin.co.uk/dam-assets/books/9780141990903/9780141990903-sample.pdf#page=21"
+  },
+  {
+    "id": 106,
+    "text": "I declare after all there is no enjoyment like reading!",
+    "author": "Jane Austen",
+    "work": "Pride and Prejudice",
+    "lang": "en",
+    "source": "https://anthology.lib.virginia.edu/work/Austen/austen-pride.pdf#page=46"
+  },
+  {
+    "id": 107,
+    "text": "Music, when soft voices die, vibrates in the memory.",
+    "author": "Percy Bysshe Shelley",
+    "work": "Music, When Soft Voices Die",
+    "lang": "en",
+    "source": "https://www.poetryfoundation.org/poems/45132/music-when-soft-voices-die-to-"
+  },
+  {
+    "id": 108,
+    "text": "If music be the food of love, play on.",
+    "author": "William Shakespeare",
+    "work": "Twelfth Night",
+    "lang": "en",
+    "source": "https://beta.perseus.tufts.edu/urn%3Acts%3AengLit%3Ashakespeare.tn.f1%3A1.1/"
+  },
+  {
+    "id": 109,
+    "text": "Not all those who wander are lost.",
+    "author": "J. R. R. Tolkien",
+    "work": "The Fellowship of the Ring",
+    "lang": "en",
+    "source": "https://stanneshigh.education/wp-content/uploads/2025/03/The-Lord-OF-the-Rings_Fellowship-OF-the-Rings.pdf#page=113"
+  },
+  {
+    "id": 110,
+    "text": "I travel not to go anywhere, but to go. I travel for travel’s sake.",
+    "author": "Robert Louis Stevenson",
+    "work": "Travels with a Donkey in the Cévennes",
+    "lang": "en",
+    "source": "https://www.museumoftravel.org/images/library/stevensons-1909.pdf#page=66"
+  },
+  {
+    "id": 111,
+    "text": "To travel hopefully is a better thing than to arrive.",
+    "author": "Robert Louis Stevenson",
+    "work": "El Dorado",
+    "lang": "en",
+    "source": "https://en.wikisource.org/wiki/Page%3AStevenson_-_Virginibus_Puerisque_%281881%29.djvu/204"
+  },
+  {
+    "id": 112,
+    "text": "The woods are lovely, dark and deep, but I have promises to keep.",
+    "author": "Robert Frost",
+    "work": "Stopping by Woods on a Snowy Evening",
+    "lang": "en",
+    "source": "https://journal.houstonmethodist.org/articles/1483/files/67b455aa2e724.pdf#page=2"
+  },
+  {
+    "id": 113,
+    "text": "I took the one less traveled by, and that has made all the difference.",
+    "author": "Robert Frost",
+    "work": "The Road Not Taken",
+    "lang": "en",
+    "source": "https://poets.org/anthology/poems-281"
+  },
+  {
+    "id": 114,
+    "text": "It is not down in any map. True places never are.",
+    "author": "Herman Melville",
+    "work": "Moby-Dick",
+    "lang": "en",
+    "source": "https://tile.loc.gov/storage-services/public/gdcmassbookdig/mobydick00melv_1/mobydick00melv_1.pdf#page=70"
+  },
+  {
+    "id": 115,
+    "text": "I am a part of all that I have met.",
+    "author": "Alfred, Lord Tennyson",
+    "work": "Ulysses",
+    "lang": "en",
+    "source": "https://www.poetryfoundation.org/poems/45392/ulysses"
+  },
+  {
+    "id": 116,
+    "text": "To strive, to seek, to find, and not to yield.",
+    "author": "Alfred, Lord Tennyson",
+    "work": "Ulysses",
+    "lang": "en",
+    "source": "https://poets.org/poem/ulysses/print"
+  },
+  {
+    "id": 117,
+    "text": "I took a deep breath and listened to the old brag of my heart. I am, I am, I am.",
+    "author": "Sylvia Plath",
+    "work": "The Bell Jar",
+    "lang": "en",
+    "source": "https://pressbooks.library.torontomu.ca/thebelljar/open/download?type=print_pdf#page=218"
+  },
+  {
+    "id": 118,
+    "text": "There is a pleasure in the pathless woods.",
+    "author": "Lord Byron",
+    "work": "Childe Harold’s Pilgrimage",
+    "lang": "en",
+    "source": "https://poets.org/poem/childe-harolds-pilgrimage-there-pleasure-pathless-woods"
+  },
+  {
+    "id": 119,
+    "text": "I have measured out my life with coffee spoons.",
+    "author": "T. S. Eliot",
+    "work": "The Love Song of J. Alfred Prufrock",
+    "lang": "en",
+    "source": "https://blogs.baruch.cuny.edu/eng2850hmwcfall17/?p=220"
+  },
+  {
+    "id": 120,
+    "text": "The only people for me are the mad ones, the ones who are mad to live.",
+    "author": "Jack Kerouac",
+    "work": "On the Road",
+    "lang": "en",
+    "source": "https://people.southwestern.edu/~bednarb/roadsideamerica/articles/kerouac.pdf#page=4"
+  }
+]
