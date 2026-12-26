@@ -18,6 +18,7 @@ const isStats = Astro.props.compactStats === true || Astro.url.pathname.replace(
   </div>
 
   <p class="copyright">
+    <a class="motto" href="/about/me/#philosophy">Today I have lived.</a>
     &copy; {today.getFullYear()} LifeLoggerz. All rights reserved.
   </p>
 </footer>
@@ -25,6 +26,8 @@ const isStats = Astro.props.compactStats === true || Astro.url.pathname.replace(
 <script is:inline src="/scripts/long-page-jump.js?v=20260808-2245" defer></script>
 
 <style>
+  .copyright .motto { display: block; color: inherit; font: italic 1rem/1.6 Georgia, serif; text-decoration: none; }
+  .motto:hover { text-decoration: underline; }
   footer {
     padding: 2em 1em 6em;
     background: linear-gradient(var(--gray-gradient)) no-repeat;

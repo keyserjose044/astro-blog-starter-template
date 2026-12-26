@@ -1,0 +1,108 @@
+---
+const { full = false } = Astro.props;
+const words = ['being', 'thinking', 'breathing', 'seeing', 'speaking', 'laughing', 'learning', 'loving', 'living'];
+---
+<section id="philosophy" class:list={['reflection', { full }]} aria-labelledby="reflection-title">
+  <h2 id="reflection-title">{full ? 'My philosophy of life' : 'I’m grateful to simply exist.'}</h2>
+  <div class="phrase">
+    <span>Human</span>
+    <span class="verbs" aria-hidden="true">
+      {words.map((word, index) => <span class:list={{current: index === 0}}>{word}.</span>)}
+    </span>
+    <span class="spoken">being.</span>
+    <button hidden type="button" aria-label="Pause changing words">Ⅱ</button>
+  </div>
+  {full ? (
+    <div class="essay">
+      <h3>I’m grateful to simply exist.</h3>
+      <p>I could have been a rock. A wisp of air. An amoeba. And here I am, a human being, thinking about what it means to be a human being. Heck, I’m grateful for every atom that makes me up.</p>
+      <h3>Every day is a blessing.</h3>
+      <p>Every morning I get to see the light again. I’m still here. I turn the tap and water comes out. There’s food in the pantry, a roof over my head, and my family under it.</p>
+      <p>I repeat these things to myself throughout the day. Sometimes I’m frustrated or disappointed while I’m saying them. I can feel all of that and still be grateful I woke up this morning.</p>
+      <p>Some days I’d gladly live twice. Others, once was plenty. I try to learn from the difficult ones and savor the good ones. I keep a record of both.</p>
+      <h3>If this were my last day, I have no complaints. I have lived.</h3>
+      <p>I think about how easily my light could go out, and then about everything I’ve already gotten to see. The sky, a blade of grass, the way a drop of water catches the sun. Where would I even begin to count my blessings?</p>
+    </div>
+  ) : <p class="intro">Every day is a blessing. Even on the days I’d rather forget, I’m grateful I was here.</p>}
+  <p class="count"><strong data-days hidden></strong> <span>since <time datetime="1999-09-03">September 3, 1999</time></span></p>
+  <blockquote>“Happy and master of himself is the man who for every day of his life can say: <em>Today I have lived.</em>”</blockquote>
+  <cite>Horace, Odes III.29</cite>
+  {!full && <a href="/about/me/#philosophy">My philosophy of life →</a>}
+</section>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('philosophy');
+    const days = root.querySelector('[data-days]');
+    const start = Date.parse(root.querySelector('time').dateTime);
+    function updateDays() {
+      const now = new Date();
+      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      days.textContent = ((today - start) / 86400000).toLocaleString('en-US') + ' days lived';
+      days.hidden = false;
+    }
+    updateDays();
+    setInterval(updateDays, 60000);
+    const words = root.querySelectorAll('.verbs span');
+    const button = root.querySelector('button');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0, timer, visible = false, paused = false;
+    function show(next) {
+      words[index].classList.remove('current');
+      index = next;
+      words[index].classList.add('current');
+    }
+    function sync() {
+      clearInterval(timer);
+      button.hidden = motion.matches;
+      if (motion.matches) show(0);
+      else if (visible && !paused && !document.hidden) {
+        timer = setInterval(() => show((index + 1) % words.length), 2000);
+      }
+    }
+    button.onclick = () => {
+      paused = !paused;
+      button.textContent = paused ? '▶' : 'Ⅱ';
+      button.setAttribute('aria-label', (paused ? 'Resume' : 'Pause') + ' changing words');
+      sync();
+    };
+    motion.addEventListener('change', sync);
+    document.addEventListener('visibilitychange', () => { updateDays(); sync(); });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(root);
+  })();
+</script>
+
+<style>
+  .reflection {
+    order: 8; grid-column: 1 / -1; box-sizing: border-box; width: 100%; min-width: 0;
+    margin: 1.2rem auto 0; padding: clamp(1rem, 3vw, 2rem) .9rem;
+    background: linear-gradient(155deg,#fffaf0,#fff 54%,#eff5ff);
+    border: 1px solid #dae2ef; border-radius: 18px; text-align: center;
+    color: #20314c; scroll-margin-top: 6rem; container-type: inline-size;
+  }
+  .reflection h2, .reflection h3 { color: #162847; margin: 0; font: bold 1.25rem/1.3 Georgia,serif; text-wrap: balance; }
+  .phrase { display: flex; align-items: center; justify-content: center; gap: .22em; margin: .45rem auto; font: 2rem/1.2 Georgia,serif; font-size: clamp(1rem,9cqi,2.6rem); }
+  .verbs { display: grid; text-align: left; font-style: italic; }
+  .verbs span { grid-area: 1 / 1; opacity: 0; color: #166957; }
+  .verbs span:nth-child(3n+2) { color: #64449b; }
+  .verbs span:nth-child(3n) { color: #a04827; }
+  .verbs span:nth-child(4n) { color: #215eac; }
+  .verbs .current { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) { .verbs span { transition: opacity .32s ease; } }
+  .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .phrase button { border: 1px solid #d5dfed; color: #38516f; background: white; border-radius: 50%; width: 36px; height: 36px; padding: 0; cursor: pointer; font: bold 14px/1 sans-serif; }
+  .reflection p { color: #33435a; margin: .5rem auto; line-height: 1.55; }
+  .reflection .intro { font-size: .97rem; text-wrap: balance; }
+  .reflection .count { font-size: .88rem; margin: .85rem auto; }
+  .count strong { font-variant-numeric: tabular-nums; color: #1649a5; font-size: 1.1rem; }
+  .count span { display: inline-block; }
+  .reflection blockquote { border: none; padding: 0; margin: .8rem auto .3rem; max-width: 52ch; font: 1.07rem/1.45 Georgia,serif; color: #293955; text-wrap: balance; }
+  .reflection cite { display: block; color: #53627a; font-size: .82rem; }
+  .reflection a { display: inline-block; margin-top: .8rem; color: #1649bd; font-weight: 700; font-size: .93rem; }
+  .essay { max-width: 62ch; margin: 1.4rem auto; text-align: left; font-size: 1rem; }
+  .essay h3 { margin-top: 1.25rem; font-size: 1.14rem; }
+  .verbs span:last-child { color: #964467; }
+</style>
