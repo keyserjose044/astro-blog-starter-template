@@ -74,6 +74,22 @@ try {
       const guides = main.locator('.guide-grid');
       await page.waitForFunction(date => document.querySelector('[data-mobile-snapshot] time')?.dateTime === date, last.date);
       assert.equal(await main.locator('.hero-actions').count(), 0, 'Redundant hero buttons removed');
+      const quote = main.locator('.hero [data-visit-quote]');
+      assert.equal(await main.locator('[data-visit-quote]').count(), 1);
+      const refresh = quote.getByRole('button', { name: 'Show another quotation' });
+      assert(await refresh.isVisible());
+      assert(await quote.evaluate(el => {
+        const button = el.querySelector('button').getBoundingClientRect();
+        const panel = el.getBoundingClientRect();
+        return button.width >= 44 && button.height >= 44 && button.right <= panel.right &&
+          el.querySelector('[aria-live]').getBoundingClientRect().right <= button.left &&
+          panel.bottom <= Math.min(...['.day-preview', '.featured-section'].map(selector =>
+            document.querySelector(selector).getBoundingClientRect().top));
+      }), 'Quote and refresh control fit in the introduction');
+      const initialQuote = await quote.locator('blockquote').textContent();
+      await refresh.click();
+      assert.notEqual(await quote.locator('blockquote').textContent(), initialQuote);
+      assert(await quote.locator('cite a[href]').isVisible());
       assert.equal(await snapshot.locator('[data-desktop-media]:visible').count(), mobile ? 0 : 3);
       assert.equal(await snapshot.locator('.pick').isVisible(), mobile);
       if (!mobile) {
