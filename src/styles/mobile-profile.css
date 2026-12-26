@@ -150,14 +150,4 @@
   .mobile-profile .reader :is(h3,h4) { margin: 4px 0 6px; font-size: 1.1rem; letter-spacing: -.012em; }
   .mobile-profile .reader small { color: #45597b; font-weight: 700; font-size: .9rem; }
   .mobile-profile .reader .profile-head { margin-bottom: 10px; }
-  .mobile-profile .memories {
-    background: linear-gradient(115deg,#fff9ec,#fffdf9);
-    border-color: #eadbbd;
-    color: #403729;
-    padding: 14px 15px 3px;
-  }
-  .mobile-profile .memories small { color: #815218; }
-  .mobile-profile .memories h3 { font: bold 1.18rem/1.25 Georgia, serif; }
-  .mobile-profile .culture-links { margin-top: 10px; }
-  .mobile-profile .culture-links a span { font-size: 1.38rem; }
 }

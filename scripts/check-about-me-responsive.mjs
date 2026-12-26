@@ -18,6 +18,22 @@ async function setup(page) {
 async function noOverflow(page) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'No horizontal overflow');
 }
+async function checkFavorites(page) {
+  const favorites = page.locator('#cultural-favorites');
+  assert.equal(await favorites.count(), 1);
+  assert(await favorites.getByRole('heading', { name: 'Favorite things' }).isVisible());
+  assert.deepEqual(await favorites.locator('.cover strong').allTextContents(),
+    ['Don Quijote', 'Catch-22', 'Cyrano de Bergerac']);
+  assert.deepEqual(await favorites.locator('.works li').allTextContents(),
+    ['Symphony No. 45', 'Symphony No. 49', 'String Quartet No. 6', 'String Octet', 'Symphony No. 5']);
+  assert.equal(await favorites.locator('.portrait:visible').count(), 3);
+  assert.equal(await favorites.locator('.upcoming li:visible').count(), 3);
+  assert.equal(await favorites.locator('.upcoming a, .upcoming button').count(), 0);
+  assert(await favorites.locator('a[href="/books/"]').isVisible());
+  assert(await favorites.locator('a[href="/music/composers/"]').isVisible());
+  assert(await favorites.locator('.cover').evaluateAll(covers => covers.every(el =>
+    el.scrollWidth <= el.clientWidth + 1 && el.offsetTop === covers[0].offsetTop)));
+}
 async function height(page) { return page.evaluate(() => document.documentElement.scrollHeight); }
 async function screenshot(page, name) {
   await page.screenshot({ path: output + '/' + name + '.jpg', type: 'jpeg', quality: 85, fullPage: true });
@@ -95,9 +111,9 @@ try {
       }
       for (const [selector, count] of [
         ['.daily .life-item', 5], ['.weekly .life-item', 5], ['.rule-item', 4], ['.boundary-item', 3],
-        ['.culture-memory-card', 3],
       ]) assert.equal(await main.locator(selector + ':visible').count(), count);
-      assert.equal(await main.locator('.culture-memory-links a').count(), 5);
+      await checkFavorites(page);
+      assert(await main.locator('[data-lane=do] a[href="/books/"]').isVisible());
       assert.equal(await principles.locator('.principle-card').count(), 18);
       assert.equal(await principles.locator('.principle-card:visible').count(), 5);
       await noOverflow(page);
@@ -116,12 +132,14 @@ try {
       }
       await open(page, '#worldview-living-fully');
       await page.locator('#worldview-living-fully').waitFor({state:'visible'});
+      await open(page, '#culture-memory-title');
+      await page.waitForURL(url => url.hash === '#cultural-favorites');
       await open(page, '#jose-constellation');
       await page.waitForURL(url => url.hash === '#about-me-title');
       await open(page);
       await photoControls(page);
       await noOverflow(page);
-      console.log('PASS desktop ' + width + ': ' + compactHeight + 'px default; 22 pursuits, 17 habits/rules/limits, all 18 principles, 3 books, portrait and legacy links');
+      console.log('PASS desktop ' + width + ': ' + compactHeight + 'px default; 22 pursuits, 17 habits/rules/limits, all 18 principles, portrait and legacy links');
     } catch (err) {
       failures.push(width + ': ' + err.stack);
       await screenshot(page, 'failure-' + width).catch(() => {});
@@ -147,16 +165,18 @@ try {
       assert.equal(await beliefs.locator('[data-page]').count(), 18);
       await beliefs.locator('[data-next]').tap();
       assert.equal(await beliefs.locator('[data-count]').textContent(), '2 / 18');
-      const books = profile.locator('[aria-labelledby=memory-heading]');
-      await books.locator('[data-next]').tap();
-      assert.equal(await books.locator('[data-count]').textContent(), '2 / 3');
+      await checkFavorites(page);
+      await profile.locator('[aria-controls=pursuits-now]').tap();
+      await open(page, '#memory-heading');
+      await page.waitForURL(url => url.hash === '#cultural-favorites');
+      assert(await profile.locator('#pursuits-now a[href="/books/"]').isVisible());
       await open(page, '#principles');
       await profile.locator('#life-3').waitFor({state:'visible'});
       await photoControls(page, true);
       await noOverflow(page);
       await open(page);
       await screenshot(page, 'touch-' + width);
-      console.log('PASS touch ' + width + ': unchanged mobile profile, readers, links and family portrait');
+      console.log('PASS touch ' + width + ': mobile profile, beliefs, links and family portrait');
     } catch (err) {
       failures.push('touch ' + width + ': ' + err.stack);
       await screenshot(page, 'failure-touch-' + width).catch(() => {});

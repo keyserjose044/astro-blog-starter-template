@@ -1,258 +1,166 @@
 ---
-import { fragments } from '../data/aboutProfile';
+const books = [
+  { title: 'Don Quijote', author: 'Miguel de Cervantes', color: '#073e40' },
+  { title: 'Catch-22', author: 'Joseph Heller', color: '#aa2216' },
+  { title: 'Cyrano de Bergerac', author: 'Edmond Rostand', color: '#341d39' },
+];
+const composers = [
+  { name: 'Joseph Haydn', works: ['Symphony No. 45', 'Symphony No. 49'] },
+  { name: 'Felix Mendelssohn', works: ['String Quartet No. 6', 'String Octet'] },
+  { name: 'Franz Schubert', works: ['Symphony No. 5'] },
+];
 ---
-
-<section class="culture-memory" aria-labelledby="culture-memory-title">
-  <div class="culture-memory-head">
-    <h2 id="culture-memory-title">From my books</h2>
-    <p>Scenes, lines, and small details that stayed in my head long after reading.</p>
+<section id="cultural-favorites" class="favorites" aria-labelledby="favorites-heading">
+  <div class="heading">
+    <h2 id="favorites-heading">Favorite things</h2>
+    <a href="/inspirations/">Inspirations <span aria-hidden="true">→</span></a>
   </div>
-
-  <div class="culture-memory-grid" aria-label="Selected cultural memories">
-    {fragments.map((fragment) => (
-      <a class:list={['culture-memory-card', fragment.className]} href={fragment.href}>
-        <div class="culture-memory-meta">
-          <span aria-hidden="true">{fragment.icon}</span>
-          <span>{fragment.kind}</span>
-        </div>
-        <h3>{fragment.title}</h3>
-        <p>{fragment.text}</p>
-        <span class="culture-memory-source">{fragment.source} <span aria-hidden="true">→</span></span>
-      </a>
-    ))}
+  <div class="collections">
+    <div class="library">
+      <h3><a href="/books/">Books <span aria-hidden="true">→</span></a></h3>
+      <ul class="books">
+        {books.map(({ title, author, color }, i) => (
+          <li style={`--column:${i * 50}%;--jacket:${color}`}>
+            <div class="cover"><strong>{title}</strong></div>
+            <span class="author">{author}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="classical">
+      <h3><a href="/music/composers/">Classical music <span aria-hidden="true">→</span></a></h3>
+      <ul class="composers">
+        {composers.map(({ name, works }, i) => (
+          <li>
+            <div class="portrait" aria-hidden="true" style={`--column:${i * 50}%`}></div>
+            <div>
+              <strong>{name}</strong>
+              <ul class="works">
+                {works.map(work => <li>{work}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   </div>
-
-  <div class="culture-memory-footer">
-    <nav class="culture-memory-links" aria-label="Explore cultural interests">
-      <a href="/books/">📚 Books</a>
-      <a href="/music/albums/">💿 Albums</a>
-      <a href="/music/composers/">🎼 Classical</a>
-      <a href="/art/">🎨 Art</a>
-      <a href="/inspirations/">💡 Inspirations</a>
-    </nav>
+  <div class="upcoming">
+    <span>Coming later</span>
+    <ul>
+      <li>
+        <svg viewBox="0 0 48 40" aria-hidden="true">
+          <circle cx="29" cy="20" r="18" fill="#28324d"/><circle cx="29" cy="20" r="13" stroke="#64718b" fill="none"/>
+          <circle cx="29" cy="20" r="6" fill="#f6c267"/><circle cx="29" cy="20" r="1.6" fill="#28324d"/>
+          <path fill="#be624a" d="M1 4h24v32H1z"/><path fill="#ffcd82" d="M1 23 25 7v7L1 30z"/>
+        </svg>
+        Albums
+      </li>
+      <li>
+        <svg viewBox="0 0 48 40" aria-hidden="true">
+          <rect x="2" y="3" width="44" height="34" rx="2" fill="#906739"/><path fill="#fbdfad" d="M5 6h38v28H5z"/>
+          <path fill="#9fcdd2" d="M8 9h32v22H8z"/><circle cx="31" cy="16" r="5" fill="#ffe695"/>
+          <path fill="#4c8071" d="M8 31V20l8-5 19 16z"/><path fill="#214e48" d="M10 31 40 18v13z"/>
+        </svg>
+        Art
+      </li>
+      <li>
+        <svg viewBox="0 0 48 40" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="36" rx="8" fill="#e5dff1"/>
+          <path fill="#67548c" d="M22 9C14 10 9 16 9 24a6 6 0 1 0 7-6c1-3 3-5 6-6zm16 0c-8 1-13 7-13 15a6 6 0 1 0 7-6c1-3 3-5 6-6z"/>
+        </svg>
+        Quotes
+      </li>
+    </ul>
   </div>
 </section>
 
 <style>
-  .culture-memory,
-  .culture-memory * { box-sizing: border-box; }
-
-  .culture-memory {
-    --cm-ink: #17191d;
-    --cm-muted: #5c626c;
-    --cm-border: #e3ded1;
-    --cm-green: #174433;
-    margin-top: clamp(3rem, 7vw, 5.5rem);
-    padding: clamp(1.35rem, 4vw, 2.35rem);
-    border: 1px solid #e7ddbd;
-    border-radius: 26px;
-    background:
-      radial-gradient(circle at 9% 8%, rgba(223, 195, 123, .16), transparent 25%),
-      radial-gradient(circle at 92% 88%, rgba(93, 145, 118, .12), transparent 30%),
-      #fffdf8;
+  .favorites, .favorites * { box-sizing: border-box; }
+  .favorites {
+    container-type: inline-size; max-width: 1520px; margin: 0 auto .85rem; scroll-margin-top: 5rem;
+    padding: clamp(1rem, 2vw, 1.75rem); color: #192637;
+    background: linear-gradient(125deg,#fffcf4,#fff 65%,#f7faf6);
+    border: 1px solid #e5dcc6; border-radius: 20px;
+    box-shadow: 0 5px 18px #172e450a; line-height: 1.3;
   }
-
-  .culture-memory-head {
-    max-width: 800px;
-    margin: 0 auto 1.55rem;
-    text-align: center;
+  .favorites ul { list-style: none; margin: 0; padding: 0; }
+  .favorites li { margin: 0; padding: 0; }
+  .heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+  .favorites h2 { font-size: clamp(1.55rem,2.6vw,2.15rem); letter-spacing: -.035em; margin: 0; }
+  .favorites a { text-decoration: none; font-weight: 700; color: #1b614f; }
+  .favorites a:focus-visible { outline: 3px solid #2059c3; outline-offset: 3px; border-radius: 3px; }
+  .favorites a:hover { text-decoration: underline; }
+  .heading a { font-size: .9rem; }
+  .collections { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1rem,3vw,3rem); margin: 1rem 0 1.3rem; }
+  .collections > div { display: flex; flex-direction: column; position: relative; min-width: 0; }
+  .favorites h3 { margin: 0 0 .75rem; font-size: 1.16rem; letter-spacing: -.015em; }
+  .favorites h3 a::after { position: absolute; content: ''; inset: 0; z-index: 1; }
+  .books { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.65rem,1.7vw,1.6rem); }
+  .books li { text-align: center; container-type: inline-size; }
+  /* Three jacket illustrations above three portraits in one 1254 × 1254 print. */
+  .cover, .portrait {
+    background-image: url('/images_webp/favorite-things.webp');
+    background-size: 302% auto;
+    background-position: var(--column) 0;
   }
-
-  .culture-memory-eyebrow {
-    margin: 0 0 .62rem;
-    color: var(--cm-green);
-    font-size: .72rem;
-    font-weight: 850;
-    letter-spacing: .12em;
-    line-height: 1.25;
-    text-transform: uppercase;
+  .cover {
+    aspect-ratio: 418 / 680; background-color: var(--jacket);
+    position: relative; border-radius: 3px 6px 6px 3px;
+    color: #fff1ca; padding: 9% 4% 0 6%;
+    box-shadow: inset 2px 0 2px #0003, 1px 2px 0 #eddfc8, 1px 3px 0 #5c4f3c, 1px 6px 10px #30210d30;
   }
-
-  .culture-memory-head h2 {
-    margin: 0 0 .78rem;
-    color: var(--cm-ink);
-    font-size: clamp(1.75rem, 4vw, 2.7rem);
-    line-height: 1.14;
-    letter-spacing: -.035em;
-    text-wrap: balance;
+  .cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#0003,transparent 2%,#fff2 4%,#0002 5%,transparent 7%); }
+  .cover strong { display: block; font: bold 15cqw/1 Georgia,serif; text-wrap: balance; letter-spacing: -.035em; }
+  .books li:nth-child(2) strong { font-size: 19cqw; }
+  .books li:nth-child(3) strong { font-size: 13.6cqw; }
+  .author { display: block; margin-top: .85rem; font-size: clamp(.82rem,1.18vw,1rem); font-weight: 700; text-wrap: balance; }
+  .composers { display: grid; flex: 1; grid-template-rows: repeat(3,1fr); }
+  .composers > li { display: flex; align-items: center; gap: clamp(.75rem,1.5vw,1.35rem); padding: .5rem 0; }
+  .composers > li + li { border-top: 1px solid #dfe6e2; }
+  .portrait {
+    width: clamp(64px,6.4vw,100px); aspect-ratio: 1; flex: none;
+    border-radius: 50%; background-position-y: 83.5%; background-color: #e4dfcf;
+    box-shadow: inset 0 0 0 1px #1b211821, 0 0 0 3px #fff, 0 0 0 4px #dfd9c9;
   }
-
-  .culture-memory-head > p:last-child {
-    margin: 0;
-    color: var(--cm-muted);
-    line-height: 1.68;
+  .composers strong { display: block; font: bold clamp(1.1rem,1.65vw,1.5rem)/1.15 Georgia,serif; }
+  .works { display: flex; flex-wrap: wrap; gap: .08rem 0; color: #465463; font-size: clamp(.9rem,1.2vw,1.04rem); }
+  .works li { margin-top: .2rem; }
+  .works li + li::before { content: '·'; margin: 0 .55rem; color: #826631; }
+  .upcoming, .upcoming ul, .upcoming li { display: flex; align-items: center; }
+  .upcoming { border-top: 1px solid #e3e1d8; padding-top: 1rem; gap: 2rem; font-size: .94rem; font-weight: 700; color: #445162; }
+  .upcoming > span { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: #686251; }
+  .upcoming ul { gap: 2rem; }
+  .upcoming li { gap: .6rem; }
+  .upcoming svg { width: 38px; height: 32px; }
+  @container (max-width: 880px) {
+    .works { display: block; }
+    .works li + li::before { content: none; }
   }
-
-  .culture-memory-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: .85rem;
+  @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+    .favorites { margin: 16px auto 0; padding: 12px; border-radius: 16px; }
+    .favorites h2 { font-size: clamp(1.18rem,5.55vw,1.5rem); }
+    .favorites a { color: #1649c9; }
+    .heading a { font-size: .82rem; }
+    .collections { margin: .8rem 0; gap: 1.1rem; }
+    .favorites h3 { font-size: 1rem; margin-bottom: .6rem; }
+    .books { gap: 10px; }
+    .author { margin-top: .65rem; font-size: .78rem; }
+    .portrait { width: 54px; }
+    .composers > li { padding: .55rem 0; gap: 12px; }
+    .composers strong { font-size: 1.06rem; }
+    .works { font-size: .87rem; }
+    .works li { margin-top: .08rem; }
+    .upcoming { display: block; padding-top: .5rem; }
+    .upcoming > span { font-size: .68rem; }
+    .upcoming ul { gap: 0; justify-content: space-between; margin-top: .5rem; }
+    .upcoming li { gap: 5px; font-size: .83rem; }
+    .upcoming svg { width: 28px; height: 26px; }
   }
-
-  .culture-memory-card {
-    position: relative;
-    display: flex;
-    min-width: 0;
-    min-height: 265px;
-    flex-direction: column;
-    padding: 1.15rem;
-    overflow: hidden;
-    border: 1px solid var(--cm-border);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, .92);
-    color: var(--cm-ink) !important;
-    box-shadow: 0 7px 22px rgba(34, 39, 44, .045);
-    text-decoration: none !important;
-    transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  @container (max-width: 610px) {
+    .collections { grid-template-columns: 1fr; }
   }
-
-  .culture-memory-card::after {
-    position: absolute;
-    right: -.4rem;
-    bottom: -1.4rem;
-    color: rgba(23, 68, 51, .035);
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 7rem;
-    line-height: 1;
-    content: '“';
-    pointer-events: none;
-  }
-
-  .culture-memory-card.warm { background: linear-gradient(145deg, #fffaf0, #fff 72%); }
-  .culture-memory-card.quote { background: linear-gradient(145deg, #f5f1e8, #fff 75%); }
-  .culture-memory-card.cool { background: linear-gradient(145deg, #f1f7f4, #fff 74%); }
-
-  .culture-memory-card:hover {
-    transform: translateY(-3px);
-    border-color: #cfc5aa;
-    box-shadow: 0 13px 30px rgba(34, 39, 44, .09);
-  }
-
-  .culture-memory-meta {
-    display: flex;
-    align-items: center;
-    gap: .42rem;
-    margin-bottom: 1rem;
-    color: var(--cm-green);
-    font-size: .64rem;
-    font-weight: 850;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-  }
-
-  .culture-memory-meta > span:first-child {
-    display: grid;
-    width: 31px;
-    height: 31px;
-    place-items: center;
-    border: 1px solid rgba(23, 68, 51, .1);
-    border-radius: 9px;
-    background: rgba(255, 255, 255, .72);
-    font-size: .93rem;
-  }
-
-  .culture-memory-card h3 {
-    position: relative;
-    z-index: 1;
-    margin: 0 0 .6rem;
-    color: var(--cm-ink);
-    font-size: clamp(1.04rem, 1.8vw, 1.22rem);
-    line-height: 1.22;
-    letter-spacing: -.015em;
-    text-wrap: balance;
-  }
-
-  .culture-memory-card.quote h3 {
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(1.15rem, 2vw, 1.42rem);
-    font-weight: 600;
-    line-height: 1.34;
-  }
-
-  .culture-memory-card p {
-    position: relative;
-    z-index: 1;
-    margin: 0;
-    color: var(--cm-muted);
-    font-size: .88rem;
-    line-height: 1.55;
-  }
-
-  .culture-memory-source {
-    position: relative;
-    z-index: 1;
-    margin-top: auto;
-    padding-top: 1rem;
-    color: var(--cm-green);
-    font-size: .78rem;
-    font-weight: 850;
-  }
-
-  .culture-memory-footer {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 1.25rem;
-    align-items: center;
-    margin-top: .95rem;
-    padding-top: 1rem;
-    border-top: 1px solid rgba(147, 129, 84, .18);
-  }
-
-  .culture-memory-footer strong {
-    display: block;
-    margin-bottom: .18rem;
-    color: var(--cm-ink);
-    font-size: .88rem;
-  }
-
-  .culture-memory-footer p {
-    max-width: 690px;
-    margin: 0;
-    color: var(--cm-muted);
-    font-size: .8rem;
-    line-height: 1.45;
-  }
-
-  .culture-memory-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: .42rem;
-  }
-
-  .culture-memory-links a {
-    padding: .45rem .62rem;
-    border: 1px solid #ddd8ca;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .85);
-    color: var(--cm-green) !important;
-    font-size: .74rem;
-    font-weight: 800;
-    text-decoration: none !important;
-  }
-
-  .culture-memory-card:focus-visible,
-  .culture-memory-links a:focus-visible {
-    outline: 3px solid #f0b84b;
-    outline-offset: 3px;
-  }
-
-  @media (max-width: 840px) {
-    .culture-memory-grid { grid-template-columns: 1fr; }
-    .culture-memory-card { min-height: 0; }
-    .culture-memory-footer { grid-template-columns: 1fr; }
-    .culture-memory-links { justify-content: flex-start; }
-  }
-
-  @media (max-width: 640px) {
-    .culture-memory {
-      padding: 1.2rem;
-      border-radius: 20px;
-    }
-    .culture-memory-head { text-align: left; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .culture-memory-card { transition: none; }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .cover, .portrait { transition: transform .22s ease; }
+    .library:has(a:hover) .cover, .classical:has(a:hover) .portrait { transform: translateY(-3px); }
   }
 </style>

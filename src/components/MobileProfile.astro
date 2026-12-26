@@ -1,5 +1,5 @@
 ---
-import { fragments, worldviewGroups } from '../data/aboutProfile';
+import { worldviewGroups } from '../data/aboutProfile';
 
 interface Props {
   lanes: { id: string; items: { emoji: string; title: string; href?: string }[] }[];
@@ -33,10 +33,6 @@ const habits = [
     ['Caffeine', 'I don’t rely on it in my daily routine.'],
     ['Social media', 'I stay off most platforms to make time for people, projects, reading, and practice.'],
   ],
-];
-const links = [
-  ['🎧', 'Albums', '/music/albums/'], ['🎼', 'Classical', '/music/composers/'],
-  ['🎨', 'Art', '/art/'], ['💡', 'Inspirations', '/inspirations/'],
 ];
 ---
 <div class="mobile-profile">
@@ -99,30 +95,6 @@ const links = [
       </div>
     </div>
   </section>
-
-  <section data-reader aria-labelledby="memory-heading">
-    <div class="profile-head">
-      <h2 id="memory-heading">From my books</h2>
-      <div class="pager">
-        <button type="button" data-prev aria-label="Previous memory">‹</button>
-        <span data-count>1 / {fragments.length}</span>
-        <button type="button" data-next aria-label="Next memory">›</button>
-      </div>
-    </div>
-    <div class="reader memories" aria-live="polite" aria-atomic="true">
-      {fragments.map((fragment, i) => (
-        <div data-page hidden={i !== 0}>
-          <small><span aria-hidden="true">{fragment.icon}</span> {fragment.source}</small>
-          <h3>{fragment.title}</h3>
-          <p>{fragment.text}</p>
-          <a href={fragment.href}>My book archive →</a>
-        </div>
-      ))}
-    </div>
-    <nav class="interest-grid culture-links" aria-label="More of my influences">
-      {links.map(([icon, label, href]) => <a href={href}><span aria-hidden="true">{icon}</span>{label}</a>)}
-    </nav>
-  </section>
 </div>
 
 <script>
@@ -158,7 +130,6 @@ const links = [
     const anchors: Record<string, string> = {
       '#principles': 'life-heading', '#principles-title': 'life-heading',
       '#how-i-live-title': 'life-heading', '#capability-title': 'interest-heading',
-      '#cultural-favorites': 'memory-heading', '#culture-memory-title': 'memory-heading',
     };
     const id = anchors[location.hash];
     if (!id) return;
