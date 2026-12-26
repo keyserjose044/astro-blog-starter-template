@@ -1,4 +1,5 @@
 ---
+import FaqLink from '../components/FaqLink.astro';
 // src/pages/faq.astro
 import '../styles/mobile-profile.css';
 import AboutLayout from '../layouts/AboutLayout.astro';
@@ -9,7 +10,7 @@ const allQuestions = faqGroups.flatMap((group) =>
   group.questions.map((question) => ({ ...question, groupTitle: group.title })),
 );
 
-const popularQuestions = allQuestions.filter((question) => question.popular).slice(0, 4);
+const popularQuestions = allQuestions.filter((question) => question.popular);
 
 const faqSchema = {
   '@context': 'https://schema.org',
@@ -197,6 +198,7 @@ const faqSchema = {
                             </a>
                           ))}
                         </div>
+                        <FaqLink item={item} />
                       </div>
                     </details>
                   );
@@ -215,16 +217,15 @@ const faqSchema = {
       </div>
     </div>
 
-    <section class="faq-cta" aria-labelledby="faq-cta-title">
+    <section id="faq-contact" class="faq-cta" aria-labelledby="faq-cta-title">
       <div>
-        <h2 id="faq-cta-title">A life can become searchable without becoming mechanical.</h2>
+        <h2 id="faq-cta-title">Still curious?</h2>
         <p>
-          See the complete story, adapt the public templates, or send a question that this page
-          should answer next.
+          Send me a question, suggest a template or get in touch about a collaboration.
         </p>
       </div>
       <div class="cta-actions">
-        <a class="primary-button" href="/about">Read the story</a>
+        <a class="primary-button" href="/about/lifeloggerz/">Read the story</a>
         <a class="secondary-button" href="/templates">Browse templates</a>
         <a class="text-link" href="mailto:lifeloggerz.official@gmail.com">Ask a question →</a>
       </div>
@@ -232,6 +233,7 @@ const faqSchema = {
   </main>
 
   <script>
+  import { faqKey } from '../data/faqKey';
     const searchInput = document.querySelector<HTMLInputElement>('#faq-search')!;
     const page = document.getElementById('faq-top')!;
     const compact = window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
@@ -320,8 +322,7 @@ const faqSchema = {
       });
       page.toggleAttribute('data-browsing', compact.matches && !query);
       if (resultCount) {
-        const noun = query ? 'result' : 'question';
-        resultCount.textContent = visibleCount + ' ' + noun + (visibleCount === 1 ? '' : 's');
+        resultCount.textContent = 'Showing ' + visibleCount + ' of ' + items.length + ' questions';
       }
       if (noResults) noResults.hidden = visibleCount !== 0;
       if (toggleAllButton) toggleAllButton.hidden = !visibleCount;
@@ -336,8 +337,9 @@ const faqSchema = {
 
     // All old question and category fragments still work, including mobile view bookmarks.
     const followLink = () => {
-      const key = window.location.hash.slice(1);
-      if (key === 'faq-all' && !compact.matches) {
+      const key = faqKey(window.location.hash);
+      if (key === 'contact') { document.getElementById('faq-contact')?.scrollIntoView(); return; }
+      if (key === 'all' && !compact.matches) {
         activeGroup = 'all';
         searchInput.value = '';
         filterQuestions(true);
@@ -359,7 +361,7 @@ const faqSchema = {
       searchInput.placeholder = compact.matches ? `Search all ${items.length} questions` : desktopPlaceholder;
       filterQuestions(!compact.matches);
     };
-    if (compact.matches && !window.location.hash) items[0].open = true;
+
     page.setAttribute('data-ready', '');
     syncLayout();
     followLink();
@@ -1684,3 +1686,4 @@ const faqSchema = {
     }
   </style>
 </AboutLayout>
+

@@ -1,0 +1,28 @@
+---
+const { item } = Astro.props;
+---
+<a class="faq-copy" data-copy-faq href={`/faq/#${item.id}`} aria-label={`Copy link to: ${item.question}`}>
+  <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/>
+  </svg>
+  <span aria-live="polite">Copy link</span>
+</a>
+<style>
+  a.faq-copy { display:flex; gap:5px; align-items:center; min-height:40px; width:fit-content; font-size:.88rem; color:inherit; }
+</style>
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('[data-copy-faq]').forEach(link => {
+    link.addEventListener('click', async event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      try {
+        await navigator.clipboard.writeText(link.href);
+        const label = link.querySelector('span')!;
+        label.textContent = 'Copied!';
+        setTimeout(() => { label.textContent = 'Copy link'; }, 2000);
+      } catch {
+        window.prompt('Copy this question link', link.href);
+      }
+    });
+  });
+</script>

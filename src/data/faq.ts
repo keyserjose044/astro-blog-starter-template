@@ -22,337 +22,102 @@ type FaqGroup = {
   questions: FaqQuestion[];
 };
 
+const stats = { href: '/stats/', label: 'Explore my stats' };
+const day = { href: '/stats/?date=random#daily', label: 'Visit a random day' };
+const templates = { href: '/templates/', label: 'Browse templates' };
+const sheets = { href: '/blog/rawdatapost2025/', label: 'See the raw data sheets' };
+const guitar = { href: '/stats/?metric=guitar&view=monthly&range=year&chart=timeline#graphs', label: 'See my guitar graph' };
+const story = { href: '/about/lifeloggerz/', label: 'How it started' };
+
+function entry(id: string, question: string, answer: string, link?: FaqLink, popular = false): FaqQuestion {
+  return { id, question, answer, link, popular, mobile: { answer } };
+}
+
 export const faqGroups: FaqGroup[] = [
   {
-    id: 'getting-started',
-    topic: 'Start here',
-    icon: '🚀',
-    label: 'Begin simply',
-    title: 'Getting Started',
-    description: 'Start small, build consistency, and shape a system that fits your life.',
+    id: 'getting-started', topic: 'Start here', icon: '🚀', label: 'Getting started',
+    title: 'Getting Started', description: 'A few things you can try tonight.',
     questions: [
-      {
-        id: 'who-is-lifeloggerz-for',
-        mobile: {
-          question: 'What is LifeLoggerz and who’s it for?',
-          answer: 'LifeLoggerz grew out of the diary I started in 2022. If you’ve ever wondered where your time goes, you can explore my days or use my templates to log your own.',
-          link: { href: '/about/lifeloggerz/', label: 'How it started' },
-        },
-        question: 'Who is LifeLoggerz for?',
-        answer:
-          'LifeLoggerz is for anyone who wants to understand how they spend their time and make more intentional decisions from it. That includes students, researchers, builders, creatives, and curious people who want a clearer record of their days.',
-        popular: true,
-      },
-      {
-        id: 'what-should-i-track-first',
-        mobile: {
-          question: 'What should I track first?',
-          answer: 'Start with a question like “How much sleep do I get on workdays?” Log your sleep for a week. Then add work or study time and one habit you care about.',
-        },
-        question: 'What should I track first if I’m just starting out?',
-        answer:
-          'Begin with three things that genuinely matter to you: usually sleep, work or study time, and one habit you want to strengthen. A small system you maintain is far more useful than an ambitious system you abandon.',
-        link: { href: '/templates', label: 'Browse the starter templates' },
-        popular: true,
-      },
-      {
-        id: 'how-long-does-logging-take',
-        mobile: {
-          question: 'How long does it take each day?',
-          answer: 'About five minutes for the basics. I spend extra time writing in my diary, and I automate the repetitive parts.',
-          link: { href: '/blog/daily-snapshot/', label: 'See a daily snapshot' },
-        },
-        question: 'How long does logging take each day?',
-        answer:
-          'The basic logs take about five minutes. Longer reflection is optional. I automate repetitive steps whenever possible so that the system records life without constantly interrupting it.',
-      },
-      {
-        id: 'what-if-i-miss-days',
-        mobile: {
-          question: 'What if I miss a day?',
-          answer: 'Pick up again today. I use my calendar or messages to fill in details I can verify and leave gaps when I’m unsure.',
-        },
-        question: 'What happens if I miss days or fall behind?',
-        answer:
-          'I simplify instead of quitting. I may reconstruct a few basic details from calendars, messages, or memory, but I do not chase perfect completeness. The goal is a useful long-term record, not an unbroken performance streak.',
-      },
-      {
-        id: 'do-i-need-to-track-as-much',
-        mobile: {
-          question: 'Do I need to track as much as you?',
-          answer: 'No. My log grew over several years. To track guitar practice, for example, you only need the date and how many minutes you played.',
-        },
-        question: 'Do I need to track as much as you do?',
-        answer:
-          'No. My system reflects my own curiosity and has expanded over several years. Your version should only include information that helps you remember, decide, create, or understand something important.',
-      },
+      entry('what-should-i-track-first', 'How can I start tracking my own life?',
+        'Tonight, write down how long you slept, how much time you spent working or studying, and one thing you’d like to make more time for. After a week, look back. Which number surprised you?', templates, true),
+      entry('how-long-does-logging-take', 'How long does logging take each day?',
+        'The basic entries take me about five minutes. The diary is the part that varies. Sometimes I have a lot to say about a perfectly ordinary Tuesday.', { href: '/blog/daily-snapshot/', label: 'See a daily snapshot' }, true),
+      entry('what-if-i-miss-days', 'What if I miss a few days?',
+        'Start again today. If a calendar entry or a message helps you remember yesterday, use it. I’d leave a gap before inventing a precise number just to fill a cell.'),
+      entry('who-is-lifeloggerz-for', 'Who is LifeLoggerz for?',
+        'You might be here to borrow a spreadsheet, or you might just be curious about what a stranger did on a random Thursday three years ago. You can do either.', day),
+      entry('do-i-need-to-track-as-much', 'Do I need to track as much as you do?',
+        'No. I’ve had years to add columns. If you want to know how often you pick up your guitar, a date and a few minutes of practice time are plenty.', guitar),
     ],
   },
   {
-    id: 'what-i-track',
-    topic: 'Tracking',
-    icon: '📊',
-    label: 'See the record',
-    title: 'What I Track & Why',
-    description: 'A mix of numbers, notes, milestones, media, habits, and ordinary daily life.',
+    id: 'what-i-track', topic: 'My logs', icon: '📊', label: 'Daily records',
+    title: 'What I Track & How', description: 'What goes into a day and how I look back at it.',
     questions: [
-      {
-        id: 'what-kinds-of-things',
-        mobile: {
-          question: 'What do you track?',
-          answer: 'I log sleep, work, study, exercise and hobbies. My diary adds the people, places and small moments I want to remember. I also keep lists of books, albums and art.',
-        },
-        question: 'What kinds of things do you track?',
-        answer:
-          'I track sleep, work sessions, habits, reading, hobbies, movement, social time, places, projects, and short reflections. Some records are quantitative, while others preserve context that a number could never capture.',
-        link: { href: '/stats', label: 'Explore the statistics' },
-      },
-      {
-        id: 'do-you-review-the-data',
-        mobile: {
-          question: 'How often do you review your logs?',
-          answer: 'I compare months and years to see what changed. I look up individual days when I want to remember what was happening then.',
-          link: { href: '/stats/?date=random#daily', label: 'Visit a random day' },
-        },
-        question: 'Do you actually review all this data?',
-        answer:
-          'I review broad trends monthly and yearly rather than rereading every entry. The detailed archive becomes valuable when I want to answer a specific question about the past, compare periods, or recover a memory that would otherwise be lost.',
-      },
-      {
-        id: 'why-track-so-many-things',
-        mobile: {
-          answer: 'It lets me ask questions across different parts of my life. When work gets busy, for instance, what happens to my sleep or guitar practice?',
-          link: { href: '/stats/', label: 'Compare activities' },
-        },
-        question: 'Why do you track so many things?',
-        answer:
-          'Small decisions accumulate into seasons of life. Tracking makes those patterns visible: where time went, what improved, what disappeared, what returned, and which habits or circumstances moved together.',
-      },
-      {
-        id: 'habit-tracker-difference',
-        mobile: {
-          question: 'How is this different from a habit tracker?',
-          answer: 'A checkmark tells me I practiced guitar. My log also tells me how long I played, what else I did that day and how my practice changed over time.',
-          link: { href: '/stats/?metric=guitar&view=monthly&range=year&chart=timeline#graphs', label: 'See my guitar graph' },
-        },
-        question: 'How is LifeLoggerz different from a normal habit tracker?',
-        answer:
-          'A habit tracker usually asks whether you completed a behavior. LifeLoggerz is broader: it combines habits with time, experiences, media, projects, reflections, and archives so that individual entries become part of a searchable life record.',
-        popular: true,
-      },
-      {
-        id: 'what-can-tracking-reveal',
-        mobile: {
-          question: 'What does a log catch that memory misses?',
-          answer: 'I might remember a favorite book but forget when I listened to it. A dated entry puts it back alongside the other things I was doing that week.',
-          link: { href: '/books/', label: 'Browse my books' },
-        },
-        question: 'What can tracking reveal that memory cannot?',
-        answer:
-          'Memory preserves highlights but compresses repetition, timing, and gradual change. A record can show when something began, how long it lasted, what else was happening, and whether the story I remember matches the evidence.',
-      },
+      entry('every-day', 'Have you really tracked every day since 2022?',
+        'I’ve kept a daily log since 2022. Some parts of it have gaps, and I’ve added new things along the way. My piano record, for instance, starts on November 14, 2026, the day I began learning.', day, true),
+      entry('what-kinds-of-things', 'What kinds of things do you track?',
+        'Sleep, work, running, guitar, piano, dance and languages are a few. I also keep track of what I read, listen to and look at. An artwork can bring a day back to me faster than a row of numbers.', stats),
+      entry('typical-day', 'What does a typical day of logging look like?',
+        'I enter things like sleep and practice time in Google Sheets and write about the day in Obsidian. My daily snapshot brings those scattered details together so I can revisit one date at a time.', { href: '/blog/daily-snapshot/', label: 'See the snapshot' }),
+      entry('remember-everything', 'How do you remember everything?',
+        'I don’t. I use timestamps in my diary. A short note about where I was or what I was doing gives me a starting point when I look back.'),
+      entry('habit-tracker-difference', 'How is this different from a habit tracker?',
+        'A check mark tells me I played guitar. The log tells me how long I played, and the diary might tell me I was getting ready to perform. Years later, that last detail is the part I want to remember.', guitar),
+      entry('do-you-review-the-data', 'Do you actually review all this data?',
+        'I usually have a question in mind. How much time have I put into guitar? What else was going on when I stopped running regularly? I can spot the change on a graph and then read about those days.', stats),
+      entry('stopped-tracking', 'What have you stopped tracking?',
+        'I used to take a photo every day. I kept it up for about a year, from April 2025 to April 2026. On ordinary days I’d forget to take a picture, even though those are exactly the days I’d love to see again.'),
     ],
   },
   {
-    id: 'tools-templates',
-    topic: 'Templates',
-    icon: '🛠️',
-    label: 'Build your version',
-    title: 'Tools, Templates & Systems',
-    description: 'Use the simple pieces first. Automation and customization can come later.',
+    id: 'tools-templates', topic: 'Tools', icon: '🛠️', label: 'Behind the scenes',
+    title: 'Tools, Templates & Automation', description: 'From a spreadsheet entry to a public graph.',
     questions: [
-      {
-        id: 'need-coding-experience',
-        mobile: {
-          question: 'Do I need to know how to code?',
-          answer: 'No. You can use the basic Google Sheets templates by filling in the cells. Scripts are optional.',
-          link: { href: '/templates/', label: 'Get a template' },
-        },
-        question: 'Do I need coding or Google Sheets experience?',
-        answer:
-          'No. The core templates can be used without coding. Scripts and automation are optional layers for people who want to reduce manual work or connect several logs together.',
-      },
-      {
-        id: 'use-without-automation',
-        mobile: {
-          question: 'Can I log everything by hand?',
-          answer: 'Yes. Try one row per day in a spreadsheet. Once you know which steps you repeat, you can decide if automation would save you time.',
-          link: { href: '/blog/rawdatapost2025/', label: 'See the raw data sheets' },
-        },
-        question: 'Can I use the system without automation?',
-        answer:
-          'Absolutely. A clear manual log is better than a complicated automated system you do not understand. Automation should remove friction after the underlying habit already works.',
-      },
-      {
-        id: 'modify-templates',
-        mobile: {
-          question: 'Can I change the templates?',
-          answer: 'Yes. Edit the categories, colors, formulas and schedule to suit you. If you share a close adaptation publicly, I’d appreciate a credit to LifeLoggerz.',
-        },
-        question: 'Can I modify your templates for personal use?',
-        answer:
-          'Yes. Change the categories, wording, colors, formulas, and frequency until the system fits your life. If you share a close adaptation publicly, a small credit to LifeLoggerz is appreciated.',
-        link: { href: '/templates', label: 'Open the templates' },
-      },
-      {
-        id: 'why-google-sheets',
-        mobile: {
-          question: 'Why Google Sheets over Excel or Notion?',
-          answer: 'I can update the same log on my phone and computer. Sheets also lets me automate routine work with Apps Script.',
-        },
-        question: 'Why do you use Google Sheets instead of Excel or Notion?',
-        answer:
-          'Google Sheets is flexible, cloud-backed, easy to access from different devices, and compatible with Apps Script. It gives me enough structure for analysis without forcing every kind of record into the same interface.',
-      },
-      {
-        id: 'more-tools-coming',
-        mobile: {
-          question: 'Are more templates coming?',
-          answer: 'Yes. I’m turning more of my own logs into templates and guides. Tell me what you’d like to track.',
-        },
-        question: 'Will you release more templates and tools?',
-        answer:
-          'Yes. I am gradually turning more parts of the system into public-safe templates, explanations, and demonstrations. Useful suggestions help determine what gets developed next.',
-        link: {
-          href: 'mailto:lifeloggerz.official@gmail.com',
-          label: 'Suggest what I should build next',
-        },
-      },
+      entry('manual-or-automatic', 'How much of this is automated?',
+        'I still enter things like guitar practice time myself. Once I’ve entered a number, formulas and scripts can add it to my totals and update the graphs. I don’t have to type it again for the website.', sheets, true),
+      entry('need-coding-experience', 'Can I use the templates without coding or automation?',
+        'Yes. Start with manual entries in Google Sheets. You can leave the scripts alone while you figure out which parts you actually use.', templates),
+      entry('why-google-sheets', 'Why Google Sheets instead of Excel or Notion?',
+        'I like having one row per day. I can add a column when I pick up a new hobby and use Apps Script to move selected information into other parts of LifeLoggerz.', sheets),
+      entry('modify-templates', 'Can I change the templates for my own use?',
+        'Yes. Make your own copy and try replacing one of my activities with yours. Check the totals after you change a column, especially if other sheets refer to it.', templates),
+      entry('site-updates', 'How often does the website update?',
+        'The daily stats pull from a filtered version of my log. Collections like albums and art refresh when the site rebuilds, so the newest dates can differ.', stats),
     ],
   },
   {
-    id: 'privacy-data',
-    topic: 'Privacy',
-    icon: '🔒',
-    label: 'Protect the archive',
-    title: 'Privacy, Data & Backups',
-    description: 'The structure can be public even when the underlying life remains private.',
+    id: 'privacy-data', topic: 'Privacy', icon: '🔒', label: 'The public archive',
+    title: 'Privacy, Accuracy & Backups', description: 'What you can see and what stays private.',
     questions: [
-      {
-        id: 'share-real-personal-data',
-        mobile: {
-          question: 'Is the data on this site real?',
-          answer: 'Yes. The daily numbers and graphs come from my own logs. For example, I share how many words I wrote in my diary while keeping the entries private.',
-          link: { href: '/stats/', label: 'Explore my stats' },
-        },
-        question: 'Do you share your real personal data?',
-        answer:
-          'I share selected statistics, public-safe examples, system architecture, and lessons learned. Private diary entries, sensitive records, and identifying details are not published simply because they exist in the archive.',
-      },
-      {
-        id: 'protect-and-back-up',
-        mobile: {
-          question: 'How do you back up your logs?',
-          answer: 'I keep important records in cloud storage and save offline copies. I also export files that would be hard to recreate.',
-        },
-        question: 'How do you protect and back up your logs?',
-        answer:
-          'Important records are kept in cloud storage and copied offline, with periodic exports of files that would be difficult to recreate. If something matters enough to preserve, it should not depend on one account, device, or format.',
-      },
-      {
-        id: 'public-parts-of-data',
-        mobile: {
-          question: 'What can visitors see?',
-          answer: 'You can browse selected daily entries, totals, trends and collections. I keep sensitive records and identifying details out of the public examples.',
-          link: { href: '/stats/?date=random#daily', label: 'See a public entry' },
-        },
-        question: 'What parts of the data are shown publicly?',
-        answer:
-          'The public site emphasizes totals, trends, systems, collections, and carefully selected examples. The goal is to demonstrate what personal data can become without turning the website into an unrestricted window into my private life.',
-      },
+      entry('share-real-personal-data', 'Is this your real data? What stays private?',
+        'Yes. You can see how much I slept or how much I wrote in my diary. The public snapshot leaves out the diary text, private notes, names and location details.', day),
+      entry('why-public', 'Why make so much of your life public?',
+        'When I show someone LifeLoggerz, they can get to know me in a few clicks. And if you’re thinking about keeping your own log, you can see what several years of entries actually look like before you start.', story),
+      entry('accuracy', 'How accurate are the numbers?',
+        'These are personal records. A practice session I timed and one I estimated afterward can look equally precise on a graph. I put more weight on a pattern over several months than on a difference of a few minutes.'),
+      entry('protect-and-back-up', 'How do you back up your logs?',
+        'My spreadsheets make a copy every day. If I accidentally overwrite something and only notice weeks later, I can look for a copy from before the mistake.'),
     ],
   },
   {
-    id: 'philosophy-purpose',
-    topic: 'Purpose',
-    icon: '🌱',
-    label: 'Understand the purpose',
-    title: 'Philosophy & Purpose',
-    description: 'Tracking is a tool for attention and memory—not the point of life itself.',
+    id: 'philosophy-purpose', topic: 'Why I log', icon: '🌱', label: 'Looking back',
+    title: 'Philosophy & Personal Experience', description: 'What I’ve learned from keeping a record.',
     questions: [
-      {
-        id: 'is-tracking-excessive',
-        mobile: {
-          question: 'Isn’t all this tracking a lot of work?',
-          answer: 'Sometimes. If recording something takes more effort than the insight is worth, I simplify it, automate it or stop tracking it.',
-          link: { href: '/about/lifeloggerz/#what-i-dont-track', label: 'What I leave out' },
-        },
-        question: 'Isn’t this level of tracking excessive?',
-        answer:
-          'It could be excessive for someone else. My rule is that tracking must create more clarity than friction. When a log stops being useful or starts feeling burdensome, I simplify, automate, or remove it.',
-        popular: true,
-      },
-      {
-        id: 'avoid-obsessive-tracking',
-        mobile: {
-          question: 'How do you avoid getting obsessive?',
-          answer: 'I leave gaps and label estimates. I can miss a day and still learn something from the rest of the month.',
-        },
-        question: 'How do you avoid becoming obsessive about tracking?',
-        answer:
-          'I treat the record as an aid, not a judge. Missing data is allowed, imperfect estimates are labeled honestly, and no metric is permitted to replace common sense or the experience it was meant to describe.',
-      },
-      {
-        id: 'systems-and-creativity',
-        mobile: {
-          question: 'Does a routine help you create?',
-          answer: 'It helps me pick up where I left off. A few notes can bring back an unfinished idea and the reason I was excited about it.',
-        },
-        question: 'Do systems limit creativity or increase it?',
-        answer:
-          'For me, they increase it. A dependable structure clears mental clutter, preserves unfinished ideas, and makes it easier to return to meaningful work instead of repeatedly rebuilding context.',
-      },
-      {
-        id: 'ultimate-goal',
-        mobile: {
-          question: 'Why keep a record of your life?',
-          answer: 'I want to remember ordinary days, understand how I spend my time and help others build a record of their own.',
-          link: { href: '/about/me/', label: 'Meet José' },
-        },
-        question: 'What are you ultimately working toward?',
-        answer:
-          'A clearer, more intentional, and better-remembered life. The spreadsheets, scripts, graphs, and archives are only tools for noticing what matters and acting on it.',
-        link: { href: '/about', label: 'Read the full LifeLoggerz story' },
-      },
-    ],
-  },
-  {
-    id: 'contact-collaboration',
-    topic: 'Contact',
-    icon: '📬',
-    label: 'Continue the conversation',
-    title: 'Contact & Collaboration',
-    description: 'Questions, thoughtful criticism, adaptations, and ambitious ideas are welcome.',
-    questions: [
-      {
-        id: 'how-to-contact',
-        mobile: {
-          answer: 'Email me with a question or tell me how you’re using LifeLoggerz. If something on the site is unclear, a link to the page helps.',
-          link: { href: 'mailto:lifeloggerz.official@gmail.com', label: 'lifeloggerz.official@gmail.com' },
-        },
-        question: 'How can I contact you?',
-        answer:
-          'You can email me at lifeloggerz.official@gmail.com. Tell me what you are building, which part of LifeLoggerz interested you, or where the site could be clearer.',
-        link: {
-          href: 'mailto:lifeloggerz.official@gmail.com',
-          label: 'Email LifeLoggerz',
-        },
-      },
-      {
-        id: 'suggest-or-collaborate',
-        mobile: {
-          question: 'Can I suggest an idea or collaborate?',
-          answer: 'Yes. Tell me what you’re trying to do, what you’ve tried so far and how you’d like to work together.',
-        },
-        question: 'Can I suggest a template, feature, or collaboration?',
-        answer:
-          'Yes. Some of the best directions come from people who try the ideas, notice a missing step, or imagine a use I had not considered. Specific suggestions are especially helpful.',
-        link: {
-          href: 'mailto:lifeloggerz.official@gmail.com',
-          label: 'Start a conversation',
-        },
-      },
+      entry('is-tracking-excessive', 'Isn’t this level of tracking excessive?',
+        'Probably, by most people’s standards. I enjoy building LifeLoggerz as much as I enjoy looking back through it. The question I come back to is whether I still have time for the things I’m writing down.', story, true),
+      entry('surprising-discovery', 'What’s surprised you most about tracking?',
+        'How quickly short guitar sessions add up. By November 2026 I’d logged about 735 hours. I can picture half an hour after a long day at the lab. I have a much harder time picturing 735 hours.', guitar, true),
+      entry('changed-behavior', 'Has tracking changed how you spend your time?',
+        'It’s made me count the time I spend building this website, too. I love working on it, but an evening spent adjusting a page is also an evening I could have spent practicing guitar.'),
+      entry('why-track-so-many-things', 'Why track so many different things?',
+        'Because they compete for the same hours. If I only looked at running mileage, I’d miss the months when I was spending more time dancing or learning music.', stats),
+      entry('what-can-tracking-reveal', 'What can a log tell you that memory can’t?',
+        'I remember big milestones. What I tend to forget is the stretch of ordinary days in between. I can pick a date and see what I was reading, how much I slept and whether I practiced that day.', day),
+      entry('more-tools-coming', 'What else would you like to build?',
+        'I’d love to make it easier to look back through the songs I’ve learned on guitar, find the tutorials I used and pick up a piece I haven’t played in months.'),
+      entry('ultimate-goal', 'What would you like to have years from now?',
+        'I’d like to pick an ordinary day from my twenties and remember what I was working on, what I cared about and how I spent my time. I’d also love for someone else to be able to do that because they borrowed a spreadsheet from me.', { href: '/about/me/', label: 'Meet José' }),
     ],
   },
 ];
-

@@ -1,4 +1,5 @@
 ---
+import FaqLink from '../components/FaqLink.astro';
 import { faqGroups } from '../data/faq';
 const count = faqGroups.reduce((sum, group) => sum + group.questions.length, 0);
 ---
@@ -16,22 +17,24 @@ const count = faqGroups.reduce((sum, group) => sum + group.questions.length, 0);
         <span aria-hidden="true">{group.icon}</span>{group.topic}
       </button>
     ))}
+    <button type="button" data-faq-topic="all" aria-pressed="false"><span aria-hidden="true">☰</span>All questions</button>
   </div>
   <div class="faq-actions">
     <span data-faq-count aria-live="polite">{count} questions</span>
     <button type="button" data-faq-toggle>Open all</button>
   </div>
   <div class="faq-answers">
-    {faqGroups.map((group, gi) => (
+    {faqGroups.map((group) => (
       <section class="faq-group" id={`faq-${group.id}`} data-faq-key={group.id} data-faq-group aria-labelledby={`faq-${group.id}-heading`}>
         <h3 id={`faq-${group.id}-heading`} class="faq-group-title">{group.title}</h3>
-        {group.questions.map((item, qi) => {
+        {group.questions.map((item) => {
           const link = item.mobile.link ?? item.link;
           return (
-            <details id={`faq-${item.id}`} data-faq-key={item.id} data-faq-item data-search={[group.topic, group.title, item.question, item.mobile.question, item.mobile.answer].filter(Boolean).join(' ')} open={gi === 0 && qi === 0}>
+            <details id={`faq-${item.id}`} data-faq-key={item.id} data-faq-item data-search={[group.topic, group.title, item.question, item.mobile.question, item.mobile.answer].filter(Boolean).join(' ')}>
               <summary><span>{item.mobile.question ?? item.question}</span><span class="faq-toggle-icon" aria-hidden="true"></span></summary>
               <div class="faq-answer"><p>{item.mobile.answer}</p>
                 {link && <a href={link.href}>{link.label} →</a>}
+                <FaqLink item={item} />
               </div>
             </details>
           );
@@ -44,9 +47,11 @@ const count = faqGroups.reduce((sum, group) => sum + group.questions.length, 0);
       <button type="button" data-faq-clear>Clear search</button>
     </div>
   </div>
+  <p id="faq-contact">Have a question, template idea or collaboration in mind? <a href="mailto:lifeloggerz.official@gmail.com">Email José</a></p>
 </section>
 
 <script>
+  import { faqKey } from '../data/faqKey';
   const faq = document.querySelector<HTMLElement>('[data-mobile-faq]');
   if (faq) {
     const search = faq.querySelector<HTMLInputElement>('[data-faq-search]')!;
@@ -73,20 +78,22 @@ const count = faqGroups.reduce((sum, group) => sum + group.questions.length, 0);
       const words = query.split(/\s+/);
       let found = 0;
       entries.forEach(({item, group, text}) => {
-        const match = query ? words.every(word => text.includes(word)) : group.dataset.faqKey === groupKey;
+        const match = query ? words.every(word => text.includes(word)) : (groupKey === 'all' || group.dataset.faqKey === groupKey);
         item.hidden = !match;
         if (match) found++;
       });
       groups.forEach(group => { group.hidden = !group.querySelector('[data-faq-item]:not([hidden])'); });
       topics.forEach(button => button.setAttribute('aria-pressed', String(!query && button.dataset.faqTopic === groupKey)));
-      faq.toggleAttribute('data-browsing', !query);
-      count.textContent = found + (query ? (found === 1 ? ' result' : ' results') : (found === 1 ? ' question' : ' questions'));
+      faq.toggleAttribute('data-browsing', !query && groupKey !== 'all');
+      count.textContent = 'Showing ' + found + ' of ' + items.length + ' questions';
       empty.hidden = !!found;
       updateToggle();
     }
     function followLink() {
       if (faq.closest<HTMLElement>('.mobile-project')?.dataset.currentView !== 'faq') return;
-      const key = location.hash.slice(1);
+      const key = faqKey(location.hash);
+      if (key === 'contact') { document.getElementById('faq-contact')?.scrollIntoView(); return; }
+      if (key === 'all') { groupKey = key; search.value = ''; render(); return; }
       const candidates = [...groups, ...items];
       const target = candidates.find(element => element.dataset.faqKey === key || element.id === key);
       if (!target) return;
@@ -107,7 +114,7 @@ const count = faqGroups.reduce((sum, group) => sum + group.questions.length, 0);
       const url = new URL(location.href);
       url.searchParams.set('view', 'faq');
       // Keep the legacy topic hash bookmarkable, even when it also exists on desktop's guide.
-      url.hash = groupKey || '';
+      url.hash = groupKey === 'all' ? 'faq-all' : groupKey || '';
       history.replaceState(history.state, '', url);
     }));
     search.addEventListener('input', render);
@@ -158,3 +165,4 @@ const count = faqGroups.reduce((sum, group) => sum + group.questions.length, 0);
   .faq-empty { padding: 16px; border: 1px solid var(--profile-line); border-radius: 13px; background: #fff; }
   .mobile-faq .faq-empty button { border-radius: 10px; margin-top: 9px; color: #fff; background: var(--profile-blue); padding-inline: 12px; }
 </style>
+
