@@ -136,7 +136,7 @@ try {
         assert.equal(await main.locator('.archive-feature-link:visible').count(), 0, 'Tiny feature links are hidden on desktop');
         assert.equal(await main.locator('.archive-story:visible').count(), 2);
         assert.equal(await main.locator('.practice-preview i').count(), 31, 'Month preview shows all 31 real archive days');
-        assert.equal(await main.locator('.clue-preview').count(), 3, 'Game preview shows three actual clues');
+        assert.equal(await main.locator('.march-story').count(), 1, 'March data story is featured');
         assert((await main.locator('.desktop-archive-features').boundingBox()).y > layout.familyTop, 'Features follow the biography');
         const geometry = await destinations.evaluateAll(cards => cards.map(card => {
           const visual = card.querySelector('.desktop-visual').getBoundingClientRect();
@@ -148,7 +148,7 @@ try {
           'Images occupy a substantial portion of every desktop card: ' + JSON.stringify(geometry));
         assert(geometry.every(card => geometry.filter(peer => Math.abs(peer.top - card.top) < 2).every(peer => Math.abs(peer.imageHeight - card.imageHeight) < 2)),
           'Every image in a row has the same height');
-        for (const href of [...destinationPaths, '/stats/', '/timeline/', '/faq/', '/about/', '/about/me/', '/months/may-2025/', '/guess-the-year/']) {
+        for (const href of [...destinationPaths, '/stats/', '/timeline/', '/faq/', '/about/', '/about/me/', '/months/', '/stories/march-2025/']) {
           assert(await main.locator(`a[href="${href}"]:visible`).count(), `Missing visible link ${href} at ${width}`);
         }
         assert.equal(await main.locator('.template-action:visible').count(), 3);

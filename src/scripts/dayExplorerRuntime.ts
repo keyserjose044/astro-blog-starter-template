@@ -544,6 +544,8 @@ function initDayExplorer() {
     setText('[data-day-marker]', record.dayEvent === 'positive' ? 'Positive day' : record.dayEvent === 'negative' ? 'Negative day' : 'No day marker');
 
     input.value = record.date;
+    const monthLink = root?.querySelector<HTMLAnchorElement>('[data-open-month]');
+    if (monthLink) monthLink.href = '/months/?month=' + record.date.slice(0, 7) + '&day=' + record.date.slice(8);
     yearSelect.value = record.date.slice(0, 4);
     slider.max = String(yearDays(date.getFullYear()));
     slider.value = String(dayOfYear(date));

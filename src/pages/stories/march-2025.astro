@@ -1,0 +1,104 @@
+---
+import Archive from '../../layouts/Archive.astro';
+import FirstLight from '../../components/FirstLight.astro';
+import { spring } from '../../data/spring2025';
+
+const march = spring['2025-03'];
+const months = ['February', 'March', 'April'];
+const pad = (n:number) => String(n).padStart(2,'0');
+const day = (n:number) => '/stats/?date=2025-03-' + pad(n) + '#daily';
+const total = (a:readonly (number|null)[]) => a.reduce<number>((sum,n)=>sum+(n??0),0);
+const comparison = Object.values(spring).map(m => {
+  const minutes = total(m.guitar);
+  return [
+    (total(m.sleep)/m.sleep.length).toFixed(1)+' h',
+    Math.floor(minutes/60)+'h '+minutes%60+'m',
+    total(m.miles)+' mi',
+    total(m.work)+' h',
+    m.work.filter(n=>n!==null).length+' of '+m.work.length,
+  ];
+});
+---
+<Archive title="The 5 AM experiment · March 2025 | LifeLoggerz" description="I remembered a month of early mornings and guitar. My daily logs put the most intense five days in April.">
+  <article class="paper">
+    <div class="intro">
+      <div>
+        <p class="eyeline">Data story · March 2025</p>
+        <h1>The 5 AM experiment</h1>
+        <p>I remember playing guitar like crazy that March. So how did I fit almost a month’s worth of practice into five days in April?</p>
+      </div>
+      <FirstLight />
+    </div>
+    <div class="story-text">
+      <p>I was feeling low and wanted a change. I picked a deadline I could check every morning just by looking at the clock. By five, I wanted to be up.</p>
+      <p>I remember the early starts, the exercise, and how hard it became to fall asleep. When I went back to the spreadsheet, the first number I checked was sleep.</p>
+    </div>
+    <figure>
+      <h2>Seven and a half hours. Sounds fine.</h2>
+      <p class="fine">Hours of sleep each day in March. Select a bar to open the day.</p>
+      <div class="plot">
+        <span class="mean">7½ h</span>
+        {march.sleep.map((hours,i)=>
+          <a href={day(i+1)} aria-label={`March ${i+1}, ${hours} hours of sleep`} title={`Mar ${i+1} · ${hours} h`} class:list={{dip:i===25||i===26}}>
+            <i style={`height:${hours*10}%`}></i>
+            {[1,7,14,21,27,31].includes(i+1)&&<small>{i+1}</small>}
+          </a>)}
+      </div>
+      <figcaption>On <a href={day(26)}>March 26</a> I logged 5½ hours. On <a href={day(27)}>March 27</a>, just 5. Two days later I logged 9½.</figcaption>
+    </figure>
+    <aside>
+      <div class="eyeline">March 27 · From the log</div>
+      <strong>The Courage to Be Disliked</strong>
+      <p>I started this audiobook that day. I logged 6 hours and 50 minutes of listening, an hour and 50 minutes more than I slept.</p>
+    </aside>
+    <div class="story-text">
+      <h2>Where did all that guitar practice go?</h2>
+      <p>I played on 27 days in March. On most of them I put in ten minutes. What I remembered about the exercise was easier to spot. My distance went from 6 miles in February to 21 in March, with 3 miles logged on each of seven days.</p>
+    </div>
+    <table>
+      <caption>Three months from the public archive</caption>
+      <thead><tr><th scope="col">2025</th>{months.map((name,i)=><th scope="col"><a href={'/months/?month=2025-0'+(i+2)}>{name.slice(0,3)} →</a></th>)}</tr></thead>
+      <tbody>
+        {['Avg. sleep','Guitar','Distance','Work logged','Work entries'].map((label,i)=>
+          <tr><th scope="row">{label}</th>{comparison.map(row=><td>{row[i]}</td>)}</tr>)}
+      </tbody>
+    </table>
+    <p class="fine">Work totals include only days with an entry. A blank tells me nothing about how much I worked. The 5 AM routine comes from memory. These snapshots show sleep duration, so I can’t count how often I made it up by five.</p>
+    <div class="story-text">
+      <p>Then I found <a href="/months/?month=2025-04&metric=guitar&day=13">April 13 through 17</a>. I played for 90 minutes, then 45, then an hour each of the next three days. <strong>Five hours and fifteen minutes in five days.</strong> Forty minutes shy of the whole of March.</p>
+      <h2>Why I keep the logs</h2>
+      <p>I’d rolled those weeks into one memory. The dates gave me two different questions to ask. Could I get myself out of bed at five? And after a couple of short nights, what could I actually do with the morning?</p>
+      <p>Next time I try an earlier start, I’ll write down what I want the extra hour for. A week later I can check whether I used it, and how much sleep I got along the way.</p>
+      <a class="cta" href="/months/?month=2025-03&metric=sleep&day=27">Explore March day by day →</a>
+    </div>
+  </article>
+</Archive>
+<style>
+  .intro {display:grid; grid-template-columns:1.5fr 1fr; gap:1.3rem; align-items:stretch}
+  .intro h1 {margin:.5rem 0 .8rem}
+  .intro p:last-child {color:#3c5274; font-size:1.1rem}
+  .story-text,figure,aside,table,table+p {max-width:660px; margin:1.6rem auto 0}
+  .story-text {font-size:1.075rem;line-height:1.6}
+  .story-text :is(h2,p)+* {margin-top:.8rem}
+  .ll-archive .paper figure {margin:1.5rem auto 0}
+  figure h2 {margin-bottom:.4rem}
+  .plot {position:relative;display:flex; height:144px; margin:.9rem 0 2rem 2.6rem; background:linear-gradient(#e9effa 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid #b6c5de}
+  .mean {position:absolute;left:-2.65rem;top:25%; transform:translateY(-50%);font-size:.8rem;color:#37507a}
+  .plot:after {content:'';position:absolute;inset:25% 0 auto; border-top:1px dashed #152d60;pointer-events:none}
+  .plot a {position:relative;flex:1;display:flex;align-items:end; justify-content:center}
+  .plot i {width:80%; background:linear-gradient(#5a87e5,#2452bb);border-radius:4px 4px 0 0}
+  .plot .dip i {background:#d36130}
+  .plot a:is(:hover,:focus-visible) i {background:#17254a}
+  .plot small {position:absolute; top:102%;font-size:.75rem;color:#526585}
+  figcaption {font-size:.95rem;color:#344c70}
+  aside {background:#f0f5ff; border-radius:14px; padding:1rem 1.2rem}
+  aside strong {display:block; font-size:1.2rem;margin:.2rem 0}
+  table {width:100%; border-collapse:collapse; font-size:clamp(.78rem,2.6vw,1rem); font-variant-numeric:tabular-nums}
+  caption {text-align:left;font-weight:700;padding-bottom:.4rem}
+  td,th {padding:.55rem .15rem;text-align:center;border-bottom:1px solid #dee6f5}
+  th:first-child {text-align:left}
+  tr>:nth-child(3) {background:#edf3ff; font-weight:700}
+  .ll-archive table+p {margin:.75rem auto 0}
+  .ll-archive .cta {display:inline-block; background:var(--blue); color:white; padding:.7rem 1rem; border-radius:12px;text-decoration:none; font-size:.98rem}
+  @media(max-width:600px){.intro{grid-template-columns:1fr;gap:.85rem}.intro :global(.dawn){min-height:112px}.intro :global(.dawn span){margin-bottom:9%}.story-text,.intro p:last-child{font-size:1rem}}
+</style>

@@ -1,7 +1,7 @@
 ---
 import AboutPhotoBubble from './AboutPhotoBubble.astro';
 import { may2025GuitarMinutes } from '../data/may2025Practice';
-import { archiveYearRounds } from '../data/archiveYearRounds';
+import FirstLight from './FirstLight.astro';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
@@ -25,7 +25,6 @@ const desktopDestinations = [
 const practiceTotal = may2025GuitarMinutes.reduce((sum, minutes) => sum + minutes, 0);
 const practiceDays = may2025GuitarMinutes.filter(minutes => minutes > 0).length;
 const practiceMax = Math.max(...may2025GuitarMinutes);
-const previewRound = archiveYearRounds[2];
 ---
 <section class="phone-family" id="story-heading" aria-labelledby="behind-title">
   <h2 id="behind-title">Hi, I’m José.</h2>
@@ -111,27 +110,27 @@ const previewRound = archiveYearRounds[2];
     <a href={base + 'timeline/'}>Timeline</a>
     <a href={base + 'faq/'}>FAQ</a>
   </nav>
-  <a class="archive-feature-link" href={base + 'months/may-2025/'}>
-    <strong>A month in my life</strong>
-    <span>May 2025 <span aria-hidden="true">→</span></span>
+  <a class="archive-feature-link" href={base + 'months/'}>
+    <strong>Month Explorer</strong>
+    <span>Choose month <span aria-hidden="true">→</span></span>
   </a>
-  <a class="archive-feature-link" href={base + 'guess-the-year/'}>
-    <strong>Guess the year</strong>
-    <span>3 rounds <span aria-hidden="true">→</span></span>
+  <a class="archive-feature-link" href={base + 'stories/march-2025/'}>
+    <strong>The 5 AM experiment</strong>
+    <span>Mar 2025 <span aria-hidden="true">→</span></span>
   </a>
 </section>
 <section class="desktop-archive-features" aria-labelledby="archive-features-title">
   <h2 id="archive-features-title">Experience the archive</h2>
   <div class="archive-feature-grid">
-    <a class="archive-story month-story" href={base + 'months/may-2025/'}>
+    <a class="archive-story month-story" href={base + 'months/'}>
       <div class="story-copy">
-        <span class="story-kicker">A month in my life</span>
-        <h3>May 2025</h3>
-        <p>Guitar every day, Jane Austen on audiobook, and Ryo Fukui at the piano.</p>
-        <span class="story-action">Explore the month →</span>
+        <span class="story-kicker">From the daily logs</span>
+        <h3>Month Explorer</h3>
+        <p>Pick a month. See where my time went and open any day behind the numbers.</p>
+        <span class="story-action">Choose a month →</span>
       </div>
       <div class="month-visual">
-        <strong>{Math.floor(practiceTotal / 60)}h {practiceTotal % 60}m <small>of guitar</small></strong>
+        <strong>{Math.floor(practiceTotal / 60)}h {practiceTotal % 60}m <small>of guitar · May 2025</small></strong>
         <span>{practiceDays} of {may2025GuitarMinutes.length} days practiced</span>
         <div class="practice-preview" aria-hidden="true">
           {may2025GuitarMinutes.map(minutes => <i style={`--bar: ${minutes / practiceMax * 100}%`}></i>)}
@@ -139,18 +138,14 @@ const previewRound = archiveYearRounds[2];
         <div class="preview-axis" aria-hidden="true"><span>May 1</span><span>May 31</span></div>
       </div>
     </a>
-    <a class="archive-story year-story" href={base + 'guess-the-year/'}>
+    <a class="archive-story march-story" href={base + 'stories/march-2025/'}>
       <div class="story-copy">
-        <span class="story-kicker">Archive game · {archiveYearRounds.length} rounds</span>
-        <h3>Guess the year</h3>
-        <p>Three clues from a single day. Could you work out when it happened?</p>
-        <span class="story-action">Play the game →</span>
+        <span class="story-kicker">Data story · March 2025</span>
+        <h3>The 5 AM experiment</h3>
+        <p>I remembered a month of early mornings and endless guitar practice. Then I checked my logs.</p>
+        <span class="story-action">Read the story →</span>
       </div>
-      <div class="year-visual">
-        <span class="clue-preview"><span aria-hidden="true">📖</span><span><small>Audiobook</small><strong>{previewRound.book.title}</strong></span></span>
-        <span class="clue-preview"><span aria-hidden="true">💿</span><span><small>Album</small><strong>{previewRound.album.title}</strong></span></span>
-        <span class="clue-preview"><span aria-hidden="true">🎸</span><span><small>Practice</small><strong>{previewRound.guitarMinutes} min guitar</strong></span></span>
-      </div>
+      <FirstLight />
     </a>
   </div>
 </section>
@@ -258,7 +253,7 @@ const previewRound = archiveYearRounds[2];
     .story-copy p { margin: 0; font-size: .9rem; color: #53627a; }
     .story-action { display: block; margin-top: .4rem; color: #1649c9; font-size: .9rem; font-weight: 750; }
     .archive-story:hover .story-action { text-decoration: underline; }
-    .month-visual, .year-visual {
+    .month-visual {
       display: flex; flex-direction: column; justify-content: center; gap: .3rem; min-width: 0;
       padding: .75rem; border-radius: 12px; background: #f0f5ff; line-height: 1.3;
     }
@@ -268,12 +263,6 @@ const previewRound = archiveYearRounds[2];
     .practice-preview { display: flex; align-items: end; gap: 2px; height: 50px; margin-top: .25rem; }
     .practice-preview i { flex: 1; min-width: 0; height: var(--bar); background: #638be5; border-radius: 3px 3px 0 0; }
     .preview-axis { display: flex; justify-content: space-between; }
-    .year-visual { background: #faf4e9; gap: .5rem; }
-    .clue-preview { display: flex; align-items: center; gap: .55rem; min-width: 0; }
-    .clue-preview > span:first-child { font-size: 1.45rem; line-height: 1; flex: none; }
-    .clue-preview small, .clue-preview strong { display: block; }
-    .clue-preview small { color: #675d50; font-size: .72rem; }
-    .clue-preview strong { color: #162847; font-size: .85rem; line-height: 1.15; }
     a:focus-visible, button:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
   }
   @media (min-width: 1500px) {
