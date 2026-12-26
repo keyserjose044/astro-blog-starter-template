@@ -32,7 +32,7 @@ const meta = { schemaVersion: 1, availableYears: [2026], dataThrough: last.date,
   recordCount: rows.length, supportedViews: [], supportedMetrics: [] };
 const media = Object.fromEntries([prior, last].flatMap(row => ['albums', 'art'].map(key => [
   key + ':' + row.date, { title: 'QA ' + key + ' ' + row.date, creator: 'Test creator',
-    image: '/images_webp/daily_snapshot.webp', href: key === 'albums' ? '/albums/' : '/art/' },
+    image: '/images_webp/daily_snapshot.webp', href: key === 'albums' ? '/music/albums/' : '/art/' },
 ])));
 const books = Object.fromEntries(['qa book 1', 'qa book 2'].map((key, i) => [key, {
   title: 'QA book ' + (i + 1), creator: 'Test author', image: '/images_webp/daily_snapshot.webp', href: '/books/',
@@ -129,7 +129,7 @@ try {
         assert(layout.photo < layout.bio, 'Photo and biography side by side');
 
         const destinations = main.locator('.desktop-destination:visible');
-        const destinationPaths = ['/books/', '/albums/', '/music/composers/', '/art/', '/pursuits/#guitar', '/pursuits/#dance', '/pursuits/#running', '/pursuits/#languages', '/about/lifeloggerz/', '/templates/', '/inspirations/', '/blog/'];
+        const destinationPaths = ['/books/', '/music/albums/', '/music/composers/', '/art/', '/pursuits/#guitar', '/pursuits/#dance', '/pursuits/#running', '/pursuits/#languages', '/about/lifeloggerz/', '/templates/', '/inspirations/', '/blog/'];
         assert.equal(await destinations.count(), 12, 'Twelve separate desktop destinations');
         assert.deepEqual(await destinations.evaluateAll(links => links.map(link => link.getAttribute('href'))), destinationPaths);
         assert.equal(await main.locator('.destinations').isVisible(), false, 'Grouped mobile destinations are hidden on desktop');

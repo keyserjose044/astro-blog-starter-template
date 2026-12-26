@@ -97,7 +97,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
         {embedded ? <h2 id="pursuit-title" tabindex="-1">{title}</h2> : <h1 id="pursuit-title">{title}</h1>}
         <p>{description}</p>
         <div class="hero-actions">
-          <a href="#roadmap">See the development map ↓</a>
+          {!embedded && <a href="#roadmap">See the development map ↓</a>}
           <a href={link('pursuits/#calendar')}>Open the calendar ↗</a>
         </div>
       </div>
