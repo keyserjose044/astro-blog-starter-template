@@ -1,13 +1,13 @@
 ---
 import { spring } from '../data/spring2025';
 import { may2025GuitarMinutes } from '../data/may2025Practice';
+import { spring2026 } from '../data/spring2026';
 
-const march = spring['2025-03'];
 const panels = [
-  { label:'Guitar', metric:'guitar', month:'May', id:'05', data:may2025GuitarMinutes, tone:'#2455b8', tint:'#eff5ff' },
-  { label:'Sleep', metric:'sleep', month:'March', id:'03', data:march.sleep, tone:'#6541a4', tint:'#f4f0ff' },
-  { label:'Distance', metric:'miles', month:'April', id:'04', data:spring['2025-04'].miles, tone:'#0f7465', tint:'#e8f8f4' },
-  { label:'Audiobooks', metric:'audio', month:'February', id:'02', data:spring['2025-02'].audio, tone:'#a14c22', tint:'#fff3e8' },
+  { label:'Guitar', metric:'guitar', month:'May', id:'2025-05', data:may2025GuitarMinutes, tone:'#2455b8', tint:'#eff5ff' },
+  { label:'Sleep', metric:'sleep', month:'March', id:'2026-03', data:spring2026['2026-03'].sleep, tone:'#6541a4', tint:'#f4f0ff' },
+  { label:'Distance', metric:'miles', month:'April', id:'2025-04', data:spring['2025-04'].miles, tone:'#0f7465', tint:'#e8f8f4' },
+  { label:'Audiobooks', metric:'audio', month:'February', id:'2025-02', data:spring['2025-02'].audio, tone:'#a14c22', tint:'#fff3e8' },
 ];
 const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m';
 ---
@@ -26,8 +26,8 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
     }).join(' ');
     return (
       <a data-preview-panel class:list={['panel',{current:index===0}]} style={`--tone:${tone};--tint:${tint}`}
-         href={`/months/?month=2025-${id}&metric=${metric}`} aria-hidden={index!==0?'true':'false'} tabindex={index===0?0:-1}>
-        <span class="tag">{label} · {month} 2025</span>
+         href={`/months/?month=${id}&metric=${metric}`} aria-hidden={index!==0?'true':'false'} tabindex={index===0?0:-1}>
+        <span class="tag">{label} <span>·</span> <time datetime={id}>{month.slice(0,3)} {id.slice(0,4)}</time></span>
         <strong>{stat}</strong>
         <small>{metric==='sleep'?`Range of ${Math.min(...values)} to ${max} hours`:metric==='miles'?`Cumulative · ${count} active days`:`${count} of ${values.length} days ${metric==='audio'?'listening':'practiced'}`}</small>
         {metric==='guitar'||metric==='audio' ? (
@@ -35,10 +35,12 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
             {values.map(value=><i style={`height:${value/max*100}%`}></i>)}
           </div>
         ):(
-          <svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
-            <polygon points={`0,50 ${points} 100,50`} fill="currentColor" opacity=".12"/>
-            <polyline points={points} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-          </svg>
+          <div class="line-chart">
+            <svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+              <polygon points={`0,50 ${points} 100,50`} fill="currentColor" opacity=".12"/>
+              <polyline points={points} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+          </div>
         )}
         <span class="axis"><span>{month.slice(0,3)} 1</span><span>{month.slice(0,3)} {values.length}</span></span>
       </a>
@@ -55,12 +57,13 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
   if (box) {
     const panels = Array.from(box.querySelectorAll<HTMLAnchorElement>('[data-preview-panel]'));
     const toggle = box.querySelector('button')!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const canHover = matchMedia('(hover: hover)');
+    const interacting = (panel: HTMLElement) => panel.matches(':focus') || (canHover.matches && panel.matches(':hover'));
     let index = 0;
-    let paused = reduce.matches;
+    let paused = false;
     let timer: number | undefined;
     function next() {
-      if (panels[index].matches(':hover, :focus')) return;
+      if (interacting(panels[index])) return;
       const prev = panels[index];
       prev.classList.remove('current');
       prev.classList.add('outgoing');
@@ -75,7 +78,7 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
     }
     function update() {
       clearInterval(timer);
-      if (!paused && !document.hidden && !panels.some(panel=>panel.matches(':focus, :hover')) && box!.offsetWidth) {
+      if (!paused && !document.hidden && !panels.some(interacting) && box!.offsetWidth) {
         timer = window.setInterval(next, 2000);
       }
     }
@@ -94,27 +97,39 @@ const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m
       panel.addEventListener('mouseleave',update);
     });
     document.addEventListener('visibilitychange',update);
-    reduce.addEventListener('change',()=>setPause(reduce.matches));
+    canHover.addEventListener('change',update);
     new ResizeObserver(update).observe(box);
     setPause(paused);
   }
 </script>
 <style>
   .preview {position:relative;display:grid;overflow:hidden;isolation:isolate;border-radius:14px;min-width:0;background:#f4f7fd}
-  .preview .panel {grid-area:1/1;display:grid;gap:3px;align-content:center;padding:13px 14px;line-height:1.25;text-decoration:none;min-width:0;background:var(--tint);color:var(--tone);opacity:0;transform:translateY(20%);pointer-events:none}
+  .preview .panel {position:absolute;inset:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:3px;padding:12px 14px;line-height:1.25;text-decoration:none;min-width:0;background:var(--tint);color:var(--tone);opacity:0;transform:translateY(20%);pointer-events:none}
   .preview .current,.preview .outgoing {transition:opacity .36s ease,transform .48s cubic-bezier(.22,.7,.27,1)}
   .preview .outgoing {transform:translateY(-20%)}
   .preview .current {opacity:1;transform:none;pointer-events:auto;z-index:1}
-  .preview .tag {font-weight:700;font-size:.79rem;margin-right:25px}
+  .preview .tag {font-weight:700;font-size:.81rem;margin-right:32px}
   .preview strong {font-size:clamp(1.2rem,2vw,1.55rem);letter-spacing:-.03em}
   .preview small,.axis {font-size:.78rem;color:#435472}
   .preview .axis {display:flex;justify-content:space-between}
-  .columns,.panel svg {width:100%;height:50px;margin-top:4px}
+  .line-chart {position:relative;min-height:0}
+  .line-chart svg {position:absolute;inset:0;width:100%;height:100%}
   .columns {display:flex;gap:2px;align-items:end}
   .columns i {flex:1;background:currentColor;opacity:.75;border-radius:3px 3px 0 0}
-  .preview button {position:absolute;right:6px;top:6px;z-index:2;border:0;border-radius:50%;width:30px;height:30px;background:#ffffffb8;color:#354566;cursor:pointer;padding:0}
+  .preview button {position:absolute;right:6px;top:6px;z-index:2;border:0;border-radius:50%;width:34px;height:34px;min-height:34px;background:#ffffffb8;color:#354566;cursor:pointer;padding:0}
   .preview button svg {vertical-align:middle}
   .preview :focus-visible {outline:2px solid #1649c9;outline-offset:-3px}
   .preview a:hover .tag {text-decoration:underline}
+  @media(max-width:700px) {
+    .preview {border-radius:10px}
+    .preview .panel {grid-template-rows:auto auto minmax(0,1fr);padding:8px}
+    .preview .tag {font-size:.76rem;margin-right:34px}
+    .preview time {display:block;color:#435472;font-weight:400}
+    .preview strong {font-size:1.03rem}
+    .preview small,.preview .axis,.tag span {display:none}
+    .columns {gap:1px}
+    .panel svg {overflow:visible}
+    .preview button {right:2px;top:2px;width:40px;height:40px;min-height:40px}
+  }
   @media(prefers-reduced-motion:reduce){.preview .panel {transition:none;transform:none}}
 </style>

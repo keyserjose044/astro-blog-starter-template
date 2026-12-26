@@ -115,7 +115,49 @@ try {
         };
       });
       assert(layout.scroll <= layout.width + 2, `horizontal page overflow at ${width}: ${layout.scroll}`);
-      assert(layout.exploreTop > layout.guideTop && layout.familyTop > layout.exploreTop);
+      assert(layout.exploreTop > layout.guideTop);
+      assert(mobile ? layout.familyTop < layout.exploreTop : layout.familyTop > layout.exploreTop);
+      const features = main.locator('.archive-features');
+      const cards = features.locator('.archive-story:visible');
+      assert.equal(await cards.count(), 3);
+      const [month, year, story] = await cards.evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().toJSON()));
+      assert(month.top > Math.max(layout.familyTop, layout.exploreTop));
+      assert.equal(month.top, year.top);
+      assert(Math.abs(month.width - year.width) < 1 && month.height === year.height);
+      if (mobile) {
+        assert(story.top > month.bottom && Math.abs(story.width - (year.right - month.left)) < 1);
+        assert(story.bottom - month.top < 300, 'Compact preview rows');
+      } else {
+        assert.equal(story.top, year.top);
+        assert(Math.abs(story.width - month.width) < 1 && story.height === month.height);
+      }
+      assert.equal(await features.locator('.practice-preview i').count(), 31);
+      assert.equal(await features.locator('.year-preview path').evaluateAll(paths =>
+        paths.reduce((n, path) => n + path.getAttribute('d').split('M').length - 1, 0)), 365);
+      assert.equal(await features.locator('.year-preview strong').textContent(), '754h 35m');
+      assert(await features.locator('.march-story .dawn').isVisible());
+      assert(await features.locator('[aria-label="Pause graph rotation"]').isVisible());
+      for (const href of ['/months/', '/years/', '/years/?year=2025&metric=audio', '/stories/march-2026/']) {
+        assert(await features.locator(`a[href="${href}"]`).isVisible());
+      }
+      assert.deepEqual(await features.locator('[data-preview-panel]').evaluateAll(nodes => nodes.map(el => el.getAttribute('href'))), [
+        '/months/?month=2025-05&metric=guitar', '/months/?month=2026-03&metric=sleep',
+        '/months/?month=2025-04&metric=miles', '/months/?month=2025-02&metric=audio',
+      ]);
+      assert(await features.locator('[data-preview-panel], .year-preview').evaluateAll(nodes =>
+        nodes.every(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.parentElement.clientHeight + 1)));
+      if (width === 390 || width === 1440) {
+        const toggle = features.locator('button');
+        const current = features.locator('[data-preview-panel].current');
+        await toggle.click();
+        const paused = await current.getAttribute('href');
+        await page.waitForTimeout(2100);
+        assert.equal(await current.getAttribute('href'), paused);
+        await toggle.click();
+        await page.waitForFunction(old => document.querySelector('[data-preview-panel].current').getAttribute('href') !== old,
+          paused, { timeout: 4000 });
+        assert.equal(await features.locator('[data-preview-panel][tabindex="0"]').count(), 1);
+      }
       if (!mobile) {
         assert(layout.guideTop < layout.snapshotTop, 'Guides directly follow hero on desktop');
         assert(await main.locator('[data-home-activity]').evaluate(el => el.open), 'Activity is open');
@@ -133,12 +175,6 @@ try {
         assert.equal(await destinations.count(), 12, 'Twelve separate desktop destinations');
         assert.deepEqual(await destinations.evaluateAll(links => links.map(link => link.getAttribute('href'))), destinationPaths);
         assert.equal(await main.locator('.destinations').isVisible(), false, 'Grouped mobile destinations are hidden on desktop');
-        assert.equal(await main.locator('.archive-feature-link:visible').count(), 0, 'Tiny feature links are hidden on desktop');
-        assert.equal(await main.locator('.archive-story:visible').count(), 2);
-        assert.equal(await main.locator('[data-preview-panel]').count(), 4);
-        assert.equal(await main.locator('.practice-preview i').count(), 31, 'Month preview shows all 31 real archive days');
-        assert.equal(await main.locator('.march-story').count(), 1, 'March data story is featured');
-        assert((await main.locator('.desktop-archive-features').boundingBox()).y > layout.familyTop, 'Features follow the biography');
         const geometry = await destinations.evaluateAll(cards => cards.map(card => {
           const visual = card.querySelector('.desktop-visual').getBoundingClientRect();
           const bounds = card.getBoundingClientRect();
@@ -149,15 +185,13 @@ try {
           'Images occupy a substantial portion of every desktop card: ' + JSON.stringify(geometry));
         assert(geometry.every(card => geometry.filter(peer => Math.abs(peer.top - card.top) < 2).every(peer => Math.abs(peer.imageHeight - card.imageHeight) < 2)),
           'Every image in a row has the same height');
-        for (const href of [...destinationPaths, '/stats/', '/timeline/', '/faq/', '/about/', '/about/me/', '/months/', '/years/', '/stories/march-2025/']) {
+        for (const href of [...destinationPaths, '/stats/', '/timeline/', '/faq/', '/about/', '/about/me/']) {
           assert(await main.locator(`a[href="${href}"]:visible`).count(), `Missing visible link ${href} at ${width}`);
         }
         assert.equal(await main.locator('.template-action:visible').count(), 3);
       } else {
         assert.equal(await main.locator('.desktop-destination:visible').count(), 0);
         assert.equal(await main.locator('.destinations a:visible').count(), 6);
-        assert.equal(await main.locator('.archive-feature-link:visible').count(), 3);
-        assert.equal(await main.locator('.desktop-archive-features').isVisible(), false);
         assert.equal(await main.locator('.family-links > a:visible').count(), 1);
         assert.equal(await main.locator('.desktop-archive-links').isVisible(), false);
         assert.equal(await main.locator('.desktop-mission').isVisible(), false);
@@ -173,8 +207,9 @@ try {
         await img.evaluate(el => el.decode());
       }
       await page.evaluate(() => window.scrollTo(0, 0));
+      await features.screenshot({ path: `${out}/archive-${width}.png`, animations: 'disabled' });
       if (!mobile && (width === 768 || width === 1440 || width === 1920)) {
-        for (const name of ['phone-explore', 'phone-family', 'desktop-archive-features']) {
+        for (const name of ['phone-explore', 'phone-family']) {
           await main.locator('.' + name).screenshot({ path: `${out}/${name}-${width}.png`, animations: 'disabled' });
         }
       }

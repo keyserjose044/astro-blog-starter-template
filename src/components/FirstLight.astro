@@ -7,10 +7,14 @@
   </svg>
 </div>
 <style>
-  .dawn { position:relative; isolation:isolate; overflow:hidden; min-height:148px; height:100%; border-radius:13px;
+  .dawn { position:relative; isolation:isolate; overflow:hidden; min-height:0; height:100%; border-radius:13px;
     display:grid; place-items:center; background:radial-gradient(circle at 65% 92%,#fff6b8 0 12%,transparent 12.5%),linear-gradient(#182448,#57467e 46%,#ec8d7c 75%,#ffcc86 93%); }
   .dawn::before {content:''; position:absolute; top:12%; left:12%; width:2px; height:2px; border-radius:50%; background:white; box-shadow:34px 11px #ffffff80,118px -6px white,230px 22px #fff8,61px 39px #fff8,190px 2px white,325px 17px white; }
   .dawn span {color:white; font-size:clamp(1.8rem,3.2vw,3.4rem); line-height:1; letter-spacing:-.045em; font-weight:700; margin-bottom:15%; text-shadow:0 2px 14px #1c234a66;}
   .dawn small {font-size:.36em; letter-spacing:.06em;}
   svg {position:absolute; inset:auto 0 0; width:100%; height:42%; z-index:-1;}
+  @media (max-width:700px) {
+    .dawn { min-height: 72px; border-radius: 10px; }
+    .dawn span { font-size: clamp(1.35rem, 5.8vw, 1.8rem); margin-bottom: 10px; }
+  }
 </style>

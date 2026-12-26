@@ -1,4 +1,6 @@
 import { movementMiles, type DailyRecord } from '../utils/dailyData';
+import { spring2026 } from '../data/spring2026';
+import { audio2025 } from '../data/audio2025';
 import { spring } from '../data/spring2025';
 import { may2025GuitarMinutes } from '../data/may2025Practice';
 
@@ -15,12 +17,25 @@ export const format = (key:Key,n:number) => {
   const min=Math.round(n*(key==='sleep'||key==='work'?60:1));
   return min<60 ? min+'m' : Math.floor(min/60)+'h'+(min%60?' '+min%60+'m':'');
 };
+export function heatLevel(value:number, min:number, max:number) {
+  return value===0 ? 0 : max===min ? 5 : 1+Math.round(4*(value-min)/(max-min));
+}
+export const savedMonths = [
+  ...audio2025.map((_, i) => '2025-'+pad(i+1)), ...Object.keys(spring2026),
+];
 export function saved(id:string):Entry[] {
-  if(id==='2025-05') return may2025GuitarMinutes.map(guitar=>({guitar,work:null,sleep:null,miles:null,audio:null,language:null}));
-  if(!Object.hasOwn(spring,id)) return [];
-  const m=spring[id as keyof typeof spring];
-  return m.sleep.map((sleep,i)=>({sleep,guitar:m.guitar[i],audio:m.audio[i],miles:m.miles[i],work:m.work[i],language:null,
-    title:id==='2025-03'&&i===26?'The Courage to Be Disliked':null}));
+  if (Object.hasOwn(spring2026,id)) {
+    const m = spring2026[id as keyof typeof spring2026];
+    return m.sleep.map((sleep,i)=>({sleep,guitar:m.guitar[i],audio:null,miles:null,work:null,language:null}));
+  }
+  if (!savedMonths.includes(id)) return [];
+  const audio = audio2025[Number(id.slice(5))-1];
+  const m = spring[id as keyof typeof spring];
+  return audio.map((minutes,i)=>({
+    audio:minutes, sleep:m?.sleep[i]??null, work:m?.work[i]??null, miles:m?.miles[i]??null,
+    guitar:id==='2025-05'?may2025GuitarMinutes[i]:m?.guitar[i]??null, language:null,
+    title:id==='2025-03'&&i===26?'The Courage to Be Disliked':null,
+  }));
 }
 export function records(year:DailyRecord[],id:string,through:string) {
   const out:(Entry|undefined)[]=Array(size(id));

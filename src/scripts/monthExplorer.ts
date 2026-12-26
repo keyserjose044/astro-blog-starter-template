@@ -1,6 +1,5 @@
 import { getDailyMeta, getYear } from '../utils/dailyData';
-import { spring } from '../data/spring2025';
-import { labels, keys, pad, name, size, format, saved, records, values, average, tileMap, showTotals, type Key, type Days } from './archiveMetrics';
+import { savedMonths, labels, keys, pad, name, size, format, saved, records, values, average, tileMap, showTotals, type Key, type Days } from './archiveMetrics';
 
 export function mountExplorer(){
   const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
@@ -109,7 +108,11 @@ export function mountExplorer(){
       if(!rows.some(Boolean))throw Error();
     }catch{
       if(seq!==version)return;
-      rows=saved(id);previous=prior?saved(prior):[];fallback=true;
+      rows=saved(id);
+      const priorDate = new Date(id+'-01T00:00:00Z');
+      priorDate.setUTCMonth(priorDate.getUTCMonth()-1);
+      previous=prior===priorDate.toISOString().slice(0,7)?saved(prior):[];
+      fallback=true;
     }
     const available=keys.filter(k=>values(rows,k).length);
     btn('retry').hidden=!fallback&&!!available.length;
@@ -135,13 +138,13 @@ export function mountExplorer(){
       months=meta.availableYears.slice().sort().flatMap(y=>Array.from({length:12},(_,i)=>y+'-'+pad(i+1))).filter(m=>m<=through.slice(0,7));
       if(!months.length)throw Error();
     }catch{
-      through='';months=[...Object.keys(spring),'2025-05'];
+      through='';months=savedMonths;
     }
     select.replaceChildren(...months.map(m=>new Option(name(m),m)));
     select.disabled=btn('random').disabled=false;
     const last=months[months.length-1];
     const defaultMonth=through&&Number(through.slice(8))<size(last)&&months.length>1?months[months.length-2]:last;
-    void load(months.includes(id)?id:through?defaultMonth:'2025-03',day);
+    void load(months.includes(id)?id:through?defaultMonth:'2026-03',day);
   }
   select.onchange=()=>void load(select.value);
   btn('next').onclick=()=>void load(months[months.indexOf(id)+1]);

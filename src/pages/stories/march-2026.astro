@@ -1,0 +1,151 @@
+---
+import Archive from '../../layouts/Archive.astro';
+import { spring2026 } from '../../data/spring2026';
+import { average, format, sum, pad } from '../../scripts/archiveMetrics';
+
+const march = spring2026['2026-03'];
+const months = ['February', 'March', 'April'];
+const day = (n:number) => '/stats/?date=2026-03-' + pad(n) + '#daily';
+const mean = average([...march.sleep]);
+const comparison = Object.values(spring2026).map(m => [
+  format('sleep', average([...m.sleep])),
+  format('guitar', sum([...m.guitar])),
+  format('miles', m.miles),
+  format('work', m.workHours),
+  m.workEntries+' of '+m.sleep.length,
+]);
+---
+<Archive title="The 5 AM Experiment · March 2026 | LifeLoggerz" description="I played guitar every day in March. What happened to my sleep when I tried getting up at five?">
+  <article class="paper feature">
+    <div class="intro">
+      <svg class="landscape" viewBox="0 0 960 255" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#101e49"/><stop offset=".46" stop-color="#69588c"/>
+            <stop offset=".72" stop-color="#f18d79"/><stop offset="1" stop-color="#ffce8b"/>
+          </linearGradient>
+          <radialGradient id="glow">
+            <stop stop-color="#ffdf91"/><stop offset="1" stop-color="#ffc788" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <path fill="url(#sky)" d="M0 0H960V255H0Z"/>
+        <circle fill="url(#glow)" cx="766" cy="194" r="140"/>
+        {Array.from({length:45},(_,i)=><circle cx={450+(i*113)%509} cy={10+(i*i*11)%105} r={i%5===0?1.4:.8} fill="white" opacity={.32+(i%5)*.13}/>)}
+        <circle cx="766" cy="194" r="44" fill="#fff3be"/>
+        <path fill="#fbc1a0" opacity=".45" d="M554 159q65-12 115-6l63 5zm225-19q47-5 60-3t59 4z"/>
+        <path fill="#916484" d="M0 133L355 134 422 150 480 127 566 169 613 163 703 189 743 190 786 201 857 165 882 169 960 127V255H0Z"/>
+        <path fill="#534778" d="M0 180L425 150 530 174 581 166 651 186 753 209 810 198 872 186 910 169 960 159V255H0Z"/>
+        <path fill="#282e5c" d="M0 149Q340 130 507 194L562 190 701 224 771 215 818 219 960 168V255H0Z"/>
+        <path fill="#101f43" d="M0 189Q400 162 608 217T960 196V255H0Z"/>
+        <g stroke="#24254c" stroke-width="1.7" fill="none" stroke-linecap="round">
+          <path d="M833 112q6 0 9 5 1-6 9-8m-43 13q4-1 7 3 2-4 6-5m41-24q5-1 8 3 1-4 5-5"/>
+        </g>
+      </svg>
+      <div class="intro-copy">
+        <p class="eyeline">Data story &nbsp; / &nbsp; March 2026</p>
+        <h1>The 5 AM<br/>Experiment</h1>
+      </div>
+    </div>
+    <div class="reading">
+    <div class="story-text">
+      <p class="lead">I remember getting up at five and playing a lot of guitar. What I’d forgotten was how little I slept.</p>
+      <p>I was feeling low and wanted a change. Getting up by five gave me a simple way to tell whether I’d kept a promise to myself. All I had to do was look at the clock.</p>
+      <p>I remember the early starts, the exercise, and how hard it became to fall asleep. When I opened my spreadsheet again, I went straight to the sleep column.</p>
+    </div>
+    <figure>
+      <h2>Five hours and 48 minutes a night</h2>
+      <p>That was my average in March, down from 7 hours and 8 minutes in February. On 12 of those 31 nights, I logged less than six hours.</p>
+      <div class="legend"><strong>Sleep in March</strong><span>Daily hours · dashed line shows the mean</span></div>
+      <div class="plot" style={`--mean:${mean*10}%`}>
+        <span class="mean">{format('sleep',mean)}</span>
+        {march.sleep.map((hours,i)=>
+          <a href={day(i+1)} aria-label={`March ${i+1}, ${hours} hours of sleep`} title={`Mar ${i+1} · ${hours} h`} class:list={{dip:hours<6}}>
+            <i style={`height:${hours ? hours*10+"%" : "3px"}`}></i>
+            {[1,9,14,21,27,31].includes(i+1)&&<small>{i+1}</small>}
+          </a>)}
+      </div>
+      <figcaption>Orange marks nights under six hours. The short tick on <a href={day(9)}>March 9</a> is a recorded zero. The next day I logged eight hours. Select any bar to open that day’s entry.</figcaption>
+    </figure>
+    <aside>
+      <div class="eyeline">March 28 · From the log</div>
+      <strong>My longest practice session in March</strong>
+      <p>On <a href={day(28)}>March 28</a> I logged five hours of sleep and an hour and 40 minutes of guitar. I played for just ten minutes on each of the 25th and 26th.</p>
+    </aside>
+    <div class="story-text">
+      <h2>What did I do with the extra time?</h2>
+      <p>I picked up my guitar every day in March. Those sessions added up to 19 hours and 10 minutes, eight hours more than in February. I also went from covering 4½ miles to just over 31.</p>
+    </div>
+    <div class="comparison">
+    <table>
+      <caption>Three months from the public archive</caption>
+      <thead><tr><th scope="col">2026</th>{months.map((name,i)=><th scope="col"><a href={'/months/?month=2026-0'+(i+2)}>{name.slice(0,3)} →</a></th>)}</tr></thead>
+      <tbody>
+        {['Avg. sleep','Guitar','Distance','Work logged','Work entries'].map((label,i)=>
+          <tr><th scope="row">{label}</th>{comparison.map(row=><td>{row[i]}</td>)}</tr>)}
+      </tbody>
+    </table>
+    <p class="fine">Work totals cover only the days I recorded. Blank entries are excluded.</p>
+    </div>
+    <div class="story-text">
+      <p>Then came April. On <a href="/months/?month=2026-04&metric=guitar&day=18">April 18</a> alone, I played for five hours. By the end of the month I’d put in <strong>48 hours of practice</strong>, more than February and March combined.</p>
+    </div>
+    <div class="story-text">
+      <h2>What the clock can tell me</h2>
+      <p>At five in the morning, I had a simple question. Was I out of bed? Looking back, I have another one. Was I getting to bed early enough?</p>
+      <p>The sleep totals tell me how much rest I logged. They can’t tell me how often I was up by five, or whether I played guitar before breakfast. Next time I try this, I want to keep track of what I actually do with that first hour.</p>
+    </div>
+    <div class="end-links">
+      <a class="cta" href="/months/?month=2026-03&metric=sleep&day=09">Explore March day by day →</a>
+      <a href="/years/?year=2026&metric=sleep">View all of 2026 →</a>
+    </div>
+    </div>
+  </article>
+</Archive>
+<style>
+  article.paper.feature {padding:0; padding-inline:0!important; max-width:none; overflow:hidden; --inset:clamp(1rem,8vw,7rem)}
+  .intro {position:relative; isolation:isolate; background:#111f46; overflow:hidden}
+  .landscape,.intro:after {position:absolute;inset:0; width:100%;height:100%;z-index:-1}
+  .intro:after {content:'';background:linear-gradient(90deg,#101e43fa 2%,#17254ae8 29%,#16254b80 54%,transparent 76%)}
+  .intro-copy {width:100%;padding:clamp(2rem,4vw,3rem) var(--inset);color:#fff}
+  .intro .eyeline {color:#ffd89e;letter-spacing:.14em;margin-bottom:.8rem}
+  .intro h1 {font-size:clamp(2.35rem,6.3vw,4.25rem);line-height:1;letter-spacing:-.045em}
+  .reading {padding:clamp(1.4rem,3.8vw,2.6rem) var(--inset);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.45rem,3vw,2.1rem);font-size:clamp(1rem,1.7vw,1.13rem);line-height:1.65;color:#243856}
+  .reading p {text-wrap:pretty}
+  .story-text, figure {display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}
+  .reading .lead {font-size:clamp(1.16rem,2.3vw,1.5rem);font-weight:700;line-height:1.38;letter-spacing:-.015em;color:#132649}
+  .reading h2 {font-size:clamp(1.38rem,3vw,1.85rem);color:#132649;text-wrap:balance}
+  .reading figure {width:100%;border-block:1px solid var(--line);padding-block:clamp(1.2rem,3vw,1.9rem)}
+  .legend {display:flex;flex-wrap:wrap;gap:.2rem .75rem;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:.84rem;margin-top:.35rem}
+  .legend strong {color:#183056;font-size:1rem}
+  .plot {position:relative;display:flex; height:144px; margin:.9rem 0 2rem 3.5rem; background:linear-gradient(#e9effa 1px,transparent 1px) 0 0/100% 25%;border-bottom:1px solid #b6c5de}
+  .mean {position:absolute;right:calc(100% + .35rem);white-space:nowrap;bottom:var(--mean); transform:translateY(50%);font-size:.8rem;color:#37507a}
+  .plot:after {content:'';position:absolute;inset:auto 0 var(--mean); border-top:1px dashed #152d60;pointer-events:none}
+  .plot a {position:relative;flex:1;display:flex;align-items:end; justify-content:center}
+  .plot i {width:80%; background:linear-gradient(#5a87e5,#2452bb);border-radius:4px 4px 0 0}
+  .plot .dip i {background:#d36130}
+  .plot a:is(:hover,:focus-visible) i {background:#17254a}
+  .plot small {position:absolute; top:102%;font-size:.75rem;color:#526585}
+  figcaption {font-size:.95rem;color:#344c70}
+  aside {background:#f0f5ff; border-radius:14px; padding:1rem 1.2rem}
+  aside strong {display:block; font-size:1.2rem;margin:.2rem 0}
+  table {width:100%; border-collapse:collapse; font-size:clamp(.78rem,2.6vw,1rem); font-variant-numeric:tabular-nums}
+  caption {text-align:left;font-weight:700;padding-bottom:.4rem}
+  td,th {padding:.55rem .15rem;text-align:center;border-bottom:1px solid #dee6f5}
+  th:first-child {text-align:left}
+  tr>:nth-child(3) {background:#edf3ff; font-weight:700}
+  .comparison p {margin-top:.7rem}
+  .reading aside {border-left:4px solid #5278d5;border-radius:0 12px 12px 0;font-size:.96rem;line-height:1.55}
+  .end-links {display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;font-size:1rem;border-top:1px solid var(--line);padding-top:1.3rem}
+  .end-links .cta {background:var(--blue);color:white;padding:.7rem 1rem;border-radius:10px;text-decoration:none}
+  .end-links .cta:hover {background:#10358c}
+  @media(max-width:700px){
+    article.paper.feature {--inset:clamp(1rem,4.5vw,2rem)}
+    .intro .eyeline {font-size:.67rem;letter-spacing:.08em}
+    .intro:after {background:linear-gradient(105deg,#13234ef5, #18264bbb 50%,transparent 82%)}
+    .intro-copy {padding-block:1.6rem 3.8rem}
+    .landscape {width:128%;left:auto;right:-16%}
+    .plot a:last-child small {right:0}
+    .reading .plot {height:120px;margin-top:.5rem}
+    .end-links {justify-content:center;font-size:.88rem}
+  }
+</style>
