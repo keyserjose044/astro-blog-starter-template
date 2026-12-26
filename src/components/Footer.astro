@@ -12,6 +12,7 @@ const isStats = Astro.props.compactStats === true || Astro.url.pathname.replace(
         lifeloggerz.official@gmail.com
       </a>
     </p>
+    <a href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}faq/`}>FAQ</a>
     {(isStats || compactHome) && <a class="stats-top" href="#top">↑ Back to top</a>}
     <p class="footer-easter">Track your life. Master your time.</p>
   </div>

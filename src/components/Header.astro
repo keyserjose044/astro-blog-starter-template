@@ -33,7 +33,7 @@ const pursuitItems: NavChild[] = [
   {
     href: 'pursuits/',
     icon: '🎯',
-    label: 'Overview',
+    label: 'All Pursuits',
     description: 'Compare practices, history, gaps, and how limited time is allocated',
   },
   {
@@ -89,21 +89,6 @@ const cultureItems: NavChild[] = [
   },
 ];
 
-const buildItems: NavChild[] = [
-  {
-    href: 'templates/',
-    icon: '🧰',
-    label: 'Tools & Systems',
-    description: 'Practical systems and downloadable tools you can reuse',
-  },
-  {
-    href: 'blog/',
-    icon: '🛠️',
-    label: 'Projects & Experiments',
-    description: 'Build notes, experiments, research, and lessons from making things',
-  },
-];
-
 const aboutItems: NavChild[] = [
   {
     href: 'about/me/',
@@ -124,40 +109,23 @@ const aboutItems: NavChild[] = [
     description: 'People, projects, and ideas that shaped LifeLoggerz',
   },
   {
-    href: 'about/me/',
-    icon: '🌎',
-    label: 'Family Roots',
-    description: 'Family origins, places, maps, photographs, and the story behind them',
+    href: 'faq/',
+    icon: '❔',
+    label: 'FAQ',
+    description: 'Questions about the project, privacy, and tracking',
   },
 ];
 
-// Mobile shows every destination at once. Keep the desktop dropdowns separate.
 const mobileShortcuts = [
   { label: 'Home', href: '', path: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z' },
   { label: 'Stats', href: 'stats/', path: 'M3 3v18h18M7 16v-4m6 4V5m6 11V9' },
-  { label: 'Templates', href: 'templates/', path: 'M4 3h16v18H4zM4 9h16M10 9v12M4 15h16' },
   { label: 'Blog', href: 'blog/', path: 'M14 5H4v16h16V11M9 16l1-4L19 3l3 3-9 9Z' },
-];
-
-const mobileSections = [
-  { title: 'Culture', items: cultureItems, legacyCulture: true },
-  {
-    title: 'Explore',
-    legacyCulture: false,
-    items: [
-      { href: 'culture/', icon: '📚', label: 'Culture' },
-      { href: 'pursuits/', icon: '🎸', label: 'Pursuits' },
-      { href: 'about/me/', icon: '👤', label: 'Meet José' },
-      { href: 'about/lifeloggerz/', icon: '◉', label: 'How it works' },
-      { href: 'inspirations/', icon: '💡', label: 'Inspirations' },
-    ],
-  },
+  { label: 'Pursuits', href: 'pursuits/', path: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12h.01' },
 ];
 
 const pursuitsActive = isWithin('pursuits', 'music/guitar');
 const cultureActive = isWithin('books', 'music/albums', 'music/composers', 'art');
-const buildActive = false;
-const aboutActive = isWithin('about', 'timeline', 'inspirations');
+const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
 ---
 
 <header class="site-header">
@@ -172,8 +140,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
     <div class="desktop-links">
       <NavTooltipLink href={base} exact={true} tip="Start here: overview and latest from the blog">Home</NavTooltipLink>
       <NavTooltipLink href={link('blog/')} tip="Essays on systems, stats, and experiments">Blog</NavTooltipLink>
-      <NavTooltipLink href={link('templates/')} tip="Downloadable tools and Google Sheets systems">Templates</NavTooltipLink>
-
       <NavTooltipLink href={link('stats/')} tip="Dashboards, records, totals, and long-term patterns">Stats</NavTooltipLink>
 
       <details class:list={['desktop-dropdown', { 'section-active': pursuitsActive }]}>
@@ -214,24 +180,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
         </div>
       </details>
 
-      <details class:list={['desktop-dropdown', { 'section-active': buildActive }]}> 
-        <summary>
-          <span>Build</span>
-          <span class="chevron" aria-hidden="true">⌄</span>
-        </summary>
-        <div class="dropdown-panel">
-          {buildItems.map((item) => (
-            <HeaderLink href={link(item.href)} class="dropdown-link">
-              <span class="dropdown-icon" aria-hidden="true">{item.icon}</span>
-              <span class="dropdown-copy">
-                <strong>{item.label}</strong>
-                <small>{item.description}</small>
-              </span>
-              <span class="dropdown-arrow" aria-hidden="true">→</span>
-            </HeaderLink>
-          ))}
-        </div>
-      </details>
+      <NavTooltipLink href={link('templates/')} tip="Downloadable tools and Google Sheets systems">Templates</NavTooltipLink>
 
       <details class:list={['desktop-dropdown', { 'section-active': aboutActive }]}> 
         <summary>
@@ -251,8 +200,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
           ))}
         </div>
       </details>
-
-      <NavTooltipLink href={link('faq/')} tip="Questions about the project, privacy, and tracking">FAQ</NavTooltipLink>
     </div>
 
     <div class="right-rail">
@@ -295,25 +242,32 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
             ))}
           </div>
 
-          {mobileSections.map(group => (
-            <div class="menu-section" role="group" aria-label={group.title} data-legacy-culture={group.legacyCulture ? "true" : undefined}>
-              <div class="menu-heading"><span>{group.title}</span></div>
-              <div class="menu-links">
-                {group.items.map(item => (
-                  <HeaderLink
-                    href={link(item.href)}
-                    {...(item.href === 'culture/' && cultureActive ? { class: 'active', 'aria-current': 'location' } : {})}
-                  >
-                    <span class="menu-icon" aria-hidden="true">
-                      {item.href === 'about/lifeloggerz/'
-                        ? <img src={iconSrc} width="20" height="20" alt="" />
-                        : item.icon}
-                    </span>
-                    <span>{item.label}</span>
-                  </HeaderLink>
-                ))}
-              </div>
-            </div>
+          {[
+            { title: 'Culture', items: cultureItems, active: cultureActive },
+            { title: 'About', items: aboutItems, active: aboutActive },
+          ].map(group => (
+            <>
+              {group.title === 'About' && (
+                <HeaderLink href={link('templates/')} class="menu-templates">
+                  <span aria-hidden="true">🧰</span> Templates
+                </HeaderLink>
+              )}
+              <details class:list={['menu-group', { 'section-active': group.active }]} name="mobile-sections">
+                <summary>
+                  <span aria-hidden="true">{group.title === 'Culture' ? '🎨' : '👤'}</span>
+                  {group.title}
+                  <span class="menu-chevron" aria-hidden="true">⌄</span>
+                </summary>
+                <div class="menu-links">
+                  {group.items.map(item => (
+                    <HeaderLink href={link(item.href)}>
+                      <span class="menu-icon" aria-hidden="true">{item.icon}</span>
+                      <span>{item.label}</span>
+                    </HeaderLink>
+                  ))}
+                </div>
+              </details>
+            </>
           ))}
 
           <div class="mobile-footer">
@@ -396,8 +350,18 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
 </script>
 
 <style>
-  @media (max-width:900px) { .mobile-nav [data-legacy-culture="true"] { display:none !important; } }
-  @media (min-width:901px) { .mobile-nav .menu-links :global(a[href$="/culture/"]) { display:none !important; } }
+  .mobile-nav .menu-shortcuts { grid-template-columns:1fr 1fr 1fr 1.26fr; }
+  .menu-group { border-block:1px solid var(--menu-line); }
+  .menu-shortcuts + .menu-group { margin-top:6px; }
+  .menu-group summary, .mobile-nav :global(a.menu-templates) {
+    display:flex; align-items:center; gap:10px; padding:0 10px; min-height:46px;
+    font-size:1rem; font-weight:700; list-style:none; cursor:pointer;
+  }
+  .menu-group:is([open],.section-active) summary { color:var(--menu-blue); }
+  .menu-chevron { margin-left:auto; }
+  .menu-group[open] .menu-chevron { transform:rotate(180deg); }
+  .menu-group .menu-links { padding-bottom:6px; }
+  .menu-group .menu-links :global(a) { overflow-wrap:anywhere; }
   .site-header { margin:0; padding:0 1rem; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.05); position:sticky; top:0; z-index:50; }
   .desktop-nav { min-height:62px; display:flex; align-items:center; justify-content:space-between; gap:.65rem; }
   .desktop-nav h2,.mobile-nav .brand { margin:0; font-size:1em; }
@@ -442,5 +406,3 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations');
   @media(max-width:1180px){.site-header{padding-inline:.7rem}.desktop-nav{gap:.35rem}.desktop-links :global(.nav-tooltip-wrapper > a),.desktop-dropdown > summary{padding-inline:.38rem;font-size:.96rem}.right-rail{gap:.25rem}.contact-button a{padding-inline:.65rem;font-size:.9rem}}
   @media(max-width:1000px){.desktop-nav{display:none}.mobile-nav{display:flex}}
 </style>
-
-

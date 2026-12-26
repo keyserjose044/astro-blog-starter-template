@@ -108,12 +108,17 @@ try {
     await active(page,views[1]);
     assert.equal(new URL(page.url()).searchParams.get('test'),'legacy');
     assert.equal(new URL(page.url()).hash,'#top');
-    await page.locator('.mobile-nav .nav-toggle summary').click();
+    await page.locator('.mobile-nav .nav-toggle > summary').click();
     const menu=page.locator('.mobile-nav .menu-panel');
-    await menu.locator('a[href="/culture/"]').waitFor({state:'visible'});
+    const culture = menu.locator('summary').filter({ hasText: 'Culture' });
+    await culture.waitFor({state:'visible'});
     assert.equal(await menu.locator(':is(a[href="/books/"],a[href="/music/albums/"],a[href="/music/composers/"],a[href="/art/"]):visible').count(),0);
     if(width===390) await page.screenshot({path:out+'/390-mobile-menu.jpg',type:'jpeg',quality:85});
-    await menu.locator('a[href="/culture/"]').click();
+    await culture.click();
+    for (const href of ['/books/', '/music/albums/', '/music/composers/', '/art/']) {
+      await menu.locator('a[href="' + href + '"]').waitFor({state:'visible'});
+    }
+    await menu.locator('a[href="/books/"]').click();
     await active(page,views[0]);
     assert.equal(errors.length,0,errors.join('; '));
     report.push({width,height,counts,mobile:true,passed:true});
