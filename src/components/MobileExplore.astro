@@ -10,7 +10,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 const image = (file: string) => base + 'images_webp/' + file;
 const desktopDestinations = [
   { title: 'Books', path: 'books/', description: 'Authors, audiobooks & reading history', photo: 'books' },
-  { title: 'Albums', path: 'albums/', description: 'Listening history, artists & genres', photo: 'albums' },
+  { title: 'Albums', path: 'music/albums/', description: 'Listening history, artists & genres', photo: 'albums' },
   { title: 'Composers', path: 'music/composers/', description: 'Classical music across centuries', images: ['composers.webp'] },
   { title: 'Art', path: 'art/', description: 'Artworks, artists & movements', images: ['art.webp'] },
   { title: 'Guitar', path: 'pursuits/#guitar', description: 'Practice, repertoire & progress', images: ['stilllife.webp'] },
