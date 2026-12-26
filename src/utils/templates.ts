@@ -1,6 +1,8 @@
 const rawBase = import.meta.env.BASE_URL || '/';
 const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
 
+const year = new Date().getFullYear();
+
 type Template = {
   mobileLabel: string;
   compactTitle?: string;
@@ -21,15 +23,14 @@ type Template = {
 export const templates: Template[] = [
   {
     mobileLabel: 'Copy sheet',
-    compactTitle: '2026 Raw Data Template',
     compactDescription: 'Log sleep, work and habits in one daily spreadsheet.',
-    title: '2026 Raw Data Template (Google Sheets)',
-    description: 'My 2026 life-tracking template: cleaner visuals, smarter formulas, and script-ready.',
+    title: `${year} Raw Data Template`,
+    description: `My ${year} life-tracking template: cleaner visuals, smarter formulas, and script-ready.`,
     href: 'https://docs.google.com/spreadsheets/d/1bSoK1QHIGkvxMBjmG478fghTF-sZX2KH99Wd-KS7WVI/copy',
     filetype: 'Google Sheet',
     updated: 'Oct 2025',
     imageSrc: `${base}images/2026cleanrawdatatemplate.png`,
-    imageAlt: '2026 Raw Data Template preview',
+    imageAlt: `${year} Raw Data Template preview`,
     imageOrientation: 'landscape',
     postUrl: `${base}blog/2026interactivegstemplate/`,
     downloadKey: 'template/2026-raw-data-template',

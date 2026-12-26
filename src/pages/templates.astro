@@ -252,7 +252,7 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
 
         <section class="grid" aria-label="Available templates">
           {templates.map((t) => (
-            <article aria-label={t.title} class:list={['card', 'guide-card', { 'wide-preview': t.imageOrientation === 'landscape' }]}>
+            <article data-current-year={t.filetype === 'Google Sheet' ? new Date().getFullYear() : undefined} aria-label={t.title} class:list={['card', 'guide-card', { 'wide-preview': t.imageOrientation === 'landscape' }]}>
               {t.imageSrc && (
                 <div class:list={['thumb', t.imageOrientation ?? 'portrait']}>
                   <img src={t.imageSrc} alt={t.imageAlt ?? t.title} loading="lazy" decoding="async" />
@@ -316,6 +316,24 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
           ))}
         </section>
       </main>
+      <script is:inline>
+        // Static builds can stay cached across New Year's Day.
+        for (const card of document.querySelectorAll('article[data-current-year]')) {
+          const year = String(new Date().getFullYear());
+          const previous = card.dataset.currentYear;
+          if (year === previous) continue;
+          for (const label of card.querySelectorAll('h3 > *, .desc > span')) {
+            label.textContent = label.textContent.replace(previous, year);
+          }
+          for (const el of [card, ...card.querySelectorAll('[aria-label], [alt], [data-title]')]) {
+            for (const attr of ['aria-label', 'alt', 'data-title']) {
+              const value = el.getAttribute(attr);
+              if (value?.includes(previous)) el.setAttribute(attr, value.replace(previous, year));
+            }
+          }
+          card.dataset.currentYear = year;
+        }
+      </script>
       <Footer compactStats />
       <MobileSheetViewer previewLabel="Template preview" />
     </VideoBg>
