@@ -546,6 +546,8 @@ function initDayExplorer() {
     input.value = record.date;
     const monthLink = root?.querySelector<HTMLAnchorElement>('[data-open-month]');
     if (monthLink) monthLink.href = '/months/?month=' + record.date.slice(0, 7) + '&day=' + record.date.slice(8);
+    const yearLink = root?.querySelector<HTMLAnchorElement>('[data-open-year]');
+    if (yearLink) yearLink.href = '/years/?year=' + record.date.slice(0, 4) + '&month=' + record.date.slice(5, 7) + '&day=' + record.date.slice(8);
     yearSelect.value = record.date.slice(0, 4);
     slider.max = String(yearDays(date.getFullYear()));
     slider.value = String(dayOfYear(date));

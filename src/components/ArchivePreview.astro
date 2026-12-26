@@ -1,0 +1,120 @@
+---
+import { spring } from '../data/spring2025';
+import { may2025GuitarMinutes } from '../data/may2025Practice';
+
+const march = spring['2025-03'];
+const panels = [
+  { label:'Guitar', metric:'guitar', month:'May', id:'05', data:may2025GuitarMinutes, tone:'#2455b8', tint:'#eff5ff' },
+  { label:'Sleep', metric:'sleep', month:'March', id:'03', data:march.sleep, tone:'#6541a4', tint:'#f4f0ff' },
+  { label:'Distance', metric:'miles', month:'April', id:'04', data:spring['2025-04'].miles, tone:'#0f7465', tint:'#e8f8f4' },
+  { label:'Audiobooks', metric:'audio', month:'February', id:'02', data:spring['2025-02'].audio, tone:'#a14c22', tint:'#fff3e8' },
+];
+const duration = (minutes:number) => Math.floor(minutes / 60)+'h '+minutes%60+'m';
+---
+<div class="preview" data-archive-preview>
+  {panels.map(({label,metric,month,id,data,tone,tint},index)=>{
+    const values:number[] = [...data];
+    const total = values.reduce((sum,v)=>sum+v,0);
+    const max = Math.max(...values);
+    const count = values.filter(v=>v>0).length;
+    const stat = metric==='sleep' ? duration(Math.round(total/values.length*60))+' avg.' : metric==='miles' ? total+' mi' : duration(total);
+    let running = 0;
+    const points = values.map((value,i)=>{
+      running += value;
+      const y = metric==='miles'?running/total:value/max;
+      return (100*i/(values.length-1))+','+(48-46*y);
+    }).join(' ');
+    return (
+      <a data-preview-panel class:list={['panel',{current:index===0}]} style={`--tone:${tone};--tint:${tint}`}
+         href={`/months/?month=2025-${id}&metric=${metric}`} aria-hidden={index!==0?'true':'false'} tabindex={index===0?0:-1}>
+        <span class="tag">{label} · {month} 2025</span>
+        <strong>{stat}</strong>
+        <small>{metric==='sleep'?`Range of ${Math.min(...values)} to ${max} hours`:metric==='miles'?`Cumulative · ${count} active days`:`${count} of ${values.length} days ${metric==='audio'?'listening':'practiced'}`}</small>
+        {metric==='guitar'||metric==='audio' ? (
+          <div class:list={['columns',{'practice-preview':index===0}]} aria-hidden="true">
+            {values.map(value=><i style={`height:${value/max*100}%`}></i>)}
+          </div>
+        ):(
+          <svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points={`0,50 ${points} 100,50`} fill="currentColor" opacity=".12"/>
+            <polyline points={points} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          </svg>
+        )}
+        <span class="axis"><span>{month.slice(0,3)} 1</span><span>{month.slice(0,3)} {values.length}</span></span>
+      </a>
+    );
+  })}
+  <button type="button" aria-label="Pause graph rotation" hidden>
+    <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+      <path d="M4 3h3v10H4zm5 0h3v10H9z"/>
+    </svg>
+  </button>
+</div>
+<script>
+  const box = document.querySelector<HTMLElement>('[data-archive-preview]');
+  if (box) {
+    const panels = Array.from(box.querySelectorAll<HTMLAnchorElement>('[data-preview-panel]'));
+    const toggle = box.querySelector('button')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let index = 0;
+    let paused = reduce.matches;
+    let timer: number | undefined;
+    function next() {
+      if (panels[index].matches(':hover, :focus')) return;
+      const prev = panels[index];
+      prev.classList.remove('current');
+      prev.classList.add('outgoing');
+      prev.tabIndex = -1;
+      prev.setAttribute('aria-hidden','true');
+      index = (index + 1) % panels.length;
+      const current = panels[index];
+      current.classList.remove('outgoing');
+      current.classList.add('current');
+      current.tabIndex = 0;
+      current.removeAttribute('aria-hidden');
+    }
+    function update() {
+      clearInterval(timer);
+      if (!paused && !document.hidden && !panels.some(panel=>panel.matches(':focus, :hover')) && box!.offsetWidth) {
+        timer = window.setInterval(next, 2000);
+      }
+    }
+    function setPause(value:boolean) {
+      paused = value;
+      toggle.setAttribute('aria-label', paused ? 'Play graph rotation' : 'Pause graph rotation');
+      toggle.querySelector('path')!.setAttribute('d', paused ? 'M4 2L14 8L4 14Z' : 'M4 3h3v10H4zm5 0h3v10H9z');
+      update();
+    }
+    toggle.hidden = false;
+    toggle.onclick = () => setPause(!paused);
+    box.addEventListener('focusin',update);
+    box.addEventListener('focusout',()=>queueMicrotask(update));
+    panels.forEach(panel=>{
+      panel.addEventListener('mouseenter',update);
+      panel.addEventListener('mouseleave',update);
+    });
+    document.addEventListener('visibilitychange',update);
+    reduce.addEventListener('change',()=>setPause(reduce.matches));
+    new ResizeObserver(update).observe(box);
+    setPause(paused);
+  }
+</script>
+<style>
+  .preview {position:relative;display:grid;overflow:hidden;isolation:isolate;border-radius:14px;min-width:0;background:#f4f7fd}
+  .preview .panel {grid-area:1/1;display:grid;gap:3px;align-content:center;padding:13px 14px;line-height:1.25;text-decoration:none;min-width:0;background:var(--tint);color:var(--tone);opacity:0;transform:translateY(20%);pointer-events:none}
+  .preview .current,.preview .outgoing {transition:opacity .36s ease,transform .48s cubic-bezier(.22,.7,.27,1)}
+  .preview .outgoing {transform:translateY(-20%)}
+  .preview .current {opacity:1;transform:none;pointer-events:auto;z-index:1}
+  .preview .tag {font-weight:700;font-size:.79rem;margin-right:25px}
+  .preview strong {font-size:clamp(1.2rem,2vw,1.55rem);letter-spacing:-.03em}
+  .preview small,.axis {font-size:.78rem;color:#435472}
+  .preview .axis {display:flex;justify-content:space-between}
+  .columns,.panel svg {width:100%;height:50px;margin-top:4px}
+  .columns {display:flex;gap:2px;align-items:end}
+  .columns i {flex:1;background:currentColor;opacity:.75;border-radius:3px 3px 0 0}
+  .preview button {position:absolute;right:6px;top:6px;z-index:2;border:0;border-radius:50%;width:30px;height:30px;background:#ffffffb8;color:#354566;cursor:pointer;padding:0}
+  .preview button svg {vertical-align:middle}
+  .preview :focus-visible {outline:2px solid #1649c9;outline-offset:-3px}
+  .preview a:hover .tag {text-decoration:underline}
+  @media(prefers-reduced-motion:reduce){.preview .panel {transition:none;transform:none}}
+</style>

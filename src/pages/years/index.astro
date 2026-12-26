@@ -1,0 +1,23 @@
+---
+import Archive from '../../layouts/Archive.astro';
+import ExplorerFrame from '../../components/ExplorerFrame.astro';
+---
+<Archive title="Year Explorer | LifeLoggerz" description="See a year of my life one day at a time. Compare twelve months of sleep, work, movement, guitar, languages and audiobooks.">
+  <ExplorerFrame period="year">
+    <div class="chart">
+      <p class="eyeline" id="metric-label"></p>
+      <h2 id="headline"></h2>
+      <p id="compare" class="fine"></p>
+      <div id="year-map" aria-label="Monthly values and daily activity"></div>
+      <div class="map-key fine">
+        <div><span id="min"></span><span class="swatches" aria-hidden="true">{[1,2,3,4,5].map(level=><i data-level={level}></i>)}</span><span id="max"></span></div>
+        <div><i data-level="0"></i> Zero <i data-level="missing"></i> No entry</div>
+      </div>
+      <p id="coverage" class="fine"></p>
+    </div>
+  </ExplorerFrame>
+</Archive>
+<script>
+  import { mountYear } from '../../scripts/yearExplorer';
+  mountYear();
+</script>

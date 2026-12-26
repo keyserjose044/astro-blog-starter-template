@@ -1,0 +1,48 @@
+---
+import { labels, keys } from '../scripts/archiveMetrics';
+import '../styles/archive-explorer.css';
+interface Props { period: 'month' | 'year' }
+const { period } = Astro.props;
+const year = period==='year';
+const icons = {
+  sleep:'M21 13A9 9 0 1 1 11 3 7 7 0 0 0 21 13Z',
+  guitar:'M15 5l6-2v12m-6-10v12m0-9 6-2M15 17a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0ZM21 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0Z',
+  miles:'M6 9a3 3 0 1 0 0-6 3 3 0 1 0 0 6Zm12 12a3 3 0 1 0 0-6 3 3 0 1 0 0 6ZM9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8',
+  work:'M3 7h18v13H3zM9 7V4h6v3M3 12q9 4 18 0M12 13v3',
+  audio:'M3 16v-4a9 9 0 1 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z',
+  language:'M3 5h12M9 2v3M12 5q0 8-9 12M5 9q2 4 6 6M13 21l4-11 4 11m-7-3h6',
+};
+---
+<section class:list={['paper','explorer',{annual:year}]}>
+  <div class="explorer-top">
+    <h1>{year?'Year':'Month'} Explorer</h1>
+    <nav aria-label="Archive period">
+      <a id="to-day" href="/stats/#daily">Day</a>
+      <a id="to-month" href="/months/" aria-current={!year?'page':undefined}>Month</a>
+      <a id="to-year" href="/years/" aria-current={year?'page':undefined}>Year</a>
+    </nav>
+  </div>
+  <div class="date-line">
+    <div class="picker">
+      <button id="prev" aria-label={'Previous '+period}>‹</button>
+      <select id="period" aria-label={'Choose a '+period}></select>
+      <button id="next" aria-label={'Next '+period}>›</button>
+    </div>
+    <div class="period-status" role="status"><span id="notice">Opening the archive…</span> <button id="retry" hidden>Retry</button></div>
+    <button id="random" title={'Surprise me with a '+period} aria-label={'Surprise me with a '+period}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c7 0 7 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-5c2-3 3-3 7-3m-3-3 3 3-3 3"/></svg>
+      <span>Surprise me</span>
+    </button>
+  </div>
+  <noscript>Enable JavaScript to explore the daily logs.</noscript>
+  <div id="results" hidden>
+    <div id="tiles" role="group" aria-label="Choose a metric">
+      {keys.map(k=><button data-metric-key={k} aria-pressed="false">
+        <span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[k]}/></svg>{k==='sleep'?'Avg. sleep':labels[k]}</span>
+        <strong></strong>
+      </button>)}
+    </div>
+    <slot />
+  </div>
+  <a class="related" href="/stories/march-2025/"><span>Data story · March 2025</span><strong>The 5 AM experiment →</strong></a>
+</section>

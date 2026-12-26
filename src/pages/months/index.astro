@@ -1,22 +1,11 @@
 ---
+import ExplorerFrame from '../../components/ExplorerFrame.astro';
 import Archive from '../../layouts/Archive.astro';
 ---
 <Archive title="Month Explorer | LifeLoggerz" description="Choose a month from my daily logs. Compare sleep, guitar, movement, work and listening, then open any day.">
-  <section class="paper explorer" aria-label="Month Explorer">
-    <div class="line">
-      <h1>Month Explorer</h1>
-      <button id="random">Surprise me</button>
-    </div>
-    <div class="picker">
-      <button id="prev" aria-label="Previous month">←</button>
-      <select id="period" aria-label="Choose a month"></select>
-      <button id="next" aria-label="Next month">→</button>
-    </div>
-    <div role="status"><span id="notice">Opening the daily archive…</span> <button id="retry" hidden>Retry</button></div>
-    <noscript>Enable JavaScript to explore the daily logs.</noscript>
-    <div id="results" hidden>
-      <div id="tiles" role="group" aria-label="Choose a metric"></div>
+  <ExplorerFrame period="month">
       <div class="chart">
+        <p class="eyeline" id="metric-label"></p>
         <h2 id="headline"></h2>
         <p class="fine" id="compare"></p>
         <div id="bars" aria-hidden="true"></div>
@@ -28,59 +17,16 @@ import Archive from '../../layouts/Archive.astro';
         <p id="details"></p><p id="listening"></p>
       </div>
       <p class="fine" id="coverage"></p>
-      <div id="books" hidden><h2>On my headphones</h2><div id="titles"></div></div>
+      <details id="books" hidden open><summary>On my headphones <span id="book-count"></span></summary><div id="titles"></div></details>
       <div id="may" hidden>
         <h2>May 15 · In the archive</h2>
         <a href="https://www.goodreads.com/book/show/129915654-pride-prejudice">Pride and Prejudice · Jane Austen</a>
         <a href="https://youtu.be/XXKh50tgnGw">My Favorite Tune · Ryo Fukui</a>
         <a href="/pursuits/?year=2025&month=5&pursuits=guitar#calendar">May guitar calendar →</a>
       </div>
-    </div>
-    <a class="related" href="/stories/march-2025/"><span>Data story · March 2025</span><strong>The 5 AM experiment →</strong></a>
-  </section>
+  </ExplorerFrame>
 </Archive>
 <script>
   import { mountExplorer } from '../../scripts/monthExplorer';
   mountExplorer();
 </script>
-<style is:global>
-  .ll-archive .explorer h1 {font-size:clamp(1.35rem,4vw,2.15rem)}
-  .explorer .line,.explorer .related {display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap}
-  .explorer button,.explorer select {border:1px solid #d8e2f6;border-radius:12px;min-height:44px;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:var(--blue);padding:.35rem .75rem}
-  .explorer button:disabled {cursor:default;opacity:.4}
-  .explorer button:enabled:hover {border-color:var(--blue)}
-  .explorer #random,.explorer #retry {font-size:.86rem;background:#f1f5ff}
-  .explorer .picker {display:grid;grid-template-columns:46px minmax(0,1fr) 46px;gap:.5rem;margin-top:1rem}
-  .explorer .picker>* {font-size:1.25rem;text-align:center;background:#eff4ff}
-  .explorer #period {color:#142a50; font-size:clamp(1.1rem,4vw,1.5rem)}
-  .explorer [role=status] {color:var(--muted);font-size:.88rem;margin:.65rem 0}
-  #tiles {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
-  #tiles button {text-align:left; color:#3b5272;font-size:.85rem;line-height:1.4;min-height:68px}
-  #tiles strong {display:block;font-size:clamp(1rem,3vw,1.45rem);color:#132649;letter-spacing:-.03em}
-  #tiles button[aria-pressed=true],#tiles button[aria-pressed=true] strong {background:#194bbc;color:white;border-color:#194bbc}
-  .explorer .chart {margin-top:1.2rem}
-  .explorer #headline {font-size:clamp(1.07rem,3.5vw,1.35rem);margin-bottom:.4rem}
-  #bars {height:125px;display:flex;align-items:stretch;margin:.85rem 0 0;background:repeating-linear-gradient(0deg,#e4ebf6 0 1px,transparent 1px 25%)}
-  #bars span {flex:1;display:flex;align-items:end;justify-content:center;cursor:pointer}
-  #bars i {width:79%;border-radius:4px 4px 0 0;background:linear-gradient(#88a8ee,#4673d3)}
-  #bars .missing i {background:#ced6e3;height:5px}
-  #bars .chosen {background:#fff1d7}
-  #bars .chosen i {background:#c6581c}
-  #scrub {width:100%;padding:0;margin:0;display:block;height:29px;accent-color:var(--blue);cursor:pointer}
-  #daily-entry {margin:.65rem 0;padding:.8rem 1rem;background:#f0f5ff;border-radius:12px;font-size:.95rem}
-  #daily-entry p:not(:empty) {margin-top:.35rem;color:#38506f}
-  .explorer :is(#books,#may) {margin-top:1.2rem}
-  .explorer :is(#books,#may) h2 {font-size:1.1rem;margin-bottom:.4rem}
-  .explorer #titles,.explorer #may {display:grid;gap:.4rem}
-  #titles button,.explorer #may a {font-size:.9rem;text-align:left}
-  .ll-archive .related {background:#18294d;color:#fff;padding:.9rem 1rem;border-radius:12px;text-decoration:none;margin-top:1.1rem}
-  .related span {font-size:.82rem;color:#c7d8ff}
-  @media(max-width:540px){
-    .explorer #tiles {gap:.28rem}
-    #tiles button {padding:.4rem;font-size:.77rem;min-height:58px}
-    .explorer #random {font-size:.75rem;padding:.3rem .5rem}
-    .explorer #bars {height:94px}
-    .explorer .line.fine {font-size:.73rem}
-    .explorer #daily-entry {padding:.6rem .7rem;font-size:.85rem}
-  }
-</style>

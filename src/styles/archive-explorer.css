@@ -1,0 +1,120 @@
+/* Shared month and year controls. */
+.ll-archive .explorer { --ink:#12274a; --light:#f1f5ff; font-variant-numeric:tabular-nums }
+.explorer .explorer-top,.explorer .line,.explorer .related,.explorer .date-line,
+.explorer .map-key,.explorer .map-key div,.explorer .swatches {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;justify-content:space-between}
+.explorer .explorer-top {gap:.85rem;border-bottom:1px solid var(--line);padding-bottom:1.05rem}
+.ll-archive .explorer h1 {font-size:clamp(1.65rem,4vw,2.35rem);line-height:1.12}
+.explorer .explorer-top nav {display:flex;background:#eff3fa;border-radius:12px;padding:4px}
+.explorer .explorer-top a {flex:1;text-decoration:none;color:#475b79;padding:.48rem 1.1rem;font-size:.9rem;text-align:center;border-radius:9px}
+.explorer .explorer-top a[aria-current] {background:#fff;color:var(--blue);box-shadow:0 1px 4px #18387521}
+.explorer .explorer-top a:hover {color:var(--blue);text-decoration:underline}
+.explorer button,.explorer select {border:1px solid var(--line);border-radius:11px;min-height:42px;cursor:pointer;font:inherit;font-weight:700;background:#fff;color:var(--blue);padding:.35rem .75rem}
+.explorer button:disabled {cursor:default;opacity:.45}
+.explorer button:enabled:hover,.explorer select:hover {border-color:#719ae5}
+.explorer .date-line {margin:1.15rem 0;gap:.85rem}
+.explorer .picker {display:flex;align-items:center;gap:.25rem}
+.explorer .picker button {font-size:1.65rem;line-height:1;width:42px;background:#f4f7ff;padding:0 0 .1rem}
+.explorer #period {color:var(--ink);font-size:clamp(1.1rem,2.5vw,1.4rem);border:0;text-align:center;letter-spacing:-.02em;padding-inline:.3rem;min-width:0}
+.explorer #random {display:flex;align-items:center;gap:.5rem;font-size:.9rem}
+.explorer .period-status {color:var(--muted);font-size:.86rem;margin-right:auto}
+.explorer #retry {min-height:34px;font-size:.82rem;padding:.2rem .55rem}
+.explorer #tiles {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.55rem}
+.explorer #tiles button {background:#f7f9fe;color:#455a7a;text-align:left;padding:.95rem .7rem;border-radius:14px;line-height:1.3;min-width:0}
+.explorer #tiles span {display:flex;align-items:center;gap:.34rem;font-size:.84rem}
+.explorer #tiles svg {color:var(--blue);flex:none}
+.explorer #tiles strong {display:block;color:var(--ink);font-size:clamp(1rem,2.05vw,1.28rem);letter-spacing:-.03em;margin-top:.4rem}
+.explorer #tiles button[aria-pressed=true] {background:linear-gradient(135deg,#275fd3,#1743ae);border-color:#1c4bb6;color:white;box-shadow:0 4px 12px #2358c622}
+.explorer #tiles button[aria-pressed=true] :is(strong,svg) {color:white}
+.explorer .chart {margin-top:1.8rem}
+.explorer #headline {font-size:clamp(1.2rem,2.5vw,1.55rem);margin:.3rem 0 .4rem;text-wrap:balance}
+.explorer #compare {font-size:.94rem;text-wrap:pretty}
+.explorer #coverage {margin-top:.72rem;font-size:.8rem}
+.explorer #bars {height:154px;display:flex;align-items:stretch;margin:1.15rem 0 0;background:repeating-linear-gradient(0deg,#e4ebf6 0 1px,transparent 1px 25%)}
+.explorer #bars span {flex:1;display:flex;align-items:end;justify-content:center;cursor:pointer}
+.explorer #bars i {width:76%;border-radius:5px 5px 0 0;background:linear-gradient(#759eef,#3566ce)}
+.explorer #bars .missing i {background:#ced6e3;height:5px}
+.explorer #bars .chosen,.explorer #bars span:hover {background:#fff2e4;border-radius:6px 6px 0 0}
+.explorer #bars .chosen i,.explorer #bars span:not(.missing):hover i {background:#cc5a26}
+.explorer #bars .chosen.missing i {background:#abb6ca}
+.explorer #scrub {width:100%;padding:0;margin:0;display:block;height:32px;accent-color:var(--blue);cursor:pointer}
+.explorer #daily-entry {margin:.9rem 0 0;padding:1rem 1.15rem;background:var(--light);border-radius:14px;font-size:1rem}
+.explorer #daily-entry p:not(:empty) {margin-top:.4rem;color:#38506f;font-size:.93rem}
+.explorer #daily-entry .line {font-size:1.1rem}
+.explorer #open {font-size:.93rem}
+.explorer :is(#books,#may) {margin-top:1.3rem;border-top:1px solid var(--line);padding-top:1rem}
+.explorer #books summary,.explorer #may h2 {cursor:pointer;font-weight:700;font-size:1.13rem}
+.explorer #book-count {font-size:.85rem;background:var(--light);color:var(--blue);border-radius:50px;padding:.1rem .42rem}
+.explorer #titles,.explorer #may {display:grid;gap:.35rem .85rem}
+.explorer #titles {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.5rem}
+.explorer #titles button,.explorer #may a {font-size:.93rem;text-align:left}
+.explorer #titles button {display:flex;align-items:baseline;gap:.7rem;border:0;background:#f7f9fc;color:var(--ink);padding:.68rem .8rem;line-height:1.3}
+.explorer #titles button:hover {background:#eaf1ff}
+.explorer #titles span {color:var(--blue);font-size:.8rem;flex:none;min-width:3.1rem}
+.ll-archive .related {background:linear-gradient(110deg,#14284e,#36366a);color:#fff;padding:1.05rem 1.25rem;border-radius:14px;text-decoration:none;margin-top:1.45rem}
+.explorer .related span {font-size:.84rem;color:#d8e5ff}
+.explorer .related:hover strong {text-decoration:underline}
+
+/* A common day-of-month axis keeps gaps and leap days visible. */
+.annual #year-map {display:grid;gap:2px;margin-top:1.1rem;font-size:.9rem}
+.annual .map-line {display:grid;grid-template-columns:3rem minmax(0,1fr) 5.6rem;gap:.55rem;align-items:center;min-height:29px;padding:.24rem .35rem;border-radius:7px;font-weight:700;line-height:1.1}
+.annual a.map-line {text-decoration:none;color:#314764}
+.annual .map-line>:last-child {text-align:right;white-space:nowrap}
+.annual .map-line.axis {color:var(--muted);font-size:.75rem;min-height:20px}
+.annual .map-line.best {background:#eef4ff;color:#194cca}
+.annual .map-line.selected-month {outline:1px solid #92ade4}
+.annual a.map-line:hover {background:#e7efff;color:var(--blue)}
+.annual div.map-line:not(.axis) {color:#7a879d}
+.annual .dots {display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:3px;text-align:center}
+.annual .axis .dots span {justify-self:center}
+.annual i[data-level] {display:block;border-radius:3px;height:18px}
+.annual .dots i[data-level]:hover {outline:2px solid #c05526;outline-offset:1px}
+.annual [data-level="missing"] {background:repeating-linear-gradient(130deg,#f7f8fb 0 3px,#e2e7f0 3px 4px)}
+.annual [data-level="0"] {background:#e6ebf3}
+.annual [data-level="1"] {background:#c0d8ff}
+.annual [data-level="2"] {background:#87b2fa}
+.annual [data-level="3"] {background:#5087eb}
+.annual [data-level="4"] {background:#2456be}
+.annual [data-level="5"] {background:#122f79}
+.annual .map-key {margin-top:.9rem}
+.annual .map-key div {gap:.4rem}
+.annual .swatches {gap:3px}
+.annual .map-key i[data-level] {height:13px;width:13px}
+@media(max-width:880px) {
+  .explorer #tiles {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .explorer #tiles button {padding:.64rem .8rem}
+  .explorer #tiles strong {font-size:1.15rem;margin-top:.2rem}
+}
+@media(max-width:640px) {
+  .explorer .explorer-top {display:grid;grid-template-columns:1fr;gap:.65rem;padding-bottom:0;border:0}
+  .explorer .explorer-top nav a {padding:.5rem}
+  .explorer .date-line {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.45rem;margin:.85rem 0}
+  .explorer .picker {justify-content:space-between}
+  .explorer .picker button {width:40px;flex:none}
+  .explorer .period-status {grid-area:2/1/3/3;font-size:.8rem}
+  .explorer #random span {display:none}
+  .explorer #random {padding:.6rem}
+  .explorer #tiles {gap:.35rem}
+  .explorer #tiles button {padding:.52rem .45rem;border-radius:10px}
+  .explorer #tiles span {font-size:.76rem;gap:.22rem}
+  .explorer #tiles svg {width:14px;height:14px}
+  .explorer #tiles strong {font-size:clamp(.93rem,4vw,1.14rem)}
+  .explorer .chart {margin-top:1.15rem}
+  .explorer #compare {font-size:.85rem}
+  .explorer #bars {height:105px;margin-top:.9rem}
+  .explorer #titles {grid-template-columns:1fr}
+  .explorer #daily-entry {padding:.75rem}
+  .explorer #daily-entry .line {font-size:.96rem}
+  .explorer .line.fine,.explorer #coverage {font-size:.76rem}
+  .annual .map-line {grid-template-columns:1.7rem minmax(0,1fr) 4rem;font-size:.76rem;gap:.28rem;padding:.25rem 0;min-height:27px}
+  .annual .dots {gap:1px}
+  .annual i[data-level] {height:16px;border-radius:1px}
+  .annual .axis .dots {font-size:.65rem}
+  .annual .axis .dots span:last-child {justify-self:end}
+  .annual .map-key {font-size:.75rem}
+}
+@media(max-width:400px) {
+  .explorer #tiles svg {display:none}
+  .explorer #tiles span {font-size:.71rem}
+  .explorer #period {font-size:1rem;padding:0}
+  .annual .map-line {grid-template-columns:1.4rem minmax(0,1fr) 3.55rem;font-size:.69rem}
+}
