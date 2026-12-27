@@ -23,6 +23,8 @@
           {
             url: 'https://es.wikipedia.org/wiki/M%C3%A9xico',
             source: 'wiki',
+            population: 'POP. 126,014,024 · 2020 CENSUS',
+            populationTitle: 'National population, 2020 Census (INEGI).',
           },
           {
             url: 'https://es.wikipedia.org/wiki/Aguascalientes',
@@ -56,6 +58,8 @@
           {
             url: 'https://es.wikipedia.org/wiki/M%C3%A9xico',
             source: 'wiki',
+            population: 'POP. 126,014,024 · 2020 CENSUS',
+            populationTitle: 'National population, 2020 Census (INEGI).',
           },
           {
             url: 'https://es.wikipedia.org/wiki/Tamaulipas',
@@ -376,43 +380,121 @@
       ]],
     ];
 
-    const buildGoogleMapUrl = (query, zoom) =>
-      `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=${zoom}&output=embed`;
+    // All maps are available, but only the deliberately selected one can load.
+    // This avoids both the old stack of iframes and accidental touch navigation.
+    let activeMap = null;
+    const unloadMap = () => {
+      if (!activeMap) return;
+      activeMap.querySelector('.about-photo-map-frame')?.remove();
+      const button = activeMap.querySelector('[data-load-root-map]');
+      if (button) button.hidden = false;
+      activeMap = null;
+    };
 
-    let mapsInitialized = false;
-    const initializeGoogleMaps = () => {
-      if (mapsInitialized) return;
-      mapsInitialized = true;
-
-      googleMaps.forEach(([branch, maps]) => {
-        if (!branch) return;
-
-        const slots = branch.querySelectorAll('.about-photo-map-slot');
-        slots.forEach((slot, index) => {
-          const map = maps[index];
-          if (!map) return;
-
-          slot.removeAttribute('data-map-label');
-          slot.removeAttribute('role');
-          slot.removeAttribute('aria-label');
-          slot.classList.add('about-photo-map-slot--live', 'about-photo-map-slot--google');
-
-          slot.querySelectorAll('.about-photo-map-marker').forEach((marker) => marker.remove());
-          slot.querySelectorAll('.about-photo-map-frame').forEach((frame) => frame.remove());
-
+    googleMaps.forEach(([branch, maps]) => {
+      branch?.querySelectorAll('.about-photo-map-slot').forEach((slot, index) => {
+        const map = maps[index];
+        if (!map) return;
+        const src = new URL('https://maps.google.com/maps');
+        src.search = new URLSearchParams({ hl: 'en', q: map.query, z: map.zoom, t: 'k', output: 'embed' });
+        slot.removeAttribute('data-map-label');
+        slot.removeAttribute('role');
+        slot.removeAttribute('aria-label');
+        slot.classList.add('about-photo-map-slot--live', 'about-photo-map-slot--google');
+        slot.replaceChildren();
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'about-photo-root-map-load';
+        button.dataset.loadRootMap = '';
+        button.textContent = 'Load interactive map';
+        button.setAttribute('aria-label', `Load ${map.title}`);
+        slot.append(button);
+        const external = document.createElement('a');
+        external.className = 'about-photo-root-map-external';
+        external.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map.query)}`;
+        external.target = '_blank';
+        external.rel = 'noopener noreferrer';
+        external.textContent = 'Open in Google Maps ↗';
+        slot.insertAdjacentElement('afterend', external);
+        button.addEventListener('click', () => {
+          if (panel.hidden || slot.closest('[hidden]')) return;
+          unloadMap();
           const frame = document.createElement('iframe');
-          const src = buildGoogleMapUrl(map.query, map.zoom);
           frame.className = 'about-photo-map-frame';
-          frame.src = src;
-          frame.dataset.mapSrc = src;
+          frame.src = src.toString();
+          frame.dataset.mapSrc = src.toString();
           frame.title = map.title;
-          frame.loading = 'lazy';
           frame.referrerPolicy = 'no-referrer-when-downgrade';
           frame.setAttribute('allowfullscreen', '');
-          slot.appendChild(frame);
+          button.hidden = true;
+          slot.append(frame);
+          activeMap = slot;
+          frame.focus({ preventScroll: true });
         });
       });
+    });
+
+    // The four geographic levels and photo gallery share a single detail area.
+    const addPlaceSelector = (branch, key) => {
+      if (!branch) return;
+      const steps = [...branch.querySelectorAll('.about-photo-where-step')];
+      const gallery = branch.querySelector('[data-roots-gallery]');
+      const views = [...steps, gallery].filter(Boolean);
+      const selector = document.createElement('div');
+      selector.className = 'about-photo-roots-places';
+      selector.setAttribute('role', 'tablist');
+      selector.setAttribute('aria-label', 'Choose a place or photo gallery');
+      const buttons = views.map((view, index) => {
+        const button = document.createElement('button');
+        button.className = 'about-photo-root-place';
+        button.type = 'button';
+        button.id = `family-root-${key}-tab-${index}`;
+        button.dataset.rootPlace = String(index);
+        button.setAttribute('role', 'tab');
+        view.id = `family-root-${key}-view-${index}`;
+        // Each card remains the detail for its corresponding place.
+        view.setAttribute('role', 'tabpanel');
+        view.setAttribute('aria-labelledby', button.id);
+        button.setAttribute('aria-controls', view.id);
+        const level = document.createElement('small');
+        level.textContent = index < steps.length ? view.querySelector('.about-photo-where-level').textContent.trim() : 'Gallery';
+        const name = document.createElement('strong');
+        name.textContent = index < steps.length ? view.querySelector('.about-photo-where-place-link').firstChild.textContent.trim() : 'Life beyond the map';
+        button.append(level, name);
+        selector.append(button);
+        return button;
+      });
+      const list = branch.querySelector('.about-photo-where-steps');
+      list.before(selector);
+      const select = (index, focus = false) => {
+        // Selecting a different view closes its predecessor's live map.
+        unloadMap();
+        views.forEach((view, i) => {
+          view.hidden = i !== index;
+          const button = buttons[i];
+          button.setAttribute('aria-selected', String(i === index));
+          button.tabIndex = i === index ? 0 : -1;
+        });
+        list.hidden = index >= steps.length;
+        if (focus) buttons[index].focus({ preventScroll: true });
+      };
+      buttons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+          if (button.getAttribute('aria-selected') !== 'true') select(index);
+        });
+        button.addEventListener('keydown', event => {
+          const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+          if (!keys.includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 :
+            (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length;
+          select(next, true);
+        });
+      });
+      select(0);
     };
+    addPlaceSelector(dad, 'dad');
+    addPlaceSelector(mom, 'mom');
 
     /*
       Mobile browsers can restore this page from the back/forward cache after the
@@ -473,7 +555,7 @@
 
       const outline = document.createElement('img');
       outline.className = 'about-photo-mexico-outline';
-      outline.src = 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Mexico_geoloc_blank.svg?width=180';
+      outline.src = 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Mexico_template.svg?width=180';
       outline.alt = 'Outline map of México';
       outline.loading = 'lazy';
       outline.decoding = 'async';
@@ -491,7 +573,6 @@
 
     const coarsePointer = window.matchMedia('(hover: none), (pointer: coarse)');
     const desktopRoots = window.matchMedia('(min-width: 769px) and (hover: hover) and (pointer: fine)');
-    const mobileBranchView = window.matchMedia('(max-width: 768px)');
     let touchGuardTimer = 0;
     let activeBranch = 'dad';
     let branchTabs = null;
@@ -515,6 +596,8 @@
         button.className = 'about-photo-roots-tab';
         button.type = 'button';
         button.dataset.rootsTab = key;
+        button.id = `family-roots-${key}-tab`;
+        branch.setAttribute('role', 'tabpanel');
         button.setAttribute('role', 'tab');
         button.setAttribute('aria-controls', branch.id);
         button.textContent = label;
@@ -528,13 +611,12 @@
     const syncBranchView = ({ focus = false } = {}) => {
       if (!dad || !mom || !branchTabs) return;
 
-      const mobile = mobileBranchView.matches;
-      branchTabs.hidden = !mobile;
+      branchTabs.hidden = false;
 
       [['dad', dad], ['mom', mom]].forEach(([key, branch]) => {
         const selected = key === activeBranch;
-        branch.hidden = mobile && !selected;
-        branch.setAttribute('aria-hidden', mobile && !selected ? 'true' : 'false');
+        branch.hidden = !selected;
+        branch.setAttribute('aria-hidden', selected ? 'false' : 'true');
       });
 
       branchButtons.forEach((button) => {
@@ -547,6 +629,7 @@
 
     branchButtons.forEach((button, index) => {
       button.addEventListener('click', () => {
+        if (activeBranch !== button.dataset.rootsTab) unloadMap();
         activeBranch = button.dataset.rootsTab || 'dad';
         syncBranchView();
       });
@@ -561,16 +644,11 @@
         if (event.key === 'Home') nextIndex = 0;
         if (event.key === 'End') nextIndex = branchButtons.length - 1;
 
+        if (activeBranch !== branchButtons[nextIndex].dataset.rootsTab) unloadMap();
         activeBranch = branchButtons[nextIndex].dataset.rootsTab || 'dad';
         syncBranchView({ focus: true });
       });
     });
-
-    if (typeof mobileBranchView.addEventListener === 'function') {
-      mobileBranchView.addEventListener('change', () => syncBranchView());
-    } else {
-      mobileBranchView.addListener(() => syncBranchView());
-    }
 
     syncBranchView();
 
@@ -594,9 +672,9 @@
       if (open) {
         panel.setAttribute('aria-hidden', 'false');
         guardMapsFromOpeningTap();
-        initializeGoogleMaps();
         syncBranchView();
       } else {
+        unloadMap();
         releaseTouchGuard();
         panel.setAttribute('aria-hidden', 'true');
         if (returnFocus) toggle.focus({ preventScroll: true });
