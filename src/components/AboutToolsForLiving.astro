@@ -1,0 +1,185 @@
+---
+const tools = [
+  {
+    id: 'treadmill-desk',
+    icon: '🚶',
+    title: 'Treadmill Desk',
+    tagline: 'Work in motion.',
+    setup: 'A desk paired with a walking treadmill.',
+    applications: 'Reading, reviewing notes, answering routine messages, or other tasks that are comfortable to do while walking.',
+    benefit: 'Makes movement part of the workday rather than something that always needs a separate block of time.',
+    future: 'My workstation photographs and setup details will come later.',
+  },
+  {
+    id: 'logitech-g600',
+    icon: '🖱️',
+    title: 'Logitech G600',
+    tagline: 'Do more with fewer clicks.',
+    setup: 'A mouse with programmable thumb buttons that put frequently used commands within reach.',
+    applications: 'Assign common editing commands, navigation shortcuts, or application-specific actions to the extra buttons.',
+    benefit: 'Reduces repeated trips to menus and keyboard shortcuts when working with a mouse.',
+    future: 'An interactive diagram of my button mappings will come later.',
+  },
+  {
+    id: 'autohotkey',
+    icon: '⌨️',
+    title: 'AutoHotkey',
+    tagline: 'Never repeat what can be automated.',
+    setup: 'Windows scripting software for custom hotkeys, text expansion, and small automations.',
+    applications: 'Expand frequently typed text, launch applications, or combine repetitive computer actions into a single shortcut.',
+    benefit: 'Makes recurring tasks more consistent and reduces unnecessary manual steps.',
+    future: 'My own copyable scripts will come later.',
+  },
+];
+---
+<section class="living-tools" id="tools-for-living" data-living-tools aria-labelledby="living-tools-title">
+  <h2 id="living-tools-title">Tools for Living</h2>
+  <div class="tool-cards" role="group" aria-label="Tools for Living">
+    {tools.map(tool => (
+      <button type="button" class="tool-card" id={`tool-button-${tool.id}`} aria-expanded="false" aria-controls={`tool-detail-${tool.id}`}>
+        <span class="tool-icon" aria-hidden="true">{tool.icon}</span>
+        <span class="tool-copy">
+          <strong>{tool.title}</strong>
+          <span class="tagline">{tool.tagline}</span>
+        </span>
+        <span class="tool-chevron" aria-hidden="true">⌄</span>
+      </button>
+    ))}
+  </div>
+  {tools.map(tool => (
+    <div class="tool-detail" id={`tool-detail-${tool.id}`} role="region" aria-labelledby={`tool-button-${tool.id}`} hidden>
+      <p class="setup-description">{tool.setup}</p>
+      <dl>
+        <div><dt>Practical applications</dt><dd>{tool.applications}</dd></div>
+        <div><dt>Why it’s useful</dt><dd>{tool.benefit}</dd></div>
+      </dl>
+      <p class="future">{tool.future}</p>
+    </div>
+  ))}
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-living-tools]').forEach(section => {
+    const cards = Array.from(section.querySelectorAll<HTMLButtonElement>('.tool-card'));
+    function select(card: HTMLButtonElement | null) {
+      cards.forEach(button => {
+        const expanded = button === card;
+        button.setAttribute('aria-expanded', String(expanded));
+        const detail = document.getElementById(button.getAttribute('aria-controls')!);
+        if (detail) detail.hidden = !expanded;
+      });
+    }
+    cards.forEach(card => card.addEventListener('click', () =>
+      select(card.getAttribute('aria-expanded') === 'true' ? null : card)
+    ));
+    section.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      const open = cards.find(card => card.getAttribute('aria-expanded') === 'true');
+      if (open) { select(null); open.focus(); }
+    });
+  });
+</script>
+
+<style>
+  .living-tools, .living-tools * { box-sizing: border-box; }
+  .living-tools {
+    max-width: 1520px;
+    margin: 0 auto .85rem;
+    padding: clamp(.85rem, 1.6vw, 1.3rem);
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid #dfe3e7;
+    border-radius: 18px;
+    color: #17263d;
+    scroll-margin-top: 5rem;
+  }
+  .living-tools h2 {
+    margin: 0 0 .7rem;
+    font-size: clamp(1.3rem, 2.1vw, 1.8rem);
+    letter-spacing: -.025em;
+    line-height: 1.2;
+  }
+  .tool-cards {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: clamp(.35rem, 1.2vw, .85rem);
+  }
+  .tool-card {
+    appearance: none;
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: center;
+    gap: .65rem;
+    min-width: 0;
+    min-height: 78px;
+    padding: .7rem;
+    border: 1px solid #dce3ee;
+    border-radius: 12px;
+    background: #f7f9fc;
+    color: #17263d;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .tool-card:hover { border-color: #a6b9de; background: #f0f5ff; }
+  .tool-card[aria-expanded="true"] { border-color: #7a9de3; background: #edf3ff; }
+  .tool-card:focus-visible { outline: 3px solid #2457dc; outline-offset: 2px; }
+  .tool-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #e9effc;
+    font-size: 1.55rem;
+    line-height: 1;
+  }
+  .tool-copy { display: grid; gap: .2rem; min-width: 0; }
+  .tool-copy strong { font-size: 1rem; line-height: 1.2; }
+  .tagline { font-size: .83rem; color: #43536a; line-height: 1.3; }
+  .tool-chevron { color: #3861b3; font-size: 1.2rem; line-height: 1; }
+  .tool-card[aria-expanded="true"] .tool-chevron { transform: rotate(180deg); }
+  .tool-detail {
+    margin-top: .65rem;
+    padding: .8rem .95rem;
+    border: 1px solid #dce3ee;
+    border-radius: 12px;
+    background: #f7f9fc;
+    font-size: .9rem;
+    line-height: 1.48;
+  }
+  .tool-detail[hidden] { display: none !important; }
+  .tool-detail p, .tool-detail dl, .tool-detail dd { margin: 0; }
+  .setup-description { color: #263752; font-weight: 650; }
+  .tool-detail dl { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.2rem; margin-top: .65rem; }
+  .tool-detail dt { font-weight: 750; margin-bottom: .15rem; }
+  .tool-detail dd { color: #43536a; }
+  .tool-detail .future { margin-top: .65rem; color: #59687c; font-size: .79rem; font-style: italic; }
+  @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+    .living-tools { margin: 16px auto 0; padding: 10px; border-radius: 16px; }
+    .living-tools h2 { font-size: clamp(1.18rem,5.55vw,1.5rem); margin: 0 0 .55rem; }
+    .tool-cards { gap: 5px; }
+    .tool-card {
+      grid-template-columns: minmax(0,1fr);
+      grid-template-rows: auto 1fr auto;
+      gap: 5px;
+      justify-items: center;
+      align-items: start;
+      padding: 8px 3px 5px;
+      text-align: center;
+    }
+    .tool-icon { width: 34px; height: 34px; font-size: 1.35rem; border-radius: 8px; }
+    .tool-copy { gap: .25rem; align-content: start; width: 100%; }
+    .tool-copy strong {
+      display: grid;
+      align-items: center;
+      min-height: 2.4em;
+      font-size: clamp(.68rem,3.35vw,.83rem);
+      overflow-wrap: anywhere;
+    }
+    .tagline { font-size: clamp(.64rem,3vw,.76rem); text-wrap: balance; }
+    .tool-chevron { font-size: 1rem; }
+    .tool-detail { font-size: .83rem; padding: .7rem; }
+    .tool-detail dl { grid-template-columns: 1fr; gap: .55rem; }
+    .tool-detail .future { font-size: .75rem; }
+  }
+</style>

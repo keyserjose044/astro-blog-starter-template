@@ -34,6 +34,26 @@ async function checkFavorites(page) {
   assert(await favorites.locator('.cover').evaluateAll(covers => covers.every(el =>
     el.scrollWidth <= el.clientWidth + 1 && el.offsetTop === covers[0].offsetTop)));
 }
+async function checkToolsForLiving(page, touch = false) {
+  const section = page.locator('#tools-for-living');
+  const cards = section.locator('.tool-card');
+  assert.equal(await section.count(), 1);
+  assert.equal(await cards.count(), 3);
+  assert.deepEqual(await cards.locator('strong').allTextContents(), ['Treadmill Desk', 'Logitech G600', 'AutoHotkey']);
+  assert.equal(await section.locator('.tool-detail:visible').count(), 0);
+  assert(await cards.evaluateAll(els => els.every(el => el.offsetTop === els[0].offsetTop && el.scrollWidth <= el.clientWidth + 1)), 'Three equal, non-overflowing cards on one row');
+  for (let i = 0; i < 3; i++) {
+    const card = cards.nth(i);
+    if (touch) await card.tap(); else await card.click();
+    assert.equal(await card.getAttribute('aria-expanded'), 'true');
+    assert.equal(await section.locator('.tool-detail:visible').count(), 1);
+    assert(await section.locator('#' + await card.getAttribute('aria-controls')).isVisible());
+    await noOverflow(page);
+  }
+  if (touch) await cards.nth(2).tap(); else await cards.nth(2).press('Escape');
+  assert.equal(await section.locator('.tool-detail:visible').count(), 0);
+}
+
 async function height(page) { return page.evaluate(() => document.documentElement.scrollHeight); }
 async function screenshot(page, name) {
   await page.screenshot({ path: output + '/' + name + '.jpg', type: 'jpeg', quality: 85, fullPage: true });
@@ -53,6 +73,28 @@ async function photoControls(page, touch = false) {
     assert.match(await feature.locator('#family-thought-bubble').textContent(), /Déjenme terminar esto/);
     await page.keyboard.press('Escape');
     assert.equal(await feature.locator('#family-thought-bubble').getAttribute('data-visible'), '0');
+    const wrapper = feature.locator('[data-family-photo]');
+    const bubble = wrapper.locator('.speech-bubble');
+    for (const person of await wrapper.locator('.person-hotspot').all()) {
+      await person.focus();
+      await person.press('Enter');
+      await page.waitForFunction(() => {
+        const b = document.querySelector('.about-me-hero .speech-bubble');
+        const img = b.querySelector('.cloud-adornment');
+        return b.dataset.visible === '1' && (!img.getAttribute('src') || (img.complete && img.naturalWidth && b.dataset.hasAdornment === '1'));
+      });
+      await page.waitForTimeout(220);
+      const rect = await wrapper.boundingBox();
+      for (const part of [bubble, bubble.locator('.cloud-adornment')]) {
+        if (part === bubble || await part.getAttribute('src')) {
+          const b = await part.boundingBox();
+          assert(b.x >= rect.x - 2 && b.y >= rect.y - 2 && b.x+b.width <= rect.x+rect.width+2 && b.y+b.height <= rect.y+rect.height+2,
+            'Thought bubble and cutout stay inside the portrait for ' + await person.getAttribute('data-person'));
+        }
+      }
+      await page.keyboard.press('Escape');
+    }
+
   }
   await click(who);
   assert.equal(await who.getAttribute('aria-pressed'), 'true');
@@ -136,6 +178,7 @@ try {
         ['.daily .life-item', 5], ['.weekly .life-item', 5], ['.rule-item', 4], ['.boundary-item', 3],
       ]) assert.equal(await main.locator(selector + ':visible').count(), count);
       await checkFavorites(page);
+      await checkToolsForLiving(page, false);
       assert(await main.locator('[data-lane=do] a[href="/books/"]').isVisible());
       assert.equal(await principles.locator('.principle-card').count(), 18);
       assert.equal(await principles.locator('.principle-card:visible').count(), 5);
@@ -191,6 +234,7 @@ try {
       await beliefs.locator('[data-next]').tap();
       assert.equal(await beliefs.locator('[data-count]').textContent(), '2 / 18');
       await checkFavorites(page);
+      await checkToolsForLiving(page, true);
       await profile.locator('[aria-controls=pursuits-now]').tap();
       await open(page, '#memory-heading');
       await page.waitForURL(url => url.hash === '#cultural-favorites');

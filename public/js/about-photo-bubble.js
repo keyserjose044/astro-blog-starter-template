@@ -92,7 +92,50 @@
       bubble.dataset.placement = preferredPlacement;
       bubble.style.setProperty('--mobile-shift', '0px');
 
-      if (!touchQuery.matches) return;
+      if (!touchQuery.matches) {
+        if (!wrapper.closest('.about-me-hero')) return;
+
+        // The desktop portrait is now near the sticky navigation. Fit both the
+        // cloud and its actual cutout inside the photograph, rather than
+        // allowing an above-placement to extend into the header.
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        const bw = bubble.offsetWidth;
+        const bh = bubble.offsetHeight;
+        if (!w || !h || !bw || !bh) return;
+        const desiredX = w * parsePercent(spot.dataset.bubbleLeft, .5);
+        const desiredY = h * parsePercent(spot.dataset.bubbleTop, .5);
+        // The silhouette, animated overshoot, rotation and shadow need a small
+        // reserve on each side. Use layout dimensions, not animated rectangles.
+        let left = 22, right = 22, top = 20, bottom = 20;
+        if (spot.dataset.adornment && img.offsetWidth && img.offsetHeight) {
+          const reserve = Math.ceil(Math.max(img.offsetWidth, img.offsetHeight) * .15) + 8;
+          left = Math.max(left, -img.offsetLeft + reserve);
+          right = Math.max(right, img.offsetLeft + img.offsetWidth - bw + reserve);
+          top = Math.max(top, -img.offsetTop + reserve);
+          bottom = Math.max(bottom, img.offsetTop + img.offsetHeight - bh + reserve);
+        }
+        const minX = bw / 2 + left;
+        const maxX = w - bw / 2 - right;
+        const center = minX <= maxX ? Math.min(maxX, Math.max(minX, desiredX)) : w / 2;
+        bubble.style.left = `${center}px`;
+        bubble.style.setProperty('--mobile-shift', `${center - desiredX}px`);
+
+        const safeTop = 8;
+        const safeBottom = h - 8;
+        const alternate = preferredPlacement === 'above' ? 'below' : 'above';
+        const bounds = placement => placementBounds(placement, desiredY, bh, top, bottom);
+        const placement = overflowAmount(bounds(alternate), safeTop, safeBottom) <
+          overflowAmount(bounds(preferredPlacement), safeTop, safeBottom) ? alternate : preferredPlacement;
+        bubble.dataset.placement = placement;
+        const chosen = bounds(placement);
+        // Clamp the cloud as a unit after choosing the nearest viable side.
+        const minShift = safeTop - chosen.top;
+        const maxShift = safeBottom - chosen.bottom;
+        const shift = minShift <= maxShift ? Math.min(maxShift, Math.max(minShift, 0)) : (minShift + maxShift) / 2;
+        bubble.style.top = `${desiredY + shift}px`;
+        return;
+      }
 
       const wrapperRect = wrapper.getBoundingClientRect();
       const bubbleWidth = bubble.offsetWidth;
