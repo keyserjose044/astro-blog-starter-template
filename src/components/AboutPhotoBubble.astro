@@ -5,6 +5,7 @@ import '../styles/about-photo-extra-adornments.css';
 import '../styles/about-photo-round-polish.css';
 import '../styles/about-photo-where.css';
 import '../styles/about-photo-roots.css';
+import '../styles/about-photo-roots-compact.css';
 
 export interface Props {
   compact?: boolean;
@@ -92,6 +93,7 @@ const familyMembers = [
     {compact && <slot />}
     {!compact && <figcaption class="about-photo-footer">
       <span class="about-photo-caption">Amarillas de Esparza, Asientos, Aguascalientes, México, c. 2006 - José at work</span>
+      <slot name="portrait-note" />
       <span class="about-photo-actions" role="group" aria-label="Family portrait controls">
         <button class="about-photo-action" type="button" data-where-toggle aria-controls="family-where-panel" aria-expanded="false">
           Family Roots
@@ -121,9 +123,7 @@ const familyMembers = [
   >
     <div class="about-photo-where-head">
       <div>
-        <span class="about-photo-where-kicker">Family Roots</span>
-        <p class="about-photo-where-title" id="family-where-title">Two branches, two places in México</p>
-        <p class="about-photo-where-subtitle">Dad’s roots in Aguascalientes and Mom’s roots in Tamaulipas, traced from country to the places their families knew.</p>
+        <h2 class="about-photo-where-title" id="family-where-title">Family roots in México</h2>
       </div>
       <button class="about-photo-where-close" type="button" data-where-close aria-label="Close Family Roots panel">×</button>
     </div>
@@ -314,5 +314,5 @@ const familyMembers = [
 
 <script is:inline src="/js/about-photo-bubble.js?v=20260801-portrait-polish-v1"></script>
 {!compact && <script is:inline src="/js/about-photo-random-deck.js?v=20260801-random-deck-v4"></script>}
-<script is:inline src="/js/about-photo-name-tag.js?v=20260801-labels-v2"></script>
-{!compact && <script is:inline src="/js/about-photo-where.js?v=20261224-collapsed-profile-v2"></script>}
+<script is:inline src="/js/about-photo-name-tag.js?v=20261226-labels-v3"></script>
+{!compact && <script is:inline src="/js/about-photo-where.js?v=20261226-compact-roots-v1"></script>}

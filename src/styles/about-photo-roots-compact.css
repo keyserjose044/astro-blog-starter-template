@@ -1,0 +1,258 @@
+/* One geographic detail at a time, without a long vertical map timeline. */
+.about-photo-where [hidden] { display: none !important; }
+.about-photo-where .about-photo-where-head {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: 0 0 .65rem;
+  border-bottom: 1px solid #dfd2c0;
+}
+.about-photo-where .about-photo-where-head > div:first-child {
+  flex: 1;
+  width: auto;
+  padding: 0;
+  text-align: left;
+}
+.about-photo-where .about-photo-where-title {
+  margin: 0;
+  max-width: none;
+  text-align: left;
+  font-size: clamp(1.15rem, 2.5vw, 1.65rem);
+  line-height: 1.2;
+}
+.about-photo-where .about-photo-mexico-mark {
+  position: static;
+  transform: none;
+  margin: 0;
+  padding: 0;
+}
+.about-photo-where .about-photo-where-close {
+  position: static;
+  width: 36px;
+  height: 36px;
+}
+.about-photo-where .about-photo-roots-tabs {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  width: min(100%, 440px);
+  margin: .7rem auto;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid #d4c4ae;
+  border-radius: 12px;
+  background: #eee3d2;
+  box-sizing: border-box;
+}
+.about-photo-where .about-photo-roots-tab {
+  appearance: none;
+  min-height: 42px;
+  min-width: 0;
+  margin: 0;
+  padding: .5rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #66513d;
+  font: 750 .85rem/1.15 system-ui,sans-serif;
+  cursor: pointer;
+}
+.about-photo-where .about-photo-roots-tab[aria-selected="true"] {
+  background: #fffaf2;
+  border-color: #c8b28f;
+  box-shadow: 0 2px 5px #523a2018;
+  color: #3a2b20;
+}
+.about-photo-where .about-photo-roots-branch {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.about-photo-where .about-photo-roots-branch-head {
+  display: block;
+  margin: .75rem 0 .6rem;
+  text-align: center;
+}
+.about-photo-where .about-photo-roots-branch-title {
+  /* The selected branch tab already supplies the visible heading. */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.about-photo-where .about-photo-roots-branch-route {
+  margin: 0 auto;
+  text-align: center;
+  font-size: .83rem;
+  line-height: 1.4;
+  max-width: none;
+}
+.about-photo-roots-places {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: .5rem;
+  margin-bottom: .65rem;
+}
+.about-photo-root-place {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .18rem;
+  min-width: 0;
+  min-height: 53px;
+  padding: .48rem .62rem;
+  border: 1px solid #d9c9b6;
+  border-radius: 10px;
+  color: #493524;
+  background: #fffaf2;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.about-photo-root-place small {
+  display: block;
+  color: #795d40;
+  font: 700 .65rem/1.2 system-ui,sans-serif;
+}
+.about-photo-root-place strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font: 750 .88rem/1.18 system-ui,sans-serif;
+}
+.about-photo-root-place[aria-selected="true"] {
+  background: #e7d4b8;
+  border-color: #9b7045;
+  box-shadow: inset 0 -2px #9b7045;
+}
+.about-photo-where :is(.about-photo-root-place,.about-photo-roots-tab,.about-photo-root-map-load):focus-visible {
+  outline: 2px solid #78542e;
+  outline-offset: 2px;
+}
+.about-photo-where .about-photo-roots-branch .about-photo-where-steps {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.about-photo-where .about-photo-where-steps::before,
+.about-photo-where .about-photo-where-step::before,
+.about-photo-where .about-photo-roots-branch .about-photo-where-step::after { display: none; }
+.about-photo-where .about-photo-roots-branch .about-photo-where-step .about-photo-where-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(165px, 1fr) minmax(0, 2.6fr);
+  grid-template-rows: auto 1fr auto;
+  gap: .45rem 1rem;
+  min-height: 0;
+  height: auto;
+  padding: .8rem;
+}
+.about-photo-where .about-photo-where-card-head { margin: 0; grid-column: 1; }
+.about-photo-where .about-photo-where-level { font-size: .64rem; }
+.about-photo-where .about-photo-where-name { font-size: 1rem; }
+.about-photo-where .about-photo-where-number { display: none; }
+.about-photo-where .about-photo-where-card-head > span:last-child { width: 100%; min-width: 0; }
+.about-photo-where .about-photo-where-note {
+  grid-column: 1; grid-row: 2;
+  align-self: start;
+  margin: .15rem 0 0;
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.about-photo-where .about-photo-map-slot--google {
+  grid-column: 2; grid-row: 1 / 3;
+  min-height: 245px;
+  background: #eee7da;
+}
+.about-photo-root-map-load {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  width: 100%;
+  padding: .75rem;
+  color: #55402c;
+  font: 750 .9rem/1.3 system-ui,sans-serif;
+  cursor: pointer;
+  background: radial-gradient(ellipse at center, #faf5eb, #e7dccb);
+  touch-action: manipulation;
+}
+.about-photo-root-map-external {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+  color: #78542e;
+  font: 700 .74rem/1.5 system-ui,sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.about-photo-where .about-photo-roots-gallery {
+  margin: 0;
+  padding: .75rem;
+}
+.about-photo-where .about-photo-roots-gallery-viewport,
+.about-photo-where .about-photo-roots-gallery-track,
+.about-photo-where .about-photo-roots-gallery-slide { min-height: 230px; }
+
+@media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+  .about-photo-where { padding: .7rem; }
+  .about-photo-where .about-photo-where-head { gap: .35rem; }
+  .about-photo-where .about-photo-mexico-outline { display: none; }
+  .about-photo-where .about-photo-mexico-flag { width: 32px; }
+  .about-photo-roots-places {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: .35rem;
+    margin-bottom: .5rem;
+  }
+  .about-photo-root-place { min-height: 48px; padding: .36rem .55rem; }
+  .about-photo-root-place:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+  }
+  .about-photo-where .about-photo-roots-branch .about-photo-where-step .about-photo-where-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: .4rem;
+    padding: .65rem;
+  }
+  .about-photo-where .about-photo-map-slot--google {
+    grid-column: 1;
+    grid-row: auto;
+    min-height: 180px;
+  }
+  .about-photo-where .about-photo-where-note,
+  .about-photo-where .about-photo-root-map-external {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .about-photo-where .about-photo-where-note { font-size: .76rem; }
+  .about-photo-where .about-photo-roots-gallery-viewport,
+  .about-photo-where .about-photo-roots-gallery-track,
+  .about-photo-where .about-photo-roots-gallery-slide { min-height: 200px; }
+}
+
+/* An unloaded map is an action, not a large empty map placeholder. */
+.about-photo-where .about-photo-map-slot--google:not(:has(iframe)) {
+  min-height: 120px;
+}
+.about-photo-root-map-load:hover { background: #f8f1e4; }
+.about-photo-where .about-photo-map-slot--google:has(iframe) { min-height: 285px; }
+.about-photo-feature .about-photo-action[data-where-toggle][aria-expanded='true'] {
+  color: #493524;
+}
+@media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+  .about-photo-where .about-photo-map-slot--google:not(:has(iframe)) { min-height: 92px; }
+  .about-photo-where .about-photo-map-slot--google:has(iframe) { min-height: 220px; }
+}

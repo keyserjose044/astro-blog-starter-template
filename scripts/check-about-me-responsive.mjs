@@ -66,13 +66,35 @@ async function photoControls(page, touch = false) {
   await panel.waitFor({state:'visible'});
   assert.equal(await root.getAttribute('aria-expanded'), 'true');
   assert(await panel.locator('#family-roots-dad-title').isVisible());
-  if (page.viewportSize().width <= 768) {
-    await click(panel.locator('[data-roots-tab=mom]'));
-    assert(await panel.locator('#family-roots-mom-title').isVisible());
-    await click(panel.locator('[data-roots-tab=dad]'));
-  } else {
-    assert(await panel.locator('#family-roots-mom-title').isVisible());
-  }
+  const dad = panel.locator('#family-roots-dad-panel');
+  const mom = panel.locator('#family-roots-mom-panel');
+  assert(await dad.isVisible());
+  assert.equal(await mom.isVisible(), false);
+  assert.equal(await dad.locator('.about-photo-where-step:visible').count(), 1);
+  assert.equal(await panel.locator('iframe').count(), 0, 'Maps require intentional activation');
+  await click(dad.locator('[data-root-place="3"]'));
+  assert.match(await dad.locator('.about-photo-where-step:visible .about-photo-where-name').textContent(), /Amarillas de Esparza/);
+  await click(dad.locator('.about-photo-where-step:visible [data-load-root-map]'));
+  assert.equal(await panel.locator('iframe').count(), 1);
+  assert.match(await panel.locator('iframe').getAttribute('src'), /t=k/);
+  await click(dad.locator('[data-root-place="4"]'));
+  assert.equal(await panel.locator('iframe').count(), 0);
+  assert(await dad.locator('[data-roots-gallery]').isVisible());
+  await click(dad.locator('[data-gallery-next]'));
+  assert.match(await dad.locator('[data-gallery-status]').textContent(), /2 \/ 3/);
+  await click(panel.locator('[data-roots-tab=mom]'));
+  assert(await mom.isVisible());
+  assert.equal(await dad.isVisible(), false);
+  await click(mom.locator('[data-root-place="3"]'));
+  assert.match(await mom.locator('.about-photo-where-step:visible .about-photo-where-name').textContent(), /Colonia Progreso/);
+  await click(mom.locator('.about-photo-where-step:visible .about-photo-where-facts-toggle'));
+  assert(await mom.locator('.about-photo-where-facts-popover:visible').isVisible());
+  await click(mom.locator('.about-photo-where-step:visible .about-photo-where-facts-toggle'));
+  await click(panel.locator('[data-roots-tab=dad]'));
+  assert(await dad.isVisible());
+  await click(dad.locator('[data-root-place="0"]'));
+  assert(await dad.locator('.about-photo-where-step:visible').count() === 1);
+  await noOverflow(page);
   if (!touch && page.viewportSize().width >= 900) {
     assert((await panel.boundingBox()).width > (await feature.locator('figure').boundingBox()).width, 'Family roots uses full row');
   }
@@ -96,6 +118,7 @@ try {
       assert.equal(await page.locator('.prose > .title').isVisible(), false);
       const intro = page.locator('.desktop-about-intro');
       assert(await intro.isVisible());
+      assert.equal(await page.locator('.profile-family-fact').isVisible(), false);
       assert.equal(await intro.locator('.profile-evidence-grid a').count(), 4);
       assert.equal(await page.locator('[data-jose-constellation], #jose-constellation, #desktop-constellation').count(), 0);
       assert.equal(constellationRequests.length, 0);
@@ -155,6 +178,8 @@ try {
       assert.equal(await page.locator('.about-me-page').isVisible(), false);
       assert.equal(await page.locator('.desktop-about-intro').isVisible(), false);
       assert(await page.locator('.profile-intro').isVisible());
+      assert(await page.locator('.profile-family-fact').isVisible());
+      assert.equal(await page.locator('.profile-intro').getByText('Fun fact!').count(), 0);
       assert.equal(await profile.locator('#pursuits-now a:visible').count(), 8);
       for (const [id, count] of [['pursuits-more',6], ['pursuits-learn',7]]) {
         await profile.locator('[aria-controls=' + id + ']').tap();
