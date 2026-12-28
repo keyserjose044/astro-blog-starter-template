@@ -23,7 +23,7 @@ const db = {
 }
 const api = (query,method='GET')=>worker.fetch(new Request('https://example.org/v1/archive?view='+query,{method}),{PUBLIC_DB:db})
 const row = (date,status='complete')=>({
-  date,status,day:'Th',schemaVersion:1,dayEvent:null,
+  date,status,day:'Th',schemaVersion:1,dayEvent:'unclassified',
   sleep:{hours:7,napHours:null,category:null}, weather:{highF:null,lowF:null,flags:[]},
   food:{breakfastType:null,lunchType:null,dinnerType:null},diary:{words:100},
   work:{hours:0,category:null},hobbies:{bibleChapter:null,dictionaryPage:30,

@@ -26,7 +26,7 @@ export function project(row, year) {
   check(date(row.date) && +row.date.slice(0,4) === year)
   check(['partial','complete'].includes(row.status))
   check(row.day === null || /^[A-Za-z]{1,9}$/.test(String(row.day)) && typeof row.day === 'string')
-  check([null,'positive','negative'].includes(row.dayEvent))
+  check([null,'unclassified','positive','negative'].includes(row.dayEvent))
   check(row.schemaVersion === null || Number.isSafeInteger(row.schemaVersion))
   // Never persist optional prose, meal descriptions or clock times.
   if (row.public != null) keys(row.public,['summary','workDescription','breakfast','lunch','dinner','sleepTime','wakeTime'])
