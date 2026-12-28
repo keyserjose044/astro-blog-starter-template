@@ -17,7 +17,13 @@ for (const [name, id, fallback] of [
     ...(name === 'Albums' ? { cleanVideoCovers: true, cleanVideoCoversAfter: '2026-07-20' } : {}),
   }).catch(() => []);
   const covers = items.map(item => item.cover).filter(url => url && url !== placeholder && (url.startsWith('https://') || url.startsWith('/')));
-  shelves[name] = [...new Set(covers)].slice(0, 10);
+  // Sample across the whole archive without shipping thousands of URLs.
+  const pool = [...new Set(covers)];
+  for (let i = pool.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [pool[i],pool[j]] = [pool[j],pool[i]];
+  }
+  shelves[name] = pool.slice(0, 36);
 }
 
 
@@ -32,8 +38,8 @@ const desktopDestinations = [
   { title: 'Composers', path: 'music/composers/', description: 'Classical music across centuries', images: ['composers.webp'] },
   { title: 'Art', path: 'art/', description: 'Artworks, artists & movements', images: ['art.webp'] },
   { title: 'Guitar', path: 'pursuits/#guitar', description: 'Practice, repertoire & progress', images: ['stilllife.webp'] },
-  { title: 'Dance', path: 'pursuits/#dance', description: 'Cumbia, bachata & salsa', photo: 'dance' },
-  { title: 'Running', path: 'pursuits/#running', description: 'Miles, consistency & personal records', photo: 'running' },
+  { title: 'Dance', path: 'pursuits/#dance', description: 'Cumbia, bachata & salsa', images: [] },
+  { title: 'Running', path: 'pursuits/#running', description: 'Miles, consistency & personal records', images: [] },
   { title: 'Languages', path: 'pursuits/#languages', description: 'Study, courses & conversation', images: ['dictionary.webp'] },
   { title: 'About LifeLoggerz', path: 'about/lifeloggerz/', description: 'The project story & timeline', images: ['behind-the-scenes-summarygs.webp'] },
   { title: 'Templates', path: 'templates/', description: 'Copy or download the tools', images: ['2026cleanrawdatatemplate.webp'] },
@@ -63,6 +69,7 @@ const desktopDestinations = [
 <slot />
 
 <section class="phone-explore" id="archive-heading" aria-labelledby="explore-title">
+  <button class="guitar-retry" type="button" hidden>▶ Play guitar</button>
   <button class="motion-toggle" type="button">Ⅱ Pause previews</button>
   <h2 id="explore-title">Explore LifeLoggerz</h2>
   <div class="destinations">
@@ -112,27 +119,43 @@ const desktopDestinations = [
           ) : card.images.map(file => (
             <img src={image(file)} alt="" loading="lazy" decoding="async" />
           ))}
-          {shelves[card.title]?.length >= 2 && (
+          {shelves[card.title]?.length > 0 && (
             <span class="shelf" data-covers={JSON.stringify(shelves[card.title])}>
-              <i></i><i></i>
+              <i></i>{card.title === 'Books' && shelves[card.title].length > 1 && <i></i>}
             </span>
           )}
           {card.title === 'Guitar' && <video data-clip="/videos/guitar.mp4" muted playsinline loop preload="none"></video>}
           {card.title === 'Running' && (
             <svg class="track" viewBox="0 0 300 150" fill="none">
+              <path stroke="#ffffff1c" d="M0 35H300 M0 65H300 M0 95H300 M0 125H300 M50 0V150 M100 0V150 M150 0V150 M200 0V150 M250 0V150"/>
               <path d="M0 123 L45 110 85 114 138 88 173 97 226 70 260 77 300 54 V150 H0Z" fill="#15ada84d"/>
               <path d="M0 123 L45 110 85 114 138 88 173 97 226 70 260 77 300 54" stroke="#69f5d8" stroke-width="3"/>
-              <g class="jog" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="6" cy="-33" r="4.5" fill="#ffe197" stroke="none"/>
-                <path d="M4 -26 L0 -15"/>
-                <path class="arm" d="M3 -24 l-8 5 6 5"/>
-                <path class="arm back" d="M3 -24 l-8 5 6 5"/>
-                <path class="leg" d="M0 -15 l5 7 -6 7"/>
-                <path class="leg back" d="M0 -15 l5 7 -6 7"/>
+              <g class="jog" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <g transform="scale(1.28)">
+                  <path class="arm back" stroke="#90bfe3" d="M3 -24 l-8 5 6 5"/>
+                  <path class="leg back" stroke="#90bfe3" d="M0 -15 l5 7 -6 7"/>
+                  <circle cx="6" cy="-33" r="4.5" fill="#ffe197" stroke="none"/>
+                  <path d="M4 -26 L0 -15"/>
+                  <path class="arm" d="M3 -24 l-8 5 6 5"/>
+                  <path class="leg" d="M0 -15 l5 7 -6 7"/>
+                </g>
               </g>
             </svg>
           )}
-          {card.title === 'Dance' && <span class="steps">{[0,1,2,3,4,5].map(n => <i style={'--n:'+n}></i>)}</span>}
+          {card.title === 'Dance' && (
+            <svg class="steps" viewBox="0 0 300 150" fill="#fff4e1">
+              <text x="22" y="37" font-size="13" font-weight="700" letter-spacing="2">SALSA</text>
+              <text x="22" y="60" font-size="18" font-weight="700">Basic step</text>
+              <path d="M170 70H284 M209 18V121 M248 18V121" stroke="#ffffff44" stroke-dasharray="3 4"/>
+              <path class="foot left" fill="#ffbe79" d="M-6 7C-5 -2 -15 -10 -7 -16Q5 -23 8 -12C10 -4 5 1 5 7ZM-6 10H5V15Q0 20 -6 15Z"/>
+              <path class="foot right" fill="#88ede4" d="M6 7C5 -2 15 -10 7 -16Q-5 -23 -8 -12C-10 -4 -5 1 -5 7ZM6 10H-5V15Q0 20 6 15Z"/>
+              {[1,2,3,4,5,6,7,8].map((beat,n) => (
+                <text class="beat" x={25+n*15} y="103" font-size="13" font-weight="700" text-anchor="middle"
+                  style={'--n:'+n}>{beat%4 ? beat : '·'}</text>
+              ))}
+              <circle class="count" cx="25" cy="115" r="3" fill="#ffbe79"/>
+            </svg>
+          )}
           {card.title === 'Languages' && <span class="words">{['Hola','Olá','Hello'].map((word,n) => <i style={'--n:'+n}>{word}</i>)}</span>}
           {card.title === 'Templates' && <span class="selection"></span>}
           {card.title === 'About LifeLoggerz' && <span class="scan"></span>}
@@ -192,8 +215,6 @@ const desktopDestinations = [
     }
     .desktop-photo-sprite .sprite-books { left: 0; }
     .desktop-photo-sprite .sprite-albums { left: -100%; }
-    .desktop-photo-sprite .sprite-dance { left: 0; transform: translateY(-75%); }
-    .desktop-photo-sprite .sprite-running { left: -100%; transform: translateY(-75%); }
     .destination-copy {
       display: grid; gap: .15rem; padding: .65rem .8rem .75rem;
       line-height: 1.3; min-width: 0;
@@ -318,28 +339,42 @@ const desktopDestinations = [
     .phone-family .family-links > a.desktop-personal-links { display: none; }
     .family-links > a:first-child { display: inline-flex; align-items: center; min-height: 44px; color: #1649c9; font-size: 1rem; }
   }
-  .motion-toggle { display:none }
+  .motion-toggle, .guitar-retry { display:none }
   @media (min-width:701px) {
-    .motion-toggle { display:block; float:right; margin:.2rem 0; padding:.48rem .8rem; border:none; border-radius:10px; background:#eef3ff; color:#1947ae; font:inherit; font-size:.88rem; font-weight:600; cursor:pointer }
+    .guitar-retry:not([hidden]), .motion-toggle { display:block; float:right; margin:.2rem 0; padding:.48rem .8rem; border:none; border-radius:10px; background:#eef3ff; color:#1947ae; font:inherit; font-size:.88rem; font-weight:600; cursor:pointer }
     .desktop-visual { isolation:isolate }
     .desktop-visual video, .track, .shelf, .steps, .words {
       position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none;
     }
     .desktop-visual video,.shelf { opacity:0; transition:opacity .5s }
     .desktop-visual .ready { opacity:1 }
-    .shelf { display:flex; align-items:center; justify-content:center; gap:4%; background:#26190bbc; backdrop-filter:blur(9px) }
-    [data-scene="Albums"] .shelf { background:#28152bcc }
-    [data-scene="Composers"] .shelf { background:#362518ba }
-    [data-scene="Art"] .shelf { background:#132737b8 }
-    .shelf i { position:relative; width:43%; height:86% }
-    [data-scene="Books"] .shelf i { width:34% }
+    .desktop-visual video { background:#172338 }
+    .shelf { display:flex; align-items:center; justify-content:center; gap:4%; background:#23190fd9; backdrop-filter:blur(12px); pointer-events:auto }
+    [data-scene="Albums"] .shelf { background:#28152be6 }
+    [data-scene="Composers"] .shelf { background:#362518df }
+    [data-scene="Art"] .shelf { background:#132737df }
+    .shelf i { position:relative; width:96%; height:96% }
+    [data-scene="Books"] .shelf i { width:43%; height:90% }
     .shelf i :global(img) { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 5px #0006) }
-    .track { background:linear-gradient(#09193252,#071b35dc) }
-    .jog { animation:run-line 7s linear infinite; transform:translate(138px,88px) }
-    .leg,.arm { transform-origin:0px -15px; animation:stride .34s ease-in-out infinite alternate }
+    .desktop-destination:has(.shelf.ready:is(:hover,:focus-within)), .desktop-destination:focus-visible:has(.shelf.ready) {
+      position:relative; z-index:5; overflow:visible;
+    }
+    .desktop-destination:focus-visible .desktop-visual:has(.shelf.ready),
+    .desktop-visual:has(.shelf.ready:hover) { overflow:visible }
+    .shelf { border-radius:14px 14px 0 0 }
+    .shelf i :global(img) { pointer-events:none; transition:transform .2s ease }
+    .shelf.ready i:hover { z-index:2 }
+    .shelf.ready i:hover :global(img), .desktop-destination:focus-visible .shelf.ready i:only-child :global(img) {
+      transform:scale(1.65);
+    }
+    [data-scene="Books"] .shelf i:first-child :global(img) { transform-origin:left center }
+    [data-scene="Art"] .shelf i :global(img) { transform-origin:right center }
+    .track { background:linear-gradient(155deg,#203e70,#072037) }
+    .jog { animation:run-line 5s -2.3s linear infinite }
+    .leg,.arm { transform-origin:0px -15px; animation:stride .28s ease-in-out infinite alternate }
     .arm { transform-origin:3px -24px; animation-direction:alternate-reverse }
-    .back { animation-delay:-.34s }
-    @keyframes stride { from {transform:rotate(-40deg)} to {transform:rotate(55deg)} }
+    .back { animation-delay:-.28s }
+    @keyframes stride { from {transform:rotate(-48deg)} to {transform:rotate(53deg)} }
     @keyframes run-line {
       0% {transform:translate(-12px,126px)}
       18% {transform:translate(45px,110px)}
@@ -350,10 +385,22 @@ const desktopDestinations = [
       84% {transform:translate(260px,77px)}
       100% {transform:translate(312px,47px)}
     }
-    .steps { display:flex; align-items:end; justify-content:space-evenly; background:linear-gradient(transparent 52%,#351020ad) }
-    .steps i { width:4%; height:14%; margin-bottom:4%; border-radius:55% 55% 40% 40%; background:linear-gradient(#fff3cc 58%,transparent 58% 71%,#fff3cc 71%); rotate:-22deg; opacity:0; animation:step-beat 3.2s calc(var(--n)*.4s) infinite }
-    .steps i:nth-child(even) { rotate:22deg; margin-bottom:8% }
-    @keyframes step-beat { 0%,39%,100% {opacity:0} 6%,23% {opacity:1; transform:scale(1.15)} }
+    .steps { background:linear-gradient(130deg,#451a47,#94304c 65%,#bf573e); font-family:system-ui,sans-serif }
+    .steps .left { animation:forward-break 4s infinite }
+    .steps .right { animation:back-break 4s infinite }
+    .steps .count { animation:count-beats 4s steps(8,end) infinite }
+    .steps .beat { animation:accent 4s calc(var(--n)*.5s) infinite }
+    @keyframes forward-break {
+      0%,18% {transform:translate(209px,28px)}
+      25%,93% {transform:translate(209px,70px)}
+      100% {transform:translate(209px,28px)}
+    }
+    @keyframes back-break {
+      0%,43%,75%,100% {transform:translate(248px,70px)}
+      50%,68% {transform:translate(248px,112px)}
+    }
+    @keyframes count-beats { to {transform:translateX(120px)} }
+    @keyframes accent { 0%,11% {fill:#ffbe79; opacity:1} 13%,100% {opacity:.68} }
     .words { display:grid; place-items:center }
     .words i { grid-area:1/1; color:#182d50; background:#fffef2; padding:.35em .75em; border-radius:1em 1em 1em 0; box-shadow:0 4px 12px #0003; font-weight:800; opacity:0; animation:say-word 9s calc(var(--n)*3s) infinite }
     @keyframes say-word { 0%,33%,100% {opacity:0; transform:translateY(7px)} 6%,27% {opacity:1; transform:none} }
@@ -371,96 +418,115 @@ const desktopDestinations = [
     .destination-arrow { transition:transform .2s }
   }
   @media (prefers-reduced-motion:reduce) {
-    .desktop-visual *, .destination-arrow { transition:none!important; animation:none!important }
-    .motion-toggle,.scan,.ink,.selection { display:none }
+    .desktop-visual *, .destination-arrow { transition:none!important }
+    .desktop-visual:not(.playing) :is(.scan,.ink,.selection) { visibility:hidden }
   }
 </style>
 <script is:inline>
 (() => {
-  const button = document.querySelector('#archive-heading .motion-toggle');
-  if (!button || !window.IntersectionObserver) return;
+  const root = document.querySelector('#archive-heading');
+  const button = root?.querySelector('.motion-toggle');
+  if (!button) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = false;
-  const update = [];
-  const refresh = () => update.forEach(fn => fn());
-  button.addEventListener('click', () => {
-    paused = !paused;
+  let paused = reduce.matches;
+  const updates = [];
+  function refresh() {
     button.textContent = paused ? '▶ Play previews' : 'Ⅱ Pause previews';
-    refresh();
-  });
+    updates.forEach(fn => fn());
+  }
+  button.addEventListener('click', () => { paused = !paused; refresh(); });
   document.addEventListener('visibilitychange', refresh);
-  reduce.addEventListener('change', refresh);
-  document.querySelectorAll('#archive-heading .desktop-visual').forEach((scene,index) => {
+  reduce.addEventListener('change', () => { paused = reduce.matches; refresh(); });
+
+  root.querySelectorAll('.desktop-visual').forEach(scene => {
     const video = scene.querySelector('video');
     const shelf = scene.querySelector('.shelf');
+    const cells = shelf ? Array.from(shelf.children) : [];
     const urls = shelf ? JSON.parse(shelf.dataset.covers) : [];
-    let visible = false, busy = false, timer, slot = 0, pointer = 0;
-    async function swap() {
-      if (busy || !urls.length) return;
-      busy = true;
-      try {
-        for (let count = 0; count < urls.length; count++) {
-          const url = urls[pointer++ % urls.length];
-          if ([...shelf.querySelectorAll('img')].some(img => img.getAttribute('src') === url)) continue;
-          const img = new Image();
-          img.alt = '';
-          img.src = url;
-          try { await img.decode(); } catch { continue; }
-          const cell = shelf.children[slot];
-          const prev = cell.firstElementChild;
-          if (prev && !scene.classList.contains('playing')) return;
-          cell.append(img);
-          if (prev) {
-            const anim = img.animate([
-              {opacity:0, transform:'scale(.78) rotate(-5deg)',filter:'blur(5px)'},
-              {opacity:1, transform:'scale(1.04)',offset:.75},
-              {opacity:1, transform:'scale(1)'}
-            ], {duration:850, easing:'ease-out'});
-            prev.animate([{opacity:1},{opacity:0,transform:'scale(.85)'}],{duration:520,fill:'forwards'});
-            await anim.finished;
-            prev.remove();
-          }
-          slot = 1-slot;
-          if (!slot) shelf.classList.add('ready');
-          return;
-        }
-      } finally { busy = false; }
+    const period = scene.dataset.scene === 'Books' ? 2000 : 1000;
+    let visible = false, held = false, timer, next = 0, pending = false;
+    let queued = null;
+    const active = () => visible && !document.hidden && !paused;
+    const filled = () => cells.every(cell => cell.firstElementChild);
+    function populate() {
+      if (!shelf || !visible || pending || queued || document.hidden) return;
+      if (filled() && (!active() || held)) return;
+      const available = urls.filter(url => !cells.some(cell => cell.firstElementChild?.getAttribute('src') === url));
+      if (!available.length) return;
+      const url = available[Math.floor(Math.random()*available.length)];
+      const img = new Image();
+      img.alt = '';
+      pending = true;
+      img.onload = () => {
+        pending = false;
+        const vacant = cells.find(cell => !cell.firstElementChild);
+        if (vacant) {
+          vacant.append(img);
+          shelf.classList.add('ready');
+          populate();
+        } else queued = img;
+      };
+      img.onerror = () => {
+        pending = false;
+        urls.splice(urls.indexOf(url),1);
+        populate();
+      };
+      img.src = url;
+    }
+    function advance() {
+      if (!active() || held) return;
+      if (queued) {
+        const cell = cells[next];
+        cell.replaceChildren(queued);
+        queued.animate([{opacity:.3,scale:'.91'},{opacity:1,scale:'1'}],{duration:210,easing:'ease-out'});
+        queued = null;
+        next = (next+1)%cells.length;
+      }
+      populate();
+    }
+    function rotate() {
+      clearInterval(timer);
+      if (shelf && active() && !held) timer = setInterval(advance,period);
+      populate();
     }
     if (shelf) {
-      let lastPreview = 0;
-      const preview = () => {
-        if (scene.classList.contains('playing') && shelf.classList.contains('ready') && Date.now()-lastPreview > 1800) {
-          lastPreview = Date.now();
-          sync();
-          swap();
-        }
+      const card = scene.parentElement;
+      const hold = () => {
+        held = scene.matches(':hover') || card.matches(':focus-visible');
+        rotate();
       };
-      scene.parentElement.addEventListener('pointerenter', preview);
-      scene.parentElement.addEventListener('focus', preview);
+      scene.addEventListener('pointerenter',hold);
+      scene.addEventListener('pointerleave',hold);
+      card.addEventListener('focus',hold);
+      card.addEventListener('blur',hold);
     }
-    if (video) video.addEventListener('playing', () => video.classList.add('ready'));
+    const retry = root.querySelector('.guitar-retry');
+    if (video) {
+      video.muted = true;
+      video.addEventListener('loadeddata', () => video.classList.add('ready'));
+      video.addEventListener('playing', () => { video.classList.add('ready'); retry.hidden = true; });
+      retry.addEventListener('click', () => { paused = false; refresh(); });
+    }
     function sync() {
-      const play = visible && !document.hidden && !paused && !reduce.matches;
-      scene.classList.toggle('playing',play);
-      clearInterval(timer);
-      if (video) {
-        if (play) {
-          video.muted = true;
-          if (!video.src) video.src = video.dataset.clip;
-          video.play().catch(() => {});
-        } else video.pause();
+      scene.classList.toggle('playing',active());
+      rotate();
+      if (!video) return;
+      if (visible && !video.hasAttribute('src')) {
+        video.preload = 'auto';
+        video.src = video.dataset.clip + '#t=0.1';
       }
-      if (play && urls.length > 2) timer = setInterval(swap,4200 + index*490);
+      if (!active()) { retry.hidden = true; video.pause(); return; }
+      video.play().catch(error => {
+        if (active() && error.name !== 'AbortError') retry.hidden = false;
+      });
     }
-    update.push(sync);
+    updates.push(sync);
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && shelf && !shelf.querySelector('img')) swap().then(swap);
       sync();
     });
     observer.observe(scene);
   });
+  refresh();
 })();
 </script>
-
-
