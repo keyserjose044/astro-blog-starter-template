@@ -18,6 +18,7 @@ interface Props {
   heroVideo?: string; // optional hero video
   hideTitle?: boolean;
   compactFooter?: boolean;
+  compactArticle?: boolean;
 }
 
 const {
@@ -30,7 +31,8 @@ const {
   heroImageStyle,
   showViews = true,
   heroVideo,
-  hideTitle = false
+  hideTitle = false,
+  compactArticle = false
 } = Astro.props as Props;
 
 // ---------- helpers ----------
@@ -289,15 +291,40 @@ const showTitleBlock = !hideTitle || hasPub || hasUpd;
           margin-inline: auto;
         }
       }
+      /* Opt-in only for the five technical guides. */
+      main.compact-blog-main { max-width: 100%; padding: 0; box-sizing: border-box; }
+      .compact-article { max-width: 780px; padding: .75rem 1rem 1.5rem; }
+      .compact-article .prose { max-width: 100%; font-size: 1rem; line-height: 1.55; }
+      .compact-article .title { text-align: left; margin: .25rem 0 .8rem; padding: 0; }
+      .compact-article .title h1 { font-size: clamp(1.55rem, 5vw, 2.25rem); line-height: 1.2; margin: .3rem 0; }
+      .compact-article .date { font-size: .85rem; }
+      .compact-article .back-to-blog { display: inline-block; font-size: .85rem; margin-bottom: .3rem; }
+      .compact-article .prose :global(h2) { font-size: clamp(1.15rem, 4vw, 1.42rem); line-height: 1.3; margin: 1.15rem 0 .45rem; }
+      .compact-article .prose :global(p),
+      .compact-article .prose :global(ul),
+      .compact-article .prose :global(ol) { margin: .45rem 0 .7rem; }
+      .compact-article .prose :global(li) { margin: .2rem 0; }
+      .compact-article .prose :global(details) { margin: .6rem 0; border: 1px solid #dce3ed; border-radius: 9px; padding: .55rem .75rem; background: #fff; }
+      .compact-article .prose :global(summary) { font-weight: 650; cursor: pointer; }
+      .compact-article .prose :global(blockquote) { font-size: 1rem; padding-left: .75rem; }
+      .compact-article .prose :global(table) { font-size: .9rem; margin: .5rem 0; }
+      .compact-article .prose :global(th), .compact-article .prose :global(td) { padding: .35rem .5rem; }
+      .compact-article .prose :global(.article-action) { display: inline-block; border-radius: 8px; padding: .55rem .85rem; background: #164cb8; color: white; font-weight: 650; text-decoration: none; }
+      .compact-article .prose :global(.article-links) { display: flex; flex-wrap: wrap; gap: .45rem 1rem; border-top: 1px solid #dce3ed; padding-top: .7rem; margin-top: 1rem; font-size: .9rem; }
+      @media (max-width: 768px) {
+        main.compact-blog-main { padding: 0 !important; }
+        article.wrap.compact-article { padding-inline: 14px !important; }
+        .compact-article .prose { padding-inline: 0 !important; }
+      }
     </style>
   </head>
 
   <body>
     <VideoBg>
       <Header />
-      <main>
-        <article class={`wrap ${wide ? 'prose--wide' : ''}`}>
-          {hasCustomHero ? (
+      <main class:list={{ "compact-blog-main": compactArticle }}>
+        <article class={`wrap ${wide ? 'prose--wide' : ''} ${compactArticle ? 'compact-article' : ''}`}>
+          {compactArticle ? null : hasCustomHero ? (
             <div class="hero-image">
               <slot name="hero" />
             </div>
@@ -338,6 +365,7 @@ const showTitleBlock = !hideTitle || hasPub || hasUpd;
           ) : null}
 
           <div class="prose">
+            {compactArticle && <a class="back-to-blog" href="/blog/">← Field Notes</a>}
             {showTitleBlock && (
               <div class="title">
                 {(hasPub || hasUpd) && (
@@ -363,7 +391,7 @@ const showTitleBlock = !hideTitle || hasPub || hasUpd;
                 {!hideTitle && (
                   <>
                     <h1>{title}</h1>
-                    <hr />
+                    {!compactArticle && <hr />}
                   </>
                 )}
               </div>

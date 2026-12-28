@@ -1,0 +1,91 @@
+---
+interface Item {
+  label: string;
+  src: string;
+  alt: string;
+  caption?: string;
+}
+interface Props {
+  items: Item[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+<article-gallery class="article-gallery" aria-label={label}>
+  {items.length > 1 && (
+    <div class="gallery-controls" data-controls hidden>
+      <button type="button" data-prev aria-label={`Previous ${label} image`}>‹</button>
+      <select aria-label={`Choose ${label} image`}>
+        {items.map((item, index) => <option value={index}>{item.label}</option>)}
+      </select>
+      <button type="button" data-next aria-label={`Next ${label} image`}>›</button>
+      <span class="gallery-count" data-count aria-live="polite"></span>
+    </div>
+  )}
+  <div class="gallery-slides">
+    {items.map(item => (
+      <figure data-slide>
+        <a class="gallery-image" href={item.src} target="_blank" rel="noopener" aria-label={`View ${item.alt} at full size`}>
+          <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+          <span class="zoom-hint">↗ Full image</span>
+        </a>
+        {item.caption && <figcaption>{item.caption}</figcaption>}
+      </figure>
+    ))}
+  </div>
+</article-gallery>
+<style>
+  .article-gallery { display: block; border: 1px solid #dce3ed; border-radius: 12px; background: #fff; padding: .55rem; margin: .5rem 0 .85rem; }
+  .article-gallery [hidden] { display: none !important; }
+  .gallery-controls { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 2.2rem auto; align-items: center; gap: .35rem; margin-bottom: .5rem; }
+  .gallery-controls button, .gallery-controls select { font: inherit; color: #17253d; border: 1px solid #c9d3e4; border-radius: 7px; background: #f7f9fd; min-height: 44px; min-width: 0; }
+  .gallery-controls button { cursor: pointer; font-size: 1.45rem; line-height: 1; }
+  .gallery-controls select { width: 100%; padding: .3rem; }
+  .gallery-count { font-size: .78rem; color: #52617a; white-space: nowrap; }
+  .gallery-slides figure { margin: 0; }
+  .gallery-slides figure + figure:not([hidden]) { margin-top: .7rem; }
+  .gallery-image { display: grid; place-items: center; position: relative; background: #f4f6fa; overflow: hidden; border-radius: 7px; }
+  .gallery-image img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; margin: 0; box-shadow: none; }
+  .zoom-hint { position: absolute; right: .4rem; bottom: .4rem; background: #17253d; color: white; border-radius: 5px; padding: .15rem .35rem; font-size: .72rem; }
+  figcaption { font-size: .88rem; line-height: 1.45; color: #39465b; padding: .5rem .15rem .1rem; text-align: left; }
+  @media (max-width: 768px) { .gallery-image img { max-height: 225px; } }
+</style>
+<script>
+  class ArticleGallery extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+      const slides = Array.from(this.querySelectorAll<HTMLElement>('[data-slide]'));
+      const controls = this.querySelector<HTMLElement>('[data-controls]');
+      const select = this.querySelector<HTMLSelectElement>('select');
+      const count = this.querySelector<HTMLElement>('[data-count]');
+      if (slides.length < 2 || !controls || !select || !count) return;
+      this.setAttribute('data-ready', '');
+      let index = 0;
+      const show = (next: number) => {
+        index = (next + slides.length) % slides.length;
+        slides.forEach((slide, i) => { slide.hidden = i !== index; });
+        select.value = String(index);
+        count.textContent = `${index + 1}/${slides.length}`;
+      };
+      this.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
+      this.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+      select.addEventListener('change', () => show(Number(select.value)));
+      let x = 0, y = 0;
+      const track = this.querySelector('.gallery-slides');
+      track?.addEventListener('touchstart', (event) => {
+        const e = event as TouchEvent;
+        x = e.changedTouches[0].clientX;
+        y = e.changedTouches[0].clientY;
+      }, { passive: true });
+      track?.addEventListener('touchend', (event) => {
+        const e = event as TouchEvent;
+        const dx = e.changedTouches[0].clientX - x;
+        const dy = e.changedTouches[0].clientY - y;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+      show(0);
+      controls.hidden = false;
+    }
+  }
+  if (!customElements.get('article-gallery')) customElements.define('article-gallery', ArticleGallery);
+</script>
