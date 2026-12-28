@@ -363,6 +363,8 @@ try {
   assert.equal(await album.getAttribute('src'),held);
   assert((await album.boundingBox()).width > size.width*1.4,'Hovered cover magnifies');
   await play.click();
+  // Wait for the pause style to be painted before comparing two stationary frames.
+  await preview.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
   const stopped = await position();
   await preview.waitForTimeout(600);
   assert.deepEqual(await position(),stopped);
