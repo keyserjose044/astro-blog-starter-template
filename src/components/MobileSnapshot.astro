@@ -37,10 +37,10 @@ const metrics: [string, string, MetricKey][] = [
   <div role="status" data-status></div>
   <dl class="metrics">
     {metrics.map(([icon, label, key]) => (
-      <div>
+      <div data-motion={key}>
         <dt>
           <a href={`/stats/?metric=${key}&view=monthly&range=year&chart=timeline#graphs`}>
-            <span aria-hidden="true">{icon}</span> {label}<span class="sr-only"> graph</span>
+            <span class="metric-icon" aria-hidden="true">{icon}</span> {label}<span class="sr-only"> graph</span>
           </a>
         </dt>
         <dd>—</dd>
@@ -196,5 +196,35 @@ const metrics: [string, string, MetricKey][] = [
     .day-preview { padding: 0 8px; }
     .entry-line, .record-line, button { font-size: .82rem; }
     h2 { font-size: .68rem; }
+  }
+  .metric-icon, [data-random] span { display:inline-block; transform-origin:50% 70%; }
+  .cover img { position:relative; transform-origin:left center; }
+  @media (hover:hover) and (min-width:701px) {
+    .media-card .cover:hover img, .media-card:focus-visible img {
+      z-index:4; transform:scale(2.15); filter:drop-shadow(0 6px 9px #10254155);
+      pointer-events:none;
+    }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .cover img { transition:transform .2s ease, filter .2s ease; }
+    .metrics > div { transition:background .18s, border-color .18s; }
+    .metrics > div:is(:hover,:focus-within) { background:#f1f6ff; border-color:#a0bbff; }
+    .metrics > div:is(:hover,:focus-within,:active) .metric-icon {
+      animation:metric-gesture .55s ease both;
+    }
+    [data-motion="sleep"] { --peak:rotate(-16deg) translateY(2px); --settle:rotate(4deg); }
+    [data-motion="work"] { --peak:scale(1.32); --settle:scale(.96); }
+    [data-motion="guitar"] { --peak:rotate(23deg); --settle:rotate(-20deg); }
+    [data-motion="distance"] { --peak:translate(4px,-5px) rotate(-18deg); --settle:translateX(3px); }
+    [data-motion="audiobook"] { --peak:translateY(-5px); --settle:translateY(1px); }
+    [data-motion="diary"] { --peak:perspective(70px) rotateY(60deg); --settle:rotate(-8deg); }
+    [data-motion="dance"] { --peak:translate(-3px,-3px) rotate(-20deg); --settle:translateX(3px) rotate(16deg); }
+    [data-motion="language"] { --peak:rotateY(180deg); --settle:rotateY(360deg); }
+    @keyframes metric-gesture {
+      0%,100% { transform:none }
+      35% { transform:var(--peak) }
+      68% { transform:var(--settle) }
+    }
+    .date-line button:enabled:active, .scrub button:enabled:active { transform:scale(.92) }
   }
 </style>

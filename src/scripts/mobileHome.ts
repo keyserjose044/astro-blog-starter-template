@@ -27,6 +27,22 @@ export function initMobileHome(pulse: HTMLElement) {
   let current: DailyRecord | undefined;
   const mediaVersions = new WeakMap<HTMLAnchorElement, number>();
 
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const running = new WeakMap<Element, Animation>();
+  let direction = 1;
+  function motion(node: Element, frames: Keyframe[], duration = 310) {
+    running.get(node)?.cancel();
+    if (reduced.matches || !node.animate) return;
+    running.set(node, node.animate(frames, { duration, easing:'cubic-bezier(.2,.72,.28,1)' }));
+  }
+  panel.querySelector('[data-random]')!.addEventListener('click', () => {
+    motion(panel.querySelector('[data-random] span')!, [
+      { transform:'rotate(0)' },
+      { transform:'translateY(-7px) rotate(220deg)', offset:.5 },
+      { transform:'rotate(360deg)' },
+    ], 470);
+  });
+
   function loadMedia(file: string) {
     let task = mediaRequests.get(file);
     if (!task) {
@@ -56,6 +72,17 @@ export function initMobileHome(pulse: HTMLElement) {
       if (src) img.src = src;
       else img.removeAttribute('src');
     };
+    img.onload = () => {
+      if (version !== mediaVersions.get(target) || img.hidden) return;
+      const kind = target.dataset.kind;
+      const start = kind === '0' ? 'perspective(300px) rotateY(' + direction * 70 + 'deg)'
+        : kind === '1' ? 'translateX(' + direction * 14 + 'px) rotate(' + direction * 9 + 'deg)'
+        : 'scale(.88)';
+      motion(target.querySelector('.cover')!, [
+        { opacity:.35, transform:start, transformOrigin:kind === '0' ? 'left center' : 'center' },
+        { opacity:1, transform:'none' },
+      ], 360);
+    };
     img.onerror = nextImage;
     nextImage();
   }
@@ -63,6 +90,7 @@ export function initMobileHome(pulse: HTMLElement) {
   async function showMedia(index: number, target: HTMLAnchorElement) {
     const version = (mediaVersions.get(target) ?? 0) + 1;
     mediaVersions.set(target, version);
+    target.dataset.kind = String(index);
     if (target === link) {
       selected = index;
       buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
@@ -121,13 +149,28 @@ export function initMobileHome(pulse: HTMLElement) {
   activate();
 
   const updateBrowser = mountSnapshotBrowser(panel, (record) => {
+    const changed = current && current.date !== record.date;
+    if (changed) {
+      direction = record.date > current!.date ? 1 : -1;
+      motion(panel.querySelector('time')!, [
+        { opacity:.4, transform:'perspective(220px) rotateX(' + direction * -70 + 'deg) translateY(' + direction * 6 + 'px)' },
+        { opacity:1, transform:'none' },
+      ]);
+    }
     current = record;
     const { hobbies, weather } = record;
     const values = [
       value(record.sleep.hours, 'hr'), value(record.work.hours, 'hr'), value(hobbies.guitarMinutes, 'min'), value(movementMiles(record), 'mi'),
       value(record.audiobook.minutes, 'min'), value(record.diary.words, 'words'), value(hobbies.danceMinutes, 'min'), value(hobbies.languageMinutes, 'min'),
     ];
-    panel.querySelectorAll('.metrics dd').forEach((cell, i) => cell.textContent = values[i]);
+    panel.querySelectorAll('.metrics dd').forEach((cell, i) => {
+      if (cell.textContent === values[i]) return;
+      cell.textContent = values[i];
+      if (changed) motion(cell, [
+        { opacity:.45, transform:'translateY(' + direction * 7 + 'px)', color:'#1649c9' },
+        { opacity:1, transform:'none', color:'inherit' },
+      ], 260);
+    });
     panel.querySelectorAll<HTMLAnchorElement>('.metrics a').forEach(anchor => {
       const url = new URL(anchor.href);
       url.searchParams.set('year', record.date.slice(0, 4));
