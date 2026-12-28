@@ -331,6 +331,16 @@ try {
   const grid = preview.locator('#archive-heading');
   const play = grid.locator('.motion-toggle');
   await grid.scrollIntoViewIfNeeded();
+  assert.match(await play.innerText(), /Pause previews/);
+  for (const scene of ['Inspirations','Blog']) {
+    const shelf = grid.locator('[data-scene="'+scene+'"] .shelf');
+    const covers = JSON.parse(await shelf.getAttribute('data-covers'));
+    assert(covers.length >= (scene === 'Inspirations' ? 9 : 2));
+    assert.equal(await shelf.locator('i').count(),1);
+    await shelf.locator('img').waitFor({timeout:8000});
+  }
+  assert(await grid.locator('.playing').count() > 0);
+  await play.click();
   assert.match(await play.innerText(), /Play previews/);
   const album = grid.locator('[data-scene="Albums"] .shelf img');
   await album.waitFor({timeout:8000});
@@ -357,7 +367,7 @@ try {
   await preview.waitForTimeout(600);
   assert.deepEqual(await position(),stopped);
   await preview.close();
-  console.log('PASS Explore opt-in motion, animated scenes, pause, rotation and hover zoom');
+  console.log('PASS Explore autoplay and galleries, animated scenes, pause, rotation and hover zoom');
 } finally {
   await browser.close();
 }
