@@ -1,5 +1,5 @@
 ---
-title: "The Daily Snapshot: Summary of the Day using Raw Data in Google Sheets"
+title: "The Daily Snapshot"
 pubDate: "2025-11-23"
 description: "How a single day in Google Sheets reflects years of structured data logging — from daily diaries and photos to automated summaries powered by Apps Script and ChatGPT."
 tags: ["LifeLoggerz", "Google Sheets", "Daily Snapshot", "Automation", "Self-Improvement"]
@@ -7,111 +7,35 @@ heroImage: "/images_webp/daily_snapshot.webp"
 draft: false
 ---
 
+import ArticleGallery from "../../components/ArticleGallery.astro";
+
 <span id="-the-daily-snapshot-a-day-of-data-in-motion" />
 
-The **Daily Snapshot** is where all the data from my *Raw Data Sheets* comes to life.  
-Every meal, outfit, quote, interaction, and diary entry funnels here, indexed from dozens of columns spread across my Google Sheets ecosystem.
+The Daily Snapshot is where my Raw Data Sheets come to life. **52 formulas** pull meals, weather, outfits, people, hobbies, money, quotes, photos and diary entries into one color-coded page. This is the sheet that lets me see my life at a glance.
 
-This is the sheet that lets me *see my life* on a single page.
+<ArticleGallery label="Daily Snapshot" items={[{"label":"Overview","src":"/images_webp/daily_snapshot.webp","alt":"Daily Snapshot overview","caption":"Select a date and the sheet retrieves its entries from the current year’s Raw Data workbook."}]} />
 
----
+## Two ways to read the diary
 
-## 🧩 1. How It All Connects
+<ArticleGallery label="Diary logs" items={[{"label":"Complete diary","src":"/images_webp/day-summary-diary-log.webp","alt":"Complete daily diary for September 11, 2025","caption":"Written manually at the end of each day, the complete diary preserves timestamps, events, thoughts and feelings."},{"label":"Condensed diary","src":"/images_webp/day-summary-condensed-log.webp","alt":"Condensed daily diary","caption":"An Apps Script function uses the ChatGPT API to summarize the complete diary for quick browsing and trend analysis."}]} />
 
-Each day’s entry is more than just a record. It’s a product of **52 formulas** drawing from the *Current Year’s Raw Data Sheets*.  
-Every dropdown I fill out adds to an expanding database: meals, people, weather, hobbies, even blunders and daily quotes.
+<details>
+<summary>Behind the scenes: formulas and photos</summary>
 
-Together, they form a living logbook of my year.
+INDEX(), IFERROR() and MATCH() retrieve records from People, Places, Pics, RD1, RD2 and other sheets. A REGEX formula extracts Google Drive photo links, which the IMAGE() function displays automatically as the Photo of the Day.
 
----
+<ArticleGallery label="Automation" items={[{"label":"Formulas","src":"/images_webp/behind-the-scenes-summarygs.webp","alt":"Behind the scenes of the Summary GS sheet","caption":"52 formulas bring the records together."}]} />
 
-## 🖼 Daily Snapshot Overview
+</details>
 
-<figure>
-  <img src="/images_webp/daily_snapshot.webp" alt="Daily Snapshot: the overview page pulling data from Raw Data Sheets" />
-  <figcaption><em>The Daily Snapshot sheet, every cell dynamically pulls from other pages using INDEX formulas.</em></figcaption>
-</figure>
+## Compare days across years
 
-This is the “hub", a dashboard of my day visually arranged with color-coded sections for:
+<ArticleGallery label="Archive comparison" items={[{"label":"Day vs day","src":"/images_webp/day-vs-day-archive-comparison.webp","alt":"Day-versus-day archive comparison","caption":"The Archive lets me compare the same date across years, or any two dates, to see where I was, what I wore, ate and thought."}]} />
 
-- **Sleep and Weather**
-- **Money, Hobbies, Books**
-- **Food, Snacks, and Clothing**
-- **People and Places**
-- **Daily Quote, Photo, and Blunders**
+> “You can’t improve what you don’t measure. But you also can’t appreciate what you don’t record.” — LifeLoggerz
 
----
-
-## ✍️ 2. Complete Diary Log
-
-<figure>
-  <img src="/images_webp/day-summary-diary-log.webp" alt="Complete Diary Log generated from the Daily Snapshot sheet" />
-  <figcaption><em>The full diary for 9/11/25 is shown. This is written by hand each night before data processing and archiving.</em></figcaption>
-</figure>
-
-The **Complete Diary Log** section is written manually at the end of each day.  
-It captures context: what I did, thought, and felt that day, preserved with timestamps and formatting for reflection.
-
----
-
-## ⚙️ 3. Condensed Diary Log (Automated with GAS + ChatGPT API)
-
-<figure>
-  <img src="/images_webp/day-summary-condensed-log.webp" alt="Condensed Diary Log generated using GAS and ChatGPT API" />
-  <figcaption><em>Condensed Diary Log automatically summarized by Google Apps Script + ChatGPT API.</em></figcaption>
-</figure>
-
-To save time, I created an **Apps Script function** that uses the **ChatGPT API** to summarize my diary into a concise, human-readable format.  
-This becomes the “Condensed Log,” ideal for quick browsing or trend analysis later.
-
-It’s automation serving awareness, not replacing reflection but amplifying it.
-
----
-
-## 🔧 4. Behind the Scenes — INDEX, IFERROR, and Drive Integration
-
-<figure>
-  <img src="/images_webp/behind-the-scenes-summarygs.webp" alt="Behind the scenes of the Summary GS sheet showing INDEX and IFERROR formulas" />
-  <figcaption><em>Behind the scenes: 52 formulas bring every piece of data together into a single snapshot.</em></figcaption>
-</figure>
-
-Underneath the visual layout lies a network of formulas, primarily **INDEX()**, **IFERROR()**, and **MATCH()**, all working in harmony.  
-Each section references its own sheet:  
-`People`, `Places`, `Pics`, `RD1`, `RD2`, and more.  
-
-Even the **Photo of the Day** is automated: Google Drive links are parsed with a REGEX formula and displayed using the `IMAGE()` function, creating a seamless Photo-A-Day experience directly in Sheets.
-
-> 💡 **Coming soon:** *“Automating Photo-a-Day in Google Sheets”* — explaining how Drive, GAS, and regex combine to make this work.  
-
-<figure>
-  <img src="/images_webp/day-summary-diary-log.webp" alt="Preview for the upcoming Photo-A-Day automation article" style="border-radius:12px; margin-top:1rem;" />
-  <figcaption><em>Coming soon: Automating Photo-a-Day in Google Sheets.</em></figcaption>
-</figure>
-
----
-
-## 🔮 5. Day-vs-Day Archive Comparison
-
-<figure>
-  <img src="/images_webp/day-vs-day-archive-comparison.webp" alt="Day vs Day archive comparison across multiple years" />
-  <figcaption><em>Day-vs-Day Comparison: seeing the same date across years, side by side.</em></figcaption>
-</figure>
-
-Once the *Daily Snapshot* becomes part of the **Archive**, it unlocks a new layer of reflection:  
-the ability to compare today to **any other day in the past**, even the same date a year ago.  
-
-This “crystal orb” effect lets me visualize change (where I was, what I wore, what I ate, and what I thought, etc), all drawn from the Archive’s indexed data.
-
----
-
----
-
-> “You can’t improve what you don’t measure.  
-> But you also can’t appreciate what you don’t record.”  
-> - *LifeLoggerz*
-
----
-
-<div className="post-nav">
-  <span className="btn-next" aria-disabled="true">Next Post → Raw Data Sheets (Coming soon)</span>
-</div>
+<nav className="article-links" aria-label="Related articles">
+  <a href="/blog/rawdatapost2025/">Raw Data Sheets</a>
+  <a href="/blog/2026interactivegstemplate/">2026 Template</a>
+  <a href="/stats/">Explore a day</a>
+</nav>

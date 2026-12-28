@@ -15,8 +15,9 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'blog'>;
 const post = Astro.props;
 const { Content } = await render(post);
+const compactArticle = new Set(['rawdatapost2025', 'daily-snapshot', '2026interactivegstemplate', 'original-to-do-list-template', 'research-paper-fill-in-template']).has((post.data?.slug ?? post.slug).toLowerCase());
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} compactArticle={compactArticle} compactFooter={compactArticle} >
   <Content />
 </BlogPost>
