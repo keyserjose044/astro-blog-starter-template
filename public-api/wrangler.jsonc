@@ -1,0 +1,13 @@
+{
+  "name": "lifeloggerz-public-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-04-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["17 * * * *"] },
+  "d1_databases": [{
+    "binding": "PUBLIC_DB",
+    "database_name": "lifeloggerz-public-archive",
+    "database_id": "c8e5d7db-9df1-49c2-8b0b-0c97f9a1e81d"
+  }]
+}

@@ -1,4 +1,5 @@
-export const DAILY_DATA_API_URL =
+export const USE_PUBLIC_D1 = import.meta.env.PUBLIC_USE_D1 === 'true';
+export const DAILY_DATA_API_URL = USE_PUBLIC_D1 ? 'https://api.lifeloggerz.com/v1/archive' :
   'https://script.google.com/macros/s/AKfycbxOueEMNf46c9RO7VA1Y2i7sWOQkJCnGT-WNMjfSqImYhoqNrMCRqZ7t_hsGyoUxmOd/exec';
 
 export type DailyStatus = 'complete' | 'partial' | string;
@@ -132,7 +133,7 @@ function readEntry<T>(key: string, allowStale = false, staleMs = DEFAULT_STALE_M
     return memory.value;
   }
 
-  if (typeof window === 'undefined') return null;
+  if (USE_PUBLIC_D1 || typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(storageKey(key));
     if (!raw) return null;
@@ -147,13 +148,14 @@ function readEntry<T>(key: string, allowStale = false, staleMs = DEFAULT_STALE_M
 }
 
 function writeEntry<T>(key: string, value: T, ttlMs: number) {
+  if (USE_PUBLIC_D1) ttlMs = Math.min(ttlMs, 60000);
   const entry: CacheEntry<T> = {
     savedAt: Date.now(),
     expiresAt: Date.now() + ttlMs,
     value,
   };
   memoryCache.set(key, entry as CacheEntry<unknown>);
-  if (typeof window === 'undefined') return;
+  if (USE_PUBLIC_D1 || typeof window === 'undefined') return;
   try {
     window.localStorage.setItem(storageKey(key), JSON.stringify(entry));
   } catch {
@@ -184,7 +186,7 @@ async function requestJson<T>(
 
     try {
       const response = await fetch(url, {
-        cache: 'no-store',
+        cache: USE_PUBLIC_D1 && !options.force ? 'default' : 'no-store',
         headers: { Accept: 'application/json' },
         signal: controller.signal,
       });
@@ -219,7 +221,7 @@ async function requestJson<T>(
       writeEntry(url, payload, ttlMs);
       return payload as T;
     } catch (error) {
-      const stale = readEntry<T>(url, true, options.staleMs ?? DEFAULT_STALE_MS);
+      const stale = USE_PUBLIC_D1 ? null : readEntry<T>(url, true, options.staleMs ?? DEFAULT_STALE_MS);
       if (stale !== null) return stale;
       if (error instanceof DailyDataApiError) throw error;
       if (error instanceof Error && error.name === 'AbortError') {
