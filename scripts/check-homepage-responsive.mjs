@@ -251,6 +251,16 @@ try {
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true, animations: 'disabled' });
       if (width === 390 || width === 1440) {
         // Date change should refresh media without showing an older result.
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await snapshot.evaluate(panel => {
+          const observer = new MutationObserver(() => {
+            if (panel.querySelector('time').getAnimations().length && panel.querySelector('.metrics').getAnimations({subtree:true}).length) {
+              panel.dataset.motionVerified = 'yes';
+              observer.disconnect();
+            }
+          });
+          observer.observe(panel, {childList:true, subtree:true});
+        });
         await snapshot.locator('[data-prev]').click();
         await page.waitForFunction(date => document.querySelector('[data-mobile-snapshot] time')?.dateTime === date, prior.date);
         if (mobile) {
@@ -280,6 +290,18 @@ try {
           assert.equal(await main.locator('#lifetime-guitar').isVisible(), true);
           await tile.click();
         }
+        assert.equal(await snapshot.getAttribute('data-motion-verified'), 'yes');
+        if (!mobile) {
+          const cover = snapshot.locator('[data-desktop-media="2"] .cover');
+          await cover.hover();
+          await page.waitForFunction(() => {
+            const el = document.querySelector('[data-desktop-media="2"] .cover');
+            return el.querySelector('img').getBoundingClientRect().width > el.getBoundingClientRect().width * 1.7;
+          }, null, {timeout:4000});
+        }
+        await snapshot.locator('[data-random]').click();
+        await page.waitForFunction(date => document.querySelector('[data-mobile-snapshot] time').dateTime !== date, prior.date);
+        await page.emulateMedia({ reducedMotion:'reduce' });
         const zoom = main.locator('.sheet-zoom').nth(mobile ? 1 : 0);
         await zoom.click();
         assert(await page.locator('#sheet-viewer').isVisible(), 'Spreadsheet viewer opens');
