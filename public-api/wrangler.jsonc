@@ -8,6 +8,6 @@
   "d1_databases": [{
     "binding": "PUBLIC_DB",
     "database_name": "lifeloggerz-public-archive",
-    "database_id": "REPLACE_WITH_NEW_PUBLIC_DATABASE_ID"
+    "database_id": "c8e5d7db-9df1-49c2-8b0b-0c97f9a1e81d"
   }]
 }
