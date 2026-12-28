@@ -1,9 +1,9 @@
 ---
 import quotes from '../data/visitQuotes.json';
-import { cyranoQuote } from '../data/favoriteQuote';
+import { favoriteQuotes } from '../data/favoriteQuote';
 interface Props { variant?: 'home' | 'favorites' }
 const { variant = 'home' } = Astro.props;
-const first = variant === 'favorites' ? cyranoQuote : quotes[0];
+const first = variant === 'favorites' ? favoriteQuotes[0] : quotes[0];
 ---
 <figure class:list={['visit-quote', { 'favorite-quote': variant === 'favorites' }]} data-visit-quote={variant} aria-label="A thought for this visit">
   <svg class="quote-mark" width="32" height="26" viewBox="0 0 32 26" fill="currentColor" aria-hidden="true">
@@ -24,16 +24,16 @@ const first = variant === 'favorites' ? cyranoQuote : quotes[0];
 
 <script>
   import quotes from '../data/visitQuotes.json';
-  import { cyranoQuote } from '../data/favoriteQuote';
+  import { favoriteQuotes } from '../data/favoriteQuote';
   document.querySelectorAll<HTMLElement>('[data-visit-quote]').forEach(root => {
     const favorites = root.dataset.visitQuote === 'favorites';
-    const deck = favorites ? [cyranoQuote, ...quotes] : quotes;
+    const deck = favorites ? favoriteQuotes : quotes;
     const panel = root.querySelector('div')!;
     const line = root.querySelector('blockquote')!;
     const author = root.querySelector('span')!;
     const link = root.querySelector('a')!;
     const button = root.querySelector('button')!;
-    const key = favorites ? 'llz:favorite-quote:v1' : 'llz:visit-quote:v1';
+    const key = favorites ? 'llz:favorite-quote:v2' : 'llz:visit-quote:v1';
     const ids = deck.map(q => q.id);
     let last = 0;
     let remaining: number[] = [];

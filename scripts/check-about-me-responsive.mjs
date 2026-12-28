@@ -31,10 +31,13 @@ async function checkFavorites(page) {
   const quote = favorites.locator('[data-visit-quote="favorites"]');
   const refresh = quote.getByRole('button', { name: 'Show another quotation' });
   await refresh.waitFor({ state: 'visible' });
+  const allowedWorks = /^(Don Quijote(?:, I{1,2}, \d+)?|Catch-22|Cyrano de Bergerac)$/;
+  assert.match(await quote.locator('cite a').textContent(), allowedWorks, 'Initial quote comes from a favorite book');
   const initial = await quote.locator('blockquote').textContent();
   await refresh.click();
   await page.waitForFunction(old => document.querySelector('[data-visit-quote="favorites"] blockquote').textContent !== old, initial);
   assert(await quote.locator('cite a[href]').isVisible());
+  assert.match(await quote.locator('cite a').textContent(), allowedWorks, 'Refreshed quote comes from a favorite book');
   assert(await quote.evaluate(el => {
     const button = el.querySelector('button').getBoundingClientRect();
     return button.width >= 44 && button.height >= 44 &&
