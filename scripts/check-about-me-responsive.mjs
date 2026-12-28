@@ -27,7 +27,21 @@ async function checkFavorites(page) {
   assert.deepEqual(await favorites.locator('.works li').allTextContents(),
     ['Symphony No. 45', 'Symphony No. 49', 'String Quartet No. 6', 'String Octet', 'Symphony No. 5']);
   assert.equal(await favorites.locator('.portrait:visible').count(), 3);
-  assert.equal(await favorites.locator('.upcoming li:visible').count(), 3);
+  assert.equal(await favorites.locator('.upcoming li:visible').count(), 2);
+  const quote = favorites.locator('[data-visit-quote="favorites"]');
+  const refresh = quote.getByRole('button', { name: 'Show another quotation' });
+  await refresh.waitFor({ state: 'visible' });
+  const initial = await quote.locator('blockquote').textContent();
+  await refresh.click();
+  await page.waitForFunction(old => document.querySelector('[data-visit-quote="favorites"] blockquote').textContent !== old, initial);
+  assert(await quote.locator('cite a[href]').isVisible());
+  assert(await quote.evaluate(el => {
+    const button = el.querySelector('button').getBoundingClientRect();
+    return button.width >= 44 && button.height >= 44 &&
+      el.querySelector('[aria-live]').getBoundingClientRect().right <= button.left &&
+      button.right <= el.getBoundingClientRect().right;
+  }));
+  await noOverflow(page);
   assert.equal(await favorites.locator('.upcoming a, .upcoming button').count(), 0);
   assert(await favorites.locator('a[href="/books/"]').isVisible());
   assert(await favorites.locator('a[href="/music/composers/"]').isVisible());

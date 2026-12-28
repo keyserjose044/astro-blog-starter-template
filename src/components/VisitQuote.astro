@@ -1,8 +1,11 @@
 ---
 import quotes from '../data/visitQuotes.json';
-const first = quotes[0];
+import { cyranoQuote } from '../data/favoriteQuote';
+interface Props { variant?: 'home' | 'favorites' }
+const { variant = 'home' } = Astro.props;
+const first = variant === 'favorites' ? cyranoQuote : quotes[0];
 ---
-<figure class="visit-quote" data-visit-quote aria-label="A thought for this visit">
+<figure class:list={['visit-quote', { 'favorite-quote': variant === 'favorites' }]} data-visit-quote={variant} aria-label="A thought for this visit">
   <svg class="quote-mark" width="32" height="26" viewBox="0 0 32 26" fill="currentColor" aria-hidden="true">
     <path d="M14 1C5 3 0 10 0 18a7 7 0 1 0 7-7c1-3 3-5 7-7zm17 0C22 3 17 10 17 18a7 7 0 1 0 7-7c1-3 3-5 7-7z"/>
   </svg>
@@ -21,15 +24,17 @@ const first = quotes[0];
 
 <script>
   import quotes from '../data/visitQuotes.json';
-  const root = document.querySelector<HTMLElement>('[data-visit-quote]');
-  if (root) {
+  import { cyranoQuote } from '../data/favoriteQuote';
+  document.querySelectorAll<HTMLElement>('[data-visit-quote]').forEach(root => {
+    const favorites = root.dataset.visitQuote === 'favorites';
+    const deck = favorites ? [cyranoQuote, ...quotes] : quotes;
     const panel = root.querySelector('div')!;
     const line = root.querySelector('blockquote')!;
     const author = root.querySelector('span')!;
     const link = root.querySelector('a')!;
     const button = root.querySelector('button')!;
-    const key = 'llz:visit-quote:v1';
-    const ids = quotes.map(q => q.id);
+    const key = favorites ? 'llz:favorite-quote:v1' : 'llz:visit-quote:v1';
+    const ids = deck.map(q => q.id);
     let last = 0;
     let remaining: number[] = [];
     let visit = 0;
@@ -64,7 +69,7 @@ const first = quotes[0];
       return last;
     }
     function show(id: number) {
-      const quote = quotes.find(q => q.id === id)!;
+      const quote = deck.find(q => q.id === id)!;
       line.textContent = quote.text;
       line.lang = link.lang = quote.lang;
       author.textContent = quote.author;
@@ -89,7 +94,7 @@ const first = quotes[0];
         }
       } finally { busy = false; }
     });
-  }
+  });
 </script>
 
 <style>
@@ -127,6 +132,16 @@ const first = quotes[0];
   button svg { display: block; margin: auto; }
   button:hover, button:focus-visible { background: #d7e5ff; }
   button:focus-visible, a:focus-visible { outline: 2px solid #1649c9; outline-offset: 2px; }
+  .favorite-quote {
+    width: 100%; margin: 0; padding: .85rem 1rem; text-align: left;
+    border-color: #e5ddeb; background: linear-gradient(115deg,#f5f0f8,#fffaf4);
+    box-shadow: none; color: #342c48;
+  }
+  .favorite-quote .quote-mark { color: #8066a4; }
+  .favorite-quote blockquote { font-size: clamp(1.12rem, 1.6vw, 1.4rem); text-wrap: pretty; }
+  .favorite-quote .credit a { color: #67518e; }
+  .favorite-quote button { color: #67518e; background: #ebe2f3; align-self: start; }
+  .favorite-quote button:hover, .favorite-quote button:focus-visible { background: #e1d4ed; }
   @media (max-width: 700px) {
     .visit-quote {
       margin-top: 10px;
@@ -137,5 +152,7 @@ const first = quotes[0];
     .visit-quote button { align-self: start; }
     .visit-quote blockquote { font-size: 1.04rem; text-wrap: pretty; }
     .credit { font-size: .79rem; text-wrap: pretty; }
+    .favorite-quote { margin: 0; padding: 10px 7px 10px 11px; }
+    .favorite-quote blockquote { font-size: 1.06rem; }
   }
 </style>

@@ -1,4 +1,5 @@
 ---
+import VisitQuote from './VisitQuote.astro';
 const books = [
   { title: 'Don Quijote', author: 'Miguel de Cervantes', color: '#073e40' },
   { title: 'Catch-22', author: 'Joseph Heller', color: '#aa2216' },
@@ -44,6 +45,10 @@ const composers = [
       </ul>
     </div>
   </div>
+  <div class="quotations">
+    <h3>Quotes</h3>
+    <VisitQuote variant="favorites" />
+  </div>
   <div class="upcoming">
     <span>Coming later</span>
     <ul>
@@ -62,13 +67,6 @@ const composers = [
           <path fill="#4c8071" d="M8 31V20l8-5 19 16z"/><path fill="#214e48" d="M10 31 40 18v13z"/>
         </svg>
         Art
-      </li>
-      <li>
-        <svg viewBox="0 0 48 40" aria-hidden="true">
-          <rect x="2" y="2" width="44" height="36" rx="8" fill="#e5dff1"/>
-          <path fill="#67548c" d="M22 9C14 10 9 16 9 24a6 6 0 1 0 7-6c1-3 3-5 6-6zm16 0c-8 1-13 7-13 15a6 6 0 1 0 7-6c1-3 3-5 6-6z"/>
-        </svg>
-        Quotes
       </li>
     </ul>
   </div>
@@ -126,6 +124,8 @@ const composers = [
   .works { display: flex; flex-wrap: wrap; gap: .08rem 0; color: #465463; font-size: clamp(.9rem,1.2vw,1.04rem); }
   .works li { margin-top: .2rem; }
   .works li + li::before { content: '·'; margin: 0 .55rem; color: #826631; }
+  .quotations { margin: 0 0 1.05rem; }
+  .quotations h3 { color: #67518e; margin: 0 0 .45rem; }
   .upcoming, .upcoming ul, .upcoming li { display: flex; align-items: center; }
   .upcoming { border-top: 1px solid #e3e1d8; padding-top: 1rem; gap: 2rem; font-size: .94rem; font-weight: 700; color: #445162; }
   .upcoming > span { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: #686251; }
