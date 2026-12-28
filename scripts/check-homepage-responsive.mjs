@@ -300,6 +300,64 @@ try {
       await page.close();
     }
   }
+  // No gallery token in PR builds. Supply local images to the real carousel
+  // before its inline initializer runs, preserving Astro's scoped attributes.
+  const preview = await browser.newPage({ viewport: { width: 1760, height: 950 }, reducedMotion: 'reduce' });
+  await preview.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname !== '/') return route.continue();
+    const response = await route.fetch();
+    const html = await response.text();
+    const hook = "const root = document.querySelector('#archive-heading');";
+    assert(html.includes(hook), 'Explore initializer present');
+    const fixtures = () => {
+      for (const scene of document.querySelectorAll('[data-scene="Books"],[data-scene="Albums"]')) {
+        const shelf = scene.cloneNode(false);
+        shelf.className = 'shelf';
+        shelf.removeAttribute('data-scene');
+        shelf.dataset.covers = JSON.stringify(['art','dictionary','composers','stilllife'].map(name => '/images_webp/'+name+'.webp'));
+        const cell = document.createElement('i');
+        for (const attr of scene.attributes) if (attr.name.startsWith('data-astro-')) cell.setAttribute(attr.name,'');
+        shelf.append(cell);
+        if (scene.dataset.scene === 'Books') shelf.append(cell.cloneNode());
+        scene.querySelector('.shelf')?.remove();
+        scene.append(shelf);
+      }
+    };
+    await route.fulfill({ response, body: html.replace(hook, () => '(' + fixtures.toString() + ')();' + hook) });
+  });
+  await preview.goto(origin, {waitUntil:'domcontentloaded'});
+  const grid = preview.locator('#archive-heading');
+  const play = grid.locator('.motion-toggle');
+  await grid.scrollIntoViewIfNeeded();
+  assert.match(await play.innerText(), /Play previews/);
+  const album = grid.locator('[data-scene="Albums"] .shelf img');
+  await album.waitFor({timeout:8000});
+  await grid.locator('[data-scene="Books"] .shelf img').nth(1).waitFor({timeout:8000});
+  assert.equal(await grid.locator('.playing').count(),0);
+  assert.match(await grid.locator('video').getAttribute('src'), /guitar.mp4/);
+  assert.equal(await grid.locator('[data-scene="Running"] img, [data-scene="Dance"] img').count(),0);
+  const position = () => grid.locator('.jog, .steps .count').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().x));
+  const before = await position();
+  const initial = await album.getAttribute('src');
+  await play.click();
+  await preview.waitForFunction(src => document.querySelector('[data-scene="Albums"] .shelf img').getAttribute('src') !== src,initial,{timeout:5000});
+  const after = await position();
+  assert.equal(after.length,2);
+  assert(after.every((x,i) => Math.abs(x-before[i])>2),'Runner and salsa count move after explicit Play');
+  const size = await album.boundingBox();
+  await grid.locator('[data-scene="Albums"] .shelf i').hover();
+  const held = await album.getAttribute('src');
+  await preview.waitForTimeout(1250);
+  assert.equal(await album.getAttribute('src'),held);
+  assert((await album.boundingBox()).width > size.width*1.4,'Hovered cover magnifies');
+  await play.click();
+  const stopped = await position();
+  await preview.waitForTimeout(600);
+  assert.deepEqual(await position(),stopped);
+  await preview.close();
+  console.log('PASS Explore opt-in motion, animated scenes, pause, rotation and hover zoom');
 } finally {
   await browser.close();
 }
