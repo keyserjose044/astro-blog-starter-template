@@ -1,5 +1,25 @@
 ---
 import AboutPhotoBubble from './AboutPhotoBubble.astro';
+import { fetchAllRaindrops } from '../utils/raindrop';
+
+// Reuse the same cached build requests as the galleries. Only cover URLs reach the page.
+
+const shelves: Record<string,string[]> = {};
+for (const [name, id, fallback] of [
+  ['Books', import.meta.env.RAINDROP_COLLECTION_BOOKS_ID || '54514877', 'books'],
+  ['Albums', import.meta.env.RAINDROP_COLLECTION_ALBUMS_ID || '54514878', 'album'],
+  ['Composers', import.meta.env.RAINDROP_COLLECTION_COMPOSERS_ID || '58399760', 'album'],
+  ['Art', import.meta.env.RAINDROP_COLLECTION_ART_ID || '58506976', 'art'],
+]) {
+  const placeholder = '/images_webp/' + fallback + '-placeholder.webp';
+  const items = await fetchAllRaindrops({
+    token: import.meta.env.RAINDROP_TOKEN, collectionId: id, label: name.toLowerCase(), placeholder,
+    ...(name === 'Albums' ? { cleanVideoCovers: true, cleanVideoCoversAfter: '2026-07-20' } : {}),
+  }).catch(() => []);
+  const covers = items.map(item => item.cover).filter(url => url && url !== placeholder && (url.startsWith('https://') || url.startsWith('/')));
+  shelves[name] = [...new Set(covers)].slice(0, 10);
+}
+
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
@@ -43,6 +63,7 @@ const desktopDestinations = [
 <slot />
 
 <section class="phone-explore" id="archive-heading" aria-labelledby="explore-title">
+  <button class="motion-toggle" type="button">Ⅱ Pause previews</button>
   <h2 id="explore-title">Explore LifeLoggerz</h2>
   <div class="destinations">
     <a href="/culture/">
@@ -85,12 +106,37 @@ const desktopDestinations = [
   <div class="desktop-destinations">
     {desktopDestinations.map(card => (
       <a class="desktop-destination" href={base + card.path}>
-        <span class:list={['desktop-visual', { 'desktop-photo-sprite': 'photo' in card }]} aria-hidden="true">
+        <span data-scene={card.title} class:list={['desktop-visual', { 'desktop-photo-sprite': 'photo' in card }]} aria-hidden="true">
           {'photo' in card ? (
             <img class={`sprite-${card.photo}`} src={image('explore-still-lifes.webp')} alt="" loading="lazy" decoding="async" />
           ) : card.images.map(file => (
             <img src={image(file)} alt="" loading="lazy" decoding="async" />
           ))}
+          {shelves[card.title]?.length >= 2 && (
+            <span class="shelf" data-covers={JSON.stringify(shelves[card.title])}>
+              <i></i><i></i>
+            </span>
+          )}
+          {card.title === 'Guitar' && <video data-clip="/videos/guitar.mp4" muted playsinline loop preload="none"></video>}
+          {card.title === 'Running' && (
+            <svg class="track" viewBox="0 0 300 150" fill="none">
+              <path d="M0 123 L45 110 85 114 138 88 173 97 226 70 260 77 300 54 V150 H0Z" fill="#15ada84d"/>
+              <path d="M0 123 L45 110 85 114 138 88 173 97 226 70 260 77 300 54" stroke="#69f5d8" stroke-width="3"/>
+              <g class="jog" stroke="white" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="6" cy="-33" r="4.5" fill="#ffe197" stroke="none"/>
+                <path d="M4 -26 L0 -15"/>
+                <path class="arm" d="M3 -24 l-8 5 6 5"/>
+                <path class="arm back" d="M3 -24 l-8 5 6 5"/>
+                <path class="leg" d="M0 -15 l5 7 -6 7"/>
+                <path class="leg back" d="M0 -15 l5 7 -6 7"/>
+              </g>
+            </svg>
+          )}
+          {card.title === 'Dance' && <span class="steps">{[0,1,2,3,4,5].map(n => <i style={'--n:'+n}></i>)}</span>}
+          {card.title === 'Languages' && <span class="words">{['Hola','Olá','Hello'].map((word,n) => <i style={'--n:'+n}>{word}</i>)}</span>}
+          {card.title === 'Templates' && <span class="selection"></span>}
+          {card.title === 'About LifeLoggerz' && <span class="scan"></span>}
+          {card.title === 'Blog' && <span class="ink"></span>}
         </span>
         <span class="destination-copy">
           <strong>{card.title}<span class="destination-arrow" aria-hidden="true">→</span></strong>
@@ -133,14 +179,14 @@ const desktopDestinations = [
       display: block; position: relative; overflow: clip; flex: none; width: 100%; aspect-ratio: 2 / 1;
       background: #eaf0fb; border-bottom: 1px solid #d8e2f5;
     }
-    .desktop-visual img {
+    .desktop-visual > img {
       position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 0; object-fit: cover;
       border-radius: 0; transition: transform .25s ease;
     }
-    .desktop-visual:has(img + img) img { width: 50%; }
-    .desktop-visual img + img { left: 50%; right: auto; border-left: 1px solid #ffffff90; }
-    .desktop-destination:hover .desktop-visual:not(.desktop-photo-sprite) img { transform: scale(1.035); }
-    .desktop-photo-sprite img {
+    .desktop-visual:has(> img + img) > img { width: 50%; }
+    .desktop-visual > img + img { left: 50%; right: auto; border-left: 1px solid #ffffff90; }
+    .desktop-destination:hover .desktop-visual:not(.desktop-photo-sprite) > img { transform: scale(1.035); }
+    .desktop-photo-sprite > img {
       position: absolute; inset: auto; width: 200%; max-width: none; height: auto; top: 50%;
       object-fit: initial; transform: translateY(-25%);
     }
@@ -272,6 +318,149 @@ const desktopDestinations = [
     .phone-family .family-links > a.desktop-personal-links { display: none; }
     .family-links > a:first-child { display: inline-flex; align-items: center; min-height: 44px; color: #1649c9; font-size: 1rem; }
   }
+  .motion-toggle { display:none }
+  @media (min-width:701px) {
+    .motion-toggle { display:block; float:right; margin:.2rem 0; padding:.48rem .8rem; border:none; border-radius:10px; background:#eef3ff; color:#1947ae; font:inherit; font-size:.88rem; font-weight:600; cursor:pointer }
+    .desktop-visual { isolation:isolate }
+    .desktop-visual video, .track, .shelf, .steps, .words {
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none;
+    }
+    .desktop-visual video,.shelf { opacity:0; transition:opacity .5s }
+    .desktop-visual .ready { opacity:1 }
+    .shelf { display:flex; align-items:center; justify-content:center; gap:4%; background:#26190bbc; backdrop-filter:blur(9px) }
+    [data-scene="Albums"] .shelf { background:#28152bcc }
+    [data-scene="Composers"] .shelf { background:#362518ba }
+    [data-scene="Art"] .shelf { background:#132737b8 }
+    .shelf i { position:relative; width:43%; height:86% }
+    [data-scene="Books"] .shelf i { width:34% }
+    .shelf i :global(img) { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 5px #0006) }
+    .track { background:linear-gradient(#09193252,#071b35dc) }
+    .jog { animation:run-line 7s linear infinite; transform:translate(138px,88px) }
+    .leg,.arm { transform-origin:0px -15px; animation:stride .34s ease-in-out infinite alternate }
+    .arm { transform-origin:3px -24px; animation-direction:alternate-reverse }
+    .back { animation-delay:-.34s }
+    @keyframes stride { from {transform:rotate(-40deg)} to {transform:rotate(55deg)} }
+    @keyframes run-line {
+      0% {transform:translate(-12px,126px)}
+      18% {transform:translate(45px,110px)}
+      30% {transform:translate(85px,114px)}
+      46% {transform:translate(138px,88px)}
+      57% {transform:translate(173px,97px)}
+      73% {transform:translate(226px,70px)}
+      84% {transform:translate(260px,77px)}
+      100% {transform:translate(312px,47px)}
+    }
+    .steps { display:flex; align-items:end; justify-content:space-evenly; background:linear-gradient(transparent 52%,#351020ad) }
+    .steps i { width:4%; height:14%; margin-bottom:4%; border-radius:55% 55% 40% 40%; background:linear-gradient(#fff3cc 58%,transparent 58% 71%,#fff3cc 71%); rotate:-22deg; opacity:0; animation:step-beat 3.2s calc(var(--n)*.4s) infinite }
+    .steps i:nth-child(even) { rotate:22deg; margin-bottom:8% }
+    @keyframes step-beat { 0%,39%,100% {opacity:0} 6%,23% {opacity:1; transform:scale(1.15)} }
+    .words { display:grid; place-items:center }
+    .words i { grid-area:1/1; color:#182d50; background:#fffef2; padding:.35em .75em; border-radius:1em 1em 1em 0; box-shadow:0 4px 12px #0003; font-weight:800; opacity:0; animation:say-word 9s calc(var(--n)*3s) infinite }
+    @keyframes say-word { 0%,33%,100% {opacity:0; transform:translateY(7px)} 6%,27% {opacity:1; transform:none} }
+    .selection,.ink,.scan { position:absolute; display:block }
+    .selection { left:12%; top:27%; width:48%; height:38%; background:#4888ff33; border:2px solid #1263e8; transform-origin:top left; animation:select-cells 5s infinite }
+    @keyframes select-cells { 0%,100% {transform:scale(.2,.25)} 45%,80% {transform:scale(1)} }
+    .scan { inset:0; background:linear-gradient(105deg,transparent 38%,#fffb,transparent 62%); animation:scan-sheet 5s infinite }
+    @keyframes scan-sheet { 0% {transform:translateX(-100%)} 45%,100% {transform:translateX(100%)} }
+    .ink { top:39%; left:16%; height:2px; width:66%; background:#59cdff; transform-origin:left; animation:write-line 5s steps(27) infinite }
+    @keyframes write-line { 0%,100% {transform:scaleX(0)} 45%,85% {transform:scaleX(1)} }
+    [data-scene="Inspirations"] > img { animation:portrait-pan 8s infinite alternate ease-in-out; object-position:25% 50% }
+    @keyframes portrait-pan { to {object-position:75% 50%} }
+    .desktop-visual:not(.playing) * { animation-play-state:paused }
+    .desktop-destination:is(:hover,:focus-visible) .destination-arrow { transform:translateX(3px) }
+    .destination-arrow { transition:transform .2s }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .desktop-visual *, .destination-arrow { transition:none!important; animation:none!important }
+    .motion-toggle,.scan,.ink,.selection { display:none }
+  }
 </style>
+<script is:inline>
+(() => {
+  const button = document.querySelector('#archive-heading .motion-toggle');
+  if (!button || !window.IntersectionObserver) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let paused = false;
+  const update = [];
+  const refresh = () => update.forEach(fn => fn());
+  button.addEventListener('click', () => {
+    paused = !paused;
+    button.textContent = paused ? '▶ Play previews' : 'Ⅱ Pause previews';
+    refresh();
+  });
+  document.addEventListener('visibilitychange', refresh);
+  reduce.addEventListener('change', refresh);
+  document.querySelectorAll('#archive-heading .desktop-visual').forEach((scene,index) => {
+    const video = scene.querySelector('video');
+    const shelf = scene.querySelector('.shelf');
+    const urls = shelf ? JSON.parse(shelf.dataset.covers) : [];
+    let visible = false, busy = false, timer, slot = 0, pointer = 0;
+    async function swap() {
+      if (busy || !urls.length) return;
+      busy = true;
+      try {
+        for (let count = 0; count < urls.length; count++) {
+          const url = urls[pointer++ % urls.length];
+          if ([...shelf.querySelectorAll('img')].some(img => img.getAttribute('src') === url)) continue;
+          const img = new Image();
+          img.alt = '';
+          img.src = url;
+          try { await img.decode(); } catch { continue; }
+          const cell = shelf.children[slot];
+          const prev = cell.firstElementChild;
+          if (prev && !scene.classList.contains('playing')) return;
+          cell.append(img);
+          if (prev) {
+            const anim = img.animate([
+              {opacity:0, transform:'scale(.78) rotate(-5deg)',filter:'blur(5px)'},
+              {opacity:1, transform:'scale(1.04)',offset:.75},
+              {opacity:1, transform:'scale(1)'}
+            ], {duration:850, easing:'ease-out'});
+            prev.animate([{opacity:1},{opacity:0,transform:'scale(.85)'}],{duration:520,fill:'forwards'});
+            await anim.finished;
+            prev.remove();
+          }
+          slot = 1-slot;
+          if (!slot) shelf.classList.add('ready');
+          return;
+        }
+      } finally { busy = false; }
+    }
+    if (shelf) {
+      let lastPreview = 0;
+      const preview = () => {
+        if (scene.classList.contains('playing') && shelf.classList.contains('ready') && Date.now()-lastPreview > 1800) {
+          lastPreview = Date.now();
+          sync();
+          swap();
+        }
+      };
+      scene.parentElement.addEventListener('pointerenter', preview);
+      scene.parentElement.addEventListener('focus', preview);
+    }
+    if (video) video.addEventListener('playing', () => video.classList.add('ready'));
+    function sync() {
+      const play = visible && !document.hidden && !paused && !reduce.matches;
+      scene.classList.toggle('playing',play);
+      clearInterval(timer);
+      if (video) {
+        if (play) {
+          video.muted = true;
+          if (!video.src) video.src = video.dataset.clip;
+          video.play().catch(() => {});
+        } else video.pause();
+      }
+      if (play && urls.length > 2) timer = setInterval(swap,4200 + index*490);
+    }
+    update.push(sync);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && shelf && !shelf.querySelector('img')) swap().then(swap);
+      sync();
+    });
+    observer.observe(scene);
+  });
+})();
+</script>
 
 
