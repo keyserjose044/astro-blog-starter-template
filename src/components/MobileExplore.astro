@@ -1,4 +1,5 @@
 ---
+import AboutPhotoBubble from './AboutPhotoBubble.astro';
 import { fetchAllRaindrops } from '../utils/raindrop';
 
 // Reuse the same cached build requests as the galleries. Only cover URLs reach the page.
@@ -15,11 +16,10 @@ for (const [name, id, fallback] of [
     token: import.meta.env.RAINDROP_TOKEN, collectionId: id, label: name.toLowerCase(), placeholder,
     ...(name === 'Albums' ? { cleanVideoCovers: true, cleanVideoCoversAfter: '2026-07-20' } : {}),
   }).catch(() => []);
-  const covers = items.map(item => item.cover).filter(url => url && url !== placeholder && /^(https:\/\/|\/[^/])/.test(url));
+  const covers = items.map(item => item.cover).filter(url => url && url !== placeholder && (url.startsWith('https://') || url.startsWith('/')));
   shelves[name] = [...new Set(covers)].slice(0, 10);
 }
 
-import AboutPhotoBubble from './AboutPhotoBubble.astro';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
