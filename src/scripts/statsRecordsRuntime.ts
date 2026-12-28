@@ -1,9 +1,9 @@
-import { getDailyMeta, getYears, movementMiles, pianoHours } from '../utils/dailyData';
+import { DAILY_DATA_API_URL, USE_PUBLIC_D1, getDailyMeta, getYears, movementMiles, pianoHours } from '../utils/dailyData';
 import type { DailyRecord } from '../utils/dailyData';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const RUN_MINUTES_PER_MILE = 10;
-const LIFETIME_SUMMARY_URL = 'https://script.google.com/macros/s/AKfycbyPQznk53znPQ8TgGTcK9tuwq-Vw5deN1YRpbmTHb0OOKHwTu9b1XBJqQuGh7PXh6pKHA/exec';
+const LIFETIME_SUMMARY_URL = USE_PUBLIC_D1 ? DAILY_DATA_API_URL + '?view=lifetime' : 'https://script.google.com/macros/s/AKfycbyPQznk53znPQ8TgGTcK9tuwq-Vw5deN1YRpbmTHb0OOKHwTu9b1XBJqQuGh7PXh6pKHA/exec';
 
 type AggregateMode = 'sum' | 'average';
 type PersonalMetric = {
