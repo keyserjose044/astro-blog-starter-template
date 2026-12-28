@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import AboutPhotoBubble from './AboutPhotoBubble.astro';
 import { fetchAllRaindrops } from '../utils/raindrop';
 
@@ -32,19 +33,34 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 // Use existing editorial assets where they represent the destination, plus four
 // illustrative still-life photos for collections without a dedicated thumbnail.
 const image = (file: string) => base + 'images_webp/' + file;
+shelves.Inspirations = [
+  "phil_von_stade.webp",
+  "michael_phelps.webp",
+  "dailyvis.webp",
+  "perfice.webp",
+  "vegantechnomad.webp",
+  "efficiency_is_everything.webp",
+  "raptitude.webp",
+  "feltron.webp",
+  "ryot.webp"
+].map(image);
+const posts = await getCollection('blog', ({ data }) => data?.draft !== true);
+shelves.Blog = [...new Set(posts.map(post => post.data.heroImage?.trim())
+  .filter((src): src is string => Boolean(src)))];
+
 const desktopDestinations = [
-  { title: 'Books', path: 'books/', description: 'Authors, audiobooks & reading history', photo: 'books' },
-  { title: 'Albums', path: 'music/albums/', description: 'Listening history, artists & genres', photo: 'albums' },
-  { title: 'Composers', path: 'music/composers/', description: 'Classical music across centuries', images: ['composers.webp'] },
-  { title: 'Art', path: 'art/', description: 'Artworks, artists & movements', images: ['art.webp'] },
-  { title: 'Guitar', path: 'pursuits/#guitar', description: 'Practice, repertoire & progress', images: ['stilllife.webp'] },
+  { title: 'Books', path: 'books/', description: 'Authors & reading history', photo: 'books' },
+  { title: 'Albums', path: 'music/albums/', description: 'Artists & listening history', photo: 'albums' },
+  { title: 'Composers', path: 'music/composers/', description: 'Classical music history', images: ['composers.webp'] },
+  { title: 'Art', path: 'art/', description: 'Artists & movements', images: ['art.webp'] },
+  { title: 'Guitar', path: 'pursuits/#guitar', description: 'Practice & repertoire', images: ['stilllife.webp'] },
   { title: 'Dance', path: 'pursuits/#dance', description: 'Cumbia, bachata & salsa', images: [] },
-  { title: 'Running', path: 'pursuits/#running', description: 'Miles, consistency & personal records', images: [] },
-  { title: 'Languages', path: 'pursuits/#languages', description: 'Study, courses & conversation', images: ['dictionary.webp'] },
+  { title: 'Running', path: 'pursuits/#running', description: 'Miles & personal records', images: [] },
+  { title: 'Languages', path: 'pursuits/#languages', description: 'Study & conversation', images: ['dictionary.webp'] },
   { title: 'About LifeLoggerz', path: 'about/lifeloggerz/', description: 'The project story & timeline', images: ['behind-the-scenes-summarygs.webp'] },
   { title: 'Templates', path: 'templates/', description: 'Copy or download the tools', images: ['2026cleanrawdatatemplate.webp'] },
-  { title: 'Inspirations', path: 'inspirations/', description: 'People and ideas behind the project', images: ['phil_von_stade.webp', 'michael_phelps.webp'] },
-  { title: 'Blog', path: 'blog/', description: 'Essays, updates & experiments', images: ['dailyvis.webp'] },
+  { title: 'Inspirations', path: 'inspirations/', description: 'People & ideas behind it', images: ['phil_von_stade.webp'] },
+  { title: 'Blog', path: 'blog/', description: 'Essays & experiments', images: [] },
 ] as const;
 ---
 <section class="phone-family" id="story-heading" aria-labelledby="behind-title">
@@ -159,7 +175,6 @@ const desktopDestinations = [
           {card.title === 'Languages' && <span class="words">{['Hola','Olá','Hello'].map((word,n) => <i style={'--n:'+n}>{word}</i>)}</span>}
           {card.title === 'Templates' && <span class="selection"></span>}
           {card.title === 'About LifeLoggerz' && <span class="scan"></span>}
-          {card.title === 'Blog' && <span class="ink"></span>}
         </span>
         <span class="destination-copy">
           <strong>{card.title}<span class="destination-arrow" aria-hidden="true">→</span></strong>
@@ -199,15 +214,13 @@ const desktopDestinations = [
       border-color: #87a6f5; box-shadow: 0 6px 18px #1b377824;
     }
     .desktop-visual {
-      display: block; position: relative; overflow: clip; flex: none; width: 100%; aspect-ratio: 2 / 1;
+      display: block; position: relative; overflow: clip; flex: none; width: 100%; aspect-ratio: 1.6 / 1;
       background: #eaf0fb; border-bottom: 1px solid #d8e2f5;
     }
     .desktop-visual > img {
       position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 0; object-fit: cover;
       border-radius: 0; transition: transform .25s ease;
     }
-    .desktop-visual:has(> img + img) > img { width: 50%; }
-    .desktop-visual > img + img { left: 50%; right: auto; border-left: 1px solid #ffffff90; }
     .desktop-destination:hover .desktop-visual:not(.desktop-photo-sprite) > img { transform: scale(1.035); }
     .desktop-photo-sprite > img {
       position: absolute; inset: auto; width: 200%; max-width: none; height: auto; top: 50%;
@@ -216,7 +229,7 @@ const desktopDestinations = [
     .desktop-photo-sprite .sprite-books { left: 0; }
     .desktop-photo-sprite .sprite-albums { left: -100%; }
     .destination-copy {
-      display: grid; gap: .15rem; padding: .65rem .8rem .75rem;
+      display: grid; gap: .15rem; padding: .55rem .72rem .6rem;
       line-height: 1.3; min-width: 0;
     }
     .destination-copy strong {
@@ -353,8 +366,13 @@ const desktopDestinations = [
     [data-scene="Albums"] .shelf { background:#28152be6 }
     [data-scene="Composers"] .shelf { background:#362518df }
     [data-scene="Art"] .shelf { background:#132737df }
-    .shelf i { position:relative; width:96%; height:96% }
-    [data-scene="Books"] .shelf i { width:43%; height:90% }
+    .shelf::before {
+      content:""; position:absolute; inset:0; border-radius:inherit;
+      background:var(--cover) center / cover; filter:blur(13px) brightness(.68);
+      clip-path:inset(0 round 14px 14px 0 0); pointer-events:none;
+    }
+    .shelf i { position:relative; width:100%; height:100% }
+    [data-scene="Books"] .shelf i { width:46%; height:94% }
     .shelf i :global(img) { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 4px 5px #0006) }
     .desktop-destination:has(.shelf.ready:is(:hover,:focus-within)), .desktop-destination:focus-visible:has(.shelf.ready) {
       position:relative; z-index:5; overflow:visible;
@@ -404,22 +422,18 @@ const desktopDestinations = [
     .words { display:grid; place-items:center }
     .words i { grid-area:1/1; color:#182d50; background:#fffef2; padding:.35em .75em; border-radius:1em 1em 1em 0; box-shadow:0 4px 12px #0003; font-weight:800; opacity:0; animation:say-word 9s calc(var(--n)*3s) infinite }
     @keyframes say-word { 0%,33%,100% {opacity:0; transform:translateY(7px)} 6%,27% {opacity:1; transform:none} }
-    .selection,.ink,.scan { position:absolute; display:block }
+    .selection,.scan { position:absolute; display:block }
     .selection { left:12%; top:27%; width:48%; height:38%; background:#4888ff33; border:2px solid #1263e8; transform-origin:top left; animation:select-cells 5s infinite }
     @keyframes select-cells { 0%,100% {transform:scale(.2,.25)} 45%,80% {transform:scale(1)} }
     .scan { inset:0; background:linear-gradient(105deg,transparent 38%,#fffb,transparent 62%); animation:scan-sheet 5s infinite }
     @keyframes scan-sheet { 0% {transform:translateX(-100%)} 45%,100% {transform:translateX(100%)} }
-    .ink { top:39%; left:16%; height:2px; width:66%; background:#59cdff; transform-origin:left; animation:write-line 5s steps(27) infinite }
-    @keyframes write-line { 0%,100% {transform:scaleX(0)} 45%,85% {transform:scaleX(1)} }
-    [data-scene="Inspirations"] > img { animation:portrait-pan 8s infinite alternate ease-in-out; object-position:25% 50% }
-    @keyframes portrait-pan { to {object-position:75% 50%} }
     .desktop-visual:not(.playing) * { animation-play-state:paused }
     .desktop-destination:is(:hover,:focus-visible) .destination-arrow { transform:translateX(3px) }
     .destination-arrow { transition:transform .2s }
   }
   @media (prefers-reduced-motion:reduce) {
     .desktop-visual *, .destination-arrow { transition:none!important }
-    .desktop-visual:not(.playing) :is(.scan,.ink,.selection) { visibility:hidden }
+    .desktop-visual:not(.playing) :is(.scan,.selection) { visibility:hidden }
   }
 </style>
 <script is:inline>
@@ -428,7 +442,7 @@ const desktopDestinations = [
   const button = root?.querySelector('.motion-toggle');
   if (!button) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = reduce.matches;
+  let paused = false;
   const updates = [];
   function refresh() {
     button.textContent = paused ? '▶ Play previews' : 'Ⅱ Pause previews';
@@ -436,14 +450,19 @@ const desktopDestinations = [
   }
   button.addEventListener('click', () => { paused = !paused; refresh(); });
   document.addEventListener('visibilitychange', refresh);
-  reduce.addEventListener('change', () => { paused = reduce.matches; refresh(); });
 
   root.querySelectorAll('.desktop-visual').forEach(scene => {
     const video = scene.querySelector('video');
     const shelf = scene.querySelector('.shelf');
     const cells = shelf ? Array.from(shelf.children) : [];
     const urls = shelf ? JSON.parse(shelf.dataset.covers) : [];
-    const period = scene.dataset.scene === 'Books' ? 2000 : 1000;
+    const period = ({ Books:2000, Blog:2500, Inspirations:2500 })[scene.dataset.scene] ?? 1000;
+    const seen = new Set();
+    function display(cell, img) {
+      cell.replaceChildren(img);
+      shelf.style.setProperty('--cover', 'url(' + JSON.stringify(img.src) + ')');
+      seen.add(img.getAttribute('src'));
+    }
     let visible = false, held = false, timer, next = 0, pending = false;
     let queued = null;
     const active = () => visible && !document.hidden && !paused;
@@ -453,7 +472,12 @@ const desktopDestinations = [
       if (filled() && (!active() || held)) return;
       const available = urls.filter(url => !cells.some(cell => cell.firstElementChild?.getAttribute('src') === url));
       if (!available.length) return;
-      const url = available[Math.floor(Math.random()*available.length)];
+      let pool = available.filter(url => !seen.has(url));
+      if (!pool.length) {
+        seen.clear();
+        pool = available;
+      }
+      const url = pool[Math.floor(Math.random()*pool.length)];
       const img = new Image();
       img.alt = '';
       pending = true;
@@ -461,7 +485,7 @@ const desktopDestinations = [
         pending = false;
         const vacant = cells.find(cell => !cell.firstElementChild);
         if (vacant) {
-          vacant.append(img);
+          display(vacant,img);
           shelf.classList.add('ready');
           populate();
         } else queued = img;
@@ -477,8 +501,8 @@ const desktopDestinations = [
       if (!active() || held) return;
       if (queued) {
         const cell = cells[next];
-        cell.replaceChildren(queued);
-        queued.animate([{opacity:.3,scale:'.91'},{opacity:1,scale:'1'}],{duration:210,easing:'ease-out'});
+        display(cell,queued);
+        if (!reduce.matches) queued.animate([{opacity:.3,scale:'.91'},{opacity:1,scale:'1'}],{duration:210,easing:'ease-out'});
         queued = null;
         next = (next+1)%cells.length;
       }
