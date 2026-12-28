@@ -35,6 +35,13 @@ export function initMobileHome(pulse: HTMLElement) {
   function syncMotion() {
     const awake = !paused && visible && !document.hidden;
     panel!.classList.toggle('awake', awake);
+    // Explicitly control the timeline even if a browser has resumed a CSS animation.
+    panel!.querySelectorAll('.scene').forEach(scene => {
+      scene.getAnimations?.({ subtree:true }).forEach(animation => {
+        if (!awake) animation.pause();
+        else if (animation.playState === 'paused') animation.play();
+      });
+    });
     if (!awake) panel!.querySelectorAll('*').forEach(node => running.get(node)?.cancel());
     toggle.textContent = paused ? '▶ Play' : 'Ⅱ Pause';
     toggle.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' snapshot animations');
