@@ -29,10 +29,40 @@ export function initMobileHome(pulse: HTMLElement) {
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new WeakMap<Element, Animation>();
+  const toggle = panel.querySelector<HTMLButtonElement>('[data-snapshot-motion]')!;
+  let paused = false;
+  let visible = true;
+  function syncMotion() {
+    const awake = !paused && visible && !document.hidden;
+    panel!.classList.toggle('awake', awake);
+    // Explicitly control the timeline even if a browser has resumed a CSS animation.
+    panel!.querySelectorAll('.scene').forEach(scene => {
+      scene.getAnimations?.({ subtree:true }).forEach(animation => {
+        if (!awake) animation.pause();
+        else if (animation.playState === 'paused') animation.play();
+      });
+    });
+    if (!awake) panel!.querySelectorAll('*').forEach(node => running.get(node)?.cancel());
+    toggle.textContent = paused ? '▶ Play' : 'Ⅱ Pause';
+    toggle.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' snapshot animations');
+  }
+  toggle.addEventListener('click', () => { paused = !paused; syncMotion(); });
+  document.addEventListener('visibilitychange', syncMotion);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncMotion();
+    }).observe(panel);
+  }
+  syncMotion();
   let direction = 1;
-  function motion(node: Element, frames: Keyframe[], duration = 310) {
+  function motion(node: Element, frames: Keyframe[], duration = 540) {
     running.get(node)?.cancel();
-    if (reduced.matches || !node.animate) return;
+    if (paused || document.hidden || !node.animate) return;
+    if (reduced.matches) {
+      frames = [{ opacity:.5 }, { opacity:1 }];
+      duration = 310;
+    }
     running.set(node, node.animate(frames, { duration, easing:'cubic-bezier(.2,.72,.28,1)' }));
   }
   panel.querySelector('[data-random]')!.addEventListener('click', () => {
@@ -40,7 +70,7 @@ export function initMobileHome(pulse: HTMLElement) {
       { transform:'rotate(0)' },
       { transform:'translateY(-7px) rotate(220deg)', offset:.5 },
       { transform:'rotate(360deg)' },
-    ], 470);
+    ], 660);
   });
 
   function loadMedia(file: string) {
@@ -81,7 +111,7 @@ export function initMobileHome(pulse: HTMLElement) {
       motion(target.querySelector('.cover')!, [
         { opacity:.35, transform:start, transformOrigin:kind === '0' ? 'left center' : 'center' },
         { opacity:1, transform:'none' },
-      ], 360);
+      ], 560);
     };
     img.onerror = nextImage;
     nextImage();
@@ -169,7 +199,7 @@ export function initMobileHome(pulse: HTMLElement) {
       if (changed) motion(cell, [
         { opacity:.45, transform:'translateY(' + direction * 7 + 'px)', color:'#1649c9' },
         { opacity:1, transform:'none', color:'inherit' },
-      ], 260);
+      ], 430);
     });
     panel.querySelectorAll<HTMLAnchorElement>('.metrics a').forEach(anchor => {
       const url = new URL(anchor.href);

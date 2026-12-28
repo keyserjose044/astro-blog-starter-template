@@ -251,10 +251,29 @@ try {
       await page.screenshot({ path: `${out}/home-${width}.png`, fullPage: true, animations: 'disabled' });
       if (width === 390 || width === 1440) {
         // Date change should refresh media without showing an older result.
+        const motion = snapshot.locator('[data-snapshot-motion]');
+        await motion.scrollIntoViewIfNeeded();
+        const scenes = snapshot.locator('.scene');
+        assert.equal(await scenes.count(),8);
+        await page.waitForFunction(() => document.querySelector('[data-mobile-snapshot]').classList.contains('awake'), null, {timeout:4000});
+        assert(await scenes.evaluateAll(nodes => nodes.every(node => node.getAnimations({subtree:true}).some(a => a.playState==='running'))));
+        const runner = snapshot.locator('.runner');
+        const x = () => runner.evaluate(el => el.getBoundingClientRect().x);
+        const startX = await x();
+        await page.waitForTimeout(350);
+        assert(Math.abs(await x()-startX)>1,'Runner moves without a click');
+        await motion.click();
+        await page.waitForTimeout(100);
+        const stillX = await x();
+        await page.waitForTimeout(350);
+        assert.equal(await x(),stillX);
+        await motion.click();
+        await page.waitForTimeout(350);
+        assert(Math.abs(await x()-stillX)>1,'Runner resumes');
         await page.emulateMedia({ reducedMotion: 'no-preference' });
         await snapshot.evaluate(panel => {
           const observer = new MutationObserver(() => {
-            if (panel.querySelector('time').getAnimations().length && panel.querySelector('.metrics').getAnimations({subtree:true}).length) {
+            if (panel.querySelector('time').getAnimations().length && [...panel.querySelectorAll('.metrics dd')].some(cell => cell.getAnimations().length)) {
               panel.dataset.motionVerified = 'yes';
               observer.disconnect();
             }

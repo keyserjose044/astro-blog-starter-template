@@ -16,6 +16,7 @@ const metrics: [string, string, MetricKey][] = [
   <div class="entry-line">
     <h2>Daily snapshot</h2>
     <span data-total></span>
+    <button type="button" data-snapshot-motion aria-label="Pause snapshot animations">Ⅱ Pause</button>
   </div>
   <div class="snapshot-navigation">
   <div class="date-line">
@@ -36,11 +37,60 @@ const metrics: [string, string, MetricKey][] = [
   </div>
   <div role="status" data-status></div>
   <dl class="metrics">
-    {metrics.map(([icon, label, key]) => (
+    {metrics.map(([, label, key]) => (
       <div data-motion={key}>
         <dt>
           <a href={`/stats/?metric=${key}&view=monthly&range=year&chart=timeline#graphs`}>
-            <span class="metric-icon" aria-hidden="true">{icon}</span> {label}<span class="sr-only"> graph</span>
+            <svg class="scene" viewBox="0 0 100 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              {key === 'sleep' && <>
+                <path class="moon" fill="#ffd679" stroke="#c78121" d="M53 6A14 14 0 1 0 65 26A15 15 0 0 1 53 6Z"/>
+                {[25,69,78].map((x,i)=><path class="spark" style={'--i:'+i} transform={'translate('+x+' '+[21,10,27][i]+')'} d="M-3 0H3M0 -3V3"/>)}
+              </>}
+              {key === 'work' && <>
+                <rect x="29" y="6" width="42" height="26" rx="4" fill="#dceaff"/>
+                <path d="M25 33H75" stroke-width="4"/>
+                {[12,19,26].map((y,i)=><path class="typing" style={'--i:'+i} d={'M36 '+y+'h'+[22,29,15][i]} stroke-width="3"/>)}
+              </>}
+              {key === 'guitar' && <>
+                <g class="strum">
+                  <path fill="#ffca75" stroke="#944920" d="M46 13C35 9 23 20 31 30Q38 39 48 30C51 27 55 30 58 24Q62 18 55 12Q51 8 46 13Z"/>
+                  <path d="M50 19L74 7" stroke="#854121" stroke-width="5"/>
+                  <path d="M71 8L77 5" stroke-width="7" stroke="#c88143"/>
+                  <circle cx="46" cy="21" r="4" fill="#64331c" stroke="none"/>
+                  <path d="M36 23L39 30" stroke="#64331c"/>
+                </g>
+                <path class="note" d="M20 20V10L26 8M16 20h4" stroke-width="3"/>
+                <path class="note" style="--i:1" d="M73 33V24L79 22M69 33h4" stroke-width="3"/>
+              </>}
+              {key === 'distance' && <>
+                <path d="M13 34H87" stroke="#a2d8cc"/>
+                <g class="runner" stroke-width="3.3">
+                  <circle cx="54" cy="7" r="3.5" stroke="none" fill="currentColor"/>
+                  <path d="M53 13L49 22"/>
+                  <path class="leg" d="M49 22l5 5 -4 5"/><path class="leg other" d="M49 22l5 5 -4 5"/>
+                  <path class="arm" d="M52 14l-6 2 -3 4"/><path class="arm other" d="M52 14l-6 2 -3 4"/>
+                </g>
+              </>}
+              {key === 'audiobook' && <>
+                <path d="M31 25V22A19 18 0 0 1 69 22V25" stroke-width="3"/>
+                {[28,64].map(x=><rect x={x} y="20" width="8" height="13" rx="3" fill="currentColor"/>)}
+                {[9,15,21,13,8].map((h,i)=><path class="audio-bar" style={'--i:'+i} stroke-width="3" d={'M'+(40+i*5)+' 32v-'+h}/>)}
+              </>}
+              {key === 'diary' && <>
+                <rect x="32" y="5" width="33" height="30" rx="3" fill="#fff7dd"/>
+                <path d="M38 5V35M43 12H58M43 18H54" opacity=".55"/>
+                <path class="writing" d="M43 26q4 -6 6 0t5 0t6 0"/>
+                <path class="pen" d="M43 26l2 -7 15 -15 5 5 -15 15Z" fill="#ffbd55"/>
+              </>}
+              {key === 'dance' && <>
+                <path class="shoe-a" fill="#f58194" d="M38 5C26 6 32 16 34 21H43C44 13 48 4 38 5ZM34 25H43V30H34Z"/>
+                <path class="shoe-b" fill="#f58194" d="M61 10C73 11 67 21 65 26H56C55 18 51 9 61 10ZM56 30H65V35H56Z"/>
+              </>}
+              {key === 'language' && <>
+                <path d="M30 5H70Q76 5 76 11V24Q76 30 70 30H48L37 36V30H30Q24 30 24 24V11Q24 5 30 5Z" fill="#e5f6fc"/>
+                {['Hola','Olá','Hello'].map((word,i)=><text class="hello" style={'--i:'+i} x="50" y="22" text-anchor="middle" fill="currentColor" stroke="none" font-size="14" font-weight="700">{word}</text>)}
+              </>}
+            </svg> {label}<span class="sr-only"> graph</span>
           </a>
         </dt>
         <dd>—</dd>
@@ -197,34 +247,62 @@ const metrics: [string, string, MetricKey][] = [
     .entry-line, .record-line, button { font-size: .82rem; }
     h2 { font-size: .68rem; }
   }
-  .metric-icon, [data-random] span { display:inline-block; transform-origin:50% 70%; }
-  .cover img { position:relative; transform-origin:left center; }
+  [data-random] span { display:inline-block; transform-origin:50% 70% }
+  [data-snapshot-motion] { background:#e7efff; color:#1649c9; font-size:.8rem; min-height:32px; padding:0 .55rem; margin-left:3px }
+  [data-total] { margin-left:auto }
+  .entry-line { flex-wrap:wrap }
+  .scene { display:block; width:100%; height:clamp(30px,3vw,46px); margin:0 auto 3px; color:#315cbd; pointer-events:none }
+  .scene * { animation-play-state:paused }
+  [data-motion="sleep"] .scene { color:#7455cc }
+  [data-motion="guitar"] .scene { color:#c06320 }
+  [data-motion="distance"] .scene { color:#087e69 }
+  [data-motion="audiobook"] .scene { color:#8051be }
+  [data-motion="diary"] .scene { color:#935820 }
+  [data-motion="dance"] .scene { color:#b03058 }
+  [data-motion="language"] .scene { color:#08799b }
+  .moon { animation:float-up 2.8s ease-in-out infinite alternate }
+  .spark { animation:twinkle 1.6s calc(var(--i)*-.49s) ease-in-out infinite alternate }
+  .typing,.writing { stroke-dasharray:32; animation:draw-line 3.2s calc(var(--i,0)*.35s) infinite }
+  .strum { transform-origin:45px 21px; animation:strum 1.6s infinite }
+  .note { animation:note-rise 2s calc(var(--i,0)*-1s) infinite }
+  .runner { animation:run 5s -2.5s linear infinite }
+  .leg,.arm { transform-origin:49px 22px; animation:stride .32s ease-in-out infinite alternate }
+  .arm { transform-origin:52px 14px; animation-direction:alternate-reverse }
+  .other { animation-delay:-.32s; opacity:.68 }
+  .audio-bar { transform-origin:50px 32px; animation:listen .61s calc(var(--i)*-.22s) ease-in-out infinite alternate }
+  .pen { animation:write 3.2s ease infinite }
+  .shoe-a,.shoe-b { transform-origin:center; animation:step 2.5s infinite }
+  .shoe-b { animation-delay:-1.25s }
+  .hello { opacity:0; animation:greet 6s calc(var(--i)*2s) infinite }
+  .day-preview:not(.awake) .scene * { animation-play-state:paused }
+  .awake .scene * { animation-play-state:running }
+  .metrics > div:is(:hover,:focus-within,:active) { background:#eef5ff; border-color:#abc6ff }
+  .metrics > div:is(:hover,:focus-within,:active) .scene { transform:scale(1.16) }
+  @keyframes float-up { from { transform:translateY(2px) } to { transform:translateY(-3px) } }
+  @keyframes twinkle { from { opacity:.22 } to { opacity:1; stroke-width:3 } }
+  @keyframes draw-line { 0%,100% {stroke-dashoffset:32} 53%,85% {stroke-dashoffset:0} }
+  @keyframes strum { 0%,48%,100% {transform:rotate(-4deg)} 22%,63% {transform:rotate(8deg)} }
+  @keyframes note-rise { 0%,100% {opacity:0} 15%,65% {opacity:1} 100% {transform:translate(4px,-8px)} }
+  @keyframes run { from {transform:translateX(-36px)} to {transform:translateX(36px)} }
+  @keyframes stride { from {transform:rotate(-52deg)} to {transform:rotate(55deg)} }
+  @keyframes listen { from {transform:scaleY(.28)} to {transform:scaleY(1)} }
+  @keyframes write { 0%,100% {transform:none} 22% {transform:translate(7px,-2px)} 53%,85% {transform:translateX(17px)} }
+  @keyframes step { 0%,60%,100% {transform:none} 20% {transform:translate(-5px,4px) rotate(-10deg)} 40% {transform:translate(3px,0)} }
+  @keyframes greet { 0%,30% {opacity:1} 33.33%,100% {opacity:0} }
+  .cover img { position:relative; transform-origin:left center }
   @media (hover:hover) and (min-width:701px) {
     .media-card .cover:hover img, .media-card:focus-visible img {
-      z-index:4; transform:scale(2.15); filter:drop-shadow(0 6px 9px #10254155);
-      pointer-events:none;
+      z-index:4; transform:scale(2.15); filter:drop-shadow(0 6px 9px #10254155); pointer-events:none;
     }
   }
   @media (prefers-reduced-motion:no-preference) {
-    .cover img { transition:transform .2s ease, filter .2s ease; }
-    .metrics > div { transition:background .18s, border-color .18s; }
-    .metrics > div:is(:hover,:focus-within) { background:#f1f6ff; border-color:#a0bbff; }
-    .metrics > div:is(:hover,:focus-within,:active) .metric-icon {
-      animation:metric-gesture .55s ease both;
-    }
-    [data-motion="sleep"] { --peak:rotate(-16deg) translateY(2px); --settle:rotate(4deg); }
-    [data-motion="work"] { --peak:scale(1.32); --settle:scale(.96); }
-    [data-motion="guitar"] { --peak:rotate(23deg); --settle:rotate(-20deg); }
-    [data-motion="distance"] { --peak:translate(4px,-5px) rotate(-18deg); --settle:translateX(3px); }
-    [data-motion="audiobook"] { --peak:translateY(-5px); --settle:translateY(1px); }
-    [data-motion="diary"] { --peak:perspective(70px) rotateY(60deg); --settle:rotate(-8deg); }
-    [data-motion="dance"] { --peak:translate(-3px,-3px) rotate(-20deg); --settle:translateX(3px) rotate(16deg); }
-    [data-motion="language"] { --peak:rotateY(180deg); --settle:rotateY(360deg); }
-    @keyframes metric-gesture {
-      0%,100% { transform:none }
-      35% { transform:var(--peak) }
-      68% { transform:var(--settle) }
-    }
+    .awake .cover img,.awake .scene { transition:transform .22s ease,filter .22s ease }
     .date-line button:enabled:active, .scrub button:enabled:active { transform:scale(.92) }
+  }
+  @media (max-width:700px) {
+    .entry-line { gap:3px }
+    .metrics { row-gap:8px; padding-block:9px }
+    [data-snapshot-motion] { font-size:.74rem; padding:0 .38rem }
+    .scene { height:28px }
   }
 </style>
