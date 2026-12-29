@@ -433,7 +433,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
   :is(a[href],button:enabled,summary,[role="button"],input:is([type="submit"],[type="button"]):enabled):not([aria-disabled="true"]):active {
     box-shadow: inset 0 0 0 100vmax rgb(77 115 237 / 14%);
   }
-  @media (prefers-reduced-motion:no-preference) {
+  :where(html[data-motion-enabled]) {
     :where(p,li,dd,td,figcaption,footer,.prose) a[href] {
       text-underline-offset:.1em;
       transition:text-underline-offset .18s, text-decoration-thickness .18s;
