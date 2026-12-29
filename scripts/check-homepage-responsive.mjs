@@ -501,8 +501,21 @@ try {
     });
 
     await audit.emulateMedia({reducedMotion:'reduce'});
+    const checkWaves = async () => {
+      const time = await audit.locator('[data-lifeloggerz-background]').evaluate(v => v.currentTime);
+      await audit.waitForFunction(start => {
+        const v = document.querySelector('[data-lifeloggerz-background]');
+        return v.autoplay && !v.paused && Math.abs(v.currentTime - start) > .12 && +getComputedStyle(v).opacity > .1;
+      }, time);
+    };
+    for (const route of routes) {
+      await audit.goto(origin + route, {waitUntil:'domcontentloaded'});
+      if (mobile && route === '/faq/') await audit.waitForURL('**/about/lifeloggerz/?view=faq');
+      assert.equal(await audit.locator('html[data-motion-enabled]').count(),0,route);
+      await checkWaves();
+    }
+    console.log('PASS waves autoplay with reduced motion on',routes.length,'pages at',width);
     await audit.goto(origin + '/', {waitUntil:'domcontentloaded'});
-    assert(await audit.locator('[data-lifeloggerz-background]').evaluate(v => v.paused));
     await audit.locator('.motion-choice').click();
     await audit.waitForFunction(() => document.documentElement.hasAttribute('data-motion-enabled'));
     for (const route of routes) {
@@ -543,9 +556,11 @@ try {
         await audit.keyboard.press('Enter');
         await audit.waitForFunction(() => document.activeElement?.closest('details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
         await audit.locator('.motion-choice').click();
-        await audit.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').paused);
+        assert.equal(await audit.locator('html[data-motion-enabled]').count(),0);
+        await checkWaves();
         await audit.locator('.motion-choice').click();
-        await audit.waitForFunction(() => !document.querySelector('[data-lifeloggerz-background]').paused);
+        assert.equal(await audit.locator('html[data-motion-enabled]').count(),1);
+        await checkWaves();
       }
     }
     console.log('PASS shared navigation and waves on',routes.length,'pages at',width);

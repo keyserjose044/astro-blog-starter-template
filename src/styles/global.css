@@ -253,51 +253,20 @@ body {
 
   z-index: 0 !important;
 
-  /* start invisible, fade to subtle */
-  opacity: 0;
+  /* Soften the 540px source as it scales up to cover the viewport. */
+  filter: blur(clamp(1px, .12vmax, 2.5px));
+  opacity: .14;
   background: transparent !important;
-  animation: lifeloggerzBgFade 1.4s ease-out forwards;
+}
+
+@media (max-width: 700px) {
+  .page-with-video-bg > video.page-with-video-bg__video { opacity: .11; }
 }
 
 /* Content sits above the video */
 .page-with-video-bg__content {
   position: relative;
   z-index: 1;
-}
-
-/* 🎬 Fade-in animation */
-@keyframes lifeloggerzBgFade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 0.22; /* tweak this if you want more/less intensity */
-  }
-}
-
-/* 📱 Slightly softer on small screens (optional but nice) */
-@media (max-width: 600px) {
-  .page-with-video-bg > video.page-with-video-bg__video {
-    /* same animation, just a lower final opacity */
-    animation: lifeloggerzBgFadeMobile 1.4s ease-out forwards;
-  }
-
-  @keyframes lifeloggerzBgFadeMobile {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 0.16;
-    }
-  }
-}
-
-/* 🧘 Reduced motion: no animation, very subtle texture */
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-motion-enabled]) .page-with-video-bg > video.page-with-video-bg__video {
-    animation: none !important;
-    opacity: 0.05 !important;
-  }
 }
 
 /* ========== FAQ ACCORDIONS ========== */
