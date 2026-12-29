@@ -414,11 +414,46 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
     background:linear-gradient(90deg,#244ecc,#8851d9,#df5379);
   }
   .desktop-links:has(.motion-indicator) :is(.nav-tooltip-wrapper > a, .desktop-dropdown > summary)::after { display:none }
-  :is(main p, main li, footer) a:not([class]):hover {
-    text-underline-offset:.24em; text-decoration-thickness:.14em;
+  /* Provide feedback even for linked cards, dynamic results and custom buttons.
+     Keep the existing component transforms, transitions and sizing intact. */
+  :where(a[href], button:enabled, summary, [role="button"], input:is([type="submit"],[type="button"]):enabled):not([aria-disabled="true"]) {
+    -webkit-tap-highlight-color: rgb(44 85 218 / 16%);
+  }
+  :is(a[href],button,summary,[role="button"],input,select,textarea):focus-visible {
+    outline: 3px solid #4167dd !important;
+    outline-offset: 3px;
+  }
+  @media (any-hover:hover) and (any-pointer:fine) {
+    :where(a[href]:not(p a,li a,dd a,td a,figcaption a,footer a,.prose a),button:enabled,summary,[role="button"],input:is([type="submit"],[type="button"]):enabled):not([aria-disabled="true"]):hover {
+      outline: 2px solid rgb(54 92 212 / 26%);
+      outline-offset: 2px;
+    }
+    :is(p,li,dd,td,figcaption,footer,.prose) a[href]:hover {
+      text-decoration-line: underline;
+      text-decoration-thickness: .12em;
+      text-underline-offset: .23em;
+    }
+  }
+  :is(a[href],button:enabled,summary,[role="button"],input:is([type="submit"],[type="button"]):enabled):not([aria-disabled="true"]):active {
+    outline: 2px solid rgb(54 92 212 / 65%);
+    outline-offset: 1px;
+    box-shadow: inset 0 0 0 100vmax rgb(77 115 237 / 14%);
   }
   @media (prefers-reduced-motion:no-preference) {
-    :is(main p,main li,footer) a:not([class]) { transition:text-underline-offset .22s, text-decoration-thickness .22s }
+    :where(p,li,dd,td,figcaption,footer,.prose) a[href] {
+      text-underline-offset:.1em;
+      transition:text-underline-offset .18s, text-decoration-thickness .18s;
+    }
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+      main details:is(.faq-item,[data-faq-item]):not([open])::details-content { block-size: 0 }
+      main details:is(.faq-item,[data-faq-item])::details-content {
+        interpolate-size: allow-keywords;
+        block-size:auto;
+        transition:block-size .24s ease-out, content-visibility .24s allow-discrete;
+      }
+      main details:is(.faq-item,[data-faq-item])::details-content { overflow:clip }
+
+    }
     input[type=range]::-webkit-slider-thumb { transition:scale .2s }
     input[type=range]:is(:hover,:active,:focus-visible)::-webkit-slider-thumb { scale:1.32 }
     input[type=range]::-moz-range-thumb { transition:scale .2s }

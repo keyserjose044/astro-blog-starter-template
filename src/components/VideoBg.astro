@@ -15,7 +15,6 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
   <video
     src={backgroundVideoSrc}
     poster={backgroundPosterSrc}
-    autoplay
     muted
     loop
     playsinline
@@ -34,6 +33,7 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
 
 <script is:inline>
   if (typeof window !== 'undefined') {
+    const backgroundMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const playBackgrounds = () => {
       document
         .querySelectorAll('[data-lifeloggerz-background]')
@@ -41,7 +41,9 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
           if (!(element instanceof HTMLVideoElement)) return;
           element.muted = true;
           element.defaultMuted = true;
-          if (document.visibilityState === 'visible') {
+          if (document.hidden || (backgroundMotion.matches && !document.querySelector('.home-main.full-motion'))) {
+            element.pause();
+          } else {
             element.play().catch(() => {});
           }
         });
@@ -99,19 +101,10 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
       startPageEnhancements();
     }
 
-    document.addEventListener('visibilitychange', () => {
-      document
-        .querySelectorAll('[data-lifeloggerz-background]')
-        .forEach((element) => {
-          if (!(element instanceof HTMLVideoElement)) return;
-          if (document.visibilityState === 'hidden') {
-            element.pause();
-          } else {
-            element.play().catch(() => {});
-          }
-        });
-    });
-
+    document.addEventListener('visibilitychange', playBackgrounds);
+    backgroundMotion.addEventListener('change', playBackgrounds);
+    const home = document.querySelector('.home-main');
+    if (home) new MutationObserver(playBackgrounds).observe(home, {attributes:true, attributeFilter:['class']});
     window.addEventListener('pageshow', startPageEnhancements);
   }
 </script>

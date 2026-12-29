@@ -115,9 +115,11 @@ if (nav) {
   for (const type of ['pointerover','focusin']) nav.addEventListener(type, e => {
     const item = e.target.closest(selector);
     if (item && !item.contains(e.relatedTarget)) move(item);
+    else if (!item && e.target.closest('.desktop-dropdown')) move(e.target.closest('.desktop-dropdown').querySelector('summary'));
   });
   nav.addEventListener('pointerleave', () => move(nav.querySelector('a:focus-visible,summary:focus-visible')));
   nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) move(); });
+  nav.addEventListener('toggle', () => move(nav.querySelector('.nav-tooltip-wrapper > a:hover,.desktop-dropdown > summary:hover,.nav-tooltip-wrapper > a:focus-visible,.desktop-dropdown > summary:focus-visible')), true);
   new ResizeObserver(() => move()).observe(nav);
   move();
 }
@@ -125,15 +127,32 @@ if (nav) {
 document.addEventListener('toggle', e => {
   const panel = e.target;
   if (!enabled() || !panel.matches('details[open]')) return;
+  // Animate only visible first-level mobile items. Nested groups animate on their own toggle.
   const items = panel.matches('.desktop-dropdown,.nav-toggle,.menu-group')
-    ? panel.querySelectorAll('a, details > summary') : panel.querySelectorAll(':scope > :not(summary,script,style)');
+    ? Array.from(panel.querySelectorAll('a, details > summary')).filter(el => !el.closest('details:not([open]) .menu-links')) : panel.querySelectorAll(':scope > :not(summary,script,style)');
   Array.from(items).slice(0,14).forEach((item,i) =>
     play(item,{opacity:[0,1],translate:['0 -10px','0 0']},330,i*32));
 },true);
 
+// Custom disclosures use aria-controls instead of native details.
+new MutationObserver(changes => {
+  if (!enabled()) return;
+  for (const {target} of changes) {
+    if (!target.matches('[aria-expanded="true"][aria-controls]:not(summary,details,[data-lifetime-key])')) continue;
+    const region = document.getElementById(target.getAttribute('aria-controls'));
+    if (region && !region.closest('details:not([open])') && region.getClientRects().length) {
+      play(region,{opacity:[.35,1], translate:['0 -6px','0 0']},260,0,'ease-out','expand');
+    }
+  }
+}).observe(document.body,{attributes:true,attributeFilter:['aria-expanded'],subtree:true});
+
 document.addEventListener('click', e => {
-  const button = e.target.closest('button,summary,a[download],input[type=checkbox],input[type=radio]');
-  if (!button || !enabled()) return;
+  const button = e.target.closest('button,summary,a[href],[role=button],input[type=submit],input[type=button],input[type=checkbox],input[type=radio]');
+  if (!button || !enabled() || button.matches(':disabled,[aria-disabled=true]')) return;
+  if (button.matches('a[href]:not([download])')) {
+    play(button,{opacity:[.65,1]},220,0,'ease-out','link');
+    return;
+  }
   play(button,{scale:[.91,1.055,1]},370,0,'ease-out');
   if (button.matches('[data-lifetime-key]')) requestAnimationFrame(() => {
     const card = document.getElementById(button.getAttribute('aria-controls'));

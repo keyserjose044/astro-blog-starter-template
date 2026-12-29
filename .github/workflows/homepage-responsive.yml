@@ -5,6 +5,10 @@ on:
     paths:
       - 'src/pages/index.astro'
       - 'src/components/VideoBg.astro'
+      - 'src/components/Header.astro'
+      - 'src/scripts/siteMotion.js'
+      - 'src/styles/global.css'
+      - 'src/layouts/**'
       - 'src/components/LiveArchivePulse.astro'
       - 'src/components/MobileExplore.astro'
       - 'src/data/may2025Practice.ts'
