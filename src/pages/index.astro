@@ -297,8 +297,8 @@ const featuredGuides = [
           settle();
           pending.forEach(effect => effect.cancel());
         }
-        reduced.addEventListener('change',reset);
-        document.addEventListener('visibilitychange',reset);
+        reduced.addEventListener('change', () => { if (reduced.matches) reset(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
       })();
     </script>
   </body>
