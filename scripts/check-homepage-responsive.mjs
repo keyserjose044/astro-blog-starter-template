@@ -417,6 +417,20 @@ try {
   await preview.waitForFunction(() => document.querySelector('#archive-features-title').style.backgroundSize !== '',null,{timeout:4000});
   await preview.emulateMedia({reducedMotion:'reduce'});
   await preview.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').playbackRate === 1);
+  await preview.locator('.motion-choice').click();
+  assert(await preview.locator('.home-main.full-motion').count());
+  await preview.locator('.letter-play').click();
+  assert(await preview.locator('.letter-play b').evaluateAll(letters => letters.length === 11 && letters.every(l=>l.getAnimations().length)));
+  await preview.waitForTimeout(1550);
+  await preview.locator('.archive-features').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  await preview.waitForFunction(() => document.querySelector('#archive-features-title').getAnimations().some(a=>a.id==='home-scroll'),null,{timeout:4000});
+  await preview.locator('#philosophy').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  const verbs = preview.locator('.verbs [data-word]');
+  assert.equal(await verbs.count(),9);
+  assert.equal(await verbs.evaluateAll(nodes => new Set(nodes.map(n=>getComputedStyle(n).getPropertyValue('--act'))).size),9);
+  await preview.waitForFunction(() => document.querySelector('.verbs .current b').getAnimations().some(a => a.playState === 'running'), null, {timeout:4000});
+  await preview.locator('#philosophy button').click();
+  assert(await preview.locator('#philosophy.still').count());
   await preview.close();
   console.log('PASS Explore autoplay and galleries, animated scenes, pause, rotation and hover zoom');
 } finally {

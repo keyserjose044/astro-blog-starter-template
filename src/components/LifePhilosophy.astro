@@ -8,7 +8,7 @@ const words = ['being', 'thinking', 'breathing', 'seeing', 'speaking', 'laughing
     <div class="phrase">
       <span>Human</span>
       <span class="verbs" aria-hidden="true">
-        {words.map((word, index) => <span class:list={{current: index === 0}}>{word}.</span>)}
+        {words.map((word, index) => <span data-word={word} class:list={{current: index === 0}}>{full ? word+'.' : Array.from(word+'.').map((letter,i) => <b style={'--i:'+i}>{letter}</b>)}</span>)}
       </span>
       <span class="spoken">being.</span>
       <button hidden type="button" aria-label="Pause changing words">Ⅱ</button>
@@ -54,21 +54,29 @@ const words = ['being', 'thinking', 'breathing', 'seeing', 'speaking', 'laughing
     const button = root.querySelector('button');
     let index = 0;
     let paused = false;
+    let visible = root.classList.contains('full');
+    const sync = () => root.classList.toggle('still', paused || !visible || document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    if (!visible && window.IntersectionObserver) {
+      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(root);
+    } else visible = true;
+    sync();
     button.hidden = false;
     button.onclick = () => {
       paused = !paused;
+      sync();
       button.textContent = paused ? '▶' : 'Ⅱ';
       button.setAttribute('aria-label', (paused ? 'Resume' : 'Pause') + ' changing words');
     };
     setInterval(() => {
-      if (paused || document.hidden) return;
+      if (paused || document.hidden || !visible) return;
       const previous = words[index];
       index = (index + 1) % words.length;
       previous.classList.remove('current');
       previous.classList.add('outgoing');
       words[index].classList.add('current');
       setTimeout(() => previous.classList.remove('outgoing'), 520);
-    }, 2000);
+    }, root.classList.contains('full') ? 2000 : 2600);
   })();
 </script>
 
@@ -96,6 +104,33 @@ const words = ['being', 'thinking', 'breathing', 'seeing', 'speaking', 'laughing
   .verbs .outgoing { transform: translateY(-65%); }
   @media (prefers-reduced-motion: reduce) {
     .verbs span { transform: none !important; transition: opacity .3s ease; }
+  }
+  .reflection:not(.full) .verbs { overflow:visible; }
+  .verbs b { display:inline-block; font:inherit; transform-origin:center 75%; }
+  .verbs .current b { animation:var(--act) var(--length,1.5s) ease-in-out calc(.1s + var(--i)*var(--lag,0ms)) both }
+  .reflection.still .verbs b { animation-play-state:paused }
+  [data-word="being"] { --act:presence; --length:2.2s }
+  [data-word="thinking"] { --act:puzzle; --lag:68ms }
+  [data-word="thinking"] b:nth-child(even) { --tilt:-18deg; --lift:-.24em }
+  [data-word="breathing"] { --act:inhale; --length:2.3s }
+  [data-word="seeing"] { --act:blink; --lag:18ms }
+  [data-word="speaking"] { --act:voice; --lag:80ms }
+  [data-word="laughing"] { --act:chuckle; --lag:75ms }
+  [data-word="learning"] { --act:ink; --lag:128ms; --length:.56s }
+  [data-word="loving"] { --act:pulse; --length:1.9s }
+  [data-word="living"] { --act:bloom; --lag:100ms }
+  @keyframes presence { 45% {color:#009682; transform:translateY(-.09em); text-shadow:0 3px 12px #32bc9c60} }
+  @keyframes puzzle { 0% { transform:translate(.24em,var(--lift,.19em)) rotate(var(--tilt,18deg)) } 52% { transform:translateX(-.05em) } }
+  @keyframes inhale { 48% { transform:scaleY(1.25); color:#088775 } }
+  @keyframes blink { 26%,60% {transform:scaleY(1)} 33%,67% {transform:scaleY(.09)} 41%,76% {transform:scaleY(1)} }
+  @keyframes voice { 18%,56% { transform:scaleY(1.35) } 36%,74% {transform:scaleY(.76)} }
+  @keyframes chuckle { 18%,52% {transform:translateY(-.27em) rotate(10deg)} 36%,70% {transform:translateY(.04em) rotate(-8deg)} }
+  @keyframes ink { from {clip-path:inset(0 100% 0 0);color:#2052dc} to {clip-path:inset(0 -10% -20% -10%)} }
+  @keyframes pulse { 14%,35%,67%,88% {transform:scale(1.14);color:#db245b} 22%,48%,75% {transform:scale(1)} }
+  @keyframes bloom { 0% {transform:scale(.45) rotate(-14deg)} 32% {transform:scale(1.16) translateY(-.1em);color:#185be0} 68% {color:#098469} }
+  @media (prefers-reduced-motion:reduce) {
+    :global(.home-main:not(.full-motion)) .verbs .current b { animation-name:tint; animation-duration:1.1s }
+    @keyframes tint { 40% {color:#007e93; text-shadow:0 0 9px #4cafe766} }
   }
   .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .phrase button { border: 0; color: #1649c9; background: #edf3ff; border-radius: 10px; flex: none;
