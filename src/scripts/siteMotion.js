@@ -1,6 +1,6 @@
 // Shared by the homepage, Stats and the site header.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const enabled = () => !reduced.matches || !!document.querySelector('.home-main.full-motion');
+const enabled = () => !reduced.matches || document.documentElement.hasAttribute('data-motion-enabled');
 const spring = 'cubic-bezier(.18,.95,.28,1.28)';
 const active = new Set();
 function play(el, frames, duration, delay = 0, easing = spring, id = 'feedback') {
@@ -90,7 +90,7 @@ function motionChanged() {
   } else { active.forEach(a => a.cancel()); highlight(null); resetTilt(); }
 }
 reduced.addEventListener('change', motionChanged);
-if (main?.matches('.home-main')) new MutationObserver(motionChanged).observe(main,{attributes:true,attributeFilter:['class']});
+new MutationObserver(motionChanged).observe(document.documentElement,{attributes:true,attributeFilter:['data-motion-enabled']});
 
 const nav = document.querySelector('.desktop-links');
 if (nav) {
