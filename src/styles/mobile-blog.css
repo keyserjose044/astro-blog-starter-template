@@ -49,13 +49,13 @@
   }
   #top.blog-main #q::placeholder { color: var(--sub); }
   #top.blog-main .phone-views {
-    grid-column: 1/-1; display: grid; grid-template-columns: .88fr 1fr 1.25fr;
+    grid-column: 1/-1; display: grid; grid-template-columns: 1fr .86fr 1.36fr 1fr;
     gap: 3px; padding: 3px; border-radius: 15px; background: #eaf0fc;
   }
   #top.blog-main .phone-views :is(button, .topic-choice) {
     display: flex; position: relative; align-items: center; justify-content: center;
     min-width: 0; padding: 3px; border: 0; background: none; color: #364c71; border-radius: 12px;
-    font-weight: 700; font-size: clamp(.83rem,3.7vw,.98rem); line-height: 1.2; text-align: center;
+    font-weight: 700; font-size: clamp(.78rem,3.55vw,.98rem); line-height: 1.2; text-align: center;
   }
   #top.blog-main .phone-views :is([aria-pressed=true], .selected) { background: var(--blue); color: white; }
   #top.blog-main .topic-choice::after, #top.blog-main .phone-upcoming::after {
