@@ -1,0 +1,14 @@
+---
+import Archive from '../../layouts/Archive.astro';
+import StoryList from '../../components/StoryList.astro';
+---
+<Archive title="Data Stories | LifeLoggerz" description="Explore personal experiments and changing routines through my daily logs, charts and diary entries.">
+  <section class="paper collection">
+    <h1>Data Stories</h1>
+    <p>What I learned from keeping a diary and tracking my days.</p>
+    <StoryList />
+  </section>
+</Archive>
+<style>
+  .collection > p {margin:.6rem 0 1.3rem; color:#50617a; font-size:1.08rem}
+</style>
