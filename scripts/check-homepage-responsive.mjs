@@ -470,6 +470,7 @@ try {
     for (const route of routes) {
       console.log('Checking shared UI',width,route);
       await audit.goto(origin + route, {waitUntil:'domcontentloaded'});
+      if (mobile && route === '/faq/') await audit.waitForURL('**/about/lifeloggerz/?view=faq');
       await audit.locator('.motion-indicator').waitFor({state:'attached'});
       const waves = audit.locator('[data-lifeloggerz-background]');
       assert.equal(await waves.count(),1,route);
@@ -484,15 +485,14 @@ try {
         await audit.waitForFunction(() => document.querySelector('.site-header details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
         await audit.keyboard.press('Escape');
         await audit.locator('.site-header details[open]').first().waitFor({state:'hidden'});
-        console.log('FAQ',audit.url(),await audit.locator('.faq-item > summary:visible').count());
-        const question = audit.locator('.faq-item > summary:visible').first();
+        const question = audit.locator(mobile ? '[data-faq-item] > summary:visible' : '.faq-item > summary:visible').first();
         await question.focus();
         if (await question.evaluate(el => el.parentElement.open)) {
           await audit.keyboard.press('Enter');
           await audit.waitForFunction(() => !document.activeElement.parentElement.open);
         }
         await audit.keyboard.press('Enter');
-        await audit.waitForFunction(() => document.querySelector('.faq-item[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
+        await audit.waitForFunction(() => document.activeElement?.closest('details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
         await audit.emulateMedia({reducedMotion:'reduce'});
         await audit.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').paused);
         await audit.emulateMedia({reducedMotion:'no-preference'});
