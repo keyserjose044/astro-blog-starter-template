@@ -1,5 +1,6 @@
 ---
 import DiaryLeaf from '../../components/DiaryLeaf.astro';
+import StoryHeading from '../../components/StoryHeading.astro';
 import Archive from '../../layouts/Archive.astro';
 import { months, archive, day, duration } from '../../data/storyMonths';
 import '../../styles/data-stories.css';
@@ -10,11 +11,8 @@ const charts = [
 ] as const;
 ---
 <Archive title="When Self-Improvement Became the Problem | LifeLoggerz" description="I spent eight months freeing up time to play guitar. Why did I feel guilty when I finally sat down to play?">
-  <article class="paper journal">
-    <div class="cover warm">
-      <p class="eyeline">Data story &nbsp; / &nbsp; 2025–2026</p>
-      <h1>When Self-Improvement Became the Problem</h1>
-    </div>
+  <article class="paper story-page journal">
+    <StoryHeading slug="self-improvement" />
     <div class="column">
       <p class="opening">It was 65 degrees, the sun was out, and I was sitting outside playing Tárrega. I’d spent eight months making time for moments like this one. Why did I feel like I was wasting it?</p>
       <DiaryLeaf date="2025-09-06" source="Diary" scene="Outside with my guitar during a 40-minute practice session">“All the systems optimization of the past 8 months has brought me this bliss, and I'm a fool for squandering it on worrying.”</DiaryLeaf>
@@ -30,9 +28,9 @@ const charts = [
         </div>)}
         <figcaption class="fine">Four selected months. Each chart starts at zero and has its own scale. Select a row for the daily records.</figcaption>
       </figure>
-      <p>September was my biggest guitar month of 2025. It was also the month I slept the most per night. I could have picked it as a model month and tried to repeat it. Then I’d have had to explain the entry from September 6.</p>
+      <p>September was my biggest guitar month of 2025. It was also the month I slept the most per night. If I’d kept only the numbers, I might have picked September as the month to repeat.</p>
       <p>In February 2026 I finished a big project and burned out. Work let up in March. I gave myself a new assignment anyway. I’d get up at five, run more and play guitar every day. Then April brought new demands at work.</p>
-      <p>I’ve written about what happened in <a href="/stories/march-2026/">The 5 AM Experiment</a>. What surprises me now is May. I slept almost two hours longer each night than in March and played nearly three times as much guitar. That was a month before I started dancing.</p>
+      <p>I’ve written about what happened in <a href="/stories/march-2026/">The 5 AM Experiment</a>. What surprises me now is May. I slept almost two hours longer each night than in March and played nearly three times as much guitar. I didn’t take my first dance class until June.</p>
       <h2>Practicing the wrong thing</h2>
       <p>I used to stay in and avoid talking to people so I could get more done. The less I talked to people, the more nervous I got around them. Imagine telling somebody who wants to get comfortable playing the guitar to leave it in its case.</p>
       <p>On <a href={day('2026-06-02')}>June 2</a>, my brother and I went to our first cumbia class. The instructor caught me doing only two steps. I needed help counting.</p>
