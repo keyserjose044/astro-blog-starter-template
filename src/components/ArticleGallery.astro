@@ -11,80 +11,121 @@ interface Props {
 }
 const { items, label } = Astro.props;
 ---
-<article-gallery class="article-gallery" aria-label={label}>
+<article-gallery class="article-gallery" role="group" aria-label={label}>
   {items.length > 1 && (
-    <div class="gallery-controls" data-controls hidden>
-      <button type="button" data-prev aria-label={`Previous ${label} image`}>‹</button>
-      <select aria-label={`Choose ${label} image`}>
-        {items.map((item, index) => <option value={index}>{item.label}</option>)}
-      </select>
-      <button type="button" data-next aria-label={`Next ${label} image`}>›</button>
-      <span class="gallery-count" data-count aria-live="polite"></span>
+    <div class="controls" hidden>
+      <button type="button" data-prev aria-label="Previous image">‹</button>
+      <div class="choices">
+        {items.map(item => <button type="button" data-choice>{item.label}</button>)}
+      </div>
+      <button type="button" data-next aria-label="Next image">›</button>
     </div>
   )}
-  <div class="gallery-slides">
+  <div class="slides" aria-live="polite">
     {items.map(item => (
-      <figure data-slide>
-        <a class="gallery-image" href={item.src} target="_blank" rel="noopener" aria-label={`View ${item.alt} at full size`}>
+      <figure>
+        <a href={item.src} class="preview" aria-label={`Enlarge ${item.alt}`}>
           <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
-          <span class="zoom-hint">↗ Full image</span>
         </a>
-        {item.caption && <figcaption>{item.caption}</figcaption>}
+        <figcaption>
+          <span>{item.caption}</span>
+          <a href={item.src} class="expand" aria-label={`Expand ${item.alt}`} title="Expand image">
+            <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+          </a>
+        </figcaption>
       </figure>
     ))}
   </div>
+  <dialog aria-label={label}>
+    <div class="tools">
+      <button data-zoom type="button">Zoom in</button>
+      <button data-close type="button">Close ×</button>
+    </div>
+    <div class="viewport"><img alt="" /></div>
+  </dialog>
 </article-gallery>
 <style>
-  .article-gallery { display: block; border: 1px solid #dce3ed; border-radius: 12px; background: #fff; padding: .55rem; margin: .5rem 0 .85rem; }
-  .article-gallery [hidden] { display: none !important; }
-  .gallery-controls { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) 2.2rem auto; align-items: center; gap: .35rem; margin-bottom: .5rem; }
-  .gallery-controls button, .gallery-controls select { font: inherit; color: #17253d; border: 1px solid #c9d3e4; border-radius: 7px; background: #f7f9fd; min-height: 44px; min-width: 0; }
-  .gallery-controls button { cursor: pointer; font-size: 1.45rem; line-height: 1; }
-  .gallery-controls select { width: 100%; padding: .3rem; }
-  .gallery-count { font-size: .78rem; color: #52617a; white-space: nowrap; }
-  .gallery-slides figure { margin: 0; }
-  .gallery-slides figure + figure:not([hidden]) { margin-top: .7rem; }
-  .gallery-image { display: grid; place-items: center; position: relative; background: #f4f6fa; overflow: hidden; border-radius: 7px; }
-  .gallery-image img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; margin: 0; box-shadow: none; }
-  .zoom-hint { position: absolute; right: .4rem; bottom: .4rem; background: #17253d; color: white; border-radius: 5px; padding: .15rem .35rem; font-size: .72rem; }
-  figcaption { font-size: .88rem; line-height: 1.45; color: #39465b; padding: .5rem .15rem .1rem; text-align: left; }
-  @media (max-width: 768px) { .gallery-image img { max-height: 225px; } }
+  .article-gallery {display:block;min-width:0;background:white;border:1px solid #d9e2ef;border-radius:16px;box-shadow:0 8px 26px #153d7810;overflow:hidden}
+  .controls:not([hidden]),.choices,.tools {display:flex;align-items:center}
+  .controls {background:#f6f9ff;padding:4px;gap:3px;border-bottom:1px solid #e1e8f4}
+  .choices {min-width:0;flex:1;overflow-x:auto;scrollbar-width:none;gap:4px}
+  button {cursor:pointer;font:inherit;color:#304664;border:0;background:transparent;border-radius:8px;white-space:nowrap;min-height:40px;font-size:1.5rem;min-width:36px}
+  .choices button,.tools button {font-size:.88rem;font-weight:600;padding:0 12px;flex:1 0 auto}
+  button:hover,.expand:hover {background:#e1eaff}
+  button[aria-pressed=true] {background:#1c50ba;color:white}
+  button:focus-visible,a:focus-visible {outline:3px solid #bc8619;outline-offset:-3px}
+  .slides figure[hidden] {display:none!important}
+  .slides figure {margin:0;padding:0}
+  .preview {display:block;cursor:zoom-in;padding:8px;background:white}
+  .preview img {width:100%;height:auto;max-height:420px;object-fit:contain;display:block;box-shadow:none;margin:0;border-radius:6px}
+  figcaption {display:flex;align-items:center;justify-content:space-between;font-size:.91rem;line-height:1.4;color:#465972;gap:10px;padding:10px 14px;background:#f7faff;border-top:1px solid #e3eaf3;text-align:left}
+  .expand {display:grid;place-items:center;width:40px;height:40px;flex:none;color:#194fc3;border-radius:50%;background:white;border:1px solid #d9e2ef}
+  dialog {padding:0;width:96vw;max-width:96vw;border:none;border-radius:12px;color:#15335d}
+  dialog::backdrop {background:#09172edb}
+  .tools {gap:10px;padding:6px;background:#eff4ff}
+  .viewport {max-height:75dvh;overflow:auto}
+  .viewport img {display:block;width:100%;max-height:75dvh;object-fit:contain;cursor:zoom-in}
+  .viewport.zoom img {width:max(170%,1100px);max-width:none;max-height:none;cursor:zoom-out}
+  @media(max-width:900px){
+    .preview {padding:5px}
+    .preview img {max-height:285px}
+    .choices button {padding:0 10px;font-size:.83rem}
+    figcaption {font-size:.86rem;padding:8px 10px}
+  }
 </style>
 <script>
   class ArticleGallery extends HTMLElement {
     connectedCallback() {
-      if (this.hasAttribute('data-ready')) return;
-      const slides = Array.from(this.querySelectorAll<HTMLElement>('[data-slide]'));
-      const controls = this.querySelector<HTMLElement>('[data-controls]');
-      const select = this.querySelector<HTMLSelectElement>('select');
-      const count = this.querySelector<HTMLElement>('[data-count]');
-      if (slides.length < 2 || !controls || !select || !count) return;
-      this.setAttribute('data-ready', '');
-      let index = 0;
-      const show = (next: number) => {
-        index = (next + slides.length) % slides.length;
-        slides.forEach((slide, i) => { slide.hidden = i !== index; });
-        select.value = String(index);
-        count.textContent = `${index + 1}/${slides.length}`;
+      if (this.dataset.ready) return;
+      const modal = this.querySelector('dialog');
+      const track = this.querySelector<HTMLElement>('.slides');
+      if (!modal || !track) return;
+      this.dataset.ready = 'true';
+      const viewport = modal.querySelector<HTMLElement>('.viewport')!;
+      const image = modal.querySelector('img')!;
+      const zoom = modal.querySelector('button')!;
+      const scale = (large: boolean) => {
+        viewport.classList.toggle('zoom', large);
+        zoom.textContent = large ? 'Fit image' : 'Zoom in';
       };
-      this.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
-      this.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
-      select.addEventListener('change', () => show(Number(select.value)));
-      let x = 0, y = 0;
-      const track = this.querySelector('.gallery-slides');
-      track?.addEventListener('touchstart', (event) => {
-        const e = event as TouchEvent;
-        x = e.changedTouches[0].clientX;
-        y = e.changedTouches[0].clientY;
-      }, { passive: true });
-      track?.addEventListener('touchend', (event) => {
-        const e = event as TouchEvent;
-        const dx = e.changedTouches[0].clientX - x;
-        const dy = e.changedTouches[0].clientY - y;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
-      }, { passive: true });
-      show(0);
+      zoom.onclick = image.onclick = () => scale(!viewport.classList.contains('zoom'));
+      modal.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => modal.close();
+      track.querySelectorAll('a').forEach(link => link.onclick = event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        image.src = link.href;
+        image.alt = link.closest('figure')!.querySelector('img')!.alt;
+        scale(false);
+        modal.showModal();
+      });
+      const controls = this.querySelector<HTMLElement>('.controls');
+      if (!controls) return;
+      const slides = Array.from(track.querySelectorAll('figure'));
+      const choices = Array.from(controls.querySelectorAll<HTMLButtonElement>('[data-choice]'));
+      let current = 0;
+      const show = (i: number) => {
+        current = (i + slides.length) % slides.length;
+        slides.forEach((slide,j) => {
+          slide.hidden = j !== current;
+          choices[j].setAttribute('aria-pressed', String(j === current));
+        });
+        const active = choices[current], strip = active.parentElement!;
+        strip.scrollLeft += active.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - active.offsetWidth)/2;
+      };
+      choices.forEach((choice,i) => choice.onclick = () => show(i));
+      controls.querySelector<HTMLButtonElement>('[data-prev]')!.onclick = () => show(current-1);
+      controls.querySelector<HTMLButtonElement>('[data-next]')!.onclick = () => show(current+1);
+      let start: Touch | undefined;
+      track.ontouchstart = e => { start = e.touches.length === 1 ? e.touches[0] : undefined; };
+      track.ontouchend = e => {
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.clientX;
+        const dy = e.changedTouches[0].clientY - start.clientY;
+        if (Math.abs(dx) > Math.max(50,Math.abs(dy)*1.5)) show(current + (dx < 0 ? 1 : -1));
+        start = undefined;
+      };
       controls.hidden = false;
+      show(0);
     }
   }
   if (!customElements.get('article-gallery')) customElements.define('article-gallery', ArticleGallery);

@@ -9,15 +9,21 @@ draft: false
 
 import ArticleGallery from "../../components/ArticleGallery.astro";
 
+<div class="guide-intro">
+
 <span id="-the-raw-data-sheets-quantifying-my-life-one-day-at-a-time" />
 
-This is my **bread and butter spreadsheet**, the one I open every single day without fail. Hundreds of hours have gone into building these Google Sheets, which, ironically, is the one thing I never tracked timewise. Filling them in takes just a few minutes a day.
+I spend a few minutes a day filling in my spreadsheet. The one thing I forgot to track? The hundreds of hours I spent building it.
 
 ## How it all began
 
 In 2022, I wrote daily diary logs. They captured my thoughts but left valuable patterns hidden in the text. In 2023, I started quantifying them.
 
+</div>
+
 <ArticleGallery label="Evolution" items={[{"label":"2023: First sheet","src":"/images_webp/rawdatapost/2023-raw-data-sheet.webp","alt":"2023: First sheet spreadsheet","caption":"Six metrics on a single, mostly monochrome sheet: wake-up time, hours slept, three meals and a short summary of the day."},{"label":"2024: Expanded tracking","src":"/images_webp/rawdatapost/2024-raw-data-sheet.webp","alt":"2024: Expanded tracking spreadsheet","caption":"Color entered the picture. Each aspect of my daily life got its own tab."},{"label":"2024: First graphs","src":"/images_webp/rawdatapost/2024-started-graphing-data.webp","alt":"2024: First graphs spreadsheet","caption":"For the first time, I could see my life in charts: when I was most productive, social or consistent."},{"label":"2025: Refined system","src":"/images_webp/rawdatapost/2025-raw-data-sheet.webp","alt":"2025: Refined system spreadsheet","caption":"Interconnected sheets, conditional formatting, advanced formulas and scripts for importing photos and condensing diary logs."}]} />
+
+
 
 <details>
 <summary>What I track and how the colors work</summary>
@@ -37,21 +43,33 @@ Alternating weeks use different colors, weekends are maroon, and odd/even months
 
 </details>
 
+<div class="guide-body">
+
+<section>
+
 ## The individual sheets
 
-Each tab records one aspect of daily life. Select a sheet to explore it.
+I keep a separate tab for everything from expenses to the first quote I remember each night.
 
 <ArticleGallery label="Individual sheets" items={[{"label":"Money","src":"/images_webp/rawdatapost/rawdata-money.webp","alt":"Money spreadsheet","caption":"Income, spending and savings show where my priorities lie and what I invest in."},{"label":"Complete logs","src":"/images_webp/rawdatapost/rawdata-logs.webp","alt":"Complete logs spreadsheet","caption":"I write my diary in Obsidian, then copy it here. Searching across entries makes it easy to relive earlier days."},{"label":"Condensed logs","src":"/images_webp/rawdatapost/rawdata-logs-condensed.webp","alt":"Condensed logs spreadsheet","caption":"Google Apps Script and the ChatGPT API generate morning, afternoon and evening summaries for quick browsing."},{"label":"Quotes","src":"/images_webp/rawdatapost/rawdata-quotes.webp","alt":"Quotes spreadsheet","caption":"Each night I record the first memorable thing I recall someone saying, along with context."},{"label":"Blunders","src":"/images_webp/rawdatapost/rawdata-blunders.webp","alt":"Blunders spreadsheet","caption":"Seeing “I woke up late” 70 times eventually pushes me to do something about it."},{"label":"Outfits","src":"/images_webp/rawdatapost/rawdata-outfits.webp","alt":"Outfits spreadsheet","caption":"I track outfits for curiosity, weather and changes in taste. I even remember switching to roomy carpenter jeans. Scientific, isn’t it?"},{"label":"Food","src":"/images_webp/rawdatapost/rawdata-food.webp","alt":"Food spreadsheet","caption":"Every meal is recorded. I don’t count calories, but it helps me spot dietary patterns and potential causes of stomach aches."},{"label":"Places","src":"/images_webp/rawdatapost/rawdata-places.webp","alt":"Places spreadsheet","caption":"Where I went each day, revealing how exploratory or homebound I have been."},{"label":"People","src":"/images_webp/rawdatapost/rawdata-peeps.webp","alt":"People spreadsheet","caption":"A record of everyone I interacted with. When did I last see someone? Here’s the answer."}]} />
 
+</section>
+
+<section>
+
 ## Dashboards and graphs
 
-Formulas turn those daily records into summaries spanning weeks, months and years.
+I can look at weekends on their own or see how my habits changed over an entire year.
 
 <ArticleGallery label="Dashboards" items={[{"label":"Money dashboard","src":"/images_webp/rawdatapost/rawdata-money-dashboard.webp","alt":"Money dashboard spreadsheet","caption":"Total expenses and earnings, spending habits and averages. How much did I spend on gas in July 2025, or donations in December?"},{"label":"Weekend sheet","src":"/images_webp/rawdatapost/rawdata-wknd.webp","alt":"Weekend sheet spreadsheet","caption":"A weekend-only view of my raw data. Am I going out or binging Netflix?"},{"label":"Graphs I","src":"/images_webp/rawdatapost/rawdata-graphs1.webp","alt":"Graphs I spreadsheet","caption":"Daily records become charts of habits, work and wellness."},{"label":"Graphs II","src":"/images_webp/rawdatapost/rawdata-graphs2.webp","alt":"Graphs II spreadsheet","caption":"Explore patterns between productivity, rest, emotion and more."},{"label":"Trophy shelf","src":"/images_webp/rawdatapost/rawdata-trophyshelf.webp","alt":"Trophy shelf spreadsheet","caption":"Cells turn green when goals are met, creating a visual record of milestones."}]} />
 
+</section>
+
+</div>
+
 > “A spreadsheet may seem lifeless, but fill it with your days and it becomes your autobiography.” — LifeLoggerz
 
-<nav className="article-links" aria-label="Related articles">
+<nav class="article-links" aria-label="Related articles">
   <a href="/blog/daily-snapshot/">Daily Snapshot</a>
   <a href="/blog/2026interactivegstemplate/">2026 Template</a>
   <a href="/stats/">Explore the data</a>
