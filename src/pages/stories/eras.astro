@@ -1,0 +1,100 @@
+---
+import DiaryLeaf from '../../components/DiaryLeaf.astro';
+import Archive from '../../layouts/Archive.astro';
+import { months, archive, day, duration } from '../../data/storyMonths';
+import '../../styles/data-stories.css';
+
+const periods = [
+  ['2023-01','The first columns','In January my audiobook column was all zeros. By July I’d spent nearly 40 hours listening in a single month.','/years/?year=2023&metric=audio','2023 in books'],
+  ['2023-09','Ten minutes at a time','An hour of guitar in September became nearly ten in October. By February 2024 I was playing ten minutes a day, right through leap day.',day('2024-02-29'),'Feb 29, 2024'],
+  ['2024-06','Books and strings','On July 3 I played guitar at the university and again at home. Five hours altogether. I did it twice more that week, on the 6th and 7th. In October I logged 126 hours of audiobooks.',day('2024-07-03'),'Jul 3, 2024'],
+  ['2025-01','A stretch of language study','I logged 66 hours and 15 minutes of language study from January through May. In June I logged just two and a half hours. Even in my busiest month for audiobooks that spring, I played less than six hours of guitar.',archive('2025-06','language'),'June language log'],
+  ['2025-08','A guitar within reach','One morning I meant to play for ten minutes while watering the apple trees. I played for fifty. September became my biggest guitar month in these four years. It also had my longest average night of sleep in 2025.',day('2025-08-19'),'Aug 19, 2025'],
+  ['2025-11','Shorter sessions','In September I averaged about two hours of guitar a day. By January I was down to 13 minutes. In February I finished a big project at work.',archive('2026-02','work'),'February work log'],
+  ['2026-03','The early alarm','I played every day through March, April and May. The three months look very different if you follow the sleep column. In May I averaged almost two hours more sleep a night than in March.','/stories/march-2026/','The 5 AM Experiment'],
+  ['2026-06','Learning with a partner','My brother and I took our first cumbia class on June 2. I logged dance on 23 of the 92 days that summer. I still picked up my guitar on all 92.',day('2026-06-02'),'Jun 2, 2026'],
+  ['2026-09','Room for one more instrument','I went country dancing for the first time in September. In November I started piano, covered 108 miles and played almost 55 hours of guitar.',day('2026-11-14'),'Nov 14, 2026']
+];
+const eras = periods.map(([start,title,copy,url,link],i)=>{
+  const rows = months.filter(m=>m.id>=start && (!periods[i+1] || m.id<periods[i+1][0]));
+  const days = rows.reduce((s,m)=>s+m.days,0);
+  const daily = (key:'sleep'|'guitar'|'audio'|'miles') =>
+    rows.reduce((s,m)=>s+m[key]*(key==='sleep'?m.days:1),0)/days;
+  const values = [duration(Math.round(daily('sleep'))),Math.round(daily('guitar'))+' min',
+    Math.round(daily('audio'))+' min',(daily('miles')*7).toFixed(1)+' mi'];
+  const end = rows[rows.length-1];
+  const range = rows[0].label+' – '+(end.id==='2026-12'?'Dec 27, 2026':end.label);
+  return {start,title,copy,url,link,range,days,values,rows};
+});
+const labels = ['Sleep / night','Guitar / day','Audio / day','Miles / week'];
+const pair = [4,6];
+---
+<Archive title="The Eras of My Life | LifeLoggerz" description="Compare nine periods of my life through 1,457 days of sleep, guitar, audiobooks and distance.">
+  <article class="paper journal">
+    <div class="cover">
+      <p class="eyeline">Data story &nbsp; / &nbsp; 2022–2026</p>
+      <h1>The Eras of My Life</h1>
+      <div class="ribbon" aria-hidden="true">{months.map(m=><i style={{height:(m.guitar/60)+'px'}}></i>)}</div>
+    </div>
+    <div class="column">
+      <p class="opening">I played 125 hours and 45 minutes of guitar in one stretch of 92 days. The next spring I came within three hours of doing it again. The bigger difference was in my sleep.</p>
+      <section class="compare">
+        <h2>Compare two eras</h2>
+        <div hidden id="choices">
+          {pair.map((v,i)=><label>Start {i?'B':'A'}
+            <select>{eras.map((e,j)=><option selected={j===v} value={e.start}>{e.start.slice(0,4)} · {e.range.slice(0,3)}</option>)}</select>
+          </label>)}
+        </div>
+        <div class="duo" aria-live="polite" aria-atomic="true">
+          {pair.map(v=><div class="slot">
+            <a href={'#era-'+eras[v].start}>{eras[v].range}</a>
+            <strong>{eras[v].title}</strong><small>{eras[v].days} days</small>
+            {labels.map((label,k)=><div><small>{label}</small><b>{eras[v].values[k]}</b></div>)}
+          </div>)}
+        </div>
+        <p class="fine">These are averages across all days in each period. Choose each period by its starting month. Open the blue date links for monthly records.</p>
+      </section>
+      <h2>Where I drew the lines</h2>
+      <p>My <a href="/about/lifeloggerz/">diary began in 2022</a>. The numbers start on January 1, 2023. I’ve divided the next 1,457 days at changes I recognize in my routines. Open an era to see its months, then select a number to explore the daily records.</p>
+      {eras.map((e,i)=>
+        <details id={'era-'+e.start} open={i===4} data-values={JSON.stringify(e.values)} data-days={e.days}>
+          <summary><span class="eyeline">{e.range}</span><strong>{e.title}</strong></summary>
+          <p>{e.copy} {e.start!=='2025-08' && <a href={e.url}>{e.link} →</a>}</p>
+          {e.start==='2025-08' && <DiaryLeaf date="2025-08-19" source="Diary" scene="Watering the apple trees while learning a song">“I kept putting on 10 minute timers, reached the end of a 13 minute tutorial by the 5th beep. Mosquitos were attacking my hands, neck, and face but I hardly noticed.”</DiaryLeaf>}
+          <table>
+            <caption>Nightly sleep and monthly totals</caption>
+            <thead><tr><th>Month</th><th>Sleep</th><th>Guitar</th><th>Audio</th><th>Miles</th></tr></thead>
+            <tbody>{e.rows.map(m=><tr>
+              <th scope="row">{m.label.slice(0,3)} ’{m.id.slice(2,4)}{m.days===27?'*':''}</th>
+              {(['sleep','guitar','audio','miles'] as const).map(key=>
+                <td><a href={archive(m.id,key)} aria-label={m.label+' '+key+' '+(key==='miles'?m.miles:duration(m[key]))}>{key==='miles'?m.miles:duration(m[key]).replace('h ',':').replace('m','')}</a></td>)}
+            </tr>)}</tbody>
+          </table>
+          <p class="fine">Times in hours and minutes. Audio means audiobooks.{i===8?' *December covers days 1–27.':''}</p>
+        </details>)}
+      <p class="fine">Snapshot through December 27, 2026. I weighted rounded monthly sleep averages by days, so the result is approximate. Recorded zeros count. Miles include running and treadmill distance. Listening can overlap with other activities. The bars at the top show monthly guitar hours.</p>
+      <div class="more"><a href="/stories/self-improvement/">When Self-Improvement Became the Problem →</a><a href="/stories/march-2026/">The 5 AM Experiment →</a></div>
+    </div>
+  </article>
+</Archive>
+<script>
+  const choices = document.querySelector<HTMLElement>('#choices')!;
+  const slots = document.querySelectorAll<HTMLElement>('.duo .slot');
+  choices.querySelectorAll('select').forEach((select,i)=>{
+    const slot = slots[i];
+    const anchor = slot.querySelector('a')!;
+    const refresh = ()=>{
+      const era = document.getElementById('era-'+select.value)!;
+      anchor.href = '#'+era.id;
+      anchor.textContent = era.querySelector('summary span')!.textContent;
+      slot.querySelector('strong')!.textContent = era.querySelector('summary strong')!.textContent;
+      slot.querySelector('small')!.textContent = era.dataset.days+' days';
+      const values = JSON.parse(era.dataset.values!) as string[];
+      slot.querySelectorAll('b').forEach((node,k)=>node.textContent=values[k]);
+    };
+    select.addEventListener('change',refresh);
+    anchor.addEventListener('click',()=>document.getElementById('era-'+select.value)?.setAttribute('open',''));
+    refresh();
+  });
+  choices.hidden = false;
+</script>

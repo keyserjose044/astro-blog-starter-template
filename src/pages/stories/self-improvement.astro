@@ -1,0 +1,54 @@
+---
+import DiaryLeaf from '../../components/DiaryLeaf.astro';
+import Archive from '../../layouts/Archive.astro';
+import { months, archive, day, duration } from '../../data/storyMonths';
+import '../../styles/data-stories.css';
+const sample = months.filter(m=>['2025-09','2026-03','2026-04','2026-05'].includes(m.id));
+const charts = [
+  {key:'guitar',title:'Guitar per month',max:65*60},
+  {key:'sleep',title:'Sleep per night',max:8*60}
+] as const;
+---
+<Archive title="When Self-Improvement Became the Problem | LifeLoggerz" description="I spent eight months freeing up time to play guitar. Why did I feel guilty when I finally sat down to play?">
+  <article class="paper journal">
+    <div class="cover warm">
+      <p class="eyeline">Data story &nbsp; / &nbsp; 2025–2026</p>
+      <h1>When Self-Improvement Became the Problem</h1>
+    </div>
+    <div class="column">
+      <p class="opening">It was 65 degrees, the sun was out, and I was sitting outside playing Tárrega. I’d spent eight months making time for moments like this one. Why did I feel like I was wasting it?</p>
+      <DiaryLeaf date="2025-09-06" source="Diary" scene="Outside with my guitar during a 40-minute practice session">“All the systems optimization of the past 8 months has brought me this bliss, and I'm a fool for squandering it on worrying.”</DiaryLeaf>
+      <p>For about three years, I’d pursued self-improvement with ruthless efficiency. It worked. In <a href={archive('2024-02','guitar')}>February 2024</a>, ten minutes a day got me through the whole month. By September 2025 I was averaging two hours a day. I could play music I’d once been happy just to listen to.</p>
+      <h2>What would a good month look like?</h2>
+      <figure>
+        {charts.map(({key,title,max})=><div class="series">
+          <h3>{title}</h3>
+          {sample.map(m=><a href={archive(m.id,key)}>
+            <span>{m.label}</span><span class="meter"><i style={{width:100*m[key]/max+'%'}}></i></span>
+            <b>{duration(m[key])}</b>
+          </a>)}
+        </div>)}
+        <figcaption class="fine">Four selected months. Each chart starts at zero and has its own scale. Select a row for the daily records.</figcaption>
+      </figure>
+      <p>September was my biggest guitar month of 2025. It was also the month I slept the most per night. I could have picked it as a model month and tried to repeat it. Then I’d have had to explain the entry from September 6.</p>
+      <p>In February 2026 I finished a big project and burned out. Work let up in March. I gave myself a new assignment anyway. I’d get up at five, run more and play guitar every day. Then April brought new demands at work.</p>
+      <p>I’ve written about what happened in <a href="/stories/march-2026/">The 5 AM Experiment</a>. What surprises me now is May. I slept almost two hours longer each night than in March and played nearly three times as much guitar. That was a month before I started dancing.</p>
+      <h2>Practicing the wrong thing</h2>
+      <p>I used to stay in and avoid talking to people so I could get more done. The less I talked to people, the more nervous I got around them. Imagine telling somebody who wants to get comfortable playing the guitar to leave it in its case.</p>
+      <p>On <a href={day('2026-06-02')}>June 2</a>, my brother and I went to our first cumbia class. The instructor caught me doing only two steps. I needed help counting.</p>
+      <DiaryLeaf date="2026-06-18" source="Daily notes" scene="A dance partner suggested sticking to the basics">“Feels like slow progress but at the very least these dance lessons are forcing me to interact with people and lose my awkwardness”</DiaryLeaf>
+      <DiaryLeaf date="2026-06-27" source="Daily notes" scene="After a dance class that pushed me to try new steps">“I used to feel a little shy/socially awkward but coming here and exposing myself to failure in front of others has allowed my extroverted side to shine after years of supressing it for productivity's sake”</DiaryLeaf>
+      <DiaryLeaf date="2026-07-28" source="Daily notes" scene="A dance partner encouraged me while I was making mistakes">“It's great to have these encouraging words, since I now believe them myself.”</DiaryLeaf>
+      <aside>
+        <span class="eyeline">June through August 2026</span>
+        <p><strong>23 days of dance. 92 days of guitar.</strong></p>
+        <p class="fine">Days with positive practice time out of 92 recorded days for each pursuit. <a href="/stories/march-2026/#eras">Compare the seasons</a></p>
+      </aside>
+      <p>When I sit down with my guitar now, I still catch myself thinking about the next song before I’ve finished playing the one I spent months wanting to learn. Sometimes I’d like to play it again for the sheer pleasure of hearing it.</p>
+      <p>There’s one thing about that summer I’d hate to lose in the count. On <a href={day('2026-08-11')}>August 11</a>, I went back to the dance studio after missing four classes in a row. As I was signing in, somebody behind me asked where I’d been.</p>
+      <p class="closing">I knew I’d missed four classes. I didn’t know anybody had noticed.</p>
+      <p class="fine">The words in quotation marks preserve my original wording and spelling. I added the scene descriptions later. The rest is my reflection looking back. Day links open the public stats for those dates. The charts use a December 2026 snapshot of the archive.</p>
+      <div class="more"><a href="/stories/eras/">The Eras of My Life →</a><a href="/stories/march-2026/">The 5 AM Experiment →</a></div>
+    </div>
+  </article>
+</Archive>
