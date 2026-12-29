@@ -15,7 +15,7 @@ const comparison = Object.values(spring2026).map(m => [
   m.workEntries+' of '+m.sleep.length,
 ]);
 ---
-<Archive title="The 5 AM Experiment · March 2026 | LifeLoggerz" description="I tried to fit in more guitar and running by getting up at five. I averaged 5 hours and 48 minutes of sleep and experienced fatigue and insomnia unlike anything I’d known.">
+<Archive title="The 5 AM Experiment · March 2026 | LifeLoggerz" description="Guitar, running and 5 hours 48 minutes of sleep a night. How insomnia made me question my pursuit of self-improvement and what I found on the dance floor.">
   <article class="paper feature">
     <div class="intro">
       <svg class="landscape" viewBox="0 0 960 255" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
@@ -90,7 +90,37 @@ const comparison = Object.values(spring2026).map(m => [
       <h2>When I finally had time to sleep</h2>
       <p>I could decide to pick up the guitar for ten minutes. I could decide to go for a run. I couldn’t decide to fall asleep, even when I was worn out.</p>
       <p>That’s the part of March I want to remember when I look back at those 31 straight days of guitar. I’d been so busy figuring out how to fit more into the day that I hadn’t given much thought to what it would feel like to get through it on so little sleep.</p>
-      <p><a href="/stories/time/">When self-improvement became the problem →</a></p>
+      <p>In <a href="/months/?month=2025-03&metric=sleep">March the year before</a>, I’d averaged seven and a half hours of sleep. A year later, I was practicing guitar an extra 26 minutes a day and sleeping an hour and 42 minutes less. Even leaving out the night I logged zero, I was averaging just six hours.</p>
+    </div>
+    <div class="story-text">
+      <h2>When self-improvement became the problem</h2>
+      <p>In April I managed to sleep a little longer and still play 48 hours of guitar. On <a href="/stats/?date=2026-04-18#daily">April 18</a> alone I played for five hours. I can tell you that down to the minute. Ask me how much of that afternoon I spent enjoying the music and I’d have to think about it.</p>
+      <p>For about three years, I’d pursued self-improvement with ruthless efficiency. If I could get more done by staying in and talking to fewer people, that seemed like a pretty good trade.</p>
+      <p>Except the less I talked to people, the more nervous I got around them. I was getting better at the things I practiced alone and getting very little practice at being with people.</p>
+      <p>I’d burned out a few times. The last time, something finally clicked. Getting better had become an end in itself. What did I want all that improvement for?</p>
+    </div>
+    <div class="story-text">
+      <h2>What I went out for</h2>
+      <p>In June 2026 I started <a href="/pursuits/dance/">taking dance classes</a>. I could practice steps on my own. To get comfortable dancing with another person, I had to go out and dance with another person.</p>
+      <p>That was the part I’d been missing. Spending an evening with people was a perfectly good reason to spend an evening.</p>
+    </div>
+    <section id="eras">
+      <h2>Guitar and dance across 2026</h2>
+      <p>Compare the three months before my first classes with the summer I started and the fall that followed.</p>
+      <button type="button" id="compare" hidden>Compare seasons in 2026</button>
+      <p role="status" class="fine" id="notice"></p>
+      <div id="periods" hidden>
+        <table>
+          <caption>Days with recorded practice</caption>
+          <thead><tr><th>2026</th><th>Guitar</th><th>Dance</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="fine">Each count shows days with positive minutes out of days with an entry. Zeros count as entries. Blanks are unknown. These dates mark seasons, and the logs can’t measure how connected I felt.</p>
+      </div>
+
+    </section>
+    <div class="story-text">
+      <p>Back in March, I wanted to know how much more I could fit into a day if I got up at five. Now I have a question for myself before I set the alarm. What am I getting up for?</p>
     </div>
     <div class="end-links">
       <a class="cta" href="/months/?month=2026-03&metric=sleep&day=09">Explore March day by day →</a>
@@ -99,7 +129,54 @@ const comparison = Object.values(spring2026).map(m => [
     </div>
   </article>
 </Archive>
+<script>
+  import { getYear } from '../../utils/dailyData';
+  const button = document.querySelector<HTMLButtonElement>('#compare')!;
+  const notice = document.querySelector<HTMLElement>('#notice')!;
+  const periods = document.querySelector<HTMLElement>('#periods')!;
+  button.hidden = false;
+  button.onclick = async () => {
+    button.disabled = true;
+    notice.textContent = 'Reading the public archive…';
+    try {
+      const records = await getYear(2026);
+      const body = periods.querySelector('tbody')!;
+      body.replaceChildren();
+      let any = false;
+      ['Mar–May','Jun–Aug','Sep–Nov'].forEach((label,i)=>{
+        const start = 3+i*3;
+        const days = records.filter(r=>{
+          const month = Number(r.date.slice(5,7));
+          return r.date.startsWith('2026-') && month>=start && month<start+3;
+        });
+        const row = body.insertRow();
+        const heading = document.createElement('th');
+        heading.scope='row';
+        heading.textContent=label;
+        row.append(heading);
+        for(const key of ['guitarMinutes','danceMinutes'] as const){
+          const logged = days.map(r=>r.hobbies?.[key]).filter((v):v is number=>typeof v==='number' && Number.isFinite(v) && v>=0);
+          if(logged.length) any=true;
+          row.insertCell().textContent = logged.length ? logged.filter(v=>v>0).length+' of '+logged.length : 'No entries';
+        }
+      });
+      if(!any) throw new Error('No practice records');
+      notice.textContent='';
+      periods.hidden=false;
+      button.hidden=true;
+    } catch {
+      notice.textContent='Practice records are unavailable. Try again or open the Year Explorer below.';
+      button.disabled=false;
+    }
+  };
+</script>
 <style>
+  #eras {background:#f2f6fd;padding:clamp(.7rem,3vw,1.4rem);border-radius:14px}
+  #eras p {margin:.55rem 0}
+  #eras button {display:block;color:white;background:#174bc0;border:none;border-radius:10px;font:inherit;font-weight:bold;padding:.7rem;cursor:pointer}
+  #eras button:disabled {opacity:.7;cursor:progress}
+  #eras p:empty {display:none}
+
   article.paper.feature {padding:0; padding-inline:0!important; max-width:none; overflow:hidden; --inset:clamp(1rem,8vw,7rem)}
   .intro {position:relative; isolation:isolate; background:#111f46; overflow:hidden}
   .landscape,.intro:after {position:absolute;inset:0; width:100%;height:100%;z-index:-1}
@@ -130,7 +207,7 @@ const comparison = Object.values(spring2026).map(m => [
   caption {text-align:left;font-weight:700;padding-bottom:.4rem}
   td,th {padding:.55rem .15rem;text-align:center;border-bottom:1px solid #dee6f5}
   th:first-child {text-align:left}
-  tr>:nth-child(3) {background:#edf3ff; font-weight:700}
+  .comparison tr>:nth-child(3) {background:#edf3ff; font-weight:700}
   .comparison p {margin-top:.7rem}
   .reading aside {border-left:4px solid #5278d5;border-radius:0 12px 12px 0;font-size:.96rem;line-height:1.55}
   .end-links {display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;font-size:1rem;border-top:1px solid var(--line);padding-top:1.3rem}
