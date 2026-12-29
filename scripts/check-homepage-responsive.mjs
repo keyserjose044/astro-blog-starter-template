@@ -482,10 +482,15 @@ try {
         if (mobile) await control.tap();
         else await control.click();
         await audit.waitForFunction(() => document.querySelector('.site-header details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
-        if (mobile) await control.tap();
-        else await audit.keyboard.press('Escape');
-        const question = audit.locator('.faq-item:visible > summary').first();
+        await audit.keyboard.press('Escape');
+        await audit.locator('.site-header details[open]').first().waitFor({state:'hidden'});
+        console.log('FAQ',audit.url(),await audit.locator('.faq-item > summary:visible').count());
+        const question = audit.locator('.faq-item > summary:visible').first();
         await question.focus();
+        if (await question.evaluate(el => el.parentElement.open)) {
+          await audit.keyboard.press('Enter');
+          await audit.waitForFunction(() => !document.activeElement.parentElement.open);
+        }
         await audit.keyboard.press('Enter');
         await audit.waitForFunction(() => document.querySelector('.faq-item[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
         await audit.emulateMedia({reducedMotion:'reduce'});
