@@ -31,26 +31,25 @@ export function initBlog() {
 
   const render = () => {
     const start = mobile.matches && mode === 'start';
-    if (reading !== start) {
+    const showGuidesFirst = !mobile.matches || start;
+    if (reading !== showGuidesFirst) {
       // Preserve the same order for keyboard navigation and the visible guides.
-      list.append(...(start ? readingOrder : articles));
-      reading = start;
+      list.append(...(showGuidesFirst ? readingOrder : articles));
+      reading = showGuidesFirst;
     }
     main.dataset.reading = String(start);
-    search.placeholder = mobile.matches ? 'Search posts' : 'Search more posts';
+    search.placeholder = 'Search posts';
     const query = normalize(search.value);
     let total = 0;
     for (const item of articles) {
-      const inArchive = mobile.matches || !!linkedQuery || !item.hasAttribute('data-starter');
       const inTopic = start ? !!item.dataset.step : mode === 'all' || item.dataset.tags?.split('|').includes(mode);
       const text = normalize(item.dataset.search || '');
       const matches = mobile.matches ? query.split(/\s+/).every(word => text.includes(word)) : text.includes(query);
-      item.hidden = !(inArchive && inTopic && matches);
+      item.hidden = !(inTopic && matches);
       if (!item.hidden) total++;
     }
     count.textContent = total + (total === 1 ? ' post' : ' posts');
-    const guidesOnly = !mobile.matches && !linkedQuery && articles.every(el => el.hasAttribute('data-starter'));
-    empty.style.display = total || guidesOnly ? 'none' : 'block';
+    empty.style.display = total ? 'none' : 'block';
     modes.forEach(button => button.setAttribute('aria-pressed', String(mode === button.dataset.mode)));
     chips.forEach(button => {
       const active = mode === button.dataset.filter;
