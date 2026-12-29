@@ -15,6 +15,7 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
   <video
     src={backgroundVideoSrc}
     poster={backgroundPosterSrc}
+    autoplay
     muted
     loop
     playsinline
@@ -34,7 +35,7 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
 
 <script is:inline>
   if (typeof window !== 'undefined') {
-    const backgroundMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const motionKey = 'lifeloggerz.fullMotion';
     const root = document.documentElement;
     const choice = document.querySelector('.motion-choice');
@@ -46,23 +47,25 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
           if (!(element instanceof HTMLVideoElement)) return;
           element.muted = true;
           element.defaultMuted = true;
-          if (document.hidden || !root.hasAttribute('data-motion-enabled')) {
+          if (document.hidden) {
             element.pause();
-          } else {
-            element.play().catch(() => {});
+          } else if (element.paused) {
+            element.play().catch(() => {
+              // Some browsers require a gesture even for muted video.
+              document.addEventListener('click', playBackgrounds, { once: true, capture: true });
+            });
           }
         });
     };
 
     const syncMotion = () => {
-      const enabled = !backgroundMotion.matches || optedIn;
+      const enabled = !reducedMotion.matches || optedIn;
       root.toggleAttribute('data-motion-enabled', enabled);
-      document.querySelector('.home-main')?.classList.toggle('full-motion', optedIn && backgroundMotion.matches);
+      document.querySelector('.home-main')?.classList.toggle('full-motion', optedIn && reducedMotion.matches);
       if (choice) {
-        choice.hidden = !backgroundMotion.matches;
+        choice.hidden = !reducedMotion.matches;
         choice.textContent = enabled ? 'Use reduced motion' : 'Enable full motion';
       }
-      playBackgrounds();
     };
     const restoreMotion = () => {
       try { optedIn = localStorage.getItem(motionKey) === 'yes'; } catch {}
@@ -135,7 +138,7 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
     }
 
     document.addEventListener('visibilitychange', playBackgrounds);
-    backgroundMotion.addEventListener('change', syncMotion);
+    reducedMotion.addEventListener('change', syncMotion);
     window.addEventListener('pageshow', () => { restoreMotion(); startPageEnhancements(); });
   }
 </script>
