@@ -1,0 +1,44 @@
+---
+import FieldStory from '../../layouts/FieldStory.astro';
+import DiaryLeaf from '../../components/DiaryLeaf.astro';
+import { guitar2024 } from '../../data/annualSnapshots';
+import { day, duration, archive } from '../../data/storyMonths';
+const days = guitar2024.flatMap((row,i)=>row.map((min,j)=>({
+  min, date:new Date(Date.UTC(2024,i,j+1)).toISOString().slice(0,10)
+})));
+const longest = [...days].sort((a,b)=>b.min-a.min).slice(0,10);
+const groups = [
+  { label:'Exactly 10 minutes', rows:days.filter(d=>d.min===10) },
+  { label:'My ten longest days', rows:longest }
+];
+---
+<FieldStory slug="ten-minutes" next="later-in-life">
+  <p class="opening">I keep a guitar at home, one in the lab and one in the office. When I have ten minutes to spare, I’d like to spend all ten playing.</p>
+  <p>In <a href={archive('2023-09','guitar')}>September 2023</a> I committed to learning guitar. I’ve tried to play at least ten minutes every day since. In 2024 I hit that mark on 350 of 366 days. On 159 of those days I logged more than ten minutes.</p>
+  <h2>Which added up to more?</h2>
+  <figure>
+    {groups.map(({label,rows})=>{
+      const total=rows.reduce((n,d)=>n+d.min,0);
+      return <div class="sample">
+        <strong>{label}</strong>
+        <div>{rows.length} days · {duration(total)}</div>
+        <div class="meter"><i style={{width:100*total/2400+'%'}}></i></div>
+      </div>
+    })}
+    <figcaption class="fine">Guitar in 2024, on a scale of 0 to 40 hours. These are two selections from <a href="/years/?year=2024&metric=guitar">the full year</a>. Each day can include several sessions.</figcaption>
+  </figure>
+  <p>Ten days beat 191 by six hours and ten minutes. Seven of those ten fell in the first nine days of July.</p>
+  <details><summary>Open the ten longest days</summary>
+    {longest.map(d=><a class="entry" href={day(d.date)}>{d.date}<b>{duration(d.min)}</b></a>)}
+  </details>
+  <h2>What happened at the beep</h2>
+  <p>On August 19, 2025, I was watering the apple trees and practicing <em>Deja Que Salga la Luna</em>. I’d planned on ten minutes. I played for fifty.</p>
+  <DiaryLeaf date="2025-08-19" source="Diary" scene="Watering the apple trees while learning a song">“I kept putting on 10 minute timers, reached the end of a 13 minute tutorial by the 5th beep. Mosquitos were attacking my hands, neck, and face but I hardly noticed.”</DiaryLeaf>
+  <p>I can’t tell from a long day in the spreadsheet whether I meant to play that long. That’s why I like this entry. Five times I had a perfectly good excuse to quit.</p>
+  <p class="closing">And if I’d stopped at the first beep, I’d still have done exactly what I set out to do.</p>
+</FieldStory>
+<style>
+  .sample {margin-bottom:1rem}
+  .sample .meter {display:block;margin-top:.4rem}
+  .entry {display:flex;justify-content:space-between;padding:.5rem}
+</style>
