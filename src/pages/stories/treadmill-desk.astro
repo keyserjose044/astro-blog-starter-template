@@ -1,0 +1,66 @@
+---
+import FieldStory from '../../layouts/FieldStory.astro';
+import StoryBars from '../../components/StoryBars.astro';
+import { months, archive } from '../../data/storyMonths';
+const fall=months.filter(m=>['2026-10','2026-11'].includes(m.id));
+const combined=fall.reduce((sum,m)=>sum+m.miles,0);
+const rows=[
+  {label:'All of 2025',value:190.16,href:'/years/?year=2025&metric=miles'},
+  ...fall.map(m=>({label:m.label,value:m.miles,href:archive(m.id,'miles')})),
+  {label:'Oct + Nov',value:combined,href:'/years/?year=2026&metric=miles'}
+].map(r=>({...r,text:r.value.toFixed(2)+' mi'}));
+---
+<FieldStory slug="treadmill-desk" next="audiobooks">
+  <p class="opening">I covered more distance in October and November 2026 than I did in all of 2025. The part that surprised me was how much ground I could cover without leaving my desk.</p>
+  <p>I’d started taking my treadmill desk seriously again. I knew the walking would add up. I hadn’t expected the numbers I associated with running to turn up while I was working.</p>
+  <StoryBars title="Running and treadmill miles combined" rows={rows} note="The last bar adds October and November. Select a bar for the month or year in the archive."/>
+  <p>Over those 61 days, I averaged 3.31 miles a day. By the end of November I’d passed the previous year’s total by 12.01 miles.</p>
+  <h2>How much was walking?</h2>
+  <p>The big number includes my runs. My log also has separate columns for treadmill miles and running miles. Here’s what I recorded in each.</p>
+  <figure>
+    <table>
+      <caption>Distance by activity in 2026</caption>
+      <thead><tr><th>Month</th><th>Treadmill</th><th>Running</th></tr></thead>
+      <tbody>{fall.map(m=><tr data-period={m.id}>
+        <th scope="row"><a href={archive(m.id,'miles')}>{m.label.slice(0,3)}</a></th>
+        <td>—</td><td>—</td>
+      </tr>)}</tbody>
+    </table>
+    <p id="split" role="status" class="fine">The breakdown uses the live archive. The combined totals above are saved with the story.</p>
+    <figcaption class="fine">Each column shows miles and days with an entry. A blank is unknown. A recorded zero counts as an entry. Treadmill miles don’t tell me how long I was working.</figcaption>
+  </figure>
+  <p>A run gets its own place in my day. A walk at the desk can happen during something I was going to do anyway. That’s the part of the arrangement I’d keep even if I never covered another hundred miles in a month.</p>
+</FieldStory>
+<script>
+  import { getYear } from '../../utils/dailyData';
+  const status = document.querySelector<HTMLElement>('#split')!;
+  async function breakdown(){
+    status.textContent='Reading the archive…';
+    try {
+      const records=await getYear(2026);
+      let filled=0;
+      document.querySelectorAll<HTMLTableRowElement>('tr[data-period]').forEach(row=>{
+        const days=records.filter(r=>r.status!=='partial' && r.date.startsWith(row.dataset.period+'-'));
+        (['treadmillMiles','runningMiles'] as const).forEach((key,i)=>{
+          const values=days.map(d=>d.hobbies[key]).filter((x):x is number=>typeof x==='number' && Number.isFinite(x) && x>=0);
+          if (!values.length) return;
+          const total=values.reduce((a,b)=>a+b,0);
+          const cell=row.cells[i+1];
+          cell.textContent=total.toFixed(2)+' mi';
+          const coverage=document.createElement('small');
+          coverage.textContent=values.length+' of '+(row.dataset.period==='2026-10'?31:30)+' days';
+          cell.append(coverage);
+          filled++;
+        });
+      });
+      status.textContent=filled===4?'Live totals from the daily records.':'Some activity fields are unavailable. Dashes indicate missing data.';
+    } catch {
+      status.textContent='The live breakdown couldn’t load. Select October or November to check the daily logs.';
+    }
+  }
+  breakdown();
+</script>
+<style>
+  .journal td {padding:.65rem 0}
+  .journal td :global(small) {display:block;color:#50617a}
+</style>
