@@ -1,0 +1,21 @@
+---
+import Archive from './Archive.astro';
+import StoryHeading from '../components/StoryHeading.astro';
+import { stories } from '../data/stories';
+import '../styles/data-stories.css';
+interface Props { slug:string; next:string }
+const story = stories.find(s=>s.slug===Astro.props.slug)!;
+const next = stories.find(s=>s.slug===Astro.props.next)!;
+---
+<Archive title={story.title+' | LifeLoggerz'} description={story.intro}>
+  <article class="paper story-page journal">
+    <StoryHeading slug={story.slug}/>
+    <div class="column">
+      <slot />
+      <div class="more">
+        <a href={'/stories/'+next.slug+'/'}>{next.title} →</a>
+        <a href="/blog/?view=stories">All Data Stories →</a>
+      </div>
+    </div>
+  </article>
+</Archive>
