@@ -22,7 +22,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
       </a>
     </div>
     <div class="archive-story stories">
-      <h3><a href={base + 'stories/'}>Data Stories <span>View all →</span></a></h3>
+      <h3><a href={base + 'blog/?view=stories'}>Data Stories <span>View all →</span></a></h3>
       <StoryList compact />
     </div>
   </div>
@@ -67,12 +67,13 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
   @media (max-width: 700px) {
     :global(.home-main) .archive-features { margin-top: 22px; }
     .archive-features h2 { margin-bottom: 12px; font-size: clamp(1.24rem, 5.6vw, 1.5rem); letter-spacing: -.025em; line-height: 1.15; }
-    .archive-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; --visual-height: 120px; }
+    .archive-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; --visual-height: 110px; }
     .archive-story { padding: 5px; border-radius: 14px; }
     .story-copy { display: grid; align-content: center; padding: 5px 4px 0; min-height: 44px; box-sizing: border-box; }
     .story-copy h3 { font-size: clamp(.87rem, 3.9vw, 1.1rem); }
     .story-copy p { display: none; }
-    .archive-story.stories { grid-column: 1 / -1; }
+    .archive-story.stories { grid-column: 1 / -1; padding: 3px 6px 5px; }
+    .stories h3 a { min-height: 31px; font-size: 1rem; }
     .story-copy time { display: block; margin-top: 3px; color: #53627a; font-size: .8rem; font-weight: 400; }
   }
   @media (max-width: 355px) {

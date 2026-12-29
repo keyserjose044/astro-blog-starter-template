@@ -1,0 +1,28 @@
+---
+import { stories } from '../data/stories';
+import StoryArt from './StoryArt.astro';
+interface Props { slug: string }
+const story = stories.find(s=>s.slug === Astro.props.slug)!;
+const blog = import.meta.env.BASE_URL.replace(/\/?$/, '/') + 'blog/';
+---
+<div class="story-title">
+  <div>
+    <div class="trail"><a href={blog}>Blog</a> / <a href={blog+'?view=stories'}>Data Stories</a> · {story.period}</div>
+    <h1>{story.title}</h1>
+  </div>
+  <div class="cover-art"><StoryArt slug={story.slug}/></div>
+</div>
+<style>
+  .story-title {display:grid;grid-template-columns:minmax(0,1fr) 25%;align-items:center;gap:1rem;padding-bottom:1.2rem;border-bottom:1px solid var(--line)}
+  .trail {font-size:.92rem;color:var(--muted);margin-bottom:.6rem}
+  .trail a {text-decoration:none}
+  .trail a:hover {text-decoration:underline}
+  .story-title h1 {font:inherit;font-size:clamp(2.4rem,3.7vw,3.65rem);line-height:1.03;font-weight:700;color:#132540;letter-spacing:-.025em;margin:0;text-wrap:balance}
+  .cover-art {height:112px}
+  @media(max-width:700px){
+    .story-title {display:block;padding-bottom:.9rem}
+    .cover-art {display:none}
+    .story-title h1 {font-size:clamp(2rem,7.8vw,2.6rem)}
+    .trail {font-size:.84rem}
+  }
+</style>

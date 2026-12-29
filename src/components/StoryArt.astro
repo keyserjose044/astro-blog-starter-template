@@ -1,0 +1,33 @@
+---
+import FirstLight from './FirstLight.astro';
+import { months } from '../data/storyMonths';
+interface Props { slug: string }
+const { slug } = Astro.props;
+---
+      <div class:list={['art',slug]} aria-hidden="true">
+        {slug==='march-2026' && <FirstLight />}
+        {slug==='eras' && <div class="bars">{months.map(m=><i style={{height:m.guitar/40+'%'}}></i>)}</div>}
+        {slug==='self-improvement' && <svg viewBox="0 0 100 74" fill="none">
+          <g transform="rotate(-8 50 37)">
+            <rect x="25" y="10" width="52" height="58" rx="4" fill="#9f5739"/>
+            <rect x="24" y="6" width="52" height="58" rx="4" fill="#fff2d5"/>
+            <path d="M33 6V64" stroke="#c97a55" stroke-width="2"/>
+            <path d="M40 21H68M40 29H68M40 37H63M40 45H66M40 53H55" stroke="#99654c" stroke-width="2"/>
+          </g>
+        </svg>}
+      </div>
+<style>
+  .art {height:100%; overflow:hidden; border-radius:12px; position:relative}
+  .art :global(.dawn) {height:100%; min-height:0; border-radius:0}
+  .self-improvement {background:linear-gradient(135deg,#352542,#ad4934)}
+  .art svg {height:100%; width:100%}
+  .eras {background:linear-gradient(125deg,#112855,#135563)}
+  .bars {display:flex; align-items:end; gap:1px; position:absolute; inset:12% 6% 10% 0}
+  .bars i {background:#83dcd2; flex:1}
+  .art {container-type:inline-size}
+  @container (max-width:140px) {
+    .art :global(.dawn span) {font-size:clamp(.9rem,23cqw,1.45rem); margin-bottom:8px}
+    .bars {gap:0}
+    .bars i {transform:scaleX(.7)}
+  }
+</style>

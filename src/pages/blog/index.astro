@@ -1,4 +1,6 @@
 ---
+import StoryArt from '../../components/StoryArt.astro';
+import { stories } from '../../data/stories';
 import BaseHead from '../../components/BaseHead.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -39,7 +41,7 @@ const startHerePosts = startHereSlugs
   .map((slug) => bySlug.get(slugKey(slug)))
   .filter((post): post is (typeof posts)[number] => Boolean(post));
 const displayedStartHerePosts = startHerePosts.length ? startHerePosts : posts.slice(0, 3);
-const morePosts = posts.filter((post) => !startHereSlugs.includes(slugKey(post.slug)));
+const total = posts.length + stories.length;
 
 // Keep article headings and metadata intact. New posts fall back to their frontmatter.
 const previews: Record<string, { title: string; description: string }> = {
@@ -56,7 +58,9 @@ const desktopExamples: Record<string, string> = {
 };
 
 const filterChips = [
-  { label: 'All', value: 'all' },
+  { label: 'All Posts', value: 'all' },
+  { label: 'Essays', value: 'essays' },
+  { label: 'Data Stories', value: 'stories' },
   { label: 'Templates', value: 'templates' },
   { label: 'Automation', value: 'automation' },
   { label: 'Google Sheets', value: 'google sheets' },
@@ -99,6 +103,7 @@ const postTagPayload = (post: (typeof posts)[number]) => {
   const all = `${title} ${description} ${joinedTags} ${post._category.toLowerCase()}`;
 
   tokens.add('all');
+  tokens.add('essays');
   if (all.includes('template')) tokens.add('templates');
   if (all.includes('automation') || all.includes('python') || all.includes('autohotkey') || all.includes('script')) tokens.add('automation');
   if (all.includes('google sheets') || all.includes('raw data') || all.includes('sheet')) tokens.add('google sheets');
@@ -108,7 +113,7 @@ const postTagPayload = (post: (typeof posts)[number]) => {
   return Array.from(tokens).join('|');
 };
 
-const topics = filterChips.slice(1).filter(({ value }) =>
+const topics = filterChips.slice(3).filter(({ value }) =>
   posts.some(post => postTagPayload(post).split('|').includes(value))
 );
 const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.data.slug ?? post.slug)}/`);
@@ -118,7 +123,7 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
 <html lang="en" data-blog-layout="cards">
   <head>
     <BaseHead
-      title={`${SITE_TITLE} — Field Notes`}
+      title={`${SITE_TITLE} · Blog`}
       description="Essays, templates, scripts, screenshots, and experiments from building LifeLoggerz: a searchable archive of daily life."
       image="/images_webp/daily_snapshot.webp"
     />
@@ -704,24 +709,24 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
     <VideoBg>
       <Header />
       <main id="top" class="blog-main">
-        {posts.length === 0 ? (
+        {total === 0 ? (
           <section class="archive-shell">
             <p>No posts yet.</p>
           </section>
         ) : (
           <>
             <section class="blog-hero" aria-labelledby="blog-title">
-              <h1 id="blog-title">Field Notes</h1>
-              <p>See how I log a day, explore the archive, or try a template yourself.</p>
+              <h1 id="blog-title">Blog</h1>
+              <p>Personal essays, Data Stories and the tools I use to log my life.</p>
             </section>
 
-            <section class="archive-shell" aria-labelledby="more-posts-heading" data-guides-only={!morePosts.length || undefined}>
+            <section class="archive-shell" aria-labelledby="more-posts-heading">
               <div class="section-heading">
                 <div>
                   <p class="eyebrow">Archive</p>
-                  <h2 id="more-posts-heading">More posts</h2>
+                  <h2 id="more-posts-heading">All posts</h2>
                   <p>
-                    The three foundation posts stay fixed above. Search the remaining templates, notes, and process posts here.
+                    Search essays, guides and Data Stories.
                   </p>
                 </div>
               </div>
@@ -729,7 +734,7 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
               <div class="archive-topbar" aria-label="Blog filters">
                 <div class="phone-heading">
                   <h1>Blog</h1>
-                  <span role="status" data-result-count>{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span>
+                  <span role="status" data-result-count>{total} {total === 1 ? 'post' : 'posts'}</span>
                 </div>
                 <div class="toolbar">
                   <svg class="phone-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -744,18 +749,20 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
                 </div>
 
                 <div class="phone-views" role="group" aria-label="Browse blog posts">
-                  <button type="button" data-mode="all" aria-pressed="true">All posts</button>
-                  <button type="button" data-mode="start" aria-pressed="false">Start here</button>
+                  <button type="button" data-mode="all" aria-pressed="true">All Posts</button>
+                  <button type="button" data-mode="essays" aria-pressed="false">Essays</button>
+                  <button type="button" data-mode="stories" aria-pressed="false">Data Stories</button>
                   <label class="topic-choice">
                     <span data-topic-name>Topics</span>
                     <select aria-label="Filter by topic" data-topic>
                       <option value="all">All topics</option>
+                      <option value="start">Start here</option>
                       {topics.map(chip => <option value={chip.value}>{chip.label}</option>)}
                     </select>
                   </label>
                 </div>
                 <div class="filter-chips" aria-label="Filter by topic">
-                  {[filterChips[0], ...topics].map((chip) => (
+                  {[...filterChips.slice(0,3), ...topics].map((chip) => (
                     <button
                       class:list={['filter-chip', chip.value === 'all' && 'is-active']}
                       type="button"
@@ -771,6 +778,13 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
               <div class="empty" id="empty">No posts match your search.<button type="button" data-reset>Clear filters</button></div>
 
               <ul id="grid">
+                {stories.map(story => (
+                  <BlogCard href={link('stories/' + story.slug + '/')} title={story.title}
+                    description={story.intro} category="Data Stories" period={story.period}
+                    data-tags="all|stories" data-search={['Data Stories', story.title, story.intro, story.period, story.keywords].join(' ')}>
+                    <StoryArt slot="cover" slug={story.slug} />
+                  </BlogCard>
+                ))}
                 {posts.map((post) => (
                   <BlogCard
                     href={postLink(post)}
@@ -791,9 +805,7 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
                   />
                 ))}
               </ul>
-              {!morePosts.length && (
-                <p class="more-empty">More posts are coming soon. The core reading path above is the best place to start.</p>
-              )}
+
             </section>
           </>
         )}

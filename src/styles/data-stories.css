@@ -1,15 +1,14 @@
-.ll-archive .paper.journal {padding:0; overflow:hidden}
-.journal .cover {padding:clamp(1.4rem,5vw,3.2rem) 6% 0; background:linear-gradient(125deg,#112855,#135563); color:white}
-.journal .cover.warm {background:radial-gradient(circle at 95% 125%,#bd5133,transparent 50%),linear-gradient(120deg,#232346,#612c40);padding-bottom:6%}
-.journal .cover .eyeline {color:#e6f1ff;margin-bottom:.7rem}
-.journal .cover h1 {color:white;max-width:23ch;font-size:clamp(1.8rem,5.4vw,3.4rem);overflow-wrap:anywhere}
-.journal .ribbon {display:flex;align-items:end;gap:3px;margin:1rem 0 0;min-height:65px}
-.journal .ribbon i {flex:1;background:#83dcd2;border-radius:3px 3px 0 0}
-.journal .ribbon i:nth-child(12n+1) {margin-left:1%}
-.journal .column {max-width:43rem;margin:auto;padding:clamp(1rem,3vw,2rem) clamp(.8rem,3vw,1.6rem);font-size:1.07rem;line-height:1.65}
+.ll-archive .paper.story-page {max-width:52rem;margin:auto;padding:clamp(1rem,3vw,2rem);color:#132540;font-family:inherit}
+.story-page :is(.column,.reading) {padding-top:1.25rem;font-size:clamp(17px,1.02vw,21px);line-height:1.55}
+.story-page :is(.column,.reading) h2 {font-size:clamp(1.43rem,1.5vw,1.9rem);letter-spacing:-.025em;line-height:1.2;color:#132540}
+.story-page :is(.opening,.lead,.closing) {font-size:clamp(1.12rem,1.4vw,1.38rem);font-weight:700;line-height:1.35;letter-spacing:-.015em}
+@media(max-width:768px){
+  .ll-archive .paper.story-page {padding:1rem;padding-inline:clamp(.8rem,3.5vw,1.1rem)!important}
+  .story-page :is(.column,.reading) {font-size:1rem;line-height:1.48;padding-top:1rem}
+  .story-page :is(.column,.reading) h2 {font-size:1.3rem}
+}
 .journal .column p {margin:0 0 1em}
 .journal .column h2 {margin:1.5em 0 .6em}
-.journal .opening,.journal .closing {font:clamp(1.22rem,3vw,1.52rem)/1.42 Georgia,serif}
 .journal .closing {color:#135563;font-weight:bold}
 .journal :is(.compare,figure,aside) {margin:1.3rem 0;padding:clamp(.65rem,2.5vw,1.25rem);border-radius:14px;background:#f3f7fc}
 .journal .compare h2 {margin:0 0 .65em}

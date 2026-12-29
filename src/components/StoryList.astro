@@ -1,36 +1,20 @@
 ---
-import FirstLight from './FirstLight.astro';
-import { months } from '../data/storyMonths';
+import StoryArt from './StoryArt.astro';
+import { stories } from '../data/stories';
 interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
-const stories = [
-  { slug:'self-improvement', title:'When Self-Improvement Became the Problem', period:'2025–2026',
-    intro:'I’d spent eight months making time to play guitar. Why did I feel guilty when I finally sat down to play?' },
-  { slug:'eras', title:'The Eras of My Life', period:'2022–2026',
-    intro:'Compare nine stretches of my life across 1,457 logged days, from ten minutes of guitar a day to my first dance classes.' },
-  { slug:'march-2026', title:'The 5 AM Experiment', period:'March 2026',
-    intro:'I ran more and played guitar every day. I also averaged just five hours and 48 minutes of sleep a night.' }
-];
+
 ---
 <ul class:list={['shelf',{compact}]}>
   {stories.map(story=><li>
-    <a href={base+'stories/'+story.slug+'/'}>
-      <div class:list={['art',story.slug]} aria-hidden="true">
-        {story.slug==='march-2026' && <FirstLight />}
-        {story.slug==='eras' && <div class="bars">{months.map(m=><i style={{height:m.guitar/40+'%'}}></i>)}</div>}
-        {story.slug==='self-improvement' && <svg viewBox="0 0 100 74" fill="none">
-          <g transform="rotate(-8 50 37)">
-            <rect x="25" y="10" width="52" height="58" rx="4" fill="#9f5739"/>
-            <rect x="24" y="6" width="52" height="58" rx="4" fill="#fff2d5"/>
-            <path d="M33 6V64" stroke="#c97a55" stroke-width="2"/>
-            <path d="M40 21H68M40 29H68M40 37H63M40 45H66M40 53H55" stroke="#99654c" stroke-width="2"/>
-          </g>
-        </svg>}
-      </div>
+    <a aria-label={compact ? story.title : undefined} href={base+'stories/'+story.slug+'/'}>
+      <div class="thumb"><StoryArt slug={story.slug} /></div>
       <div class="copy">
         {!compact && <span>{story.period}</span>}
-        {compact ? <strong>{story.title}</strong> : <h2>{story.title}</h2>}
+        {compact ? <strong>
+          {story.slug==='self-improvement' ? <><span class="long">When </span>Self-Improvement<span class="long"> Became the Problem</span></> : story.title}
+        </strong> : <h2>{story.title}</h2>}
         {!compact && <p>{story.intro}</p>}
       </div>
       <span class="arrow" aria-hidden="true">→</span>
@@ -45,28 +29,25 @@ const stories = [
   .shelf a:focus-visible {outline:2px solid #1649c9}
   .shelf h2,.shelf strong {display:block; margin:0; color:#122343; line-height:1.18; letter-spacing:-.025em}
   .shelf p {margin:.4rem 0 0; font-size:1rem; font-weight:400; color:#485972}
-  .copy span {display:block; color:#50617a; font-size:.8rem; margin-bottom:.3rem}
+  .copy > span {display:block; color:#50617a; font-size:.8rem; margin-bottom:.3rem}
   .arrow {color:#1649c9; font-size:1.2rem}
-  .art {height:145px; overflow:hidden; border-radius:12px; position:relative}
-  .art :global(.dawn) {height:100%; min-height:0; border-radius:0}
-  .self-improvement {background:linear-gradient(135deg,#352542,#ad4934)}
-  .art svg {height:100%; width:100%}
-  .eras {background:linear-gradient(125deg,#112855,#135563)}
-  .bars {display:flex; align-items:end; gap:1px; position:absolute; inset:12% 6% 10% 0}
-  .bars i {background:#83dcd2; flex:1}
+  .thumb {height:145px;overflow:hidden;border-radius:12px}
   .compact a {grid-template-columns:24% minmax(0,1fr) auto; padding:.4rem; gap:.6rem}
-  .compact .art {height:52px; border-radius:7px}
-  .compact .art :global(.dawn span) {font-size:1rem; margin-bottom:8px}
+  .compact .thumb {height:52px; border-radius:7px}
+
   .compact strong {font-size:clamp(.88rem,1.3vw,1.05rem)}
   @media(max-width:700px){
     .shelf {grid-auto-rows:auto}
     .shelf:not(.compact) a {grid-template-columns:30% 1fr auto; gap:.65rem; padding:1rem 0}
-    .shelf:not(.compact) .art {height:80px}
+    .shelf:not(.compact) .thumb {height:80px}
     .shelf:not(.compact) .copy {display:contents}
-    .shelf:not(.compact) .copy span {display:none}
+    .shelf:not(.compact) .copy > span {display:none}
     .shelf h2 {font-size:1.13rem}
     .shelf p {grid-column:1/-1; grid-row:2; margin:0; font-size:.94rem}
-    .compact a {grid-template-columns:22% minmax(0,1fr) auto}
-    .compact .art {height:45px}
+    .compact {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .compact a {display:block;padding:3px 0 0;text-align:center}
+    .compact .long,.compact .arrow {display:none}
+    .compact strong {font-size:clamp(.78rem,3.35vw,.88rem);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+    .compact .thumb {height:33px;margin-bottom:3px}
   }
 </style>

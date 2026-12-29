@@ -2,6 +2,7 @@
 export interface Props {
   href: string;
   title: string;
+  period?: string;
   pubDate?: Date | null;
   heroImage?: string;
   desktopExample?: string;
@@ -22,6 +23,7 @@ export interface Props {
 const {
   href,
   title,
+  period,
   pubDate,
   heroImage,
   desktopExample,
@@ -54,7 +56,7 @@ const isLcp = Boolean(rest['data-lcp']);
 
 <li class:list={['blog-card', featured && 'blog-card--featured']} {...rest}>
   <a href={href} aria-label={title}>
-    {(heroImage || heroVideo) && (
+    {Astro.slots.has('cover') ? <div class="blog-card__media"><slot name="cover" /></div> : (heroImage || heroVideo) && (
       <div class:list={['blog-card__media', shouldContain && 'blog-card__media--contain']}>
         {heroImage ? (
           <picture style="display:contents">
@@ -79,7 +81,7 @@ const isLcp = Boolean(rest['data-lcp']);
       <div class="blog-card__meta-row">
         {rest['data-step'] && <span class="blog-card__step">Step {rest['data-step']}</span>}
         {category && <span class="blog-card__category">{category}</span>}
-        {pubDate ? (
+        {period ? <span>{period}</span> : pubDate ? (
           <time datetime={pubDate.toISOString()}>{formattedDate}</time>
         ) : (
           <time aria-hidden="true">Undated</time>

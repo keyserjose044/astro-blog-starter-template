@@ -173,9 +173,9 @@ try {
         ['/years/?year=2023&metric=sleep', '7h 20m avg.', 365],
       ]);
       assert(await features.locator('[aria-label="Pause heatmap rotation"]').isVisible());
-      assert(await features.locator('.march-story .dawn').isVisible());
+      assert(await features.locator('.stories a[href="/stories/march-2026/"] .dawn').isVisible());
       assert(await features.locator('[aria-label="Pause graph rotation"]').isVisible());
-      for (const href of ['/months/', '/years/', '/years/?year=2025&metric=audio', '/stories/march-2026/']) {
+      for (const href of ['/months/', '/years/', '/years/?year=2025&metric=audio', '/stories/march-2026/', '/stories/eras/', '/stories/self-improvement/', '/blog/?view=stories']) {
         assert(await features.locator(`a[href="${href}"]`).isVisible());
       }
       assert.deepEqual(await features.locator('.month-story [data-preview-panel]').evaluateAll(nodes => nodes.map(el => el.getAttribute('href'))), [
