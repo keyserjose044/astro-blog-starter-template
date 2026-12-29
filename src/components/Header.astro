@@ -288,6 +288,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
 </header>
 
 <script>
+  import '../scripts/siteMotion.js';
   const desktopDropdowns = Array.from(document.querySelectorAll<HTMLDetailsElement>('.desktop-dropdown'));
 
   const closeDesktopDropdowns = (except?: HTMLDetailsElement) => {
@@ -405,4 +406,22 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
   .mobile-nav { display:none; min-height:56px; align-items:center; justify-content:space-between; gap:.5rem; position:relative; }
   @media(max-width:1180px){.site-header{padding-inline:.7rem}.desktop-nav{gap:.35rem}.desktop-links :global(.nav-tooltip-wrapper > a),.desktop-dropdown > summary{padding-inline:.38rem;font-size:.96rem}.right-rail{gap:.25rem}.contact-button a{padding-inline:.65rem;font-size:.9rem}}
   @media(max-width:1000px){.desktop-nav{display:none}.mobile-nav{display:flex}}
+</style>
+
+<style is:global>
+  .motion-indicator {
+    position:absolute; height:3px; pointer-events:none; border-radius:8px;
+    background:linear-gradient(90deg,#244ecc,#8851d9,#df5379);
+  }
+  .desktop-links:has(.motion-indicator) :is(.nav-tooltip-wrapper > a, .desktop-dropdown > summary)::after { display:none }
+  :is(main p, main li, footer) a:not([class]):hover {
+    text-underline-offset:.24em; text-decoration-thickness:.14em;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    :is(main p,main li,footer) a:not([class]) { transition:text-underline-offset .22s, text-decoration-thickness .22s }
+    input[type=range]::-webkit-slider-thumb { transition:scale .2s }
+    input[type=range]:is(:hover,:active,:focus-visible)::-webkit-slider-thumb { scale:1.32 }
+    input[type=range]::-moz-range-thumb { transition:scale .2s }
+    input[type=range]:is(:hover,:active,:focus-visible)::-moz-range-thumb { scale:1.32 }
+  }
 </style>
