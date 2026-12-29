@@ -1,5 +1,6 @@
 ---
 import DiaryLeaf from '../../components/DiaryLeaf.astro';
+import StoryHeading from '../../components/StoryHeading.astro';
 import Archive from '../../layouts/Archive.astro';
 import { months, archive, day, duration } from '../../data/storyMonths';
 import '../../styles/data-stories.css';
@@ -30,18 +31,14 @@ const labels = ['Sleep / night','Guitar / day','Audio / day','Miles / week'];
 const pair = [4,6];
 ---
 <Archive title="The Eras of My Life | LifeLoggerz" description="Compare nine periods of my life through 1,457 days of sleep, guitar, audiobooks and distance.">
-  <article class="paper journal">
-    <div class="cover">
-      <p class="eyeline">Data story &nbsp; / &nbsp; 2022–2026</p>
-      <h1>The Eras of My Life</h1>
-      <div class="ribbon" aria-hidden="true">{months.map(m=><i style={{height:(m.guitar/60)+'px'}}></i>)}</div>
-    </div>
+  <article class="paper story-page journal">
+    <StoryHeading slug="eras" />
     <div class="column">
-      <p class="opening">I played 125 hours and 45 minutes of guitar in one stretch of 92 days. The next spring I came within three hours of doing it again. The bigger difference was in my sleep.</p>
+      <p class="opening">I played 125 hours and 45 minutes of guitar from August through October 2025. The next spring I played about three hours less over the same number of days, but slept about 73 minutes less each night.</p>
       <section class="compare">
         <h2>Compare two eras</h2>
         <div hidden id="choices">
-          {pair.map((v,i)=><label>Start {i?'B':'A'}
+          {pair.map((v,i)=><label>Period {i?'B':'A'}
             <select>{eras.map((e,j)=><option selected={j===v} value={e.start}>{e.start.slice(0,4)} · {e.range.slice(0,3)}</option>)}</select>
           </label>)}
         </div>
@@ -52,7 +49,7 @@ const pair = [4,6];
             {labels.map((label,k)=><div><small>{label}</small><b>{eras[v].values[k]}</b></div>)}
           </div>)}
         </div>
-        <p class="fine">These are averages across all days in each period. Choose each period by its starting month. Open the blue date links for monthly records.</p>
+        <p class="fine">These are averages across all days in each period. Choose each period by its starting month. Select a date range for monthly records.</p>
       </section>
       <h2>Where I drew the lines</h2>
       <p>My <a href="/about/lifeloggerz/">diary began in 2022</a>. The numbers start on January 1, 2023. I’ve divided the next 1,457 days at changes I recognize in my routines. Open an era to see its months, then select a number to explore the daily records.</p>
@@ -72,7 +69,7 @@ const pair = [4,6];
           </table>
           <p class="fine">Times in hours and minutes. Audio means audiobooks.{i===8?' *December covers days 1–27.':''}</p>
         </details>)}
-      <p class="fine">Snapshot through December 27, 2026. I weighted rounded monthly sleep averages by days, so the result is approximate. Recorded zeros count. Miles include running and treadmill distance. Listening can overlap with other activities. The bars at the top show monthly guitar hours.</p>
+      <p class="fine">Snapshot through December 27, 2026. I weighted rounded monthly sleep averages by days, so the result is approximate. Recorded zeros count. Miles include running and treadmill distance. Listening can overlap with other activities.</p>
       <div class="more"><a href="/stories/self-improvement/">When Self-Improvement Became the Problem →</a><a href="/stories/march-2026/">The 5 AM Experiment →</a></div>
     </div>
   </article>
