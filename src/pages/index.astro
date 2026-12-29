@@ -197,6 +197,110 @@ const featuredGuides = [
 
       <Footer compactHome />
     </VideoBg>
+    <script is:inline>
+      (() => {
+        const main = document.querySelector('main.home-main');
+        if (!main || !window.IntersectionObserver || !Element.prototype.animate) return;
+        const waves = document.querySelector('[data-lifeloggerz-background]');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const pending = new Set();
+        const easing = 'cubic-bezier(.2,.72,.24,1)';
+        function play(el, frames, duration, delay = 0) {
+          const effect = el.animate(frames, {duration, delay, easing, fill:'backwards'});
+          effect.id = 'home-scroll';
+          pending.add(effect);
+          effect.onfinish = effect.oncancel = () => pending.delete(effect);
+        }
+
+        const headings = '#start-heading, #archive-features-title, #explore-title, #behind-title, .home-panel-title';
+        const cards = '.guide-card, .desktop-destination, .destinations > a, .archive-story';
+        const plots = '[data-archive-preview], .sev2-chart-panel';
+        const arrivals = new IntersectionObserver(entries => {
+          const rows = new Map();
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const node = entry.target;
+            arrivals.unobserve(node);
+            if (node.matches(headings)) {
+              // Paint behind the heading without changing its line height or hit area.
+              const width = Math.min(76, entry.boundingClientRect.width * .55);
+              node.style.backgroundImage = 'linear-gradient(90deg,#285dea,#61c9c0)';
+              node.style.backgroundRepeat = 'no-repeat';
+              node.style.backgroundPosition = getComputedStyle(node).textAlign === 'center' ? 'center bottom' : 'left bottom';
+              node.style.backgroundSize = width + 'px 3px';
+              if (!reduced.matches) play(node, [{backgroundSize:'0px 3px'}, {backgroundSize:width+'px 3px'}], 680);
+              continue;
+            }
+            if (node.matches(':focus-within')) continue;
+            if (node.matches(cards)) {
+              const row = Math.round(entry.boundingClientRect.top);
+              const offset = rows.get(row) || 0;
+              rows.set(row,offset+1);
+              play(node, reduced.matches ? [{opacity:.7},{opacity:1}] : [{translate:'0 18px',opacity:.52},{translate:'0 0',opacity:1}],480,offset*65);
+            } else if (!reduced.matches) {
+              const plot = node.querySelector('.current') || node;
+              const bars = plot.querySelectorAll('.columns i');
+              if (bars.length) {
+                bars.forEach((bar,i) => play(bar, [
+                  {transformOrigin:'bottom',transform:'scaleY(.08)'},
+                  {transformOrigin:'bottom',transform:'scaleY(1)'}
+                ],450,i*13));
+              } else {
+                const graph = plot.querySelector('.line-chart svg, .year-preview svg, svg, canvas');
+                if (graph) play(graph, [{clipPath:'inset(0 98% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],850);
+              }
+            }
+          }
+        }, {threshold:0.06});
+        main.querySelectorAll([headings,cards,plots].join(',')).forEach(node => arrivals.observe(node));
+        const host = main.querySelector('[data-chart-host]');
+        if (host && !host.querySelector('.sev2-chart-panel svg, .sev2-chart-panel canvas')) {
+          const chartReady = new MutationObserver(() => {
+            const chart = host.querySelector('.sev2-chart-panel');
+            if (chart?.querySelector('svg,canvas')) {
+              chartReady.disconnect();
+              arrivals.observe(chart);
+            }
+          });
+          chartReady.observe(host,{childList:true,subtree:true});
+        }
+
+        // A small amount of inertia, with no interception of native scrolling.
+        const photos = [...main.querySelectorAll('.guide-media img')];
+        let lastY = scrollY, lastTime = performance.now(), drift = 0, boost = 0, frame = 0;
+        function settle() {
+          frame = 0;
+          boost *= .91;
+          drift *= .85;
+          if (boost < .015) boost = 0;
+          if (Math.abs(drift) < .1) drift = 0;
+          const rate = 1 + Math.round(boost*20)/20;
+          if (waves && Math.abs(waves.playbackRate-rate) > .01) waves.playbackRate = rate;
+          for (const photo of photos) {
+            photo.style.translate = drift ? '0 ' + drift.toFixed(2) + 'px' : '';
+          }
+          if (boost || drift) frame = requestAnimationFrame(settle);
+        }
+        addEventListener('scroll', () => {
+          const now = performance.now();
+          const velocity = (scrollY-lastY)/Math.max(12,Math.min(now-lastTime,50));
+          lastY = scrollY;
+          lastTime = now;
+          if (reduced.matches || document.hidden) return;
+          boost = Math.min(.85,Math.max(boost,Math.abs(velocity)*.28));
+          drift = Math.max(-7,Math.min(7,drift*.6+velocity*1.8));
+          if (!frame) frame = requestAnimationFrame(settle);
+        }, {passive:true});
+        function reset() {
+          cancelAnimationFrame(frame);
+          boost = drift = 0;
+          settle();
+          pending.forEach(effect => effect.cancel());
+        }
+        reduced.addEventListener('change', () => { if (reduced.matches) reset(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+      })();
+    </script>
   </body>
 </html>
 

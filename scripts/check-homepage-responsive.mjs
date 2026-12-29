@@ -409,6 +409,14 @@ try {
   const stopped = await position();
   await preview.waitForTimeout(600);
   assert.deepEqual(await position(),stopped);
+  await preview.emulateMedia({reducedMotion:'no-preference'});
+  await preview.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
+  await preview.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').playbackRate > 1, null, {timeout:4000});
+  await preview.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').playbackRate === 1, null, {timeout:4000});
+  await preview.locator('.archive-features').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+  await preview.waitForFunction(() => document.querySelector('#archive-features-title').style.backgroundSize !== '',null,{timeout:4000});
+  await preview.emulateMedia({reducedMotion:'reduce'});
+  await preview.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').playbackRate === 1);
   await preview.close();
   console.log('PASS Explore autoplay and galleries, animated scenes, pause, rotation and hover zoom');
 } finally {
