@@ -424,10 +424,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
     outline-offset: 3px;
   }
   @media (any-hover:hover) and (any-pointer:fine) {
-    :where(a[href]:not(p a,li a,dd a,td a,figcaption a,footer a,.prose a),button:enabled,summary,[role="button"],input:is([type="submit"],[type="button"]):enabled):not([aria-disabled="true"]):hover {
-      outline: 2px solid rgb(54 92 212 / 26%);
-      outline-offset: 2px;
-    }
     :is(p,li,dd,td,figcaption,footer,.prose) a[href]:hover {
       text-decoration-line: underline;
       text-decoration-thickness: .12em;
@@ -435,8 +431,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
     }
   }
   :is(a[href],button:enabled,summary,[role="button"],input:is([type="submit"],[type="button"]):enabled):not([aria-disabled="true"]):active {
-    outline: 2px solid rgb(54 92 212 / 65%);
-    outline-offset: 1px;
     box-shadow: inset 0 0 0 100vmax rgb(77 115 237 / 14%);
   }
   @media (prefers-reduced-motion:no-preference) {
