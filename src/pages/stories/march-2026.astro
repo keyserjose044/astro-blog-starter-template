@@ -4,16 +4,29 @@ import { spring2026 } from '../../data/spring2026';
 import { average, format, sum, pad } from '../../scripts/archiveMetrics';
 
 const march = spring2026['2026-03'];
-const months = ['February', 'March', 'April'];
+import { spring } from '../../data/spring2025';
+const previous = spring['2025-03'];
 const day = (n:number) => '/stats/?date=2026-03-' + pad(n) + '#daily';
 const mean = average([...march.sleep]);
-const comparison = Object.values(spring2026).map(m => [
-  format('sleep', average([...m.sleep])),
-  format('guitar', sum([...m.guitar])),
-  format('miles', m.miles),
-  format('work', m.workHours),
-  m.workEntries+' of '+m.sleep.length,
-]);
+const work = previous.work.filter((v): v is NonNullable<typeof v> => v !== null);
+const months = Object.entries(spring2026).map(([id,m]) => ({
+  id, sleep: average([...m.sleep]), guitar: sum([...m.guitar]), miles:m.miles,
+  work:m.workHours, entries:m.workEntries, days:m.sleep.length
+}));
+// May totals from the public Year Explorer through Dec 27, 2026.
+months.push({id:'2026-05',sleep:7+41/60,guitar:3340,miles:29.87,work:67,entries:21,days:31});
+const lastMarch = {id:'2025-03', sleep:average([...previous.sleep]), guitar:sum([...previous.guitar]),
+  miles:sum([...previous.miles]), work:sum(work), entries:work.length, days:previous.sleep.length};
+const charts = [
+  { title:'How my spring changed', rows:months, labels:['Feb','Mar','Apr','May'] },
+  { title:'How did March compare with last year?', rows:[lastMarch,months[1]], labels:['Mar 2025','Mar 2026'] }
+];
+const metrics = [
+  {key:'work', label:'Productive work'},
+  {key:'sleep', label:'Average nightly sleep'},
+  {key:'guitar', label:'Guitar practice'},
+  {key:'miles', label:'Distance covered'}
+] as const;
 ---
 <Archive title="The 5 AM Experiment · March 2026 | LifeLoggerz" description="Guitar, running and 5 hours 48 minutes of sleep a night. How dance got me out of my shell and made me rethink how I measure a good day.">
   <article class="paper feature">
@@ -49,8 +62,7 @@ const comparison = Object.values(spring2026).map(m => [
     <div class="reading">
     <div class="story-text">
       <p class="lead">I thought the hardest part of getting up at five would be getting out of bed. What caught me off guard was how exhausted I could be and still lie awake at night.</p>
-      <p>I was feeling low and wanted a change. I wanted to play guitar every day, run more and still fit in everything else I had to do. Getting up at five seemed like a simple way to make room for it all.</p>
-      <p>As the month went on, a kind of fatigue settled in that I’d never felt before. And for the first time in my life, I was dealing with insomnia.</p>
+      <p>February was a heavy month at work. I burned out right after finishing a big project. March was quiet by comparison, and I figured I could use the early mornings to run more and play guitar every day. That March, I experienced insomnia for the first time in my life. By April, work was picking up again.</p>
     </div>
     <figure>
       <h2>Five hours and 48 minutes a night</h2>
@@ -71,38 +83,38 @@ const comparison = Object.values(spring2026).map(m => [
       <strong>Five hours of sleep, 100 minutes of guitar</strong>
       <p>On <a href={day(28)}>March 28</a>, after logging just five hours of sleep, I put in my longest guitar session of the month.</p>
     </aside>
+    {charts.map((chart,index)=>(
+      <section class="comparison">
+        <h2>{chart.title}</h2>
+        {index===0 && <p> I count time as work when I feel I’ve accomplished something. Simply being at the workplace doesn’t count.</p>}
+        <div class="panels">
+          {metrics.map(({key,label})=>(
+            <div class="panel">
+              <h3>{label}</h3>
+              {chart.rows.map((row,i)=>(
+                <a class="bar-row" href={'/months/?month='+row.id+'&metric='+key}
+                   aria-label={label+' · '+row.id+' · '+format(key,row[key])}>
+                  <span>{chart.labels[i]}</span>
+                  <span class="track"><i class:list={{experiment:row.id==='2026-03'}}
+                    style={{width:100*row[key]/Math.max(...chart.rows.map(r=>r[key]))+'%'}}></i></span>
+                  <strong>{format(key,row[key])}</strong>
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p class="fine">Blue marks March 2026. Each panel has its own scale. Select a row to explore that month.
+          Work entries • {chart.rows.map((r,i)=>chart.labels[i]+' ('+r.entries+'/'+r.days+' days)').join(', ')}. Blanks are excluded.</p>
+        {index===0
+          ? <p>I played guitar every day in March. By May I was playing nearly three times as much and sleeping almost two hours longer each night.</p>
+          : <p>Compared with the previous March, I practiced guitar about 26 minutes more each day and slept 1 hour and 42 minutes less. Even leaving out March 9, I averaged only six hours of sleep.</p>}
+      </section>
+    ))}
     <div class="story-text">
-      <h2>What I squeezed into March</h2>
-      <p>I picked up my guitar every day in March. Those sessions added up to 19 hours and 10 minutes, eight hours more than in February. I was running more, too. My logged distance went from 4½ miles in February to just over 31 in March.</p>
-    </div>
-    <div class="comparison">
-    <table>
-      <caption>Three months from the public archive</caption>
-      <thead><tr><th scope="col">2026</th>{months.map((name,i)=><th scope="col"><a href={'/months/?month=2026-0'+(i+2)}>{name.slice(0,3)} →</a></th>)}</tr></thead>
-      <tbody>
-        {['Avg. sleep','Guitar','Distance','Work logged','Work entries'].map((label,i)=>
-          <tr><th scope="row">{label}</th>{comparison.map(row=><td>{row[i]}</td>)}</tr>)}
-      </tbody>
-    </table>
-    <p class="fine">Work totals cover only the days I recorded. Blank entries are excluded.</p>
-    </div>
-    <div class="story-text">
-      <h2>When I finally had time to sleep</h2>
-      <p>I could decide to pick up the guitar for ten minutes. I could decide to go for a run. I couldn’t decide to fall asleep, even when I was worn out.</p>
-      <p>That’s the part of March I want to remember when I look back at those 31 straight days of guitar. I’d been so busy figuring out how to fit more into the day that I hadn’t given much thought to what it would feel like to get through it on so little sleep.</p>
-      <p>In <a href="/months/?month=2025-03&metric=sleep">March the year before</a>, I’d averaged seven and a half hours of sleep. A year later, I was practicing guitar an extra 26 minutes a day and sleeping an hour and 42 minutes less. Even leaving out the night I logged zero, I was averaging just six hours.</p>
-    </div>
-    <div class="story-text">
-      <h2>When self-improvement became the problem</h2>
-      <p>In April I managed to sleep a little longer and still play 48 hours of guitar. On <a href="/stats/?date=2026-04-18#daily">April 18</a> alone I played for five hours. I can tell you that down to the minute. Ask me how much of that afternoon I spent enjoying the music and I’d have to think about it.</p>
-      <p>For about three years, I’d pursued self-improvement with ruthless efficiency. If I could get more done by staying in and talking to fewer people, that seemed like a pretty good trade.</p>
-      <p>Except the less I talked to people, the more nervous I got around them. I was getting better at the things I practiced alone and getting very little practice at being with people.</p>
-      <p>I’d burned out a few times. The last time, something finally clicked. Getting better had become an end in itself.</p>
-    </div>
-    <div class="story-text">
-      <h2>Getting out of my shell</h2>
-      <p>In June 2026 I started <a href="/pursuits/dance/">taking dance classes</a>. I could practice steps on my own. To get comfortable dancing with another person, I had to go out and dance with another person.</p>
-      <p>Dance got me out of my shell. I’d gone in wanting to learn the steps, and here I was enjoying the very thing I’d been cutting out of my day to make more time for practice. I was spending time with people.</p>
+      <h2>What was I saving time for?</h2>
+      <p>On <a href="/stats/?date=2026-04-18#daily">April 18</a> I played guitar for five hours. I can tell you that down to the minute. Ask me how much of that afternoon I spent enjoying the music and I’d have to think about it.</p>
+      <p>For about three years I’d been ruthless about making time for self-improvement. Staying in and talking to fewer people seemed like a good trade. Then I noticed how nervous I’d become around people. I’d given myself plenty of practice at being alone. Getting better had become an end in itself.</p>
+      <p>In June I started <a href="/pursuits/dance/">taking dance classes</a>. I went to learn the steps and found myself enjoying the very thing I’d been cutting out of my day. I was spending time with people.</p>
     </div>
     <section id="eras">
       <h2>Guitar and dance across 2026</h2>
@@ -120,15 +132,9 @@ const comparison = Object.values(spring2026).map(m => [
 
     </section>
     <div class="story-text">
-      <h2>I was using the wrong metrics for life.</h2>
-      <p>Look at what I can show you about dance. I can count the days I practiced. Where in that table does it say I was coming out of my shell?</p>
-      <p>It took getting out more for me to realize something that applies just as much when I’m home alone. I don’t owe myself a result for every hour of my day.</p>
-      <p>Sometimes that means going to a concert or a get-together. Sometimes it’s leaving an afternoon wide open.</p>
-      <p>I’d spent years trying to free up more time. Whenever I found some, my first instinct was to give myself another assignment.</p>
-      <p>At some point I had to ask myself, <em>What was all this for? Haven’t I done enough? Why not enjoy what I’ve worked toward?</em></p>
-      <p>Take the guitar. There was a time when I would’ve loved to be able to play a song I can play today. Now I can sit down and play it, and I’m already thinking about what I need to learn next. Why am I in such a hurry to get past the part I was looking forward to?</p>
-      <p>I took self-improvement too far. I still want to get better at guitar, go for runs and keep track of my life. I also need sleep, time with people I care about and room to do things for the sheer pleasure of doing them. That’s the balance I was missing.</p>
-      <p><strong>Not everything needs to produce something. Sometimes enjoying the time is enough.</strong></p>
+      <p>I can count the days I danced. I can’t point to a number that tells you how much I was coming out of my shell.</p>
+      <p>Whenever I freed up an hour, my first instinct was to give myself another assignment. I still catch myself playing a song I’d once have loved to know and thinking about the next one I need to learn.</p>
+      <p><strong>Why am I in such a hurry to get past the part I was looking forward to?</strong></p>
     </div>
     <div class="end-links">
       <a class="cta" href="/months/?month=2026-03&metric=sleep&day=09">Explore March day by day →</a>
@@ -215,8 +221,16 @@ const comparison = Object.values(spring2026).map(m => [
   caption {text-align:left;font-weight:700;padding-bottom:.4rem}
   td,th {padding:.55rem .15rem;text-align:center;border-bottom:1px solid #dee6f5}
   th:first-child {text-align:left}
-  .comparison tr>:nth-child(3) {background:#edf3ff; font-weight:700}
-  .comparison p {margin-top:.7rem}
+  .comparison {display:grid;gap:.8rem;min-width:0}
+  .panels {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}
+  .panel {background:#f4f7fc;border-radius:12px;padding:12px}
+  .panel h3 {margin:0 0 5px;font-size:1rem}
+  .bar-row {display:grid;grid-template-columns:5.1em 1fr 5.5em;align-items:center;gap:6px;min-height:36px;font-size:.86rem;font-variant-numeric:tabular-nums;text-decoration:none}
+  .bar-row:hover span:first-child {text-decoration:underline}
+  .bar-row strong {text-align:right;color:#162e56}
+  .track {background:#e0e7f2;border-radius:3px}
+  .track i {display:block;height:12px;background:#627792;border-radius:3px}
+  .track .experiment {background:#174bc0}
   .reading aside {border-left:4px solid #5278d5;border-radius:0 12px 12px 0;font-size:.96rem;line-height:1.55}
   .end-links {display:flex;align-items:center;gap:1rem 1.5rem;flex-wrap:wrap;font-size:1rem;border-top:1px solid var(--line);padding-top:1.3rem}
   .end-links .cta {background:var(--blue);color:white;padding:.7rem 1rem;border-radius:10px;text-decoration:none}
