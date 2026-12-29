@@ -204,16 +204,8 @@ const featuredGuides = [
         if (!main || !window.IntersectionObserver || !Element.prototype.animate) return;
         const waves = document.querySelector('[data-lifeloggerz-background]');
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        const choice = main.querySelector('.motion-choice');
         const lowMotion = () => reduced.matches && !main.classList.contains('full-motion');
-        function updateChoice() {
-          choice.hidden = !reduced.matches;
-          choice.textContent = lowMotion() ? 'Enable full motion' : 'Use reduced motion';
-        }
-        updateChoice();
-        choice.addEventListener('click', () => {
-          main.classList.toggle('full-motion');
-          updateChoice();
+        document.addEventListener('llz-motion-choice', () => {
           reset();
           ripple(-1);
         });
@@ -333,7 +325,7 @@ const featuredGuides = [
           settle();
           pending.forEach(effect => effect.cancel());
         }
-        reduced.addEventListener('change', () => { main.classList.remove('full-motion'); updateChoice(); if (lowMotion()) reset(); });
+        reduced.addEventListener('change', () => { if (reduced.matches) reset(); });
         document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
       })();
     </script>
@@ -370,7 +362,6 @@ const featuredGuides = [
     text-align: left;
   }
 
-  .motion-choice:not([hidden]) { display:block; margin:.65rem auto; border:0; border-radius:20px; padding:.5rem .85rem; background:#eaf1ff; color:#1649c9; font:600 .84rem system-ui; cursor:pointer; }
   .letter-play { display:inline-flex; vertical-align:top; white-space:nowrap; border:0; padding:0; background:none; cursor:pointer; color:inherit; font:inherit; letter-spacing:inherit; line-height:inherit; }
   .letter-play b { display:block; font:inherit; transform-origin:50% 85% }
   .letter-play:focus-visible { outline:2px solid #245ce5; outline-offset:5px; border-radius:5px }
