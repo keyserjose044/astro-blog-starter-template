@@ -139,9 +139,8 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
 
     <div class="desktop-links">
       <NavTooltipLink href={base} exact={true} tip="Start here: overview and latest from the blog">Home</NavTooltipLink>
-      <NavTooltipLink href={link('blog/')} tip="Essays on systems, stats, and experiments">Blog</NavTooltipLink>
+      <NavTooltipLink href={link('blog/')} tip="Essays, Data Stories and practical guides">Blog</NavTooltipLink>
       <NavTooltipLink href={link('stats/')} tip="Dashboards, records, totals, and long-term patterns">Stats</NavTooltipLink>
-      <NavTooltipLink href={link('stories/')} tip="Personal stories told through charts and diary entries">Data Stories</NavTooltipLink>
 
       <details class:list={['desktop-dropdown', { 'section-active': pursuitsActive }]}>
         <summary>
@@ -243,9 +242,6 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
             ))}
           </div>
 
-          <HeaderLink href={link('stories/')} class="menu-templates">
-            <span aria-hidden="true">📖</span> Data Stories
-          </HeaderLink>
           {[
             { title: 'Culture', items: cultureItems, active: cultureActive },
             { title: 'About', items: aboutItems, active: aboutActive },
