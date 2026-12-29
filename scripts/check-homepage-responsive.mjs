@@ -73,6 +73,20 @@ try {
       const pulse = main.locator('[data-live-archive-pulse]');
       const snapshot = main.locator('[data-mobile-snapshot]');
       const guides = main.locator('.guide-grid');
+      if (width === 1440) {
+        const title = main.locator('#home-title .letter-play');
+        const sleep = snapshot.locator('[data-motion="sleep"] dt a').first();
+        for (const target of [title, sleep]) {
+          await target.hover();
+          assert.equal(await target.evaluate(el => getComputedStyle(el).outlineStyle), 'none', 'No pointer outline');
+        }
+        await page.keyboard.press('Tab');
+        await title.focus();
+        assert(await title.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'));
+        await title.evaluate(el => el.blur());
+        await page.mouse.move(1,1);
+        await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+      }
       await page.waitForFunction(date => document.querySelector('[data-mobile-snapshot] time')?.dateTime === date, last.date);
       assert.equal(await main.locator('.hero-actions').count(), 0, 'Redundant hero buttons removed');
       const quote = main.locator('.hero [data-visit-quote]');
