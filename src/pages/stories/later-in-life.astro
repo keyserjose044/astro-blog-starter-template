@@ -1,0 +1,39 @@
+---
+import FieldStory from '../../layouts/FieldStory.astro';
+import StoryBars from '../../components/StoryBars.astro';
+import { duration, archive } from '../../data/storyMonths';
+// Public Year Explorer, language totals in minutes through Dec 27, 2026.
+const rows=[4040,1830,5045,1955].map((value,i)=>({
+  label:String(2023+i)+(i===3?'*':''), value, text:duration(value), href:'/years/?year='+(2023+i)+'&metric=language'
+}));
+const early=3975;
+const late=rows[2].value-early;
+---
+<FieldStory slug="later-in-life" next="ten-minutes">
+  <p class="opening">Give me a free hour and I can make a good case for spending it on a language. Then I remember there’s a guitar within reach.</p>
+  <p>When I’m really studying a language, I read the news, watch videos and listen to music in it. When I’m doing the bare minimum, I do one Duolingo lesson a day.</p>
+  <StoryBars title="Time I logged studying languages" rows={rows} note="Select a year to explore it. In 2023 I recorded 363 days. *2026 covers January 1 through December 27. Blanks are excluded."/>
+  <h2>The year looks different up close</h2>
+  <p>2025 was my biggest year for languages in this record. I’d already done nearly four-fifths of that studying by the end of May.</p>
+  <figure>
+    <div class="split" aria-hidden="true"><i style={{width:100*early/(early+late)+'%'}}></i></div>
+    <div class="periods">
+      <a href={archive('2025-05','language')}>Jan–May<strong>{duration(early)}</strong></a>
+      <a href={archive('2025-06','language')}>Jun–Dec<strong>{duration(late)}</strong></a>
+    </div>
+    <figcaption class="fine">Share of 2025 study time. Open May or June to see the daily entries around the change.</figcaption>
+  </figure>
+  <p>In June I logged two and a half hours. That’s five minutes a day on average. I can recognize my maintenance routine in that number, although the minutes alone can’t tell you which lessons I did.</p>
+  <h2>Where I usually stop</h2>
+  <p>I get to the point where I can read a language. That’s a satisfying place to be. It’s also where I tend to leave it. To speak it comfortably I’d have to spend time actually talking to someone.</p>
+  <p>And I can think of so many other things to do with that time. Right now I’d sooner play guitar, go for a run or go dancing. I don’t want to give those up just because I can imagine a version of myself who speaks more languages.</p>
+  <p>When I come back to a language, I’ll have somewhere to start. I can already read some of what I’ll want to say.</p>
+  <p class="closing">The next step I keep putting off is saying it to somebody.</p>
+</FieldStory>
+<style>
+  .split {background:#14776b;border-radius:8px;overflow:hidden;height:1.2rem}
+  .split i {display:block;background:#2155b4;height:100%}
+  .periods {display:flex;justify-content:space-between;margin:.6rem 0}
+  .periods strong {display:block}
+  .periods a:last-child {color:#12665c;text-align:right}
+</style>

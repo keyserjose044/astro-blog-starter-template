@@ -1,0 +1,24 @@
+---
+interface Props {
+  title:string; note:string;
+  rows:{label:string; value:number; text:string; href:string}[];
+}
+const { title, note, rows } = Astro.props;
+const max = Math.max(1,...rows.map(row=>row.value));
+---
+<figure>
+  <div class="series">
+    <h3>{title}</h3>
+    {rows.map(row=><a href={row.href}>
+      <span>{row.label}</span>
+      <span class="meter"><i style={{width:100*row.value/max+'%'}}></i></span>
+      <b>{row.text}</b>
+    </a>)}
+  </div>
+  <figcaption class="fine">{note}</figcaption>
+</figure>
+<style>
+  .series.series a[href] {grid-template-columns:5.4em minmax(0,1fr) 6.4em;min-height:40px}
+  .series.series a:nth-of-type(even) i {background:#14776b}
+  .series span:first-child {text-decoration:underline}
+</style>

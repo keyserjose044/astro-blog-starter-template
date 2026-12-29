@@ -5,6 +5,30 @@ interface Props { slug: string }
 const { slug } = Astro.props;
 ---
       <div class:list={['art',slug]} aria-hidden="true">
+        {slug==='ten-minutes' && <svg viewBox="0 0 100 74">
+          <g transform="rotate(37 50 37)">
+            <path d="M46 26Q31 25 34 41C21 58 37 70 50 70S79 58 66 41Q69 25 54 26" fill="#ffc77e"/>
+            <path stroke="#41202d" stroke-width="8" d="M50 1V40"/>
+            <circle cx="50" cy="45" r="9" fill="#451f2b" stroke="#b45226" stroke-width="2"/>
+            <path stroke="#572939" stroke-width="4" d="M40 59H60"/>
+            <path stroke="#ffe7ad" d="M48 1V59M50 1V59M52 1V59"/>
+          </g>
+        </svg>}
+        {slug==='audiobooks' && <svg viewBox="0 0 100 74" fill="none" stroke="#ffe4a4" stroke-width="5">
+          <path d="M19 47V36a31 28 0 0 1 62 0v11"/>
+          <path d="M25 38v17M75 38v17" stroke-width="12" stroke-linecap="round"/>
+          <path d="M37 34l13 5 13-5v22l-13 5-13-5Z M50 39v22" stroke="#fff" stroke-width="2"/>
+        </svg>}
+        {slug==='treadmill-desk' && <svg viewBox="0 0 100 74" fill="none" stroke="#dbfff4" stroke-width="4" stroke-linecap="round">
+          <path d="M35 25H86M78 26V62M43 25L35 62M47 10L52 21H69"/>
+          <path stroke="#ffbe75" stroke-width="9" d="M15 61H68"/><circle cx="67" cy="61" r="2" stroke="#73392b"/>
+          <path d="M10 39H26M19 48H30" stroke-width="2"/>
+        </svg>}
+        {slug==='later-in-life' && <svg viewBox="0 0 100 74">
+          <path fill="#f9cf86" d="M39 31H90V60H80V70L66 60H39Z"/>
+          <path fill="white" d="M10 6H65V41H35L20 52V41H10Z"/>
+          <path stroke="#443365" stroke-width="4" d="M20 19H53M20 28H42M48 50H79"/>
+        </svg>}
         {slug==='march-2026' && <FirstLight />}
         {slug==='eras' && <div class="bars">{months.map(m=><i style={{height:m.guitar/40+'%'}}></i>)}</div>}
         {slug==='self-improvement' && <svg viewBox="0 0 100 74" fill="none">
@@ -19,6 +43,10 @@ const { slug } = Astro.props;
 <style>
   .art {height:100%; overflow:hidden; border-radius:12px; position:relative}
   .art :global(.dawn) {height:100%; min-height:0; border-radius:0}
+  .ten-minutes {background:linear-gradient(135deg,#542033,#b74e28)}
+  .audiobooks {background:linear-gradient(135deg,#17275a,#365cc4)}
+  .treadmill-desk {background:linear-gradient(135deg,#084150,#138776)}
+  .later-in-life {background:linear-gradient(135deg,#422962,#8952ab)}
   .self-improvement {background:linear-gradient(135deg,#352542,#ad4934)}
   .art svg {height:100%; width:100%}
   .eras {background:linear-gradient(125deg,#112855,#135563)}

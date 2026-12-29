@@ -1,0 +1,45 @@
+---
+import FieldStory from '../../layouts/FieldStory.astro';
+import StoryBars from '../../components/StoryBars.astro';
+import { months, duration, archive, day } from '../../data/storyMonths';
+import { audio2025 } from '../../data/audio2025';
+const years = [2023,2024,2025,2026].map(year=>{
+  const value=months.filter(m=>m.id.startsWith(String(year))).reduce((n,m)=>n+m.audio,0);
+  return {label:year===2026?'2026*':String(year),value,text:duration(value),href:'/years/?year='+year+'&metric=audio'};
+});
+const samples=[5,10].map(i=>{
+  const row=audio2025[i];
+  return {label:i===5?'June':'November',value:row.reduce((n,x)=>n+x,0),active:row.filter(x=>x>0).length,id:'2025-'+String(i+1).padStart(2,'0')};
+});
+---
+<FieldStory slug="audiobooks" next="self-improvement">
+  <p class="opening">I used to listen to audiobooks while I ran, watered the yard, drove and ate lunch. Lunch was the one I finally decided to take back.</p>
+  <p>In 2024 I ran a lot, and I always listen when I run. I also had a rule that extended well beyond the run. If my mind was free, I ought to be listening to a book.</p>
+  <StoryBars title="Hours of audiobooks I logged" rows={years} note="Select a year to see the daily record. *2026 runs through December 27. Listening can overlap with other activities."/>
+  <p>2024 averaged out to about two hours and 44 minutes a day. I didn’t have to find a spare afternoon. I’d already found dozens of smaller opportunities.</p>
+  <h2>Which month was I more consistent?</h2>
+  <p>Two months in 2025 lasted 30 days each. In one I listened every day. In the other I logged an extra 33 hours and 23 minutes.</p>
+  <figure>
+    {samples.map(s=><div class="month">
+      <a href={archive(s.id,'audio')}>{s.label} 2025</a> · {s.active} days · {duration(s.value)}
+      <div class="dots">{audio2025[Number(s.id.slice(5))-1].map((min,i)=>{
+        const date=s.id+'-'+String(i+1).padStart(2,'0');
+        const label=date+' · '+min+' minutes';
+        return <a href={day(date)} title={label} aria-label={label} class:list={{active:min>0}}>{i+1}</a>
+      })}</div>
+    </div>)}
+    <figcaption class="fine">Blue days have listening time. Pale days have a recorded zero. Select a day for the log.</figcaption>
+  </figure>
+  <p>November wins on days. June wins on hours. Neither tells me what I remember from the books.</p>
+  <h2>A quiet lunch</h2>
+  <p>Now that I’ve read more than 400 books, I sometimes wonder what I was in such a hurry to get to. I could finish one book and start another before I’d had much time to think about the first.</p>
+  <p>I still listen when I run. When I eat, I leave the audiobook off. I want to taste my food.</p>
+  <p class="closing">For the length of a lunch break, I’m happy to let my mind go wherever it likes.</p>
+</FieldStory>
+<style>
+  .month {margin-bottom:1rem}
+  .dots {display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:.5rem}
+  .dots a {background:#e0e6f2;border-radius:5px;text-align:center;font-size:.8rem;line-height:2.2;text-decoration:none}
+  .dots a.active {background:#2155b4;color:white}
+  @media(max-width:360px){.dots {grid-template-columns:repeat(6,1fr)}}
+</style>
