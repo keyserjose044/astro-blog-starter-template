@@ -3,6 +3,9 @@ export function initBlog() {
   if (!main) return;
   const mobile = matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
   const upcoming = main.querySelector<HTMLButtonElement>('.phone-upcoming')!;
+  const setUpcomingDefault = () => upcoming.setAttribute('aria-expanded', String(!mobile.matches));
+  setUpcomingDefault();
+  mobile.addEventListener('change', setUpcomingDefault);
   upcoming.addEventListener('click', () => {
     upcoming.setAttribute('aria-expanded', String(upcoming.getAttribute('aria-expanded') !== 'true'));
   });
