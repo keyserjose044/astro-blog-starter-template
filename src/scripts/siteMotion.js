@@ -119,7 +119,7 @@ if (nav) {
   });
   nav.addEventListener('pointerleave', () => move(nav.querySelector('a:focus-visible,summary:focus-visible')));
   nav.addEventListener('focusout', e => { if (!nav.contains(e.relatedTarget)) move(); });
-  nav.addEventListener('toggle', () => move(nav.querySelector('summary:hover,a.header-link-root.active:focus-visible')), true);
+  nav.addEventListener('toggle', () => move(nav.querySelector('.nav-tooltip-wrapper > a:hover,.desktop-dropdown > summary:hover,.nav-tooltip-wrapper > a:focus-visible,.desktop-dropdown > summary:focus-visible')), true);
   new ResizeObserver(() => move()).observe(nav);
   move();
 }
