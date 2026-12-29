@@ -30,9 +30,15 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
       </div>
     </a>
   </div>
+  <a class="time-link" href={base + 'stories/time/'}>
+    <span>Data story</span> When self-improvement became the problem →
+  </a>
 </section>
 
 <style>
+  .time-link { display:block; margin-top:.65rem; padding:.8rem 1rem; color:#163b83; background:#eef3ff; border-radius:12px; font-weight:700; line-height:1.35; text-decoration:none; }
+  .time-link:hover { text-decoration:underline; }
+  .time-link span { display:inline-block; margin-right:.5rem; color:#5b486d; font-size:.76rem; letter-spacing:.05em; text-transform:uppercase; }
   .archive-features { min-width: 0; }
   .archive-features h2 { margin: 0 0 .85rem; font-size: clamp(1.7rem, 2.8vw, 2.25rem); letter-spacing: -.045em; line-height: 1.12; }
   :global(.home-main) .archive-features { margin-top: 1.8rem; }
