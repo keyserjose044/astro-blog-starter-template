@@ -270,7 +270,23 @@ try {
         await motion.click();
         await page.waitForTimeout(350);
         assert(Math.abs(await x()-stillX)>1,'Runner resumes');
+        if (width === 1440) {
+          const plot = main.locator('.sev2-chart svg').first();
+          await plot.scrollIntoViewIfNeeded();
+          assert.equal(await plot.evaluate(el => el.getAnimations({subtree:true}).some(a => a.id.startsWith('llz-'))), false);
+        }
         await page.emulateMedia({ reducedMotion: 'no-preference' });
+        if (width === 1440) {
+          await page.waitForFunction(() => document.querySelector('.sev2-chart svg')?.getAnimations({subtree:true})
+            .some(a => ['llz-plot','llz-trace'].includes(a.id)), null, {timeout:5000});
+          const links = page.locator('.desktop-links .nav-tooltip-wrapper > a');
+          await links.first().hover();
+          const indicator = page.locator('.motion-indicator');
+          const start = await indicator.evaluate(el => el.offsetLeft);
+          await links.nth(2).hover();
+          assert(await indicator.evaluate(el => el.offsetLeft) > start);
+          await page.mouse.move(1, 300);
+        }
         await snapshot.evaluate(panel => {
           const observer = new MutationObserver(() => {
             if (panel.querySelector('time').getAnimations().length && [...panel.querySelectorAll('.metrics dd')].some(cell => cell.getAnimations().length)) {
