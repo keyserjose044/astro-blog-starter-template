@@ -4,6 +4,7 @@ export interface Props {
   title: string;
   pubDate?: Date | null;
   heroImage?: string;
+  desktopExample?: string;
   heroVideo?: string;
   description?: string;
   tags?: string[];
@@ -23,6 +24,7 @@ const {
   title,
   pubDate,
   heroImage,
+  desktopExample,
   heroVideo,
   description,
   tags = [],
@@ -55,6 +57,8 @@ const isLcp = Boolean(rest['data-lcp']);
     {(heroImage || heroVideo) && (
       <div class:list={['blog-card__media', shouldContain && 'blog-card__media--contain']}>
         {heroImage ? (
+          <picture style="display:contents">
+          {desktopExample && <source media="(min-width:1025px), (min-width:769px) and (pointer:fine)" srcset={desktopExample} />}
           <img
             src={heroImage}
             alt=""
@@ -62,6 +66,7 @@ const isLcp = Boolean(rest['data-lcp']);
             fetchpriority={isLcp ? 'high' : 'auto'}
             decoding={isLcp ? 'sync' : 'async'}
           />
+          </picture>
         ) : heroVideo ? (
           <video autoplay muted loop playsinline preload={isLcp ? 'auto' : 'metadata'}>
             <source src={heroVideo} type="video/mp4" />

@@ -8,10 +8,11 @@ interface Item {
 interface Props {
   items: Item[];
   label: string;
+  desktopStart?: number;
 }
-const { items, label } = Astro.props;
+const { items, label, desktopStart } = Astro.props;
 ---
-<article-gallery class="article-gallery" role="group" aria-label={label}>
+<article-gallery data-desktop-start={desktopStart} class="article-gallery" role="group" aria-label={label}>
   {items.length > 1 && (
     <div class="controls" hidden>
       <button type="button" data-prev aria-label="Previous image">‹</button>
@@ -57,7 +58,7 @@ const { items, label } = Astro.props;
   .slides figure[hidden] {display:none!important}
   .slides figure {margin:0;padding:0}
   .preview {display:block;cursor:zoom-in;padding:8px;background:white}
-  .preview img {width:100%;height:auto;max-height:420px;object-fit:contain;display:block;box-shadow:none;margin:0;border-radius:6px}
+  .preview img {width:100%;height:auto;max-height:var(--preview-height,520px);object-fit:contain;display:block;box-shadow:none;margin:0;border-radius:6px}
   figcaption {display:flex;align-items:center;justify-content:space-between;font-size:.91rem;line-height:1.4;color:#465972;gap:10px;padding:10px 14px;background:#f7faff;border-top:1px solid #e3eaf3;text-align:left}
   .expand {display:grid;place-items:center;width:40px;height:40px;flex:none;color:#194fc3;border-radius:50%;background:white;border:1px solid #d9e2ef}
   dialog {padding:0;width:96vw;max-width:96vw;border:none;border-radius:12px;color:#15335d}
@@ -66,6 +67,10 @@ const { items, label } = Astro.props;
   .viewport {max-height:75dvh;overflow:auto}
   .viewport img {display:block;width:100%;max-height:75dvh;object-fit:contain;cursor:zoom-in}
   .viewport.zoom img {width:max(170%,1100px);max-width:none;max-height:none;cursor:zoom-out}
+  @media(min-width:1200px) {
+    figcaption,.choices button { font-size:clamp(.94rem,.92vw,1.12rem) }
+    .preview {padding:10px}
+  }
   @media(max-width:900px){
     .preview {padding:5px}
     .preview img {max-height:285px}
@@ -125,7 +130,8 @@ const { items, label } = Astro.props;
         start = undefined;
       };
       controls.hidden = false;
-      show(0);
+      // Lead with the finished workbook on wide screens.
+      show(this.dataset.desktopStart && matchMedia('(min-width:901px)').matches ? Number(this.dataset.desktopStart) : 0);
     }
   }
   if (!customElements.get('article-gallery')) customElements.define('article-gallery', ArticleGallery);

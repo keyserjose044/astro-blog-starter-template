@@ -50,6 +50,11 @@ const previews: Record<string, { title: string; description: string }> = {
   'research-paper-fill-in-template': { title: 'Research Paper Notes', description: 'A fill-in template for keeping track of what you read.' },
 };
 
+const desktopExamples: Record<string, string> = {
+  'original-to-do-list-template': '/templates/examples/todo-example.png',
+  'research-paper-fill-in-template': '/templates/examples/rpfo-ex-1.png',
+};
+
 const filterChips = [
   { label: 'All', value: 'all' },
   { label: 'Templates', value: 'templates' },
@@ -654,6 +659,46 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
         }
       }
     </style>
+    <style is:global>
+      @media (min-width:1025px), (min-width:769px) and (pointer:fine) {
+        html[data-blog-layout="cards"] .page-with-video-bg__content {background:rgba(255,255,255,.58)}
+        main#top.blog-main {width:92%;max-width:1680px;padding:clamp(24px,2vw,40px) 0;color:#132540}
+        #top.blog-main :is(.blog-hero,.archive-shell,.upcoming-shell) {
+          padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;
+          -webkit-backdrop-filter:none;margin:0 0 22px;
+        }
+        #top.blog-main .blog-hero {display:flex;align-items:center;flex-wrap:wrap;gap:10px 30px}
+        #top.blog-main .blog-hero h1 {font:bold clamp(42px,3.6vw,64px)/1.06 Georgia,serif;letter-spacing:-.045em;margin:0;color:#132540}
+        #top.blog-main .blog-hero p {font-size:clamp(17px,1.15vw,21px);margin:0;color:#38516e}
+        #top.blog-main :is(.section-heading,.more-empty,.blog-full,.blog-card__tags) {display:none}
+        #top.blog-main .archive-topbar {display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+        #top.blog-main .toolbar {flex:1;min-width:245px;max-width:500px}
+        #top.blog-main .filter-chips {justify-content:start}
+        #top.blog-main #grid {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(16px,1.6vw,28px);padding:0}
+        #top.blog-main #grid .blog-card:not([hidden]) {display:block;grid-column:span 2}
+        #top.blog-main #grid .blog-card[hidden] {display:none!important}
+        #top.blog-main #grid .blog-short {display:inline}
+        #top.blog-main #grid .blog-card__media {height:auto;aspect-ratio:2.16;border-bottom:1px solid #e1e7f1}
+        #top.blog-main #grid .blog-card__media img {object-fit:contain;object-position:center}
+        #top.blog-main #grid .blog-card__body {gap:6px;padding:clamp(16px,1.3vw,24px)}
+        #top.blog-main #grid h3 {font:bold clamp(22px,1.75vw,32px)/1.15 Georgia,serif;letter-spacing:-.025em;color:#132540;margin:0}
+        #top.blog-main #grid p {font-size:clamp(16px,1vw,19px);line-height:1.4;margin:0;color:#405473}
+        #top.blog-main #grid .blog-card__meta-row {margin-bottom:4px}
+        #top.blog-main #grid .blog-card:not([data-starter]) {grid-column:span 3}
+        #top.blog-main #grid .blog-card:not([data-starter]) a {display:grid;grid-template-columns:40% 1fr;align-items:center}
+        #top.blog-main #grid .blog-card:not([data-starter]) .blog-card__media {height:100%;aspect-ratio:auto;min-height:190px;position:relative}
+        #top.blog-main #grid .blog-card:not([data-starter]) .blog-card__media img {position:absolute;inset:0;padding:0;object-fit:cover;object-position:top}
+        #top.blog-main[data-enhanced] .phone-upcoming {display:flex;align-items:center;gap:12px;font-family:inherit;font-size:18px;font-weight:700;color:#194fc3;border:0;background:transparent;cursor:pointer;padding:10px 0}
+        #top.blog-main .phone-upcoming:after {content:"+"}
+        #top.blog-main .phone-upcoming[aria-expanded=true]:after {content:"−"}
+        #top.blog-main[data-enhanced] .phone-upcoming[aria-expanded=false] + ul {display:none}
+        #top.blog-main [data-reset] {display:inline-block;margin-left:12px;cursor:pointer}
+      }
+      @media(min-width:769px) and (max-width:1100px) and (pointer:fine) {
+        #top.blog-main #grid .blog-card:not([hidden]) {grid-column:span 3}
+        #top.blog-main #grid .blog-card:not([data-starter]) a {display:flex}
+      }
+    </style>
   </head>
 
   <body>
@@ -667,51 +712,8 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
         ) : (
           <>
             <section class="blog-hero" aria-labelledby="blog-title">
-              <div class="blog-hero__copy">
-                <p class="eyebrow">Start here</p>
-                <h1 id="blog-title">Field Notes</h1>
-                <p class="hero-lede">
-                  The written manual behind LifeLoggerz: templates, scripts, workflows, and reflections on turning daily life into searchable data.
-                </p>
-                <p class="hero-subcopy">
-                  Read the three core posts first. They explain the raw data backbone, the day-level output,
-                  and the copyable template before you branch into the rest of the archive.
-                </p>
-              </div>
-
-              <aside class="reading-path" aria-labelledby="reading-path-heading">
-                <div class="reading-path__header">
-                  <div>
-                    <p class="eyebrow">Clearest path</p>
-                    <h2 id="reading-path-heading">Read these first</h2>
-                  </div>
-                </div>
-
-                <ol class="path-list">
-                  {displayedStartHerePosts.map((post, index) => (
-                    <li>
-                      <a class="path-card" href={postLink(post)}>
-                        {post.data.heroImage && (
-                          <img
-                            src={post.data.heroImage}
-                            alt=""
-                            loading={index === 0 ? 'eager' : 'lazy'}
-                            fetchpriority={index === 0 ? 'high' : 'auto'}
-                          />
-                        )}
-                        <div class="path-card__copy">
-                          <span class="path-card__step">
-                            {index + 1} · {index === 0 ? 'Foundation' : index === 1 ? 'Output' : 'Try it'}
-                          </span>
-                          <strong>{post.data.title}</strong>
-                          <p>{post.data.description}</p>
-                          <time datetime={post._pub.toISOString()}>{dateFormatter.format(post._pub)}</time>
-                        </div>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </aside>
+              <h1 id="blog-title">Field Notes</h1>
+              <p>See how I log a day, explore the archive, or try a template yourself.</p>
             </section>
 
             <section class="archive-shell" aria-labelledby="more-posts-heading" data-guides-only={!morePosts.length || undefined}>
@@ -737,7 +739,7 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
                   <input
                     id="q"
                     type="search"
-                    placeholder="Search more posts"
+                    placeholder="Search posts"
                     aria-label="Filter blog posts"
                   />
                 </div>
@@ -754,7 +756,7 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
                   </label>
                 </div>
                 <div class="filter-chips" aria-label="Filter by topic">
-                  {filterChips.map((chip) => (
+                  {[filterChips[0], ...topics].map((chip) => (
                     <button
                       class:list={['filter-chip', chip.value === 'all' && 'is-active']}
                       type="button"
@@ -777,11 +779,13 @@ const postLink = (post: (typeof posts)[number]) => link(`blog/${slugKey(post.dat
                     description={post.data.description}
                     pubDate={post._pub}
                     heroImage={post.data.heroImage}
+                    desktopExample={desktopExamples[slugKey(post.slug)]}
                     heroVideo={post.data.heroVideo}
                     tags={post._tags}
                     category={post._category}
                     compact={previews[slugKey(post.slug)]}
                     data-starter={startHerePosts.includes(post) || undefined}
+                    data-lcp={displayedStartHerePosts[0] === post}
                     data-step={displayedStartHerePosts.indexOf(post) + 1 || undefined}
                     data-search={postSearchPayload(post)}
                     data-tags={postTagPayload(post)}
