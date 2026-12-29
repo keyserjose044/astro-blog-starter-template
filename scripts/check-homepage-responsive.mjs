@@ -73,6 +73,20 @@ try {
       const pulse = main.locator('[data-live-archive-pulse]');
       const snapshot = main.locator('[data-mobile-snapshot]');
       const guides = main.locator('.guide-grid');
+      if (width === 1440) {
+        const title = main.locator('#home-title .letter-play');
+        const sleep = snapshot.locator('[data-motion="sleep"] dt a').first();
+        for (const target of [title, sleep]) {
+          await target.hover();
+          assert.equal(await target.evaluate(el => getComputedStyle(el).outlineStyle), 'none', 'No pointer outline');
+        }
+        await page.keyboard.press('Tab');
+        await title.focus();
+        assert(await title.evaluate(el => el.matches(':focus-visible') && getComputedStyle(el).outlineStyle === 'solid'));
+        await title.evaluate(el => el.blur());
+        await page.mouse.move(1,1);
+        await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+      }
       await page.waitForFunction(date => document.querySelector('[data-mobile-snapshot] time')?.dateTime === date, last.date);
       assert.equal(await main.locator('.hero-actions').count(), 0, 'Redundant hero buttons removed');
       const quote = main.locator('.hero [data-visit-quote]');
@@ -466,7 +480,31 @@ try {
     const mobile = width === 390;
     const audit = await chrome.newPage({viewport:{width,height:900},hasTouch:mobile,isMobile:mobile,reducedMotion:'no-preference'});
     audit.setDefaultTimeout(8000);
-    await audit.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    await audit.route('**/*', route => {
+      const url = new URL(route.request().url());
+      const json = data => route.fulfill({ json: data, headers: { 'access-control-allow-origin': '*' } });
+      if (url.origin === origin) {
+        if (url.pathname === '/data/snapshot/2026.json') return json(media);
+        if (url.pathname === '/data/snapshot/books.json') return json(books);
+        return route.continue();
+      }
+      if (url.hostname === 'script.google.com') {
+        switch (url.searchParams.get('view')) {
+          case 'meta': return json(meta);
+          case 'day': return json(rows.find(row => row.date === url.searchParams.get('date')) || last);
+          case 'year': return json(rows);
+          case 'same-date': return json([]);
+          default: return json({ diaryWords: 50000 });
+        }
+      }
+      return route.abort();
+    });
+
+    await audit.emulateMedia({reducedMotion:'reduce'});
+    await audit.goto(origin + '/', {waitUntil:'domcontentloaded'});
+    assert(await audit.locator('[data-lifeloggerz-background]').evaluate(v => v.paused));
+    await audit.locator('.motion-choice').click();
+    await audit.waitForFunction(() => document.documentElement.hasAttribute('data-motion-enabled'));
     for (const route of routes) {
       console.log('Checking shared UI',width,route);
       await audit.goto(origin + route, {waitUntil:'domcontentloaded'});
@@ -478,8 +516,19 @@ try {
       assert(await waves.evaluate(video => video.muted && video.loop && getComputedStyle(video).position === 'fixed'),route);
       const control = audit.locator(mobile ? '.mobile-nav .nav-toggle > summary' : '.desktop-links .desktop-dropdown > summary').first();
       assert(await control.isVisible(),route);
+      await audit.waitForFunction(() => {
+        const v = document.querySelector('[data-lifeloggerz-background]');
+        return v.currentTime > 0 && !v.paused && +getComputedStyle(v).opacity > .06;
+      });
+      if (route === '/stats/') {
+        const plot = audit.locator('#graphs .sev2-chart svg').first();
+        await plot.waitFor();
+        await plot.scrollIntoViewIfNeeded();
+        await audit.waitForFunction(() => document.querySelector('#graphs .sev2-chart svg')
+          ?.getAnimations({subtree:true}).some(a => ['llz-plot','llz-trace'].includes(a.id)));
+        console.log('PASS Stats animates with saved full motion at',width);
+      }
       if (route === '/faq/') {
-        await audit.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').currentTime > 0);
         if (mobile) await control.tap();
         else await control.click();
         await audit.waitForFunction(() => document.querySelector('.site-header details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
@@ -493,9 +542,9 @@ try {
         }
         await audit.keyboard.press('Enter');
         await audit.waitForFunction(() => document.activeElement?.closest('details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
-        await audit.emulateMedia({reducedMotion:'reduce'});
+        await audit.locator('.motion-choice').click();
         await audit.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').paused);
-        await audit.emulateMedia({reducedMotion:'no-preference'});
+        await audit.locator('.motion-choice').click();
         await audit.waitForFunction(() => !document.querySelector('[data-lifeloggerz-background]').paused);
       }
     }

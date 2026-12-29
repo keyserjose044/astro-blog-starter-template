@@ -27,6 +27,7 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
 
   <div class="page-with-video-bg__content">
     <slot />
+    {Astro.url.pathname !== '/' && <button type="button" class="motion-choice" hidden>Enable full motion</button>}
 
   </div>
 </div>
@@ -34,6 +35,10 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
 <script is:inline>
   if (typeof window !== 'undefined') {
     const backgroundMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motionKey = 'lifeloggerz.fullMotion';
+    const root = document.documentElement;
+    const choice = document.querySelector('.motion-choice');
+    let optedIn = false;
     const playBackgrounds = () => {
       document
         .querySelectorAll('[data-lifeloggerz-background]')
@@ -41,13 +46,41 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
           if (!(element instanceof HTMLVideoElement)) return;
           element.muted = true;
           element.defaultMuted = true;
-          if (document.hidden || (backgroundMotion.matches && !document.querySelector('.home-main.full-motion'))) {
+          if (document.hidden || !root.hasAttribute('data-motion-enabled')) {
             element.pause();
           } else {
             element.play().catch(() => {});
           }
         });
     };
+
+    const syncMotion = () => {
+      const enabled = !backgroundMotion.matches || optedIn;
+      root.toggleAttribute('data-motion-enabled', enabled);
+      document.querySelector('.home-main')?.classList.toggle('full-motion', optedIn && backgroundMotion.matches);
+      if (choice) {
+        choice.hidden = !backgroundMotion.matches;
+        choice.textContent = enabled ? 'Use reduced motion' : 'Enable full motion';
+      }
+      playBackgrounds();
+    };
+    const restoreMotion = () => {
+      try { optedIn = localStorage.getItem(motionKey) === 'yes'; } catch {}
+      syncMotion();
+    };
+    choice?.addEventListener('click', () => {
+      optedIn = !optedIn;
+      try {
+        if (optedIn) localStorage.setItem(motionKey, 'yes');
+        else localStorage.removeItem(motionKey);
+      } catch {}
+      syncMotion();
+      document.dispatchEvent(new Event('llz-motion-choice'));
+    });
+    window.addEventListener('storage', event => {
+      if (!event.key || event.key === motionKey) restoreMotion();
+    });
+    restoreMotion();
 
     const setupGuideSwipeCue = () => {
       const grid = document.querySelector('main.home-main .guide-grid');
@@ -102,14 +135,13 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
     }
 
     document.addEventListener('visibilitychange', playBackgrounds);
-    backgroundMotion.addEventListener('change', playBackgrounds);
-    const home = document.querySelector('.home-main');
-    if (home) new MutationObserver(playBackgrounds).observe(home, {attributes:true, attributeFilter:['class']});
-    window.addEventListener('pageshow', startPageEnhancements);
+    backgroundMotion.addEventListener('change', syncMotion);
+    window.addEventListener('pageshow', () => { restoreMotion(); startPageEnhancements(); });
   }
 </script>
 
 <style is:global>
+  .motion-choice:not([hidden]) { display:block; margin:.65rem auto; border:0; border-radius:20px; padding:.5rem .85rem; background:#eaf1ff; color:#1649c9; font:600 .84rem system-ui; cursor:pointer; }
   /* Mobile homepage composition. */
   @media (max-width: 700px) {
     .page-with-video-bg main.home-main {

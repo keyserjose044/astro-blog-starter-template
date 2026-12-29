@@ -294,7 +294,7 @@ body {
 
 /* 🧘 Reduced motion: no animation, very subtle texture */
 @media (prefers-reduced-motion: reduce) {
-  .page-with-video-bg > video.page-with-video-bg__video {
+  html:not([data-motion-enabled]) .page-with-video-bg > video.page-with-video-bg__video {
     animation: none !important;
     opacity: 0.05 !important;
   }
