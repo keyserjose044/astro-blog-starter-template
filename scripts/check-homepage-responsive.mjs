@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
@@ -450,6 +451,8 @@ try {
   await preview.close();
   console.log('PASS Explore autoplay and galleries, animated scenes, pause, rotation and hover zoom');
   // Audit actual static output, including new posts and the error page.
+  // Chromium headless shell lacks H.264. Use the runner's Chrome for the MP4 checks.
+  const chrome = existsSync('/usr/bin/google-chrome') ? await chromium.launch({ channel:'chrome' }) : browser;
   const routes = [];
   for (const file of await readdir('dist', {recursive:true})) {
     if (!file.endsWith('.html')) continue;
@@ -461,7 +464,7 @@ try {
   assert(routes.includes('/404.html') && routes.includes('/stats/') && routes.includes('/faq/'));
   for (const width of [390,1440]) {
     const mobile = width === 390;
-    const audit = await browser.newPage({viewport:{width,height:900},hasTouch:mobile,isMobile:mobile,reducedMotion:'no-preference'});
+    const audit = await chrome.newPage({viewport:{width,height:900},hasTouch:mobile,isMobile:mobile,reducedMotion:'no-preference'});
     audit.setDefaultTimeout(8000);
     await audit.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     for (const route of routes) {
@@ -475,7 +478,7 @@ try {
       const control = audit.locator(mobile ? '.mobile-nav .nav-toggle > summary' : '.desktop-links .desktop-dropdown > summary').first();
       assert(await control.isVisible(),route);
       if (route === '/faq/') {
-        await waves.evaluate(video => video.play());
+        await audit.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').currentTime > 0);
         if (mobile) await control.tap();
         else await control.click();
         await audit.waitForFunction(() => document.querySelector('.site-header details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
@@ -494,6 +497,7 @@ try {
     console.log('PASS shared navigation and waves on',routes.length,'pages at',width);
     await audit.close();
   }
+  if (chrome !== browser) await chrome.close();
 } finally {
   await browser.close();
 }
