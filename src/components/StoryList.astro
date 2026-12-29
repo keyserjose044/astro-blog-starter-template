@@ -3,11 +3,13 @@ import StoryArt from './StoryArt.astro';
 import { stories } from '../data/stories';
 interface Props { compact?: boolean }
 const { compact = false } = Astro.props;
+const featured = ['self-improvement','eras','march-2026'];
+const visible = compact ? stories.filter(s=>featured.includes(s.slug)) : stories;
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 
 ---
 <ul class:list={['shelf',{compact}]}>
-  {stories.map(story=><li>
+  {visible.map(story=><li>
     <a aria-label={compact ? story.title : undefined} href={base+'stories/'+story.slug+'/'}>
       <div class="thumb"><StoryArt slug={story.slug} /></div>
       <div class="copy">
