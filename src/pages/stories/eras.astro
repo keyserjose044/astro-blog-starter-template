@@ -1,4 +1,5 @@
 ---
+import DiaryLeaf from '../../components/DiaryLeaf.astro';
 import Archive from '../../layouts/Archive.astro';
 import { months, archive, day, duration } from '../../data/storyMonths';
 import '../../styles/data-stories.css';
@@ -8,7 +9,7 @@ const periods = [
   ['2023-09','Ten minutes at a time','An hour of guitar in September became nearly ten in October. By February 2024 I was playing ten minutes a day, right through leap day.',day('2024-02-29'),'Feb 29, 2024'],
   ['2024-06','Books and strings','On July 3 I played guitar at the university and again at home. Five hours altogether. I did it twice more that week, on the 6th and 7th. In October I logged 126 hours of audiobooks.',day('2024-07-03'),'Jul 3, 2024'],
   ['2025-01','A stretch of language study','I logged 66 hours and 15 minutes of language study from January through May. In June I logged just two and a half hours. Even in my busiest month for audiobooks that spring, I played less than six hours of guitar.',archive('2025-06','language'),'June language log'],
-  ['2025-08','A guitar within reach','In August I even played while watering the apple trees. September became my biggest guitar month in these four years. It also had my longest average night of sleep in 2025.',day('2025-08-19'),'Aug 19, 2025'],
+  ['2025-08','A guitar within reach','One morning I meant to play for ten minutes while watering the apple trees. I played for fifty. September became my biggest guitar month in these four years. It also had my longest average night of sleep in 2025.',day('2025-08-19'),'Aug 19, 2025'],
   ['2025-11','Shorter sessions','In September I averaged about two hours of guitar a day. By January I was down to 13 minutes. In February I finished a big project at work.',archive('2026-02','work'),'February work log'],
   ['2026-03','The early alarm','I played every day through March, April and May. The three months look very different if you follow the sleep column. In May I averaged almost two hours more sleep a night than in March.','/stories/march-2026/','The 5 AM Experiment'],
   ['2026-06','Learning with a partner','My brother and I took our first cumbia class on June 2. I logged dance on 23 of the 92 days that summer. I still picked up my guitar on all 92.',day('2026-06-02'),'Jun 2, 2026'],
@@ -58,7 +59,8 @@ const pair = [4,6];
       {eras.map((e,i)=>
         <details id={'era-'+e.start} open={i===4} data-values={JSON.stringify(e.values)} data-days={e.days}>
           <summary><span class="eyeline">{e.range}</span><strong>{e.title}</strong></summary>
-          <p>{e.copy} <a href={e.url}>{e.link} →</a></p>
+          <p>{e.copy} {e.start!=='2025-08' && <a href={e.url}>{e.link} →</a>}</p>
+          {e.start==='2025-08' && <DiaryLeaf date="2025-08-19" source="Diary" scene="Watering the apple trees while learning a song">“I kept putting on 10 minute timers, reached the end of a 13 minute tutorial by the 5th beep. Mosquitos were attacking my hands, neck, and face but I hardly noticed.”</DiaryLeaf>}
           <table>
             <caption>Nightly sleep and monthly totals</caption>
             <thead><tr><th>Month</th><th>Sleep</th><th>Guitar</th><th>Audio</th><th>Miles</th></tr></thead>
