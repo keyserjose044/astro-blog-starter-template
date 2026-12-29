@@ -29,7 +29,11 @@ export function initBlog() {
     search.value = linkedQuery;
     main.setAttribute('data-search-entry', '');
   }
-  let mode = 'all';
+  function linkedMode() {
+    const view = new URLSearchParams(location.search).get('view');
+    return view === 'stories' || view === 'essays' ? view : 'all';
+  }
+  let mode = linkedMode();
   let reading = false;
 
   const render = () => {
@@ -59,13 +63,18 @@ export function initBlog() {
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     });
-    topic.value = start ? 'all' : mode;
+    topic.value = ['stories','essays'].includes(mode) ? 'all' : mode;
     const filtered = topic.value !== 'all' && !!topic.value;
     topicName.textContent = filtered ? topic.selectedOptions[0].textContent : 'Topics';
     topicName.parentElement!.classList.toggle('selected', filtered);
   };
 
   function select(value = 'all') {
+    const url = new URL(location.href);
+    if (value === 'stories' || value === 'essays') url.searchParams.set('view', value);
+    else url.searchParams.delete('view');
+    if (!search?.value) url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
     mode = value;
     render();
   }
@@ -87,7 +96,7 @@ export function initBlog() {
       search.focus();
     }
   });
-  mobile.addEventListener('change', () => select());
+  mobile.addEventListener('change', () => mode === 'start' ? select() : render());
   window.addEventListener('pageshow', render);
   render();
 }
