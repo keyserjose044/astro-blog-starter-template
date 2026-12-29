@@ -9,11 +9,19 @@ draft: false
 
 import ArticleGallery from "../../components/ArticleGallery.astro";
 
+<div class="guide-intro">
+
 <span id="-the-daily-snapshot-a-day-of-data-in-motion" />
 
-The Daily Snapshot is where my Raw Data Sheets come to life. **52 formulas** pull meals, weather, outfits, people, hobbies, money, quotes, photos and diary entries into one color-coded page. This is the sheet that lets me see my life at a glance.
+Pick a date and I can tell you what I wore, who I saw and what made me laugh. **52 formulas** bring my notes, photos and stats together on one page.
+
+</div>
 
 <ArticleGallery label="Daily Snapshot" items={[{"label":"Overview","src":"/images_webp/daily_snapshot.webp","alt":"Daily Snapshot overview","caption":"Select a date and the sheet retrieves its entries from the current year’s Raw Data workbook."}]} />
+
+<div class="guide-body">
+
+<section>
 
 ## Two ways to read the diary
 
@@ -28,13 +36,21 @@ INDEX(), IFERROR() and MATCH() retrieve records from People, Places, Pics, RD1, 
 
 </details>
 
+</section>
+
+<section>
+
 ## Compare days across years
 
 <ArticleGallery label="Archive comparison" items={[{"label":"Day vs day","src":"/images_webp/day-vs-day-archive-comparison.webp","alt":"Day-versus-day archive comparison","caption":"The Archive lets me compare the same date across years, or any two dates, to see where I was, what I wore, ate and thought."}]} />
 
+</section>
+
+</div>
+
 > “You can’t improve what you don’t measure. But you also can’t appreciate what you don’t record.” — LifeLoggerz
 
-<nav className="article-links" aria-label="Related articles">
+<nav class="article-links" aria-label="Related articles">
   <a href="/blog/rawdatapost2025/">Raw Data Sheets</a>
   <a href="/blog/2026interactivegstemplate/">2026 Template</a>
   <a href="/stats/">Explore a day</a>

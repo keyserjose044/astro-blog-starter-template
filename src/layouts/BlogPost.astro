@@ -292,30 +292,66 @@ const showTitleBlock = !hideTitle || hasPub || hasUpd;
         }
       }
       /* Opt-in only for the five technical guides. */
-      main.compact-blog-main { max-width: 100%; padding: 0; box-sizing: border-box; }
-      .compact-article { max-width: 780px; padding: .75rem 1rem 1.5rem; }
-      .compact-article .prose { max-width: 100%; font-size: 1rem; line-height: 1.55; }
-      .compact-article .title { text-align: left; margin: .25rem 0 .8rem; padding: 0; }
-      .compact-article .title h1 { font-size: clamp(1.55rem, 5vw, 2.25rem); line-height: 1.2; margin: .3rem 0; }
-      .compact-article .date { font-size: .85rem; }
-      .compact-article .back-to-blog { display: inline-block; font-size: .85rem; margin-bottom: .3rem; }
-      .compact-article .prose :global(h2) { font-size: clamp(1.15rem, 4vw, 1.42rem); line-height: 1.3; margin: 1.15rem 0 .45rem; }
-      .compact-article .prose :global(p),
-      .compact-article .prose :global(ul),
-      .compact-article .prose :global(ol) { margin: .45rem 0 .7rem; }
-      .compact-article .prose :global(li) { margin: .2rem 0; }
-      .compact-article .prose :global(details) { margin: .6rem 0; border: 1px solid #dce3ed; border-radius: 9px; padding: .55rem .75rem; background: #fff; }
-      .compact-article .prose :global(summary) { font-weight: 650; cursor: pointer; }
-      .compact-article .prose :global(blockquote) { font-size: 1rem; padding-left: .75rem; }
-      .compact-article .prose :global(table) { font-size: .9rem; margin: .5rem 0; }
-      .compact-article .prose :global(th), .compact-article .prose :global(td) { padding: .35rem .5rem; }
-      .compact-article .prose :global(.article-action) { display: inline-block; border-radius: 8px; padding: .55rem .85rem; background: #164cb8; color: white; font-weight: 650; text-decoration: none; }
-      .compact-article .prose :global(.article-links) { display: flex; flex-wrap: wrap; gap: .45rem 1rem; border-top: 1px solid #dce3ed; padding-top: .7rem; margin-top: 1rem; font-size: .9rem; }
-      @media (max-width: 768px) {
-        main.compact-blog-main { padding: 0 !important; }
-        article.wrap.compact-article { padding-inline: 14px !important; }
-        .compact-article .prose { padding-inline: 0 !important; }
-      }
+    </style>
+    <style is:global>
+main.compact-blog-main {
+  box-sizing:border-box;max-width:100%;--ink:#132540; --blue:#194fc3; --rule:#d9e2ef;
+  background:linear-gradient(180deg,#f1f6ff 0,#fff 560px);
+  padding:clamp(18px,3vw,46px) 4vw 24px;
+}
+main.compact-blog-main article.wrap.compact-article {padding:0 !important;max-width:1240px}
+main.compact-blog-main article.compact-article .prose {
+  max-width:none; padding:0 !important; color:var(--ink); font-size:17px; line-height:1.55;
+  display:grid; grid-template-columns:minmax(0, .83fr) minmax(0,1.45fr);
+  column-gap:clamp(24px,4vw,60px); grid-template-rows:auto auto 1fr;
+}
+main.compact-blog-main article.compact-article .prose > * {min-width:0;grid-column:1/-1}
+main.compact-blog-main article.compact-article .prose > :is(.back-to-blog,.title,.guide-intro) {grid-column:1}
+main.compact-blog-main article.compact-article .prose > article-gallery {grid-column:2;grid-row:1/4;align-self:center}
+main.compact-blog-main article.compact-article .back-to-blog {color:var(--blue);font-size:.86rem;text-decoration:none;font-weight:700;justify-self:start}
+main.compact-blog-main article.compact-article .back-to-blog:hover {text-decoration:underline}
+main.compact-blog-main article.compact-article .title {display:flex;flex-direction:column-reverse;text-align:left;margin:14px 0 10px;padding:0;gap:12px}
+main.compact-blog-main article.compact-article .title h1 {font: bold clamp(2.4rem,3.7vw,3.65rem)/1.03 Georgia,serif;letter-spacing:-.045em;margin:0;color:var(--ink);text-wrap:balance}
+main.compact-blog-main article.compact-article .date {color:#52647c;font-size:.88rem;line-height:1.3;margin:0}
+main.compact-blog-main article.compact-article .meta-sep {margin:0 .25rem}
+main.compact-blog-main article.compact-article .prose p {margin:0 0 .75em}
+main.compact-blog-main article.compact-article .prose h2 {font-size:1.43rem;line-height:1.2;letter-spacing:-.025em;color:var(--ink);margin:0 0 .5rem}
+main.compact-blog-main article.compact-article .guide-intro h2 {font-size:1.16rem;margin-top:1rem}
+main.compact-blog-main article.compact-article .guide-body {display:grid;grid-template-columns:1fr 1fr;gap:3vw;border-top:1px solid var(--rule);margin-top:26px;padding-top:24px}
+main.compact-blog-main article.compact-article .guide-body section {min-width:0}
+main.compact-blog-main article.compact-article .guide-body section:only-child {grid-column:1/-1;max-width:850px}
+main.compact-blog-main article.compact-article .guide-body section h2:before {content:"";display:inline-block;width:5px;height:.82em;background:#cb9932;border-radius:3px;margin-right:.48em}
+main.compact-blog-main article.compact-article .prose :is(ol,ul) {padding-left:1.3em;margin:.5em 0}
+main.compact-blog-main article.compact-article li {margin:.45em 0}
+main.compact-blog-main article.compact-article li::marker {color:var(--blue);font-weight:bold}
+main.compact-blog-main article.compact-article details {background:#f3f7fe;border-radius:10px;margin:14px 0 0;padding:0 16px; font-size:.96rem}
+main.compact-blog-main article.compact-article summary {font-weight:700;cursor:pointer;color:#20437e;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
+main.compact-blog-main article.compact-article summary::-webkit-details-marker {display:none}
+main.compact-blog-main article.compact-article summary:after {content:"+";font-size:1.35rem}
+main.compact-blog-main article.compact-article details[open] summary:after {content:"−"}
+main.compact-blog-main article.compact-article details[open] {padding-bottom:10px}
+main.compact-blog-main article.compact-article table {border-collapse:collapse;font-size:.94rem;text-align:left;line-height:1.4}
+main.compact-blog-main article.compact-article :is(td,th) {padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+main.compact-blog-main article.compact-article th {background:#e6efff}
+main.compact-blog-main article.compact-article .article-action {display:inline-block;background:var(--blue);color:white;border-radius:9px;padding:11px 18px;font-weight:bold;text-decoration:none;font-size:1rem}
+main.compact-blog-main article.compact-article .article-action:hover {background:#123888}
+main.compact-blog-main article.compact-article blockquote {font:italic 1.35rem/1.4 Georgia,serif;margin:28px auto 0;padding:0 1em;max-width:46em;border-left:3px solid #cb9932}
+main.compact-blog-main article.compact-article .article-links {display:flex;flex-wrap:wrap;gap:8px 24px;border-top:1px solid var(--rule);margin-top:20px;padding-top:16px}
+main.compact-blog-main article.compact-article .article-links a {text-decoration:none;font-size:.94rem;font-weight:bold;color:var(--blue)}
+main.compact-blog-main article.compact-article .article-links a:after {content:" →"}
+main.compact-blog-main article.compact-article .article-links a:hover {text-decoration:underline}
+@media(max-width:900px){
+  main.compact-blog-main {padding:16px max(16px,4vw) 24px!important}
+  main.compact-blog-main article.compact-article .prose {display:block;max-width:700px;font-size:1rem;line-height:1.48}
+  main.compact-blog-main article.compact-article .title {margin:8px 0 12px;gap:7px}
+  main.compact-blog-main article.compact-article .title h1 {font-size:clamp(2rem,7.8vw,2.6rem)}
+  main.compact-blog-main article.compact-article .guide-body {display:block;padding-top:0;border:none;margin-top:0}
+  main.compact-blog-main article.compact-article .guide-body section {margin-top:22px}
+  main.compact-blog-main article.compact-article .prose h2 {font-size:1.24rem}
+  main.compact-blog-main article.compact-article .article-action {margin-bottom:12px}
+  main.compact-blog-main article.compact-article blockquote {font-size:1.1rem;margin-top:20px}
+}
+
     </style>
   </head>
 

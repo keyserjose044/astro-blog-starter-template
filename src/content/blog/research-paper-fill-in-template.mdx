@@ -11,11 +11,19 @@ wide: true
 
 import ArticleGallery from "../../components/ArticleGallery.astro";
 
+<div class="guide-intro">
+
 The Research Paper Notes Fill-In Template helps me turn papers into structured, searchable summaries that are easy to compare. Each box isolates a different aspect of the study.
 
-<a className="article-action" href="/templates/Research-Paper-Fill-In-Template.docx" target="_blank" rel="noopener">Download Word template</a>
+<a class="article-action" href="/templates/Research-Paper-Fill-In-Template.docx" target="_blank" rel="noopener">Download Word template</a>
+
+</div>
 
 <ArticleGallery label="Template previews" items={[{"label":"Annotated","src":"/images/research-paper-fill-in-template-explained.png","alt":"Annotated research paper notes template, front and back","caption":"A labeled guide to the fields on both sides of the template."},{"label":"Example front","src":"/templates/examples/rpfo-ex-1.png","alt":"Filled research paper notes, front","caption":"Record the bibliographic information, abstract and procedures."},{"label":"Example back","src":"/templates/examples/rpfo-ex-2.png","alt":"Filled research paper notes, back","caption":"Use the space for results, figures and your own notes."}]} />
+
+<div class="guide-body">
+
+<section>
 
 ## What to record
 
@@ -27,13 +35,21 @@ The Research Paper Notes Fill-In Template helps me turn papers into structured, 
 | Results | Sketch key graphs or schematics for visual recall |
 | Notes | Questions and observations |
 
+</section>
+
+<section>
+
 ## How I use it
 
 1. Print a stack or open the template in a tablet note app.
 2. Fill in each section as you read the paper.
 3. File scanned pages in Drive or your research archive. Use a matching paper ID to connect entries to a spreadsheet when you set one up.
 
-<nav className="article-links" aria-label="Related articles">
+</section>
+
+</div>
+
+<nav class="article-links" aria-label="Related articles">
   <a href="/blog/original-to-do-list-template/">Weekly To-Do List</a>
   <a href="/templates/">All templates</a>
 </nav>

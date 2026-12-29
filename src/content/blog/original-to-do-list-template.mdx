@@ -11,11 +11,19 @@ wide: true
 
 import ArticleGallery from "../../components/ArticleGallery.astro";
 
+<div class="guide-intro">
+
 There’s something irreplaceable about writing down tasks and crossing them off. I use this customizable Word template alongside my Google Sheets tracking to plan the week and keep larger goals in view.
 
-<a className="article-action" href="/templates/Original-To-Do-List-Template.docx" target="_blank" rel="noopener">Download Word template</a>
+<a class="article-action" href="/templates/Original-To-Do-List-Template.docx" target="_blank" rel="noopener">Download Word template</a>
+
+</div>
 
 <ArticleGallery label="Weekly planner" items={[{"label":"Example","src":"/templates/examples/todo-example.png","alt":"Weekly to-do list example","caption":"Seven day panels, reminders, projects and goals on one page."}]} />
+
+<div class="guide-body">
+
+<section>
 
 ## The three planning areas
 
@@ -30,13 +38,21 @@ The little icons near the bottom represent hobbies, a reminder of what to do wit
 
 </details>
 
+</section>
+
+<section>
+
 ## How I use it
 
 1. Print a fresh sheet each week, or duplicate it digitally.
 2. Start with projects and goals, then fill in 3–5 high-impact priorities per day.
 3. Review the week and carry over unfinished tasks.
 
-<nav className="article-links" aria-label="Related articles">
+</section>
+
+</div>
+
+<nav class="article-links" aria-label="Related articles">
   <a href="/blog/research-paper-fill-in-template/">Research Paper Notes</a>
   <a href="/templates/">All templates</a>
 </nav>
