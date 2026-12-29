@@ -1,6 +1,6 @@
 ---
 import ArchivePreview from './ArchivePreview.astro';
-import FirstLight from './FirstLight.astro';
+import StoryList from './StoryList.astro';
 
 const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 ---
@@ -21,14 +21,10 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
         <p>Compare months and spot streaks in a year of daily logs.</p>
       </a>
     </div>
-    <a class="archive-story march-story" href={base + 'stories/march-2026/'}>
-      <FirstLight />
-      <div class="story-copy">
-        <h3>The 5 AM Experiment <span aria-hidden="true">→</span></h3>
-        <time datetime="2026-03">March 2026</time>
-        <p>I ran more, played guitar daily and slept just 5h 48m a night. Then came the insomnia.</p>
-      </div>
-    </a>
+    <div class="archive-story stories">
+      <h3><a href={base + 'stories/'}>Data Stories <span>View all →</span></a></h3>
+      <StoryList compact />
+    </div>
   </div>
 </section>
 
@@ -50,6 +46,11 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     background: white; border: 1px solid #d8e2f5; border-radius: 17px;
     padding: .55rem; box-shadow: 0 4px 12px #1b37780c; text-decoration: none;
   }
+  .archive-story.stories { grid-template-rows: auto 1fr; }
+  .stories h3 { margin: 0; font-size: 1.16rem; }
+  .stories h3 a { display:flex; align-items:center; justify-content:space-between; gap:.4rem; min-height:44px; padding:0 .45rem; color:#122343; text-decoration:none; }
+  .stories h3 a:hover { text-decoration:underline; }
+  .stories h3 span { font-size:.85rem; color:#1649c9; }
   .archive-story:hover, .archive-story:focus-within { border-color: #87a6f5; box-shadow: 0 6px 18px #1b37781a; }
   .story-copy { display: block; min-width: 0; padding: .8rem .45rem .4rem; text-decoration: none; text-align: left; }
   .story-copy h3 {
@@ -71,8 +72,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     .story-copy { display: grid; align-content: center; padding: 5px 4px 0; min-height: 44px; box-sizing: border-box; }
     .story-copy h3 { font-size: clamp(.87rem, 3.9vw, 1.1rem); }
     .story-copy p { display: none; }
-    .march-story { grid-column: 1 / -1; grid-template: auto / 36% 1fr; gap: 8px; }
-    .march-story .story-copy { padding: 5px 6px 5px 0; }
+    .archive-story.stories { grid-column: 1 / -1; }
     .story-copy time { display: block; margin-top: 3px; color: #53627a; font-size: .8rem; font-weight: 400; }
   }
   @media (max-width: 355px) {
