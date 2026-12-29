@@ -1,30 +1,15 @@
----
-/**
- * Full-page animated background wrapper for LifeLoggerz.
- *
- * The poster paints immediately. The optimized MP4 is small enough to preload
- * and autoplay without holding up the rest of the page.
- */
-
-const base = import.meta.env.BASE_URL || '/';
-const backgroundVideoSrc = `${base}backgrounds/waves.mp4?v=4`;
-const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
----
-
 <div class="page-with-video-bg">
-  <video
-    src={backgroundVideoSrc}
-    poster={backgroundPosterSrc}
-    autoplay
-    muted
-    loop
-    playsinline
-    preload="auto"
+  <svg
+    viewBox="-500 -500 1000 1000"
+    preserveAspectRatio="xMidYMid slice"
     aria-hidden="true"
-    tabindex="-1"
-    class="page-with-video-bg__video"
+    focusable="false"
+    class="wave-field"
     data-lifeloggerz-background
-  ></video>
+    data-wave-rate="1"
+  >
+    <path fill="none" stroke="#505050" stroke-width="3.8" transform="rotate(-42)" />
+  </svg>
 
   <div class="page-with-video-bg__content">
     <slot />
@@ -40,22 +25,50 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
     const root = document.documentElement;
     const choice = document.querySelector('.motion-choice');
     let optedIn = false;
-    const playBackgrounds = () => {
-      document
-        .querySelectorAll('[data-lifeloggerz-background]')
-        .forEach((element) => {
-          if (!(element instanceof HTMLVideoElement)) return;
-          element.muted = true;
-          element.defaultMuted = true;
-          if (document.hidden) {
-            element.pause();
-          } else if (element.paused) {
-            element.play().catch(() => {
-              // Some browsers require a gesture even for muted video.
-              document.addEventListener('click', playBackgrounds, { once: true, capture: true });
-            });
-          }
-        });
+    // Draw in a square viewBox so each device samples the curves at its own resolution.
+    function contours(phase) {
+      const commands = [];
+      const {sin, cos} = Math;
+      for (let row = -27; row <= 26; row++) {
+        const y = row * 30 + row * row * .24;
+        const offset = 54 * sin(y * .005 + phase);
+        const height = x => {
+          const u = x + offset;
+          const bend = 39 * sin(u * .008 + y * .006 - phase)
+            + 19 * cos(u * .016 - y * .009 + phase)
+            + 9 * sin(u * .031 + y * .014 - phase * 2);
+          return y + bend + 5 * sin(u * .049 - y * .008 + phase);
+        };
+        let previous = height(-780);
+        commands.push('M-780', previous.toFixed(2));
+        for (let x = -760; x <= 780; x += 20) {
+          const next = height(x);
+          commands.push('Q', x - 20, previous.toFixed(2), x - 10, ((previous + next) / 2).toFixed(2));
+          previous = next;
+        }
+      }
+      return commands.join(' ');
+    }
+
+    const field = document.querySelector('[data-lifeloggerz-background]');
+    const lines = field.querySelector('path');
+    let frameId = 0;
+    let phase = 0;
+    let lastFrame = 0;
+    function animateWaves(now) {
+      frameId = requestAnimationFrame(animateWaves);
+      const elapsed = now - lastFrame;
+      if (elapsed < 1000 / 30 - 1) return;
+      lastFrame = now;
+      phase = (phase + Math.min(elapsed, 80) * Number(field.dataset.waveRate) * Math.PI / 4200) % (2 * Math.PI);
+      lines.setAttribute('d', contours(phase));
+    }
+    const syncWaves = () => {
+      cancelAnimationFrame(frameId);
+      if (document.hidden) return;
+      lastFrame = performance.now();
+      lines.setAttribute('d', contours(phase));
+      frameId = requestAnimationFrame(animateWaves);
     };
 
     const syncMotion = () => {
@@ -127,7 +140,7 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
     };
 
     const startPageEnhancements = () => {
-      playBackgrounds();
+      syncWaves();
       setupGuideSwipeCue();
     };
 
@@ -137,7 +150,7 @@ const backgroundPosterSrc = `${base}backgrounds/waves-poster.webp`;
       startPageEnhancements();
     }
 
-    document.addEventListener('visibilitychange', playBackgrounds);
+    document.addEventListener('visibilitychange', syncWaves);
     reducedMotion.addEventListener('change', syncMotion);
     window.addEventListener('pageshow', () => { restoreMotion(); startPageEnhancements(); });
   }

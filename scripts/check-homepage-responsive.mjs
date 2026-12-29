@@ -442,12 +442,12 @@ try {
   assert.deepEqual(await position(),stopped);
   await preview.emulateMedia({reducedMotion:'no-preference'});
   await preview.evaluate(() => window.scrollTo({top:0, behavior:'instant'}));
-  await preview.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').playbackRate > 1, null, {timeout:4000});
-  await preview.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').playbackRate === 1, null, {timeout:4000});
+  await preview.waitForFunction(() => Number(document.querySelector('[data-lifeloggerz-background]').dataset.waveRate) > 1, null, {timeout:4000});
+  await preview.waitForFunction(() => Number(document.querySelector('[data-lifeloggerz-background]').dataset.waveRate) === 1, null, {timeout:4000});
   await preview.locator('.archive-features').evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
   await preview.waitForFunction(() => document.querySelector('#archive-features-title').style.backgroundSize !== '',null,{timeout:4000});
   await preview.emulateMedia({reducedMotion:'reduce'});
-  await preview.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').playbackRate === 1);
+  await preview.waitForFunction(() => Number(document.querySelector('[data-lifeloggerz-background]').dataset.waveRate) === 1);
   await preview.locator('.motion-choice').click();
   assert(await preview.locator('.home-main.full-motion').count());
   await preview.locator('.letter-play').click();
@@ -465,7 +465,7 @@ try {
   await preview.close();
   console.log('PASS Explore autoplay and galleries, animated scenes, pause, rotation and hover zoom');
   // Audit actual static output, including new posts and the error page.
-  // Chromium headless shell lacks H.264. Use the runner's Chrome for the MP4 checks.
+  // Use the runner's Chrome for the full route audit.
   const chrome = existsSync('/usr/bin/google-chrome') ? await chromium.launch({ channel:'chrome' }) : browser;
   const routes = [];
   for (const file of await readdir('dist', {recursive:true})) {
@@ -502,11 +502,12 @@ try {
 
     await audit.emulateMedia({reducedMotion:'reduce'});
     const checkWaves = async () => {
-      const time = await audit.locator('[data-lifeloggerz-background]').evaluate(v => v.currentTime);
+      const sample = await audit.locator('[data-lifeloggerz-background] path').evaluate(path => path.getAttribute('d')?.slice(0,120));
       await audit.waitForFunction(start => {
         const v = document.querySelector('[data-lifeloggerz-background]');
-        return v.autoplay && !v.paused && Math.abs(v.currentTime - start) > .12 && +getComputedStyle(v).opacity > .1;
-      }, time);
+        const d = v.querySelector('path').getAttribute('d');
+        return d && d.slice(0,120) !== start && +getComputedStyle(v).opacity > .1;
+      }, sample);
     };
     for (const route of routes) {
       await audit.goto(origin + route, {waitUntil:'domcontentloaded'});
@@ -526,13 +527,10 @@ try {
       const waves = audit.locator('[data-lifeloggerz-background]');
       assert.equal(await waves.count(),1,route);
       assert(await waves.isVisible(),route);
-      assert(await waves.evaluate(video => video.muted && video.loop && getComputedStyle(video).position === 'fixed'),route);
+      assert(await waves.evaluate(svg => svg instanceof SVGSVGElement && getComputedStyle(svg).position === 'fixed' && svg.clientWidth >= innerWidth - 20 && svg.clientHeight >= innerHeight - 2),route);
       const control = audit.locator(mobile ? '.mobile-nav .nav-toggle > summary' : '.desktop-links .desktop-dropdown > summary').first();
       assert(await control.isVisible(),route);
-      await audit.waitForFunction(() => {
-        const v = document.querySelector('[data-lifeloggerz-background]');
-        return v.currentTime > 0 && !v.paused && +getComputedStyle(v).opacity > .06;
-      });
+      await checkWaves();
       if (route === '/stats/') {
         const plot = audit.locator('#graphs .sev2-chart svg').first();
         await plot.waitFor();

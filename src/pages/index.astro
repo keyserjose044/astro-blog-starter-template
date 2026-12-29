@@ -302,7 +302,7 @@ const featuredGuides = [
           if (boost < .015) boost = 0;
           if (Math.abs(drift) < .1) drift = 0;
           const rate = 1 + Math.round(boost*20)/20;
-          if (waves && Math.abs(waves.playbackRate-rate) > .01) waves.playbackRate = rate;
+          if (waves && Number(waves.dataset.waveRate) !== rate) waves.dataset.waveRate = String(rate);
           for (const photo of photos) {
             photo.style.translate = drift ? '0 ' + drift.toFixed(2) + 'px' : '';
           }
