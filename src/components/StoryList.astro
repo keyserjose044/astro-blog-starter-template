@@ -8,11 +8,13 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 ---
 <ul class:list={['shelf',{compact}]}>
   {stories.map(story=><li>
-    <a href={base+'stories/'+story.slug+'/'}>
+    <a aria-label={compact ? story.title : undefined} href={base+'stories/'+story.slug+'/'}>
       <div class="thumb"><StoryArt slug={story.slug} /></div>
       <div class="copy">
         {!compact && <span>{story.period}</span>}
-        {compact ? <strong>{story.title}</strong> : <h2>{story.title}</h2>}
+        {compact ? <strong>
+          {story.slug==='self-improvement' ? <><span class="long">When </span>Self-Improvement<span class="long"> Became the Problem</span></> : story.title}
+        </strong> : <h2>{story.title}</h2>}
         {!compact && <p>{story.intro}</p>}
       </div>
       <span class="arrow" aria-hidden="true">→</span>
@@ -27,7 +29,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
   .shelf a:focus-visible {outline:2px solid #1649c9}
   .shelf h2,.shelf strong {display:block; margin:0; color:#122343; line-height:1.18; letter-spacing:-.025em}
   .shelf p {margin:.4rem 0 0; font-size:1rem; font-weight:400; color:#485972}
-  .copy span {display:block; color:#50617a; font-size:.8rem; margin-bottom:.3rem}
+  .copy > span {display:block; color:#50617a; font-size:.8rem; margin-bottom:.3rem}
   .arrow {color:#1649c9; font-size:1.2rem}
   .thumb {height:145px;overflow:hidden;border-radius:12px}
   .compact a {grid-template-columns:24% minmax(0,1fr) auto; padding:.4rem; gap:.6rem}
@@ -39,10 +41,13 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
     .shelf:not(.compact) a {grid-template-columns:30% 1fr auto; gap:.65rem; padding:1rem 0}
     .shelf:not(.compact) .thumb {height:80px}
     .shelf:not(.compact) .copy {display:contents}
-    .shelf:not(.compact) .copy span {display:none}
+    .shelf:not(.compact) .copy > span {display:none}
     .shelf h2 {font-size:1.13rem}
     .shelf p {grid-column:1/-1; grid-row:2; margin:0; font-size:.94rem}
-    .compact a {grid-template-columns:22% minmax(0,1fr) auto}
-    .compact .thumb {height:45px}
+    .compact {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .compact a {display:block;padding:3px 0 0;text-align:center}
+    .compact .long,.compact .arrow {display:none}
+    .compact strong {font-size:clamp(.78rem,3.35vw,.88rem);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}
+    .compact .thumb {height:33px;margin-bottom:3px}
   }
 </style>
