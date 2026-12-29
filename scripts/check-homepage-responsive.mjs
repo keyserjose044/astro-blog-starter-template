@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const origin = process.env.HOME_QA_URL || 'http://127.0.0.1:4173';
@@ -449,6 +449,51 @@ try {
   assert(await preview.locator('#philosophy.still').count());
   await preview.close();
   console.log('PASS Explore autoplay and galleries, animated scenes, pause, rotation and hover zoom');
+  // Audit actual static output, including new posts and the error page.
+  const routes = [];
+  for (const file of await readdir('dist', {recursive:true})) {
+    if (!file.endsWith('.html')) continue;
+    const html = await readFile('dist/' + file,'utf8');
+    if (!html.includes('site-header') && /http-equiv=["']?refresh|location\.replace\(/i.test(html)) continue;
+    assert(html.includes('site-header') && html.includes('data-lifeloggerz-background'), file);
+    routes.push('/' + file.replace(/index\.html$/, ''));
+  }
+  assert(routes.includes('/404.html') && routes.includes('/stats/') && routes.includes('/faq/'));
+  for (const width of [390,1440]) {
+    const mobile = width === 390;
+    const audit = await browser.newPage({viewport:{width,height:900},hasTouch:mobile,isMobile:mobile,reducedMotion:'no-preference'});
+    audit.setDefaultTimeout(8000);
+    await audit.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+    for (const route of routes) {
+      console.log('Checking shared UI',width,route);
+      await audit.goto(origin + route, {waitUntil:'domcontentloaded'});
+      await audit.locator('.motion-indicator').waitFor({state:'attached'});
+      const waves = audit.locator('[data-lifeloggerz-background]');
+      assert.equal(await waves.count(),1,route);
+      assert(await waves.isVisible(),route);
+      assert(await waves.evaluate(video => video.muted && video.loop && getComputedStyle(video).position === 'fixed'),route);
+      const control = audit.locator(mobile ? '.mobile-nav .nav-toggle > summary' : '.desktop-links .desktop-dropdown > summary').first();
+      assert(await control.isVisible(),route);
+      if (route === '/faq/') {
+        await waves.evaluate(video => video.play());
+        if (mobile) await control.tap();
+        else await control.click();
+        await audit.waitForFunction(() => document.querySelector('.site-header details[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
+        if (mobile) await control.tap();
+        else await audit.keyboard.press('Escape');
+        const question = audit.locator('.faq-item:visible > summary').first();
+        await question.focus();
+        await audit.keyboard.press('Enter');
+        await audit.waitForFunction(() => document.querySelector('.faq-item[open]')?.getAnimations({subtree:true}).some(a => a.id === 'llz-feedback'));
+        await audit.emulateMedia({reducedMotion:'reduce'});
+        await audit.waitForFunction(() => document.querySelector('[data-lifeloggerz-background]').paused);
+        await audit.emulateMedia({reducedMotion:'no-preference'});
+        await audit.waitForFunction(() => !document.querySelector('[data-lifeloggerz-background]').paused);
+      }
+    }
+    console.log('PASS shared navigation and waves on',routes.length,'pages at',width);
+    await audit.close();
+  }
 } finally {
   await browser.close();
 }
