@@ -255,7 +255,7 @@ const featuredGuides = [
 
         const headings = '#start-heading, #archive-features-title, #explore-title, #behind-title, .home-panel-title';
         const cards = '.guide-card, .desktop-destination, .destinations > a, .archive-story';
-        const plots = '[data-archive-preview], .sev2-chart-panel';
+        const plots = '[data-archive-preview]';
         let down = true;
         const inside = new WeakSet();
         const lastArrival = new WeakMap();
@@ -300,18 +300,6 @@ const featuredGuides = [
           }
         }, {threshold:[0,.18]});
         main.querySelectorAll([headings,cards,plots].join(',')).forEach(node => arrivals.observe(node));
-        const host = main.querySelector('[data-chart-host]');
-        if (host && !host.querySelector('.sev2-chart-panel svg, .sev2-chart-panel canvas')) {
-          const chartReady = new MutationObserver(() => {
-            const chart = host.querySelector('.sev2-chart-panel');
-            if (chart?.querySelector('svg,canvas')) {
-              chartReady.disconnect();
-              arrivals.observe(chart);
-            }
-          });
-          chartReady.observe(host,{childList:true,subtree:true});
-        }
-
         // A small amount of inertia, with no interception of native scrolling.
         const photos = [...main.querySelectorAll('.guide-media img')];
         let lastY = scrollY, lastTime = performance.now(), drift = 0, boost = 0, frame = 0;
