@@ -1,0 +1,51 @@
+---
+import Archive from '../../layouts/Archive.astro';
+import { months, archive, day, duration } from '../../data/storyMonths';
+import '../../styles/data-stories.css';
+const sample = months.filter(m=>['2025-09','2026-03','2026-04','2026-05'].includes(m.id));
+const charts = [
+  {key:'guitar',title:'Guitar per month',max:65*60},
+  {key:'sleep',title:'Sleep per night',max:8*60}
+] as const;
+---
+<Archive title="When Self-Improvement Became the Problem | LifeLoggerz" description="I spent eight months freeing up time to play guitar. Why did I feel guilty when I finally sat down to play?">
+  <article class="paper journal">
+    <div class="cover warm">
+      <p class="eyeline">Data story &nbsp; / &nbsp; 2025–2026</p>
+      <h1>When Self-Improvement Became the Problem</h1>
+    </div>
+    <div class="column">
+      <p class="opening">It was 65 degrees, the sun was out, and I was sitting outside playing Tárrega. I’d spent eight months figuring out how to free up time for this. Now I was wondering whether I was wasting it.</p>
+      <p>I wrote about that on <a href={day('2025-09-06')}>September 6, 2025</a>. If you’d asked me then what I wanted to do with a free hour, I’d probably have told you I wanted to play guitar.</p>
+      <p>For about three years, I’d pursued self-improvement with ruthless efficiency. It worked. In <a href={archive('2024-02','guitar')}>February 2024</a>, ten minutes a day got me through the whole month. By September 2025 I was averaging two hours a day. I could play music I’d once been happy just to listen to.</p>
+      <h2>What would a good month look like?</h2>
+      <figure>
+        {charts.map(({key,title,max})=><div class="series">
+          <h3>{title}</h3>
+          {sample.map(m=><a href={archive(m.id,key)}>
+            <span>{m.label}</span><span class="meter"><i style={{width:100*m[key]/max+'%'}}></i></span>
+            <b>{duration(m[key])}</b>
+          </a>)}
+        </div>)}
+        <figcaption class="fine">Four selected months. Each chart starts at zero and has its own scale. Select a row for the daily records.</figcaption>
+      </figure>
+      <p>September was my biggest guitar month of 2025. It was also the month I slept the most per night. You’d have to read my diary to know I was sitting outside trying to give myself permission to enjoy it.</p>
+      <p>In February 2026 I finished a big project and burned out. Work let up in March. I gave myself a new assignment anyway. I’d get up at five, run more and play guitar every day. Then April brought new demands at work.</p>
+      <p>I’ve written about what happened in <a href="/stories/march-2026/">The 5 AM Experiment</a>. What surprises me now is May. I slept almost two hours longer each night than in March and played nearly three times as much guitar. That was a month before I started dancing.</p>
+      <h2>Practicing the wrong thing</h2>
+      <p>I used to stay in and avoid talking to people so I could get more done. The less I talked to people, the more nervous I got around them. Imagine telling somebody who wants to get comfortable playing the guitar to leave it in its case.</p>
+      <p>On <a href={day('2026-06-02')}>June 2</a>, my brother and I went to our first cumbia class. The instructor caught me doing only two steps. I needed help counting.</p>
+      <p>By <a href={day('2026-06-27')}>June 27</a>, one of the things I liked about class was getting things wrong in front of other people. I’d been spending so much time getting better at things I could do alone that I’d forgotten how much fun it could be to be a beginner with somebody else.</p>
+      <aside>
+        <span class="eyeline">June through August 2026</span>
+        <p><strong>23 days of dance. 92 days of guitar.</strong></p>
+        <p class="fine">Days with positive practice time out of 92 recorded days for each pursuit. <a href="/stories/march-2026/#eras">Compare the seasons</a></p>
+      </aside>
+      <p>When I sit down with my guitar now, I still catch myself thinking about the next song before I’ve finished playing the one I spent months wanting to learn. Sometimes I’d like to play it again for the sheer pleasure of hearing it.</p>
+      <p>There’s one thing about that summer I’d hate to lose in the count. On <a href={day('2026-08-11')}>August 11</a>, I went back to the dance studio after missing four classes in a row. As I was signing in, somebody behind me asked where I’d been.</p>
+      <p class="closing">I knew I’d missed four classes. I didn’t know anybody had noticed.</p>
+      <p class="fine">The scenes here are recollections drawn from my dated notes. Day links open the public stats for those dates. The charts use a December 2026 snapshot of the archive.</p>
+      <div class="more"><a href="/stories/eras/">The Eras of My Life →</a><a href="/stories/march-2026/">The 5 AM Experiment →</a></div>
+    </div>
+  </article>
+</Archive>
