@@ -1,0 +1,53 @@
+---
+import { day } from '../data/storyMonths';
+interface Props {
+  date: string;
+  scene: string;
+  source: 'Diary' | 'Daily notes';
+}
+const { date, scene, source } = Astro.props;
+const stamp = new Date(date+'T12:00:00Z').toLocaleDateString('en-US',{
+  weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'
+});
+---
+<figure class="leaf">
+  <figcaption>
+    <span class="origin">
+      <svg viewBox="0 0 24 20" width="21" height="18" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true">
+        <path d="M12 4Q8 1 1 2v14q6-1 11 2 5-3 11-2V2q-7-1-11 2v14M4 6l5 1M4 10l5 1M15 7l5-1M15 11l5-1"/>
+      </svg>
+      {source} excerpt
+    </span>
+    <a href={day(date)} aria-label={'Open public stats for '+stamp}><time datetime={date}>{stamp}</time></a>
+    <span class="scene">{scene}</span>
+  </figcaption>
+  <blockquote><slot /></blockquote>
+</figure>
+<style>
+  :global(.journal) figure.leaf {
+    --ink:#382919;
+    position:relative;
+    margin:1.55rem .15rem 1.8rem;
+    padding:1.05rem clamp(.9rem,4vw,2rem) 1.4rem clamp(1.4rem,5vw,2.45rem);
+    color:var(--ink);
+    border:1px solid #e2d4b9;
+    border-radius:2px 6px 5px 2px;
+    background:
+      linear-gradient(90deg,#9f76452b,transparent 9px,#79552612 12px,transparent 17px),
+      radial-gradient(ellipse at top right,#fffdf5 10%,transparent 75%),
+      #fbf3df;
+    box-shadow:0 3px 0 -1px #fff9ed,0 4px 0 -1px #d7c7a7,1px 8px 14px #50381714;
+  }
+  .leaf:before {content:"";position:absolute;left:14px;top:0;bottom:0;border-left:1px solid #af4e373d}
+  .leaf figcaption {text-align:left;color:inherit;margin:0;padding:0}
+  .leaf .origin {display:flex;align-items:center;gap:.5rem;color:#824020;font:700 .73rem/1.3 system-ui;letter-spacing:.13em;text-transform:uppercase;border-bottom:3px double #b7a481;padding-bottom:.45rem}
+  :global(.journal) .leaf a {display:inline-block;font:700 clamp(1.02rem,3.35vw,1.32rem)/1.28 Georgia,serif;color:var(--ink);text-decoration-color:#ab855d;margin:.65rem 0 .28rem}
+  .leaf .scene {display:block;color:#6d5033;font:italic 1rem/1.4 Georgia,serif}
+  :global(.journal) .leaf blockquote {
+    --rule:1.72em;
+    font:1.12rem/var(--rule) Georgia,'Times New Roman',serif;
+    background:repeating-linear-gradient(transparent 0 calc(var(--rule) - 1px),#80735938 calc(var(--rule) - 1px) var(--rule));
+    color:var(--ink);margin:.75rem 0 0;padding:0;border:0;text-align:left;
+  }
+  @media print { :global(.journal) figure.leaf {break-inside:avoid;box-shadow:none} }
+</style>
