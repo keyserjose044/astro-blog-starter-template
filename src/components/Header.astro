@@ -445,13 +445,13 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
       transition:text-underline-offset .18s, text-decoration-thickness .18s;
     }
     @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
-      main details.faq-item:not([open])::details-content { block-size: 0 }
-      main details.faq-item::details-content {
+      main details:is(.faq-item,[data-faq-item]):not([open])::details-content { block-size: 0 }
+      main details:is(.faq-item,[data-faq-item])::details-content {
         interpolate-size: allow-keywords;
         block-size:auto;
         transition:block-size .24s ease-out, content-visibility .24s allow-discrete;
       }
-      main details.faq-item::details-content { overflow:clip }
+      main details:is(.faq-item,[data-faq-item])::details-content { overflow:clip }
 
     }
     input[type=range]::-webkit-slider-thumb { transition:scale .2s }
