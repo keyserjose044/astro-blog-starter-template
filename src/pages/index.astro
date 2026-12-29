@@ -345,7 +345,7 @@ const featuredGuides = [
           settle();
           pending.forEach(effect => effect.cancel());
         }
-        reduced.addEventListener('change', () => { main.classList.remove('full-motion'); updateChoice(); reset(); });
+        reduced.addEventListener('change', () => { main.classList.remove('full-motion'); updateChoice(); if (lowMotion()) reset(); });
         document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
       })();
     </script>
