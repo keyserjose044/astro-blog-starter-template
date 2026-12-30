@@ -11,9 +11,9 @@ interface Props {
 const { active } = Astro.props;
 
 const pursuits = [
-  { key: 'guitar', label: 'Guitar', icon: '🎸', unit: 'hours', href: '/pursuits/#guitar', accent: '#c77a30' },
-  { key: 'dance', label: 'Dance', icon: '💃', unit: 'hours', href: '/pursuits/#dance', accent: '#c3428f' },
-  { key: 'running', label: 'Running', icon: '🏃', unit: 'miles', href: '/pursuits/#running', accent: '#278a63' },
+  { key: 'guitar', label: 'Guitar', icon: '🎸', unit: 'hours', href: '/pursuits/#guitar', accent: '#944d19' },
+  { key: 'dance', label: 'Dance', icon: '💃', unit: 'hours', href: '/pursuits/#dance', accent: '#982766' },
+  { key: 'running', label: 'Running', icon: '🏃', unit: 'miles', href: '/pursuits/#running', accent: '#176748' },
   { key: 'languages', label: 'Languages', icon: '🌍', unit: 'hours', href: '/pursuits/#languages', accent: '#405cf5' },
 ] as const;
 
@@ -58,7 +58,7 @@ const context: Partial<Record<Exclude<PursuitSection, 'overview' | 'guitar'>, Ar
               <div><p>Lifetime logged</p><h3>{pursuit.label}</h3></div>
             </div>
             <p class="pursuits-live-card__value"><strong data-live-lifetime>—</strong><span>{pursuit.unit}</span></p>
-            <div class="pursuits-live-spark" data-live-spark aria-label={`${pursuit.label} recent monthly trend`}></div>
+            <div class="pursuits-live-spark" data-live-spark role="group" aria-label={`${pursuit.label} recent monthly trend`}></div>
             <p class="pursuits-live-spark-label">{pursuit.key === 'dance' ? 'Since Jun 2026' : 'Last 12 months'}</p>
             <dl>
               <div><dt data-live-year-label>Year</dt><dd data-live-year>—</dd></div>

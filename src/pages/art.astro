@@ -26,11 +26,15 @@ const metadata = art.map((item) => parseArtMeta(item.note));
 const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCase()).filter(Boolean)).size;
 ---
 
+<html lang="en">
+<head>
 <BaseHead
   title={`${SITE_TITLE} — Art`}
   description="Explore my visual diary by artwork, artist, movement, medium, country, art-historical period, and viewing date."
 />
 
+</head>
+<body>
 <VideoBg>
   <Header />
   <main id="top" class="art-page">
@@ -210,3 +214,5 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
   </main>
   <Footer compactStats />
 </VideoBg>
+</body>
+</html>

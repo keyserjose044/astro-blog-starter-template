@@ -14,6 +14,7 @@ import { fetchAllRaindrops } from '../../utils/raindrop';
 import { guitarSongs, youtubeId } from '../../data/guitarSongs';
 
 const embedded = Astro.props.embedded === true;
+const Document = embedded ? Fragment : 'html';
 const Frame = embedded ? 'template' : VideoBg;
 const Root = embedded ? 'section' : 'main';
 const songbookAnchor = embedded ? 'guitar/song-grid' : 'song-grid';
@@ -172,6 +173,7 @@ const mappedSkills = allNodes.length;
 const developingSkills = allNodes.filter((node) => node.status === 'developing').length;
 ---
 
+<Document lang="en">
 {!embedded && <BaseHead
   canonicalPath="/pursuits/"
   title={`${SITE_TITLE} — Music — Guitar Journey`}
@@ -185,7 +187,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
     --guitar-muted:#626978;
     --guitar-line:#e4e8ef;
     --guitar-card:rgba(255,255,255,.94);
-    --guitar-gold:#c77a30;
+    --guitar-gold:#944d19;
     --guitar-blue:#405cf5;
     --guitar-green:#278a63;
     --guitar-orange:#d97a24;
@@ -802,6 +804,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
   </Root>
   {!embedded && <Footer compactStats />}
 </Frame>
+</Document>
 
 <script>
   import { initGuitarPage } from '../../scripts/guitarPage';

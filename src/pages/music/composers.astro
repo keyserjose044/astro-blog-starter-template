@@ -436,6 +436,8 @@ if (feedRejectedRows) {
 }
 ---
 
+<html lang="en">
+<head>
 <BaseHead
   title={`${SITE_TITLE} — Music — Classical Music`}
   description="A searchable archive of classical composers, works, performances, listening time, and favorites."
@@ -444,7 +446,7 @@ if (feedRejectedRows) {
 <style>
   :root {
     --classical-ink: #10131b;
-    --classical-muted: #626a78;
+    --classical-muted: #515c70;
     --classical-border: #e5e8ef;
     --classical-surface: rgba(255, 255, 255, .93);
     --classical-accent: #405cf5;
@@ -523,7 +525,7 @@ if (feedRejectedRows) {
   .composer-button { width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 15px; background: var(--classical-surface); color: inherit; text-align: left; cursor: pointer; box-shadow: 0 9px 24px rgba(15, 23, 42, .09); transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease; }
   .composer-button:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(15, 23, 42, .14); }
   .composer-button[aria-expanded='true'] { box-shadow: 0 0 0 2px var(--classical-accent), 0 14px 30px rgba(15, 23, 42, .13); }
-  .composer-card[data-status='unheard'] .composer-button { opacity: .8; }
+  .composer-card[data-status='unheard'] .portrait-wrap { opacity: .8; }
   .portrait-wrap { position: relative; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: #e9ecf4; }
   .portrait { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; transition: transform .25s ease; }
   .composer-button:hover .portrait { transform: scale(1.025); }
@@ -660,6 +662,8 @@ if (feedRejectedRows) {
   }
 </style>
 
+</head>
+<body>
 <VideoBg>
   <Header />
   <main id="top" class="wrap classical-page">
@@ -1582,3 +1586,5 @@ if (feedRejectedRows) {
     }
   })();
 </script>
+</body>
+</html>

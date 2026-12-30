@@ -145,15 +145,15 @@ function initDayExplorer() {
         const display = metric.value === null ? 'Unavailable' : `${format(metric.value, metric.digits)} ${metric.unit}`;
         const shortUnit = ({ hours: 'hr', minutes: 'min', miles: 'mi', words: 'words' } as Record<string, string>)[metric.unit] || metric.unit;
         const label = metric.label === 'Audiobooks' ? 'Audiobook' : metric.label;
-        const accessibilityLabel = `${label}: ${display}. ${stateLabels[state]}`;
+        const accessibilityLabel = stateLabels[state];
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'day-metric-tile';
         button.dataset.state = state;
         button.setAttribute('aria-expanded', 'false');
         button.setAttribute('aria-controls', detail.id);
-        button.setAttribute('aria-label', accessibilityLabel);
-        button.innerHTML = `<span aria-hidden="true">${metric.icon}</span><span class="stats-desktop-metric-name" aria-hidden="true">${label}</span><strong>${format(metric.value, metric.digits)}</strong><small>${shortUnit}</small>`;
+        button.setAttribute('aria-description', accessibilityLabel);
+        button.innerHTML = `<span aria-hidden="true">${metric.icon}</span><span class="stats-desktop-metric-name">${label}</span><strong>${format(metric.value, metric.digits)}</strong><small>${shortUnit}</small>`;
 
         const star = document.createElement('span');
         star.className = 'stats-comparison-star';
@@ -225,7 +225,7 @@ function initDayExplorer() {
           const star = tile.button.querySelector<HTMLElement>('.stats-comparison-star');
           if (star && standouts.has(label)) {
             star.hidden = false;
-            tile.button.setAttribute('aria-label', `${tile.button.getAttribute('aria-label')}. Standout`);
+            tile.button.setAttribute('aria-description', `${tile.button.getAttribute('aria-description')}. Standout`);
           }
           tile.update(byMetric.get(label), scope);
         }

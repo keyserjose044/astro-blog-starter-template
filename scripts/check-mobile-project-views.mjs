@@ -7,7 +7,7 @@ const live = 'https://lifeloggerz.com';
 const out = 'project-view-audit';
 await fs.mkdir(out, {recursive:true});
 const report = [];
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({headless:true,executablePath:process.env.HOME_QA_CHROMIUM});
 function expect(condition, msg) { assert.ok(condition, msg); }
 async function goto(page, url) {
   try { await page.goto(url, {waitUntil:'domcontentloaded',timeout:30000}); }
@@ -62,15 +62,15 @@ try {
     await snap(page,width+'-timeline');
     await page.locator('[data-project-view="faq"]').click();
     await selected(page,'faq');
-    assert.equal(await page.locator('[data-faq-item]').count(),24);
+    assert.equal(await page.locator('[data-faq-item]').count(),28);
     assert.equal(await page.locator('[data-faq-topic]').count(),6);
     await page.locator('img.faq-animation').waitFor({state:'visible'});
     await page.waitForFunction(()=>document.querySelector('img.faq-animation').naturalWidth>0);
     await snap(page,width+'-faq');
     await page.locator('[data-faq-topic="privacy-data"]').click();
-    assert.equal(await page.locator('[data-faq-item]:visible').count(),3);
+    assert.equal(await page.locator('[data-faq-item]:visible').count(),4);
     await page.locator('[data-faq-toggle]').click();
-    assert.equal(await page.locator('[data-faq-item]:visible[open]').count(),3);
+    assert.equal(await page.locator('[data-faq-item]:visible[open]').count(),4);
     await page.locator('[data-faq-search]').fill('privacy');
     expect(await page.locator('[data-faq-item]:visible').count()>0,'Search results');
     await snap(page,width+'-faq-search');
@@ -178,7 +178,7 @@ try {
       }
       await goto(page,base+'/about/lifeloggerz/?view=faq#who-is-lifeloggerz-for');
       await page.waitForURL(u=>u.pathname==='/faq/');
-      assert.equal(await page.locator('.faq-item').count(),24);
+      assert.equal(await page.locator('.faq-item').count(),28);
       expect(await page.locator('#faq-search').isVisible(),'Desktop FAQ retains its standalone search');
     }
     assert.equal(errors.length,0,errors.join('; '));

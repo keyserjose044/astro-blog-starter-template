@@ -1,3 +1,4 @@
+import { prepareChart } from './chartKeyboard';
 import { getDailyMeta, getYears } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
@@ -103,7 +104,6 @@ function positionTooltip(tooltip: HTMLElement, x: number, y: number) {
 function bindTooltip(target: SVGElement, text: string) {
   const tooltip = tooltipElement();
   target.classList.add('pursuits-live-mark');
-  target.setAttribute('tabindex', '0');
   target.setAttribute('aria-label', text);
   const pointer = (event: Event) => {
     const point = event as PointerEvent;
@@ -123,6 +123,7 @@ function bindTooltip(target: SVGElement, text: string) {
   target.addEventListener('pointerleave', hide);
   target.addEventListener('focus', focus);
   target.addEventListener('blur', hide);
+  target.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
 }
 
 function niceScale(maximumValue: number) {
@@ -276,7 +277,7 @@ function drawSparkline(host: HTMLElement, points: MonthPoint[], color: string) {
       opacity: point.state === 'future' ? .28 : .88,
     }));
   });
-  host.replaceChildren(chart);
+  prepareChart(chart); host.replaceChildren(chart);
 }
 
 function drawChart(host: HTMLElement, points: MonthPoint[], config: Config, style: ChartStyle) {
@@ -380,7 +381,7 @@ function drawChart(host: HTMLElement, points: MonthPoint[], config: Config, styl
   const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 17, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'pursuits-live-axis-title' });
   yTitle.textContent = config.unit[0].toUpperCase() + config.unit.slice(1);
   chart.append(yTitle);
-  host.replaceChildren(chart);
+  prepareChart(chart); host.replaceChildren(chart);
 }
 
 function fillOverview(root: HTMLElement, records: DailyRecord[], meta: DailyMeta) {

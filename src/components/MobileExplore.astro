@@ -443,7 +443,12 @@ const desktopDestinations = [
   const button = root?.querySelector('.motion-toggle');
   if (!button) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = false;
+  const motionOff = () => reduce.matches && !document.documentElement.hasAttribute('data-motion-enabled');
+  let paused = motionOff();
+  new MutationObserver(() => {
+    paused = motionOff();
+    refresh();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion-enabled'] });
   const updates = [];
   function refresh() {
     button.textContent = paused ? '▶ Play previews' : 'Ⅱ Pause previews';
@@ -536,7 +541,7 @@ const desktopDestinations = [
       scene.classList.toggle('playing',active());
       rotate();
       if (!video) return;
-      if (visible && !video.hasAttribute('src')) {
+      if (active() && !video.hasAttribute('src')) {
         video.preload = 'auto';
         video.src = video.dataset.clip + '#t=0.1';
       }

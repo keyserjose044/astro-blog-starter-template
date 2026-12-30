@@ -145,7 +145,7 @@ function initTemporalExplorer() {
         if (!record) {
           button.disabled = true;
           button.dataset.state = 'missing';
-          if (isMobileStats) button.setAttribute('aria-label', `${accessibleDate}. No public record.`);
+          if (isMobileStats) button.setAttribute('aria-description', `${accessibleDate}. No public record.`);
           button.innerHTML = `<div class="day-week-card-v2__head"><span>${weekday}</span><strong>${shortDate(candidate)}</strong></div><p>No public record</p>`;
           weekHost.append(button);
           return;
@@ -165,7 +165,7 @@ function initTemporalExplorer() {
         }));
         if (isMobileStats) {
           const readings = signals.map(({ label, value, display }) => `${label}: ${value === null ? 'unavailable' : display}`);
-          button.setAttribute('aria-label', [accessibleDate, ...readings, markerLabel, record.status === 'partial' ? 'Partial record' : ''].filter(Boolean).join('. '));
+          button.setAttribute('aria-description', [accessibleDate, ...readings, markerLabel, record.status === 'partial' ? 'Partial record' : ''].filter(Boolean).join('. '));
         }
         button.dataset.marker = marker;
         button.dataset.state = record.status;
@@ -173,7 +173,7 @@ function initTemporalExplorer() {
           <div class="day-week-card-v2__head">
             <span>${weekday}</span>
             <strong>${shortDate(candidate)}</strong>
-            <i class="day-week-marker" title="${markerLabel}" aria-label="${markerLabel}"></i>
+            <i role="img" class="day-week-marker" title="${markerLabel}" aria-label="${markerLabel}"></i>
           </div>
           <div class="day-week-signals">
             ${signals.map(({ initial, value, max, display, key }) => weekSignal(initial, value, max, display, key)).join('')}
@@ -241,7 +241,7 @@ function initTemporalExplorer() {
           const year = record.date.slice(0, 4);
           const status = record.status === 'partial' ? ', partial record' : '';
           const ranking = isHigh ? ', highest' : isLow ? ', lowest' : '';
-          button.setAttribute('aria-label', `${year}, ${metric.label}: ${value === null ? 'unavailable' : metric.display(value)}${ranking}${status}`);
+          button.setAttribute('aria-description', `${year}, ${metric.label}: ${value === null ? 'unavailable' : metric.display(value)}${ranking}${status}`);
         }
         button.innerHTML = `
           <div class="same-date-card-v2__head">

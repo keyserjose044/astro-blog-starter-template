@@ -101,7 +101,7 @@ export function mountYear() {
       dots.setAttribute('aria-hidden','true');
       if(line instanceof HTMLAnchorElement){
         line.href=monthLink(id);
-        line.setAttribute('aria-label','Open '+name(id)+', '+labels[key]+', '+(amount===null?'no entries':total.textContent));
+        line.setAttribute('aria-description','Open '+name(id)+', '+labels[key]+', '+(amount===null?'no entries':total.textContent));
         line.addEventListener('click',event=>{
           const n=event.target instanceof HTMLElement?Number(event.target.dataset.day):0;
           if(n&&days[n-1]&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){

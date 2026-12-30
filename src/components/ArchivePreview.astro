@@ -80,7 +80,9 @@ const panels = period === 'year' ? years : months;
     const canHover = matchMedia('(hover: hover)');
     const interacting = (panel: HTMLElement) => panel.matches(':focus') || (canHover.matches && panel.matches(':hover'));
     let index = 0;
-    let paused = false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const motionOff = () => reduced.matches && !document.documentElement.hasAttribute('data-motion-enabled');
+    let paused = motionOff();
     let timer: number | undefined;
     function next() {
       if (interacting(panels[index])) return;
@@ -110,6 +112,8 @@ const panels = period === 'year' ? years : months;
     }
     toggle.hidden = false;
     toggle.onclick = () => setPause(!paused);
+    new MutationObserver(() => setPause(motionOff())).observe(document.documentElement,
+      { attributes: true, attributeFilter: ['data-motion-enabled'] });
     box.addEventListener('focusin',update);
     box.addEventListener('focusout',()=>queueMicrotask(update));
     panels.forEach(panel=>{
@@ -125,7 +129,7 @@ const panels = period === 'year' ? years : months;
 <style>
   .preview {position:relative;display:grid;overflow:hidden;isolation:isolate;border-radius:14px;min-width:0;background:#f4f7fd}
   .preview .panel {position:absolute;inset:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:3px;padding:12px 14px;line-height:1.25;text-decoration:none;min-width:0;background:var(--tint);color:var(--tone);opacity:0;transform:translateY(20%);pointer-events:none}
-  .preview .current,.preview .outgoing {transition:opacity .36s ease,transform .48s cubic-bezier(.22,.7,.27,1)}
+  .preview .current,.preview .outgoing {transition:transform .48s cubic-bezier(.22,.7,.27,1)}
   .preview .outgoing {transform:translateY(-20%)}
   .preview .current {opacity:1;transform:none;pointer-events:auto;z-index:1}
   .preview .tag {font-weight:700;font-size:.81rem;margin-right:32px}

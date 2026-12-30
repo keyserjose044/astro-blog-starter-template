@@ -158,7 +158,7 @@ const featuredGuides = [
                       href={item.dlHref}
                       download={item.addDownloadAttr ? '' : undefined}
                       data-astro-prefetch="false"
-                      aria-label={item.filetype === 'Google Sheet'
+                      aria-description={item.filetype === 'Google Sheet'
                         ? `Copy sheet · ${item.title}`
                         : `${item.mobileLabel} · Download ${item.title} (Word)`}
                     >

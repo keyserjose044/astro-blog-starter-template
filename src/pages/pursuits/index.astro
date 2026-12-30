@@ -15,11 +15,15 @@ import PursuitCalendar from '../../components/PursuitCalendar.astro';
 import { SITE_TITLE } from '../../consts';
 ---
 
+<html lang="en">
+<head>
 <BaseHead
   title={`${SITE_TITLE} — Pursuits`}
   description="Guitar, dance, running, languages, and future disciplines: the active skills and practices developed through the LifeLoggerz archive."
 />
 
+</head>
+<body>
 <VideoBg>
   <Header />
   <main class="pursuits-page" id="top">
@@ -310,4 +314,5 @@ import { SITE_TITLE } from '../../consts';
     .pursuits-hero__control:hover { transform:none; }
   }
 </style>
-
+</body>
+</html>

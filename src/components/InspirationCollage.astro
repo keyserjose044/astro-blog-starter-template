@@ -84,8 +84,8 @@ const inspirations = [
 
   <nav class="inspiration-collage" aria-label="Jump to an inspiration">
     {inspirations.map((item) => (
-      <a class="inspiration-tile" href={item.href} aria-label={`Jump to ${item.title}`}>
-        <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+      <a class="inspiration-tile" href={item.href}>
+        <img src={item.src} alt="" loading="lazy" decoding="async" />
         <span class="tile-number" aria-hidden="true">{item.number}</span>
         <span class="tile-copy">
           <strong>{item.title === 'VeganTechNomad' ? <>VeganTech<wbr />Nomad</> : item.title}</strong>

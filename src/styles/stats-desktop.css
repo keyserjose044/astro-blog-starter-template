@@ -282,7 +282,7 @@
   .stats-dashboard #hobby-time .hobby-mobile-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .35rem; }
   .stats-dashboard #hobby-time .hobby-mobile-item { display: grid; justify-items: center; align-content: center; gap: .13rem; border-top: 3px solid var(--hue); }
   .stats-dashboard #hobby-time .hobby-mobile-item[aria-pressed="false"] { border-top: 3px dashed var(--dashboard-edge); color: var(--stats-muted); }
-  .stats-dashboard #hobby-time .hobby-tile-name[hidden] { display: block; font-size: .72rem; }
+  .stats-dashboard #hobby-time .hobby-tile-name { display: block; font-size: .72rem; }
   .stats-dashboard #hobby-time .hobby-mobile-item strong { font-size: .9rem; }
   .stats-dashboard #hobby-time .hobby-mobile-item small { font-size: .72rem; color: var(--stats-muted); }
   .stats-dashboard #correlations .stats-support-controls { grid-template-columns: minmax(0,1fr) 36px minmax(0,1fr); align-items: end; }

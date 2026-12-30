@@ -1,3 +1,4 @@
+import { prepareChart } from './chartKeyboard';
 import { getDailyMeta, getYear, getYears, pianoHours, pianoMinutes } from '../utils/dailyData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
 
@@ -65,7 +66,6 @@ function positionTooltip(tooltip: HTMLElement, x: number, y: number) {
 function bindTooltip(target: SVGElement, text: string) {
   target.classList.add('stats-support-point');
   target.setAttribute('aria-label', text);
-  target.setAttribute('tabindex', '0');
   const tooltip = tooltipElement();
   const showPointer = (event: Event) => {
     const pointer = event as PointerEvent;
@@ -85,6 +85,7 @@ function bindTooltip(target: SVGElement, text: string) {
   target.addEventListener('pointerleave', hide);
   target.addEventListener('focus', showFocus);
   target.addEventListener('blur', hide);
+  target.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
 }
 
 function niceScale(maximumValue: number) {
@@ -280,7 +281,7 @@ function drawHobbyBars(host: HTMLElement, series: Array<{ label: string; color: 
   const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 18, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
   yTitle.textContent = 'Hours';
   if (!mobile) chart.append(yTitle);
-  host.replaceChildren(chart);
+  prepareChart(chart); host.replaceChildren(chart);
 }
 
 function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color: string; values: Array<number | null> }>, year: number) {
@@ -319,7 +320,7 @@ function drawHobbyCurves(host: HTMLElement, series: Array<{ label: string; color
   const yTitle = svg('text', { x: -(margin.top + innerHeight / 2), y: 18, transform: 'rotate(-90)', 'text-anchor': 'middle', class: 'stats-support-axis-title' });
   yTitle.textContent = 'Hours';
   if (!mobile) chart.append(yTitle);
-  host.replaceChildren(chart);
+  prepareChart(chart); host.replaceChildren(chart);
 }
 
 function mountHobby(cardRoot: HTMLElement, records: DailyRecord[], meta: DailyMeta) {
@@ -331,7 +332,7 @@ function mountHobby(cardRoot: HTMLElement, records: DailyRecord[], meta: DailyMe
   shell.className = 'stats-hobby-runtime';
   shell.innerHTML = `<div class="stats-support-controls"><label><span>Year</span><select data-hobby-year>${meta.availableYears.slice().reverse().map((year) => `<option value="${year}">${year}</option>`).join('')}</select></label><div><span class="control-label">Activities shown</span><div class="stats-support-toggles">${HOBBIES.map((item) => `<label class="stats-support-toggle"><input type="checkbox" value="${item.key}" checked><span style="--metric-color:${item.color}">${item.icon} ${item.label}</span></label>`).join('')}</div></div><div><span class="control-label">Chart</span><div class="stats-support-button-row"><button class="stats-support-button is-active" data-hobby-style="bars" aria-pressed="true"><span>Stacked </span>Bars</button><button class="stats-support-button" data-hobby-style="curves" aria-pressed="false"><span>Curved </span>Lines</button></div></div></div><div class="stats-support-summary"><article><span>Total selected time</span><strong data-hobby-total>—</strong></article><article><span>Largest share</span><strong data-hobby-largest>—</strong></article><article><span>Source</span><strong>Daily archive</strong></article></div><div class="stats-support-chart" data-hobby-chart></div><div class="stats-support-legend" data-hobby-legend></div><div class="stats-support-shares" data-hobby-shares></div><div class="hobby-mobile-list" data-hobby-mobile-list role="group" aria-label="Activities shown on the chart">
     ${HOBBIES.map((item) => `<button type="button" class="hobby-mobile-item" data-hobby-mobile-toggle="${item.key}" style="--hue:${item.color}">
-      <span aria-hidden="true">${item.icon}</span><span class="hobby-tile-name" hidden>${escapeHtml(item.label)}</span><strong></strong><small></small>
+      <span aria-hidden="true">${item.icon}</span><span class="hobby-tile-name">${escapeHtml(item.label)}</span><strong></strong><small></small>
     </button>`).join('')}
     <button type="button" data-hobby-all>Show all</button>
   </div>
@@ -380,7 +381,6 @@ function mountHobby(cardRoot: HTMLElement, records: DailyRecord[], meta: DailyMe
       const time = item.total === null ? '—' : format(item.total, 1) + ' h';
       const share = !active ? 'Off' : item.total === null ? 'No data' : total ? format(item.total / total * 100, 1) + '%' : '—';
       tile.setAttribute('aria-pressed', String(active));
-      tile.setAttribute('aria-label', [item.label, time, share].join(', '));
       tile.title = item.label;
       setText(tile, 'strong', time);
       setText(tile, 'small', share);
@@ -514,7 +514,7 @@ function drawScatter(host: HTMLElement, pairs: Array<{ x: number; y: number; lab
     yTitle.textContent = `${granularity === 'daily' ? yMetric.dailyLabel : yMetric.monthlyLabel} (${yMetric.unit})`;
     chart.append(yTitle);
   }
-  host.replaceChildren(chart);
+  prepareChart(chart); host.replaceChildren(chart);
 }
 
 function mountCorrelation(cardRoot: HTMLElement, records: DailyRecord[], meta: DailyMeta) {
