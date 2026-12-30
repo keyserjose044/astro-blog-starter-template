@@ -103,8 +103,8 @@ async function data(name){
 }
 function validManifest(m){return m&&m.schema===1&&Array.isArray(m.chapters)&&Array.isArray(m.references)&&m.datasets&&m.counts;}
 function updateStatus(){
- status.textContent=manifest.preview?'Foundation preview · sample data only. Install the full course ZIP to unlock the textbook.':'Course '+manifest.edition+' · '+(localPack?'Local content pack':'Hosted content')+' · Personal-learning edition; independent proofreading pending.';
- if(!persistent)status.textContent+=' Warning: progress could not be saved reliably. Export a backup before closing.';
+ const message=(manifest.preview?'Foundation preview · sample data only. Install the full course ZIP to unlock the textbook.':'Course '+manifest.edition+' · '+(localPack?'Local content pack':'Hosted content')+' · Personal-learning edition; independent proofreading pending.')+(!persistent?' Warning: progress could not be saved reliably. Export a backup before closing.':'');
+ if(status.textContent!==message)status.textContent=message;
 }
 async function boot(){
  try{const blob=await savedPack();if(blob){localPack=await openPack(blob);manifest=localPack.manifest;}}catch{}
@@ -230,9 +230,9 @@ async function assessments(id,token){
  assessmentLab({view,bank,initialLevel:id,history:()=>state.assessments,onSave:attempt=>{state.assessments=validateAssessmentHistory([...state.assessments,attempt]);recordCounts({assessments:1});},isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
 }
 async function statistics(token){
- const items=await data('assessments');if(token!==generation)return;
+ const [items,vocabulary]=await Promise.all([data('assessments'),data('vocabulary')]);if(token!==generation)return;
  heading('French study statistics','Your own practice history on this browser, separate from the public LifeLoggerz archive.');
- activityDashboard({view,getState:()=>state,onManual:(date,seconds)=>track(date,{kind:'manual',seconds}),base,isCurrent:()=>token===generation,assessmentItems:items,scoreAssessment});
+ activityDashboard({view,getState:()=>state,onManual:(date,seconds)=>track(date,{kind:'manual',seconds}),base,isCurrent:()=>token===generation,assessmentItems:items,scoreAssessment,vocabularyIds:new Set(vocabulary.map(idOf))});
 }
 async function progress(token){
  const [c,v,w,l]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening')]);if(token!==generation)return;
