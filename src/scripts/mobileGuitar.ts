@@ -24,6 +24,7 @@ export function initMobileGuitar() {
   };
   const position = { songs: 0, library: 0 };
   function refresh(key: List, index = 0) {
+    if (key === "songs") lists.songs = Array.from(page.querySelectorAll<HTMLElement>(".repertoire-card"));
     if (!compact.matches && !embedded) return;
     const pager = page.querySelector<HTMLElement>(`[data-pager="${key}"]`)!;
     const matches = lists[key].filter((card) => !card.hidden);
@@ -183,3 +184,4 @@ export function initMobileGuitar() {
   syncLayout();
   return { compact, open, refresh, selectPath, panel: () => compact.matches || !embedded ? active : desktopActive };
 }
+
