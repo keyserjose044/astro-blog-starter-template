@@ -1,4 +1,5 @@
 ---
+import { preview } from '../utils/preview';
 /* src/pages/index.astro */
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
@@ -130,7 +131,7 @@ const featuredGuides = [
               <div class="guide-card" id={guide.showTemplates ? 'templates' : undefined} tabindex={guide.showTemplates ? -1 : undefined}>
                 {guide.post?.data.heroImage ? (
                   <div class="guide-media">
-                    <img src={guide.post.data.heroImage} alt="" loading="lazy" decoding="async" />
+                    <img src={preview(guide.post.data.heroImage)} data-original={guide.post.data.heroImage} alt="" loading="lazy" decoding="async" />
                     <button class="sheet-zoom" type="button" hidden data-title={guide.title}
                       aria-label={`Enlarge ${guide.title}`} aria-haspopup="dialog" aria-controls="sheet-viewer">
                       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">

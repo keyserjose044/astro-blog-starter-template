@@ -1,4 +1,5 @@
 ---
+import { preview } from '../utils/preview';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import BaseHead from '../components/BaseHead.astro';
@@ -255,7 +256,7 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
             <article data-current-year={t.filetype === 'Google Sheet' ? new Date().getFullYear() : undefined} aria-label={t.title} class:list={['card', 'guide-card', { 'wide-preview': t.imageOrientation === 'landscape' }]}>
               {t.imageSrc && (
                 <div class:list={['thumb', t.imageOrientation ?? 'portrait']}>
-                  <img src={t.imageSrc} alt={t.imageAlt ?? t.title} loading="lazy" decoding="async" />
+                  <img src={preview(t.imageSrc)} data-original={t.imageSrc} alt={t.imageAlt ?? t.title} loading="lazy" decoding="async" />
                   <a
                     class="thumb-guide"
                     href={t.postUrl ?? t.href}

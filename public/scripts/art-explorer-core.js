@@ -292,10 +292,15 @@ function bootArtExplorer() {
     state.viewerCard = card;
     syncViewer(card);
     // Use the same fallback chain for works reached before their thumbnail loads.
-    viewerImage.classList.toggle('art-derived-cover', phone.matches);
-    viewerImage.dataset.coverFallbacks = card.dataset.coverFallbacks || '[]';
+    const full = card.dataset.fullCover;
+    const cover = card.dataset.cover || card.querySelector('.art-cover')?.src || '';
+    viewerImage.classList.add('art-derived-cover');
+    const alternatives = JSON.parse(card.dataset.coverFallbacks || '[]');
+    viewerImage.dataset.coverFallbacks = JSON.stringify(
+      full ? [...new Set([cover, ...alternatives])].filter(url => url && url !== full) : alternatives
+    );
     viewerImage.dataset.fallbackExhausted = 'false';
-    viewerImage.src = card.dataset.cover || card.querySelector('.art-cover')?.src || '';
+    viewerImage.src = full || cover;
     viewerImage.alt = card.dataset.title || 'Artwork';
     viewerTitle.textContent = card.dataset.title || 'Untitled';
     viewerArtist.textContent = card.dataset.artist || 'Artist not recorded';

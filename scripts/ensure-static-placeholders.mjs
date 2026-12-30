@@ -30,3 +30,5 @@ const bookIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="32
 </svg>`;
 await sharp(Buffer.from(bookIcon)).webp({ lossless: true })
   .toFile(path.join(outputDir, 'books-placeholder.webp'));
+
+await import('./build-previews.mjs');

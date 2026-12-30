@@ -1,4 +1,5 @@
 ---
+import { preview } from '../utils/preview';
 interface Item {
   label: string;
   src: string;
@@ -23,10 +24,12 @@ const { items, label, desktopStart } = Astro.props;
     </div>
   )}
   <div class="slides" aria-live="polite">
-    {items.map(item => (
+    {items.map((item, index) => (
       <figure>
         <a href={item.src} class="preview" aria-label={`Enlarge ${item.alt}`}>
-          <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+          <img src={index === 0 ? preview(item.src, 1200) : undefined}
+            data-preview={preview(item.src, 1200)} alt={item.alt} loading="lazy" decoding="async" />
+          {index > 0 && <noscript><img src={preview(item.src, 1200)} alt={item.alt} loading="lazy" /></noscript>}
         </a>
         <figcaption>
           <span>{item.caption}</span>
@@ -58,6 +61,7 @@ const { items, label, desktopStart } = Astro.props;
   .slides figure[hidden] {display:none!important}
   .slides figure {margin:0;padding:0}
   .preview {display:block;cursor:zoom-in;padding:8px;background:white}
+  .preview img:not([src]) {display:none}
   .preview img {width:100%;height:auto;max-height:var(--preview-height,520px);object-fit:contain;display:block;box-shadow:none;margin:0;border-radius:6px}
   figcaption {display:flex;align-items:center;justify-content:space-between;font-size:.91rem;line-height:1.4;color:#465972;gap:10px;padding:10px 14px;background:#f7faff;border-top:1px solid #e3eaf3;text-align:left}
   .expand {display:grid;place-items:center;width:40px;height:40px;flex:none;color:#194fc3;border-radius:50%;background:white;border:1px solid #d9e2ef}
@@ -112,6 +116,10 @@ const { items, label, desktopStart } = Astro.props;
         current = (i + slides.length) % slides.length;
         slides.forEach((slide,j) => {
           slide.hidden = j !== current;
+          if (!slide.hidden) {
+            const img = slide.querySelector<HTMLImageElement>('img[data-preview]')!;
+            if (!img.hasAttribute('src')) img.src = img.dataset.preview!;
+          }
           choices[j].setAttribute('aria-pressed', String(j === current));
         });
         const active = choices[current], strip = active.parentElement!;
