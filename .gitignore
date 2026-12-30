@@ -32,3 +32,6 @@ pnpm-debug.log*
 
 # Unpublished French manuscript / generated local course pack
 /public/french-data/
+
+# Content-addressed French app assets, generated for production builds
+/public/french-app-????????????????/
