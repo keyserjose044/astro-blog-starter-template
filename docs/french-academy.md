@@ -124,3 +124,11 @@ The build now supports the single original archive at:
 Place that specific content ZIP in the repository and commit it through the normal publication workflow. The prebuild verifies it and extracts the declared public JSON and MP3 assets into public/french-data. It refuses to overwrite a manually installed data directory. No ZIP is committed by this release; the GitHub connector has no direct local-file upload path, so a one-time transfer of the actual archive remains necessary. Once transferred, visitors will automatically load the hosted content without installing a local ZIP. The existing browser installer remains available. Do not upload the private LLZ archive or personal logs.
 
 The manuscript is an original personal-learning edition, not independently reviewed publication-ready educational content. Full real-device acceptance, native speech validation and external linguistic review remain outstanding.
+
+## v1.0 application release
+
+The Start here guide introduces the bilingual method, complete edition inventory, learning modes and browser-local progress backups. Access status distinguishes sample mode, a locally installed pack, a temporary local pack and complete hosted content. Hosted content takes precedence when available; users do not need to install a file when the hosted manifest is present. Today remains the default route for returning learners.
+
+The v0.9 desktop/mobile preview browser workflow and production validation passed before merge. v1.0 adds onboarding checks plus conditional hosted and local full-pack browser checks. Production integration tests automatically discover the original ZIP at the documented repository path. No course archive is included by this application-only change. The verified 12,294,163-byte original pack is ready for upload; the `course-content/README.md` provides its SHA-256 and exact destination. Full hosted release is conditional on that one-time file transfer and subsequent successful validation/deployment.
+
+This is the v1.0 application for the personal-learning edition, not a claim of a fully hosted or professionally certified textbook. Physical-device microphone, long-session accessibility and independent linguistic review remain outstanding.
