@@ -48,3 +48,23 @@
 
 /* v1.5 reading review uses the academy's responsive cards. */
 #view textarea[aria-label="Recall answer in French"]{display:block;width:100%;margin:.4rem 0 .8rem;resize:vertical}#view .row[hidden]{display:none}
+
+
+/* v1.6: search-first course directory and content-rich landing page. */
+.discovery-hero{padding:clamp(20px,4vw,42px);background:linear-gradient(140deg,var(--soft),var(--surface) 65%);border-top:4px solid var(--accent)}
+.discovery-hero h1{font-size:clamp(2rem,4vw,3.2rem);max-width:24ch}
+.discovery-form{display:flex;align-items:stretch;gap:8px;margin-top:18px}.discovery-form input{flex:1;min-width:0;width:auto;max-width:none}.discovery-form button{flex-shrink:0}
+.discovery-access{font-size:.88rem;color:var(--muted);margin:.6rem 0 1rem}
+.welcome-inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin:0 0 24px}
+.inventory-link{display:flex;flex-direction:column;justify-content:center;gap:4px;min-height:90px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none}.inventory-link strong{font-size:clamp(1.3rem,2.4vw,1.9rem);color:var(--accent);line-height:1.05}.inventory-link span{font-size:.8rem;line-height:1.25}
+.discovery-heading{margin:1.7rem 0 .8rem}.discovery-heading-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.discovery-heading-row a{font-size:.87rem}
+.discovery-home-grid,.discovery-banks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.discovery-home-card,.discovery-bank{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:12px;text-decoration:none;min-width:0;overflow-wrap:anywhere}
+.discovery-home-card strong{font-size:1.08rem}.discovery-home-card .muted,.discovery-bank .muted{line-height:1.4}
+.discovery-banks{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:1.6rem}.discovery-bank{padding:10px 12px}.discovery-bank strong{font-size:.93rem}
+.inventory-link:hover,.discovery-home-card:hover,.discovery-bank:hover,.discovery-card:hover{border-color:var(--accent)}
+.discovery-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.discovery-controls input{flex:1 1 250px;width:auto;max-width:none}.discovery-type{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);flex:0 1 230px}.discovery-type select{width:100%;font-size:.95rem;color:var(--ink)}
+.discovery-lookup{margin:.75rem 0}.discovery-dictionary{font-size:.92rem;overflow-wrap:anywhere}.discovery-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.discovery-card{min-width:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface);overflow-wrap:anywhere}.discovery-card h2{font-size:1.05rem;margin:0}.discovery-card p{margin:0 0 4px;line-height:1.35;font-size:.78rem}.discovery-card h2>a{text-decoration:none}.discovery-matches{margin:.65rem 0 0;padding-left:1.1rem;font-size:.85rem;line-height:1.4}.discovery-matches li+li{margin:.3rem 0}.discovery-pagination[hidden]{display:none}
+@media(max-width:760px){.sidebar nav{grid-template-columns:repeat(5,minmax(0,1fr))}.sidebar nav a[data-route=explore]{display:block}.welcome-inventory{grid-template-columns:repeat(3,minmax(0,1fr))}.discovery-banks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){.discovery-form{flex-direction:column}.discovery-form button{width:100%}.discovery-controls{display:grid}.discovery-type{width:100%}.discovery-results{grid-template-columns:minmax(0,1fr)}.welcome-inventory{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-link{min-height:70px}.discovery-home-card{padding:10px}.discovery-home-card strong{font-size:.96rem}}

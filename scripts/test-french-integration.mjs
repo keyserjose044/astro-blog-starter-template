@@ -1,3 +1,4 @@
+import {catalogResources,filterResources,extractHeadings,makeDiscoveryIndex,dictionaryHref} from '../public/french-app/discovery.js';
 import { readingCards, reviewStats, readingQueue, reviewPrompt } from '../public/french-app/reading-review.js';
 import { validateReadingProgress, changeReading, readingTotals } from '../public/french-app/reading-progress.js';
 import { questions, compareAnswer } from '../public/french-app/active-reading.js';
@@ -36,7 +37,16 @@ if(path){
  }
  const p1=await pack.json(m.references.find(x=>x.id==='H1').path),p2=await pack.json(m.references.find(x=>x.id==='H2').path);
  const bank=makeAssessment(items,p1.markdown,p2.markdown);assert.deepEqual(bank.errors,[]);
- console.log('Full content verification:',verified,'; 1,460 guided plans and assessment bank validated');
+ const index=await makeDiscoveryIndex(m,p=>pack.json(p));
+ assert.equal(index.documents.length,116);
+ assert.ok(index.documents.reduce((n,d)=>n+d.headings.length,0)>500);
+ const catalog=catalogResources(m,passages,await load('listening'),index);
+ assert.equal(catalog.filter(r=>r.kind==='chapter').length,66);
+ assert.equal(catalog.filter(r=>r.kind==='reference').length,50);
+ assert.equal(catalog.filter(r=>r.kind==='bank').length,13);
+ assert.equal(catalog.filter(r=>r.kind==='listen').length,24);
+ assert.ok(filterResources(catalog,'four types of transfer','chapter').some(r=>r.id==='1'&&r.matchedHeadings.some(h=>h.includes('Four types of transfer'))));
+ console.log('Full content verification:',verified,'; 1,460 guided plans, assessment bank and discovery index validated');
 }
 
 // Original parallel readings are independently available without the ZIP.
@@ -64,3 +74,18 @@ let rc=readingCards(passages,rr);assert.equal(rc.length,1);assert.equal(reviewSt
 rr=changeReading(rr,passages,'garden','review','0:0','good');rc=readingCards(passages,rr);assert.equal(rc[0].review.interval,1);assert.equal(reviewStats(rc).practised,1);assert.equal(readingQueue(rc,'due').length,0);assert.equal(readingQueue(rc,'all').length,1);assert.equal(readingQueue(rc,'due',rc[0].review.due).length,1);
 rr=validateReadingProgress(JSON.parse(JSON.stringify(rr)),passages);assert.equal(rr.garden.review['0:0'].lastRating,'good');rr=changeReading(rr,passages,'garden','saved','0:0',false);assert.equal(readingCards(passages,rr).length,0);assert.deepEqual(rr.garden.review,{});
 console.log('Saved reading review schedule and persistence checks passed');
+
+assert.deepEqual(extractHeadings('# Title\n## A **heading**\n~~~\n## fake\n~~~\n### L’été\n## A **heading**'),['A heading','L’été']);
+assert.equal(dictionaryHref('à côté / de','verbs'),'#dictionary/%C3%A0%20c%C3%B4t%C3%A9%20%2F%20de/verbs');
+assert.equal(dictionaryHref('','idioms'),'#dictionary//idioms');
+const cm={edition:'test',chapters:[{id:'1',title:'Cognates',path:'c'}],references:[{id:'A1',title:'Verbs',path:'a'}],datasets:{vocabulary:'v',idioms:'i'}};
+const ci=await makeDiscoveryIndex(cm,async p=>({markdown:p==='c'?'## Les formes de l’été':'## Passé composé'}));
+const cr=catalogResources(cm,[{id:'x',title:'L’arbre',es:'El árbol',en:'The tree',level:'A1',genre:'Story'}],[{id:'LS-A1-01',title:'Une annonce',level:'A1'}],ci);
+assert.equal(cr.length,6);
+assert.equal(filterResources(cr,'passe compose','reference')[0].id,'A1');
+assert.deepEqual(filterResources(cr,'formes ete')[0].matchedHeadings,['Les formes de l’été']);
+assert.equal(filterResources(cr,'el arbol','reading')[0].id,'x');
+assert.equal(filterResources(cr,'A1','listen')[0].id,'LS-A1-01');
+assert.deepEqual(filterResources(cr,'nonexistent'),[]);
+assert.equal(filterResources(cr,'idiom','bank')[0].href,'#dictionary//idioms');
+console.log('Discovery directory headings, language aliases, bank links and filtering validated');

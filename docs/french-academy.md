@@ -152,3 +152,10 @@ The independent trilingual library now records recent reading visits, manual com
 ## v1.5 vocabulary retention laboratory
 
 Saved reading expressions automatically become independent recall cards with Spanish, English, mixed and French sentence-completion modes. Due/all queues use the existing transparent review heuristic (Again, Hard, Good, Easy); the established indicator means at least a 21-day interval and three consecutive non-Again ratings, not certified mastery. Schedule is shared across modes for each expression. Removing a saved expression also removes its schedule. Review state is validated and included in the existing browser-local backup. No raw answers are saved and no personal archive is accessed.
+
+
+## v1.6 resource discovery and hosted academy
+
+The original course ZIP is now committed to the explicitly designated public course-content directory; production hosting was verified on December 30, 2026. The unfragmented academy URL opens the Start here dashboard, with actual edition counts as linked inventory, study and reading paths, direct encyclopedia-bank shortcuts and a search form. Today remains one click away. The new Explore resources directory searches chapter and appendix titles, generated level-2/3 Markdown section headings, trilingual reading titles in all three languages, listening titles and level, and bank categories. Results are filtered by resource type and paginated; matching section titles deep-link into the reader. This is a title/heading directory, not a search of every prose sentence. Individual lexical records remain searchable in the encyclopedia, including a direct filtered bank route. Local ZIP and sample mode retain title discovery without the generated hosted section index.
+
+The build generates the lightweight discovery index from the same 116 verified public chapter and reference files. It does not read the private archive or personal progress; no new network services, account or telemetry are introduced. Independent linguistic review, authentic recording review and physical-device acceptance remain outstanding.

@@ -78,9 +78,10 @@ export function createEncyclopedia(ctx){
   if(rec.bank==='vocabulary')box.append(saveWord(id(r)));
   return box;
  }
- async function search(initial=''){
-  view.append(E('h1','Linguistic encyclopedia'),E('p','Find a word in any of the three languages, then explore its usage, conjugations and related forms.','muted'));
+ async function search(initial='',initialBank='all'){
+  view.append(E('h1','Linguistic encyclopedia'),E('p','Find a word in any of the three languages, then explore its usage, conjugations and related forms.','muted'),link('Browse all resource types →','#explore'));
   const choices=availableBanks(),bank=selectOptions([['all','All reference banks'],...choices.map(b=>[b[0],b[1]])],'Reference bank'),language=selectOptions([['all','All languages'],['fr','French'],['es','Spanish'],['en','English']],'Search language');
+  if(choices.some(b=>b[0]===initialBank))bank.value=initialBank;
   const query=E('input');query.type='search';query.placeholder='Search a word or expression…';query.value=initial;query.setAttribute('aria-label','Search dictionary');
   const category=E('input');category.type='search';category.placeholder='Optional domain or register…';category.setAttribute('aria-label','Filter by domain or register');
   const count=E('p','','muted');count.setAttribute('aria-live','polite');const results=panel();const prev=btn('← Previous',()=>{page--;draw();}),next=btn('Next →',()=>{page++;draw();});
@@ -103,7 +104,7 @@ export function createEncyclopedia(ctx){
  async function entry(bank,key){
   if(!bankMap.has(bank)||!available(bank)){view.append(E('h1','Entry unavailable'),link('← Dictionary','#dictionary'));return;}
   const b=bankMap.get(bank),rows=await bankRows(bank),r=rows.find(x=>id(x)===key);if(!isCurrent())return;
-  view.append(row(link('← Encyclopedia','#dictionary')));
+  view.append(row(link('← Encyclopedia','#dictionary//'+encodeURIComponent(bank)),link('Explore resources','#explore')));
   if(!r){view.append(E('h1','Entry not found'));return;}
   const main=panel(E('div',b[1]+' · '+key,'eyebrow'),E('h1',label(r),bank==='grammar'?'':'fr'));
   const displayed=new Set();for(const k of [...b[2],...b[3]]){displayed.add(k);if(r[k])main.append(line(k,r[k]));}

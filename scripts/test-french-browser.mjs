@@ -29,7 +29,16 @@ async function noOverflow(page){check(await page.evaluate(()=>document.documentE
 try{
  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
   const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(url);await heading(page,'Baseline and introductions');await noOverflow(page);
+  await page.goto(url);await heading(page,'Learn French through what you already know.');await noOverflow(page);
+  await page.getByLabel('Search academy resources').fill('forgotten garden');
+  await page.getByRole('button',{name:'Search resources'}).click();await heading(page,'Explore the academy');
+  await page.getByRole('link',{name:'Le jardin oublié',exact:true}).waitFor();
+  await noOverflow(page);
+  await page.getByLabel('Resource type').selectOption('chapter');
+  await page.getByText('No resource titles or headings match.',{exact:false}).waitFor();
+  await go(page,'#dictionary//vocabulary','Linguistic encyclopedia');
+  check(await page.getByLabel('Reference bank').inputValue()==='vocabulary','Direct bank route activates its filter');
+  await go(page,'#learn','Baseline and introductions');await noOverflow(page);
   await go(page,'#welcome','Learn French through what you already know.');await noOverflow(page);
   await page.getByText('The application is ready; the complete textbook is not hosted yet.',{exact:false}).waitFor();
   check(await page.locator('a[href="#install"]').count()>0,'Onboarding has local install route');
@@ -152,6 +161,14 @@ try{
   await page.goto(url);await page.locator('#course-status').filter({hasText:'Hosted content'}).waitFor();
   await go(page,'#welcome','Learn French through what you already know.');
   await page.getByText('No installation is necessary.',{exact:false}).waitFor();
+  await page.getByRole('link',{name:'Verb conjugations',exact:false}).first().click();await heading(page,'Linguistic encyclopedia');
+  check(await page.getByLabel('Reference bank').inputValue()==='verbs','Hosted bank shortcut selects verbs');
+  await go(page,'#explore/four%20types%20of%20transfer','Explore the academy');
+  await page.getByRole('link',{name:'2. Four types of transfer',exact:true}).click();
+  await page.locator('.reader').waitFor();
+  await page.waitForFunction(()=>document.activeElement?.id==='read-2-four-types-of-transfer');
+  check(await page.locator('#read-2-four-types-of-transfer').isVisible(),'Section directory opens and focuses the matching chapter section');
+  await noOverflow(page);
   await go(page,'#install','Course content');await page.getByRole('heading',{name:'Complete course hosted'}).waitFor();
   check(await page.locator('input[type=file]').count()===0,'Hosted course does not require local file');
   await go(page,'#textbook','The textbook');await page.getByText('66 of 66 chapters',{exact:false}).waitFor();

@@ -14,14 +14,15 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 <body>
   <header class="academy-header">
     <a href={base + 'pursuits/'} class="back">← LifeLoggerz / Pursuits</a>
-    <span class="edition">Academy · v1.5</span>
+    <span class="edition">Academy · v1.6</span>
   </header>
   <div class="academy" id="academy" data-base={base}>
     <aside class="sidebar">
       <div class="brand"><span class="brandmark" aria-hidden="true">F<span>·</span>2</span><div><strong>French Through<br/>Two Languages</strong><small>Learning academy</small></div></div>
-      <label class="mobile-academy-nav" for="academy-section"><span>Academy section</span><select id="academy-section"><option value="welcome">Start here</option><option value="learn">Today</option><option value="textbook">Textbook</option><option value="readings">Trilingual readings</option><option value="dictionary">Dictionary</option><option value="practice">Practice &amp; review</option><option value="listen">Listening &amp; speaking</option><option value="reference">Reference library</option><option value="assessments">Assessments</option><option value="statistics">Study statistics</option><option value="progress">My progress</option><option value="install">Course content</option></select></label>
+      <label class="mobile-academy-nav" for="academy-section"><span>Academy section</span><select id="academy-section"><option value="welcome">Start here</option><option value="explore">Explore resources</option><option value="learn">Today</option><option value="textbook">Textbook</option><option value="readings">Trilingual readings</option><option value="dictionary">Dictionary</option><option value="practice">Practice &amp; review</option><option value="listen">Listening &amp; speaking</option><option value="reference">Reference library</option><option value="assessments">Assessments</option><option value="statistics">Study statistics</option><option value="progress">My progress</option><option value="install">Course content</option></select></label>
       <nav aria-label="French academy">
         <a href="#welcome" data-route="welcome">Start here</a>
+        <a href="#explore" data-route="explore">Explore resources</a>
         <a href="#learn" data-route="learn">Today</a>
         <a href="#textbook" data-route="textbook">Textbook</a>
         <a href="#readings" data-route="readings">Trilingual readings</a>
