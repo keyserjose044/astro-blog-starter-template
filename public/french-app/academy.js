@@ -1,4 +1,5 @@
-import { guidedLesson } from './guided.js';
+import { guidedLesson, checkAnswer } from './guided.js';
+import { migrateCard, schedule, validateDecks, reviewLab } from './review.js';
 import { createEncyclopedia } from './encyclopedia.js';
 import { openPack, savedPack, persistPack, removePack } from './course-pack.js';
 import { readingLayout, chapterGroups, lastRead } from './reader.js';
@@ -10,7 +11,7 @@ const status = document.querySelector('#course-status');
 const base = root.dataset.base;
 const dataRoot = base + 'french-data/';
 const storageKey = 'llz.french.progress.v1';
-const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}});
+const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}});
 let state = blank(), persistent = true, generation = 0;
 try {
   const saved = localStorage.getItem(storageKey);
@@ -25,7 +26,7 @@ function validated(obj) {
     for(const [id,val] of Object.entries(source)){
       if(!/^[\w.-]{1,100}$/.test(id) || ['__proto__','constructor','prototype'].includes(id)) continue;
       if(key==='cards'){
-        if(val && typeof val==='object' && Number.isFinite(val.due) && val.due>=0 && Number.isInteger(val.interval) && val.interval>=0 && val.interval<=365) out.cards[id]={due:val.due,interval:val.interval};
+        if(val && typeof val==='object' && Number.isFinite(val.due) && val.due>=0 && Number.isInteger(val.interval) && val.interval>=0 && val.interval<=365) out.cards[id]=migrateCard(val);
       } else if(val===true) out[key][id]=true;
     }
   }
@@ -41,6 +42,7 @@ function validated(obj) {
       out.sessions[id]=outRecord;
     }
   }
+  out.decks=validateDecks(obj.decks);
   return out;
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));persistent=true;}catch{persistent=false;}}
@@ -190,22 +192,13 @@ async function readItem(type,id,token){
  view.append(row(idx>0?link('← '+items[idx-1].title,readerHref(type,items[idx-1].id)):null,idx<items.length-1?link(items[idx+1].title+' →',readerHref(type,items[idx+1].id)):null));
 }
 function encyclopedia(token){return createEncyclopedia({data,available:key=>manifest.preview?key==='vocabulary':!!manifest.datasets[key],saveWord:id=>mark('bookmarks',id,'Save for review'),view,isCurrent:()=>token===generation});}
-function grade(id,good){const old=state.cards[id]||{interval:0};const interval=good?Math.min(365,old.interval?old.interval*2:1):0;state.cards[id]={interval,due:Date.now()+(good?interval*86400000:10*60000)};save();}
+function rate(id,rating){state.cards[id]=schedule(state.cards[id],rating);save();}
+function grade(id,good){rate(id,good?'good':'again');}
 async function practice(dayId,token){
  const [v,c,w]=await Promise.all([data('vocabulary'),data('curriculum'),data('exercises')]);if(token!==generation)return;
- heading('Practice & review','Retrieve first. Reveal the answer only after attempting it. This is a self-graded review, not an automatic language assessment.');
- const day=chooseDay(c.days||[],dayId),vm=byId(v),wm=byId(w);let mode='daily',direction='es',queue=[],position=0,revealed=false;
- const modeSel=el('select');for(const [value,label] of [['daily','Daily assignment'],['due','Due saved / studied cards'],['saved','All saved cards']]){const o=el('option',label);o.value=value;modeSel.append(o);}
- const dirSel=el('select');for(const [value,label] of [['es','Spanish → French'],['en','English → French'],['fr','French → meaning']]){const o=el('option',label);o.value=value;dirSel.append(o);}
- const card=panel(), counter=el('p','','muted');
- view.append(row(field('Deck',modeSel),field('Direction',dirSel)),counter,card);
- function reset(){mode=modeSel.value;direction=dirSel.value;const ids=mode==='daily'?[...(day?.review_vocabulary_ids||[]),...(day?.vocabulary_ids||[])]:mode==='saved'?Object.keys(state.bookmarks):[...Object.keys(state.bookmarks),...Object.keys(state.cards)].filter(id=>!state.cards[id]||state.cards[id].due<=Date.now());queue=[...new Set(ids)].map(id=>vm.get(id)).filter(Boolean);position=0;revealed=false;draw();}
- function draw(){card.replaceChildren();counter.textContent=queue.length?Math.min(position+1,queue.length)+' / '+queue.length:'0 cards';if(position>=queue.length){card.append(el('h2',queue.length?'Session complete':'No cards in this deck'),btn('Restart deck',reset));return;}
-  const r=queue[position],id=idOf(r);card.append(el('span',direction==='fr'?'French':direction==='es'?'Spanish':'English','lang-label'),tagLang(el('div',direction==='fr'?r.French:direction==='es'?r.Spanish:r.English,'flash'),direction));
-  if(!revealed){card.append(btn('Reveal answer',()=>{revealed=true;draw();},'primary'));return;}
-  card.append(comparison(r.French,r.Spanish,r.English),row(btn('Again',()=>{grade(id,false);position++;revealed=false;draw();}),btn('Got it',()=>{grade(id,true);position++;revealed=false;draw();},'primary')));
- }
- modeSel.addEventListener('change',reset);dirSel.addEventListener('change',reset);reset();
+ heading('Practice & review','Retrieve before revealing. Rate how well you remembered each expression; the scheduler adjusts its next review date.');
+ const day=chooseDay(c.days||[],dayId),wm=byId(w);
+ reviewLab({view,records:v,day,getState:()=>state,rate,updateDecks:decks=>{state.decks=validateDecks(decks);save();},isCurrent:()=>token===generation,checkAnswer});
  const ex=panel(el('h2','Workbook practice'));const select=el('select');const opts=[['daily','Assigned exercises'],['all','All workbook exercises']];for(const [val,label] of opts){const o=el('option',label);o.value=val;select.append(o);}
  const area=el('div'),more=btn('Next 15',()=>{offset+=15;drawEx();});let offset=0;function drawEx(){const rows=select.value==='daily'?(day?.exercise_ids||[]).map(id=>wm.get(id)).filter(Boolean):w;area.replaceChildren();for(const r of rows.slice(offset,offset+15))area.append(exerciseCard(r));if(!area.childElementCount)area.append(el('p','No exercises in this selection.'));more.disabled=offset+15>=rows.length;back.disabled=offset===0;}const back=btn('Previous 15',()=>{offset=Math.max(0,offset-15);drawEx();});select.addEventListener('change',()=>{offset=0;drawEx();});ex.append(select,area,row(back,more));view.append(ex);drawEx();
 }
@@ -226,7 +219,7 @@ async function progress(token){
  const grid=el('div','','grid');grid.append(stat(count(c.days||[],'days')+' / '+(c.days||[]).length,'Study days completed'),stat(count(manifest.chapters,'chapters')+' / '+manifest.chapters.length,'Chapters marked read'),stat(count(v,'cards'),'Vocabulary cards practised'),stat(count(w,'exercises')+' / '+w.length,'Workbook items practised'),stat(count(l,'listening')+' / '+l.length,'Listening units practised'));view.append(grid);
  const sessions=Object.values(state.sessions);view.append(panel(el('h2','Guided study'),el('p',sessions.filter(x=>x.full).length+' full sessions saved · '+sessions.filter(x=>x.quick).length+' short sessions saved'),el('p','Session outcomes are self-reported practice, not a proficiency score.','muted')));
  const upload=el('input');upload.type='file';upload.accept='.json,application/json';upload.setAttribute('aria-label','Import a progress backup');const feedback=el('p','','muted');
- upload.addEventListener('change',async()=>{try{const file=upload.files?.[0];if(!file||file.size>2e6)throw Error('Choose a JSON backup under 2 MB.');const imported=validated(JSON.parse(await file.text()));if(!confirm('Replace this browser’s progress with the selected backup?'))return;state=imported;save();render();}catch(e){feedback.textContent=e.message;}});
+ upload.addEventListener('change',async()=>{try{const file=upload.files?.[0];if(!file||file.size>8e6)throw Error('Choose a JSON backup under 8 MB.');const imported=validated(JSON.parse(await file.text()));if(!confirm('Replace this browser’s progress with the selected backup?'))return;state=imported;save();render();}catch(e){feedback.textContent=e.message;}});
  view.append(panel(el('h2','Back up your learning'),btn('Download progress JSON',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='llz-french-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),field('Restore a backup',upload),feedback,el('p','Import replaces local progress only after confirmation.','muted')));
 }
 async function render(){
