@@ -1,3 +1,4 @@
+import { passages, segment } from '../public/french-app/parallel.js';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {crc32,openPack,verifyPack} from '../public/french-app/course-pack.js';
@@ -34,3 +35,8 @@ if(path){
  const bank=makeAssessment(items,p1.markdown,p2.markdown);assert.deepEqual(bank.errors,[]);
  console.log('Full content verification:',verified,'; 1,460 guided plans and assessment bank validated');
 }
+
+// Original parallel readings are independently available without the ZIP.
+assert.equal(new Set(passages.map(p=>p.id)).size,passages.length);
+for(const p of passages){assert.ok(p.rows.length>=3);for(const [fr,es,en,notes] of p.rows){assert.ok(fr&&es&&en);const parts=segment(fr,notes);assert.equal(parts.map(x=>x.text).join(''),fr);assert.equal(parts.filter(x=>x.note).length,notes.length);for(const note of notes)assert.ok(note.every(Boolean));}}
+console.log('Trilingual reading content checks passed');
