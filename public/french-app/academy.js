@@ -1,3 +1,4 @@
+import { makeAssessment, assessmentLab, validateAssessmentHistory } from './assessment.js';
 import { renderListening, validateListening, recordStage, unitComplete, linkedUnits } from './listening.js';
 import { guidedLesson, checkAnswer } from './guided.js';
 import { migrateCard, schedule, validateDecks, reviewLab } from './review.js';
@@ -12,7 +13,7 @@ const status = document.querySelector('#course-status');
 const base = root.dataset.base;
 const dataRoot = base + 'french-data/';
 const storageKey = 'llz.french.progress.v1';
-const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}, listeningDetails:{}});
+const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}, listeningDetails:{}, assessments:[]});
 let state = blank(), persistent = true, generation = 0;
 try {
   const saved = localStorage.getItem(storageKey);
@@ -45,6 +46,7 @@ function validated(obj) {
   }
   out.decks=validateDecks(obj.decks);
   out.listeningDetails=validateListening(obj.listeningDetails);
+  out.assessments=validateAssessmentHistory(obj.assessments);
   return out;
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));persistent=true;}catch{persistent=false;}}
@@ -211,11 +213,20 @@ async function listen(id,token){
  loadAudio:async path=>localPack?URL.createObjectURL(await localPack.blob(path,'audio/mpeg')):dataRoot+path,
  isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
 }
+async function assessments(token){
+ if(manifest.preview){heading('Assessments','Six original A1–C2 diagnostic sets, 35 items per level.');view.append(panel(el('p','Install the full course content pack to access the original assessment passages, questions and scoring rubrics.'),link('Install full course →','#install')));return;}
+ const h1=manifest.references.find(x=>x.id==='H1'),h2=manifest.references.find(x=>x.id==='H2');
+ if(!h1||!h2){heading('Assessment assets missing');view.append(notice('The H1 and H2 appendices are required. Check your content pack.'));return;}
+ const [items,p1,p2]=await Promise.all([data('assessments'),getJson(h1.path),getJson(h2.path)]);if(token!==generation)return;
+ const bank=makeAssessment(items,p1.markdown,p2.markdown);
+ assessmentLab({view,bank,history:()=>state.assessments,onSave:attempt=>{state.assessments=validateAssessmentHistory([...state.assessments,attempt]);save();},isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
+}
 async function progress(token){
  const [c,v,w,l]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening')]);if(token!==generation)return;
  heading('My progress','Stored on this browser only. It is not uploaded to LifeLoggerz or connected to the private Archive.');
  const count=(rows,key)=>rows.filter(x=>state[key][idOf(x)]).length;
  const grid=el('div','','grid');grid.append(stat(count(c.days||[],'days')+' / '+(c.days||[]).length,'Study days completed'),stat(count(manifest.chapters,'chapters')+' / '+manifest.chapters.length,'Chapters marked read'),stat(count(v,'cards'),'Vocabulary cards practised'),stat(count(w,'exercises')+' / '+w.length,'Workbook items practised'),stat(count(l,'listening')+' / '+l.length,'Listening units practised'));view.append(grid);
+ view.append(panel(el('h2','Assessments'),el('p',state.assessments.length+' diagnostic attempts saved'),link('Review assessment history →','#assessments')));
  const stages=Object.values(state.listeningDetails);view.append(panel(el('h2','Listening laboratory'),el('p',stages.reduce((n,x)=>n+Object.keys(x.steps||{}).length,0)+' stages practised · '+stages.filter(x=>x.dictation).length+' dictation units assessed'),el('p','Dictation comparisons and oral self-ratings are saved locally; microphone recordings are not stored.','muted')));
  const sessions=Object.values(state.sessions);view.append(panel(el('h2','Guided study'),el('p',sessions.filter(x=>x.full).length+' full sessions saved · '+sessions.filter(x=>x.quick).length+' short sessions saved'),el('p','Session outcomes are self-reported practice, not a proficiency score.','muted')));
  const upload=el('input');upload.type='file';upload.accept='.json,application/json';upload.setAttribute('aria-label','Import a progress backup');const feedback=el('p','','muted');
@@ -240,6 +251,7 @@ async function render(){
    case 'practice':await practice(id,token);break;
    case 'listen':await listen(id,token);break;
    case 'reference':if(id)await readItem('reference',id,token);else listView(manifest.references,'reference','Reference library','Browse appendices, guides, answer keys and specialized learning resources.');break;
+   case 'assessments':await assessments(token);break;
    case 'progress':await progress(token);break;
    default:heading('Page not found');view.append(link('Return to today','#learn'));
   }
