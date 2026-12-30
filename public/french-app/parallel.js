@@ -56,7 +56,7 @@ export function renderParallel({view,id,registerCleanup,getProgress,change}){
  const button=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b;};
  const p=passages.find(x=>x.id===id);
  view.append(el('h1','Trilingual reading library'),el('p','Read original short texts in French, Spanish and English. Compare natural translations line by line; tap the underlined French expressions for contextual insights. Available independently of the textbook ZIP.','muted'));
- view.append(link('My reading dashboard →','#reading-progress'));
+ const links=el('div','','row');links.append(link('My reading dashboard →','#reading-progress'),link('Practise saved expressions →','#reading-review'));view.append(links);
  if(!p){
   const select=el('select');select.setAttribute('aria-label','Filter reading level');
   for(const level of ['All levels','A1','A2','B1','B2','C1','C2']){const o=el('option',level);o.value=level;select.append(o);}
