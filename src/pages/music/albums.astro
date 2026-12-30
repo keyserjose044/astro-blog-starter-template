@@ -240,7 +240,7 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
                 data-note-raw={album.note || ''}
                 data-original-index={index}
               >
-                <img class="album-cover" src={album.cover} alt={album.title} loading="lazy" decoding="async" sizes="(max-width: 559px) 112px, (max-width: 900px) 31vw, (min-width: 901px) 220px" />
+                <img class="album-cover" src={album.cover} data-cover-fallbacks={JSON.stringify(album.coverFallbacks)} alt={album.title} loading="lazy" decoding="async" sizes="(max-width: 559px) 112px, (max-width: 900px) 31vw, (min-width: 901px) 220px" />
                 <div class="album-title">{album.title}</div>
                 <div class="album-card-meta">
                   {meta.artist ? <span><strong>{meta.artist}</strong></span> : null}
