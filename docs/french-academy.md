@@ -140,3 +140,7 @@ Four original A1–B2 readings are available without the original textbook ZIP. 
 ## v1.2 advanced readings and glossary
 
 Adds original B1 poetry, C1 essay and C2 literary prose (indicative difficulty bands, not certified levels). The seven readings span A1–C2; genre and level filters can be combined. Every reading has an accent-insensitive searchable glossary covering curated French, Spanish and English annotations. Selecting an entry returns focus to the expression in context. Glossaries work without the original textbook pack. No external text or learner data is used. Coverage remains selective, not a comprehensive word-by-word dictionary.
+
+## v1.3 active reading laboratory
+
+All seven readings include two French comprehension questions, per-paragraph translation from English or Spanish, model-answer comparison, and dictation with optional local French speech synthesis. No audio files are bundled. Actual playback requires an on-device French voice; remote voices are not selected. Speech is canceled when leaving the reading. Comparisons ignore punctuation and case but retain accents; alternate translations require self-review. Practice scores are session-only and not proficiency measures. No private archive access, microphone recording or learner data transmission.
