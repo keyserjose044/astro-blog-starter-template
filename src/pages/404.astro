@@ -9,10 +9,12 @@ const description = "The page you're looking for doesn't exist.";
 
 const groups = [
   {
-    title: 'Stats & Explore',
+    title: 'Stats',
     links: [
-      { href: '/stats/', label: 'Stats' },
+      { href: '/stats/', label: 'Stats overview' },
       { href: '/stats/#daily', label: 'Daily snapshot' },
+      { href: '/months/', label: 'Month Explorer' },
+      { href: '/years/', label: 'Year Explorer' },
     ],
   },
   {
@@ -29,8 +31,7 @@ const groups = [
     links: [
       { href: '/about/me/', label: 'About Me' },
       { href: '/about/lifeloggerz/', label: 'About LifeLoggerz' },
-      { href: '/pursuits/', label: 'Pursuits' },
-      { href: '/timeline/', label: 'Timeline' },
+      { href: '/about/lifeloggerz/?view=timeline#project-history', label: 'Project timeline' },
       { href: '/inspirations/', label: 'Inspirations' },
       { href: '/faq/', label: 'FAQ' },
     ],
@@ -81,11 +82,12 @@ const groups = [
       <div class="wrap">
         <div class="code">404</div>
         <h1 class="headline">That page isn't here.</h1>
-        <p class="lede">The site has grown and a few old paths have moved. Jump back into the current LifeLoggerz structure:</p>
+        <p class="lede">Try one of these pages or search the blog.</p>
 
         <div class="primary-links" aria-label="Primary destinations">
           <a class="btn" href="/">Home</a>
           <a class="btn" href="/blog/">Blog</a>
+          <a class="btn" href="/pursuits/">Pursuits</a>
           <a class="btn" href="/templates/">Templates</a>
         </div>
 

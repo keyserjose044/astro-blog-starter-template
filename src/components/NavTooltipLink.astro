@@ -5,16 +5,17 @@ interface Props {
   href: string;
   tip?: string;
   exact?: boolean;
+  related?: boolean;
 }
 
-const { href, tip = '', exact = false } = Astro.props;
+const { href, tip = '', exact = false, related = false } = Astro.props;
 const tooltipId = tip
   ? `nav-tip-${href.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home'}`
   : undefined;
 ---
 
 <span class="nav-tooltip-wrapper">
-  <HeaderLink href={href} exact={exact} aria-describedby={tooltipId}>
+  <HeaderLink href={href} exact={exact} related={related} aria-describedby={tooltipId}>
     <slot />
   </HeaderLink>
 

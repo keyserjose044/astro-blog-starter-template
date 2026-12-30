@@ -123,7 +123,7 @@ export const desktopChapters: Record<string, { title: string; copy: string; mile
       },
       {
         "path": "blog/",
-        "label": "Read the field notes"
+        "label": "Read the blog"
       }
     ]
   }

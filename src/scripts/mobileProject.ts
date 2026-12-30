@@ -89,6 +89,15 @@ export function initMobileProject(root: HTMLElement) {
     if (!tabs) return;
     tabs.hidden = false;
     root.dataset.currentView = view;
+    // The mobile FAQ and project guide share a document, including on Back/Forward.
+    const menu = document.querySelector('.mobile-nav .menu-links a[href$="/faq/"]');
+    const guide = document.querySelector('.mobile-nav .menu-links a[href$="/about/lifeloggerz/"]');
+    for (const link of [menu, guide]) {
+      const current = link === (view === 'faq' ? menu : guide);
+      link?.classList.toggle('active', current);
+      if (current) link?.setAttribute('aria-current', 'page');
+      else link?.removeAttribute('aria-current');
+    }
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.projectView === view)));
     panels.forEach(panel => { panel.hidden = panel.dataset.projectPanel !== view; });
   }

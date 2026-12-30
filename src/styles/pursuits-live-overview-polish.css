@@ -32,7 +32,7 @@
 /* On phones, event labels collapse to compact color marks. Make their tap behavior explicit. */
 @media(max-width:620px){
   .pursuits-page .calendar-shell::before{
-    content:'Tap a day to open its Day Explorer details.';
+    content:'Tap a day to see its daily snapshot.';
     display:block;
     padding:10px 12px 0;
     color:#78808e;

@@ -4,10 +4,11 @@ interface Props {
   href: string;
   /** If true, require exact path match (use for "/"). */
   exact?: boolean;
+  related?: boolean;
   class?: string;
 }
 
-const { href, exact = false, class: className, ...props } = Astro.props;
+const { href, exact = false, related = false, class: className, ...props } = Astro.props;
 
 const normalize = (s: string) => (s === "/" ? "/" : s.replace(/\/+$/, ""));
 const currentPath = normalize(Astro.url.pathname);
@@ -26,8 +27,8 @@ const isActive = targetUrl.hash ? false : pathMatches;
 
 <a
   href={href}
-  class:list={['header-link-root', className, { active: isActive }]}
-  aria-current={isActive ? "page" : undefined}
+  class:list={['header-link-root', className, { active: isActive || related }]}
+  aria-current={isActive ? "page" : related ? "location" : undefined}
   {...props}
 >
   <slot />
