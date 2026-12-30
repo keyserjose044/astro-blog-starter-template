@@ -1,0 +1,29 @@
+name: French academy browser checks
+on:
+  pull_request:
+    paths:
+      - 'public/french-app/**'
+      - 'src/pages/french/**'
+      - 'scripts/test-french-*.mjs'
+      - 'scripts/prepare-hosted-french.mjs'
+      - 'course-content/**'
+      - 'package.json'
+      - '.github/workflows/french-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-french-browser.mjs

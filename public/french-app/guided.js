@@ -15,6 +15,13 @@ export function checkAnswer(input,expected){
  if(unaccent(a)===unaccent(b))return 'accent';
  return 'compare';
 }
+const focusBanks={Family:'families',Nuance:'nuances',Collocation:'collocations',Phrasebank:'phrasebank',Grammar:'grammar',FalseFriend:'falseFriends',Idiom:'idioms',ContrastTriad:'contrastTriads',Pattern:'patterns',Construction:'constructions'};
+const focusAppendices={Sound:'E3',MorphPractice:'N2',FalsePractice:'G4',IdiomPractice:'D5'};
+export function focusResource(day){
+ if(!day?.focus_id)return null;
+ const bank=focusBanks[day.focus_bank],appendix=focusAppendices[day.focus_bank];
+ return {label:day.focus_label||day.focus_id,id:day.focus_id,href:bank?'#entry/'+bank+':'+encodeURIComponent(day.focus_id):appendix?'#reference/'+appendix:'#reference'};
+}
 export function makePlan(day,resources,mode='full'){
  const vm=new Map(arr(resources.vocabulary).map(r=>[rid(r),r]));
  const wm=new Map(arr(resources.exercises).map(r=>[rid(r),r]));
@@ -26,12 +33,15 @@ export function makePlan(day,resources,mode='full'){
  const active=unique(arr(day.vocabulary_ids));
  add('intro','start','Set your intention',{text:mini?'Three minutes of recall, three of listening, four of production.':'Read, retrieve, listen and produce. Use the textbook as a guide, not a translation dependency.'});
  if(!mini){
-  const chapters=arr(day.chapter_ids);
-  for(const id of chapters){const ch=cm.get(id);if(ch)add('read',id,ch.title,{ref:id,text:day.study});else missing.push('chapter '+id);}
-  if(!chapters.length&&str(day.study))add('read','study','Study the assigned material',{text:day.study});
+  const chapters=arr(day.chapter_ids),valid=[];
+  for(const id of chapters){const ch=cm.get(id);if(ch)valid.push(ch);else missing.push('chapter '+id);}
+  if(valid.length)add('read',rid(valid[0]),'Read one small section',{ref:rid(valid[0]),chapters:valid,text:day.study});
+  else if(str(day.study))add('read','study','Study the assigned material',{text:day.study});
+  const focus=focusResource(day);
+  if(focus)add('focus',focus.id,'Focus resource',{focus,text:'Use this resource within your planned focus block ('+(day.focus_minutes||0)+' min). It is not an additional study session.'});
  }
  const reviews=mini?review.slice(0,3):review;
- const newIds=mini?active.slice(0,Math.max(1,3-reviews.length)):active;
+ const newIds=mini?active.slice(0,Math.max(0,3-reviews.length)):active;
  for(const id of unique([...reviews,...newIds])){
   const r=vm.get(id);if(!r){missing.push('vocabulary '+id);continue;}
   if(!str(r.French)||(!str(r.Spanish)&&!str(r.English))){missing.push('incomplete vocabulary '+id);continue;}
@@ -43,6 +53,7 @@ export function makePlan(day,resources,mode='full'){
  if(!mini){
   for(const id of unique(arr(day.exercise_ids))){const ex=wm.get(id);if(ex)add('exercise',id,'Apply what you learned',{record:ex,ref:id});else missing.push('exercise '+id);}
  }
+ if(!mini&&day.day_type==='Quarterly diagnostic'&&day.assessment_level)add('diagnostic',day.assessment_level,'Quarterly diagnostic',{level:day.assessment_level,text:day.assessment_note||'Choose one level only.'});
  if(str(day.listening))add('listen','listen','Listen and shadow',{text:day.listening});
  if(str(day.production))add('produce','produce','Speak or write',{text:day.production});
  if(!mini&&arr(day.recognition_vocabulary_ids).length)add('recognize','optional','Optional recognition vocabulary',{records:unique(arr(day.recognition_vocabulary_ids)).map(id=>vm.get(id)).filter(Boolean)});
@@ -63,7 +74,7 @@ export function sessionSummary(plan,results){
   recall:graded.filter(s=>results[s.key]==='match'||results[s.key]==='self').length,
   again:graded.filter(s=>results[s.key]==='again').length,
   skipped:plan.steps.filter(s=>results[s.key]==='skip').length,
-  requiredSkipped:plan.steps.filter(s=>s.kind!=='recognize'&&results[s.key]==='skip').length,
+  requiredSkipped:plan.steps.filter(s=>!['recognize','focus','exercise'].includes(s.kind)&&results[s.key]==='skip').length,
   graded:graded.length,complete:plan.steps.every(s=>!!results[s.key])};
 }
 const E=(t,s='',c='')=>{const n=document.createElement(t);if(s!==''&&s!=null)n.textContent=String(s);if(c)n.className=c;return n;};
@@ -76,7 +87,7 @@ function lang(label,value,code){
  return add(E('div','','guided-language'),E('span',label,'lang-label'),t);
 }
 function comparison(r){return add(E('div','','guided-comparison'),lang('French',r.French,'fr'),lang('Spanish',r.Spanish,'es'),lang('English',r.English,'en'),r['Usage / frame / trap']?E('p',r['Usage / frame / trap'],'muted'):null);}
-const titles={intro:'Start',read:'Read',discover:'Learn',recall:'Recall',exercise:'Apply',listen:'Listen',produce:'Produce',recognize:'Explore',reflect:'Reflect'};
+const titles={intro:'Start',read:'Read',discover:'Learn',recall:'Recall',exercise:'Apply',listen:'Listen',produce:'Produce',recognize:'Explore',focus:'Focus',diagnostic:'Diagnostic',reflect:'Reflect'};
 export function guidedLesson(ctx){
  const {view,day,resources,mode,load,save,finish,grade,markExercise,isCurrent}=ctx;
  const plan=makePlan(day,resources,mode);let draft=reconcileDraft(load(),plan),stepStart=Date.now(),left=false;
@@ -107,7 +118,9 @@ export function guidedLesson(ctx){
   const next=(label='Continue')=>card.append(row(button(label,()=>complete('done',s.key),'primary')));
   const skip=()=>card.append(button('Skip this step',()=>complete('skip',s.key),'guided-skip'));
   if(s.kind==='intro'||s.kind==='reflect'){card.append(E('p',s.text));next(s.kind==='intro'?'Begin lesson':'See session review');}
-  else if(s.kind==='read'){card.append(E('p',s.text||'Read the chapter, then return here.'));if(s.ref)card.append(link('Open assigned chapter →','#chapter/'+encodeURIComponent(s.ref)));next('I have read it');skip();}
+  else if(s.kind==='read'){card.append(E('p',s.text||'Read the chapter, then return here.'));for(const ch of s.chapters||[])card.append(E('p'),link(ch.title+' →','#chapter/'+encodeURIComponent(rid(ch))));next('I studied a section');skip();}
+  else if(s.kind==='focus'){card.append(E('p',s.text),link(s.focus.label+' · '+s.focus.id+' →',s.focus.href));next('Reviewed focus resource');skip();}
+  else if(s.kind==='diagnostic'){card.append(E('p',s.text),link('Open '+s.level+' diagnostic →','#assessments/'+s.level));next('I completed the planned diagnostic');skip();}
   else if(s.kind==='discover'){card.append(comparison(s.record));next('Try to recall it');}
   else if(s.kind==='recall'){
    const r=s.record;const prompt=s.direction==='es'?r.Spanish:r.English;
@@ -126,7 +139,7 @@ export function guidedLesson(ctx){
    card.append(input,row(submit,reveal),feedback);skip();
   }
   else if(s.kind==='exercise'){
-   const r=s.record;card.append(E('p',r.Prompt||r.prompt||r.question||'Complete the assigned exercise.'));
+   const r=s.record;card.append(E('p','Optional supporting exercise within the existing study budget.','muted'),E('p',r.Prompt||r.prompt||r.question||'Complete the assigned exercise.'));
    const input=E('textarea');input.rows=4;input.setAttribute('aria-label','Your practice answer');input.placeholder='Work out your answer before revealing the model.';
    card.append(input);const reveal=button('Compare with model',()=>{reveal.disabled=true;input.disabled=true;
     card.append(E('h3','Model answer'),E('p',r['Model answer']||r['Model answer or scoring']||r.answer||'Review the assigned reference.'),E('p',r['Explanation / review']||r.explanation||'','muted'),row(button('Needs practice',()=>complete('again',s.key)),button('Practised successfully',()=>complete('self',s.key),'primary')));});card.append(reveal);skip();

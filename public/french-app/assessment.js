@@ -107,7 +107,7 @@ function scoreCard(result,level){
  return p;
 }
 export function assessmentLab(ctx){
- const {view,bank,history,onSave,isCurrent,registerCleanup}=ctx;
+ const {view,bank,history,onSave,isCurrent,registerCleanup,initialLevel}=ctx;
  view.append(E('h1','Assessments'),E('p','Original A1–C2 home diagnostics. These are not official DELF/DALF exams, validated placement tests or proof of a CEFR level.','notice'));
  if(bank.errors.length){view.append(panel(E('h2','Assessment assets incomplete'),E('p',bank.errors.slice(0,12).join('; '))));return;}
  const host=E('div','','assessment-lab');view.append(host);
@@ -117,6 +117,7 @@ export function assessmentLab(ctx){
  const active=()=>!closed&&isCurrent();
  function menu(){
   host.replaceChildren();const level=options(LEVELS.map(l=>[l,l]),'Assessment level'),scope=options([['full','Complete diagnostic'],...SKILLS.map(s=>[s,s])],'Assessment scope');
+  if(LEVELS.includes(initialLevel))level.value=initialLevel;
   const method=options([['self','Self-assessment'],['partner','Partner / tutor assessment']],'Assessment method');
   host.append(panel(E('h2','Choose a diagnostic'),E('p','35 items per level. Start with A2 or B1 if uncertain. Work without translation aids; score the original material after attempting it.'),row(field('Level',level),field('Scope',scope),field('Scorer',method)),btn('Start assessment',()=>start(level.value,scope.value,method.value),'primary')));
   const h=panel(E('h2','Saved assessment history'),E('p','Scores stay on this browser and in progress backups. Retesting the same paper measures practice as well as ability.','muted'));

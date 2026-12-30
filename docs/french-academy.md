@@ -106,3 +106,21 @@ Study statistics records browser-local activity by the actual local calendar dat
 The existing LLZ archive's languageMinutes field represents all languages. The French-only CSV is intended for manual reconciliation, not automatic addition to existing language totals. No public archive, private diary, spreadsheet or API records are modified or transmitted. The dashboard links to existing LLZ language statistics and the Languages pursuit.
 
 Run `node scripts/test-french-activity.mjs` for 19 regression checks covering date validation, aggregation, streaks, calendar placement, CSV export, idle/background time and midnight splitting. Real-browser clock behavior, multi-tab use and full device acceptance testing remain outstanding.
+
+## v0.9 reliability and hosting preparation
+
+The guided lesson uses one small reading section from the day's assigned chapter choices, links the original focus resource within the existing time budget, limits quick recall to three cards, and links quarterly diagnostics to their suggested assessment level. Optional exercises, focus and recognition do not block completion. The mobile section selector reaches every academy route while retaining four quick links. Demo activity is excluded from actual course statistics; storage errors are visibly reported.
+
+The local installer now checks ZIP CRCs, actual counts and unique IDs in eight principal datasets, and all listening audio paths, then verifies every packaged course asset before installation. The exact revised installer passed against the original v1.0 ZIP in Node 22 (231 course assets). Local Chromium could launch but the environment blocked navigation to its localhost server; real-browser installation was not verified here.
+
+Production builds run all eight French regression suites before Astro. A dedicated browser workflow exercises the built preview on desktop and mobile; its complete-course checks run when the original ZIP is supplied. To run the full content integration checks locally, set LLZ_FRENCH_PACK to the original ZIP path and run npm run test:french. The checks include all daily plans and original assessment passages. Browser checks require Playwright and Chromium.
+
+### Direct hosting
+
+The build now supports the single original archive at:
+
+    course-content/LLZ_French_Academy_v1.0_Content_Pack.zip
+
+Place that specific content ZIP in the repository and commit it through the normal publication workflow. The prebuild verifies it and extracts the declared public JSON and MP3 assets into public/french-data. It refuses to overwrite a manually installed data directory. No ZIP is committed by this release; the GitHub connector has no direct local-file upload path, so a one-time transfer of the actual archive remains necessary. Once transferred, visitors will automatically load the hosted content without installing a local ZIP. The existing browser installer remains available. Do not upload the private LLZ archive or personal logs.
+
+The manuscript is an original personal-learning edition, not independently reviewed publication-ready educational content. Full real-device acceptance, native speech validation and external linguistic review remain outstanding.

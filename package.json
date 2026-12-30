@@ -33,7 +33,9 @@
     "check": "node scripts/ensure-static-placeholders.mjs && node scripts/cache-composer-portraits.mjs && astro build && tsc && wrangler deploy --dry-run",
     "deploy": "wrangler deploy",
     "dev": "node scripts/ensure-static-placeholders.mjs && node scripts/cache-composer-portraits.mjs && astro dev",
-    "preview": "node scripts/ensure-static-placeholders.mjs && node scripts/cache-composer-portraits.mjs && astro build && wrangler dev"
+    "preview": "node scripts/ensure-static-placeholders.mjs && node scripts/cache-composer-portraits.mjs && astro build && wrangler dev",
+    "test:french": "node scripts/test-french-reader.mjs && node scripts/test-french-encyclopedia.mjs && node scripts/test-french-guided.mjs && node scripts/test-french-review.mjs && node scripts/test-french-listening.mjs && node scripts/test-french-assessment.mjs && node scripts/test-french-activity.mjs && node scripts/test-french-integration.mjs",
+    "prebuild": "npm run test:french && node scripts/prepare-hosted-french.mjs"
   },
   "type": "module"
 }
