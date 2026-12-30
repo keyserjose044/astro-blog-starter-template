@@ -1,3 +1,4 @@
+import { renderReadingReview } from './reading-review.js';
 import { renderReadingDashboard, validateReadingProgress, changeReading } from './reading-progress.js';
 import { renderParallel, passages } from './parallel.js';
 import { dayKey, validateActivity, addActivity, makeClock, activityDashboard } from './activity.js';
@@ -118,7 +119,7 @@ async function boot(){
  await render();
 }
 function welcome(){
- const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.4','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
+ const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.5','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
  intro.append(row(link(manifest.preview?'Install the complete course →':'Start today’s lesson →',manifest.preview?'#install':'#learn','guided-start guided-primary'),link(manifest.preview?'Try the sample lesson':'Browse the textbook',manifest.preview?'#learn':'#textbook','guided-start')));
  view.append(intro);
  const access=panel(el('h2','Your access'),el('p',manifest.preview?'The application is ready; the complete textbook is not hosted yet. Use the original content ZIP to unlock the full library on this device.':localPack?'The complete course is loaded from your local content pack.':'The complete course is served by LifeLoggerz. No installation is necessary.'),el('p','Your study history stays in this browser. Export a backup from My progress when switching devices. No account is required.','muted'));view.append(access);
@@ -266,16 +267,17 @@ async function progress(token){
 }
 async function render(){
  flushStudy();activityKind=null;const token=++generation;try{routeCleanup();}finally{routeCleanup=()=>{};}for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
- const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':route==='reading-progress'?'readings':route;
+ const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':['reading-progress','reading-review'].includes(route)?'readings':route;
  const mobileNav=document.querySelector('#academy-section');if(mobileNav&&[...mobileNav.options].some(o=>o.value===active))mobileNav.value=active;
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
   view.replaceChildren();
-  if(manifest.preview&&route!=='install'&&route!=='readings'&&route!=='reading-progress')view.append(panel(el('p','Sample mode. Install the full course ZIP to unlock the original textbook.','muted'),link('Install full course →','#install')));
+  if(manifest.preview&&route!=='install'&&route!=='readings'&&route!=='reading-progress'&&route!=='reading-review')view.append(panel(el('p','Sample mode. Install the full course ZIP to unlock the original textbook.','muted'),link('Install full course →','#install')));
   switch(route){
    case 'welcome':welcome();break;
    case 'readings':renderParallel({view,id,...readingActions,registerCleanup:fn=>{routeCleanup=fn;}});break;
    case 'reading-progress':renderReadingDashboard({view,passages,...readingActions});break;
+   case 'reading-review':renderReadingReview({view,passages,...readingActions});break;
    case 'learn':await learn(id,token);break;
    case 'session':await session(id,mode==='quick'?'quick':'full',token);break;
    case 'textbook':listView(manifest.chapters,'chapter','The textbook','Read the chapters at your own pace. The daily plan links directly to assigned material.');break;

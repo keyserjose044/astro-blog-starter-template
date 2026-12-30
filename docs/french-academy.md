@@ -148,3 +148,7 @@ All seven readings include two French comprehension questions, per-paragraph tra
 ## v1.4 personal reading dashboard
 
 The independent trilingual library now records recent reading visits, manual completion, bookmarks, saved curated expressions, and the latest checked result per distinct comprehension, dictation and translation prompt. Empty free-text attempts are not recorded. No raw answers are saved; exact-match comparisons are not translation quality scores. Reading history and saved items are part of the existing validated browser-local progress JSON export/import. The dashboard is available in the library and My progress. No archive access, login, telemetry or cloud synchronization.
+
+## v1.5 vocabulary retention laboratory
+
+Saved reading expressions automatically become independent recall cards with Spanish, English, mixed and French sentence-completion modes. Due/all queues use the existing transparent review heuristic (Again, Hard, Good, Easy); the established indicator means at least a 21-day interval and three consecutive non-Again ratings, not certified mastery. Schedule is shared across modes for each expression. Removing a saved expression also removes its schedule. Review state is validated and included in the existing browser-local backup. No raw answers are saved and no personal archive is accessed.

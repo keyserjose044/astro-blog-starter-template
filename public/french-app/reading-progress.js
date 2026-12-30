@@ -1,12 +1,13 @@
+import { migrateCard, schedule } from './review.js';
 // Browser-local reading history. Only known reading IDs and valid prompt IDs are accepted.
 export function validateReadingProgress(input,passages){
  const out={};if(!input||typeof input!=='object'||Array.isArray(input))return out;
  for(const p of passages){
   const r=Object.hasOwn(input,p.id)?input[p.id]:null;if(!r||typeof r!=='object'||Array.isArray(r))continue;
   const validDate=t=>typeof t==='number'&&Number.isSafeInteger(t)&&t>0&&t<=8640000000000000?t:0;
-  const x={lastVisit:validDate(r.lastVisit),bookmarked:r.bookmarked===true,completed:r.completed===true,saved:{},quiz:{},dictation:{},translation:{}};
+  const x={lastVisit:validDate(r.lastVisit),bookmarked:r.bookmarked===true,completed:r.completed===true,saved:{},quiz:{},dictation:{},translation:{},review:{}};
   for(let i=0;i<p.rows.length;i++){
-   for(let j=0;j<p.rows[i][3].length;j++){const k=i+':'+j;if(r.saved?.[k]===true)x.saved[k]=true;}
+   for(let j=0;j<p.rows[i][3].length;j++){const k=i+':'+j;if(r.saved?.[k]===true){x.saved[k]=true;const card=r.review?.[k];if(card&&typeof card==='object'&&Number.isFinite(card.due)&&card.due>=0&&Number.isInteger(card.interval)&&card.interval>=0&&card.interval<=365)x.review[k]=migrateCard(card);}}
    if(typeof r.dictation?.[i]==='boolean')x.dictation[i]=r.dictation[i];
    for(const lang of ['1','2']){const k=lang+':'+i;if(typeof r.translation?.[k]==='boolean')x.translation[k]=r.translation[k];}
   }
@@ -18,10 +19,11 @@ export function validateReadingProgress(input,passages){
 export function changeReading(progress,passages,id,action,key,value){
  if(!passages.some(p=>p.id===id))return progress;
  const next=validateReadingProgress(progress,passages);
- const r=next[id]||{lastVisit:0,bookmarked:false,completed:false,saved:{},quiz:{},dictation:{},translation:{}};
+ const r=next[id]||{lastVisit:0,bookmarked:false,completed:false,saved:{},quiz:{},dictation:{},translation:{},review:{}};
  if(action==='visit')r.lastVisit=Date.now();
  else if(action==='bookmarked'||action==='completed')r[action]=value===true;
- else if(action==='saved'){if(value===true)r.saved[key]=true;else delete r.saved[key];}
+ else if(action==='saved'){if(value===true)r.saved[key]=true;else {delete r.saved[key];delete r.review[key];}}
+ else if(action==='review'&&r.saved[key]===true&&['again','hard','good','easy'].includes(value))r.review[key]=schedule(r.review[key]||{},value);
  else if(['quiz','dictation','translation'].includes(action)&&typeof value==='boolean')r[action][key]=value;
  next[id]=r;return validateReadingProgress(next,passages);
 }
@@ -36,7 +38,7 @@ export function renderReadingDashboard({view,passages,getProgress,change}){
  const link=(text,href)=>{const a=el('a',text);a.href=href;return a;};
  const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b;};
  const panel=()=>el('section','','panel');
- const area=el('div');view.append(el('h1','My reading dashboard'),el('p','Reading progress stays in this browser and is included in the academy progress JSON backup. Results reflect the latest checked attempt per prompt, not a proficiency score.','muted'),link('← Reading library','#readings'),area);
+ const area=el('div');view.append(el('h1','My reading dashboard'),el('p','Reading progress stays in this browser and is included in the academy progress JSON backup. Results reflect the latest checked attempt per prompt, not a proficiency score.','muted'),link('← Reading library','#readings'),link('Practise saved expressions →','#reading-review'),area);
  const draw=()=>{
   area.replaceChildren();const state=getProgress(),totals=readingTotals(state),grid=el('div','','grid');
   for(const [n,t] of [[totals.completed+' / '+passages.length,'Readings marked complete'],[totals.visited,'Readings opened'],[totals.bookmarked,'Bookmarked readings'],[totals.saved,'Saved expressions'],[totals.correct+' / '+totals.quiz,'Latest comprehension answers correct'],[totals.dictation,'Distinct dictation prompts checked'],[totals.translation,'Distinct translation prompts checked']]){
