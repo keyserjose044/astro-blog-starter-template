@@ -101,6 +101,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
         <div class="hero-actions">
           {!embedded && <a href="#roadmap">See the development map ↓</a>}
           <a href={link('pursuits/#calendar')}>Open the calendar ↗</a>
+          {active === 'languages' && <a href={link('french/')}>French Through Two Languages ↗</a>}
         </div>
       </div>
     </section>
