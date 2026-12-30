@@ -1,3 +1,4 @@
+import { renderParallel } from './parallel.js';
 import { dayKey, validateActivity, addActivity, makeClock, activityDashboard } from './activity.js';
 import { makeAssessment, assessmentLab, validateAssessmentHistory, scoreAssessment } from './assessment.js';
 import { renderListening, validateListening, recordStage, unitComplete, linkedUnits } from './listening.js';
@@ -114,12 +115,12 @@ async function boot(){
  await render();
 }
 function welcome(){
- const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.0','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
+ const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.1','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
  intro.append(row(link(manifest.preview?'Install the complete course →':'Start today’s lesson →',manifest.preview?'#install':'#learn','guided-start guided-primary'),link(manifest.preview?'Try the sample lesson':'Browse the textbook',manifest.preview?'#learn':'#textbook','guided-start')));
  view.append(intro);
  const access=panel(el('h2','Your access'),el('p',manifest.preview?'The application is ready; the complete textbook is not hosted yet. Use the original content ZIP to unlock the full library on this device.':localPack?'The complete course is loaded from your local content pack.':'The complete course is served by LifeLoggerz. No installation is necessary.'),el('p','Your study history stays in this browser. Export a backup from My progress when switching devices. No account is required.','muted'));view.append(access);
  const stats=el('div','','grid welcome-counts');for(const [n,t] of [[66,'Chapters'],[11957,'Vocabulary records'],[730,'Daily assignments'],[2371,'Workbook exercises'],[72,'Audio recordings'],[210,'Assessment items']])stats.append(stat(n.toLocaleString(),t));view.append(stats,el('p','Complete v1.0 content edition inventory; sample mode contains only a few demonstration records.','muted'));
- const sections=[['Today','Follow the two-year study plan, with full or quick guided lessons.','#learn'],['Textbook','Read comparative explanations and hide a comparison language for recall.','#textbook'],['Encyclopedia','Explore vocabulary, idioms, grammar, conjugations and linked word families.','#dictionary'],['Practice','Review saved, due, difficult and custom vocabulary decks.','#practice'],['Listening & speaking','Listen, transcribe, shadow and practise oral production.','#listen'],['Assessments','Try original level-specific home diagnostics.','#assessments'],['Study statistics','Review your calendar, activity and diagnostic history.','#statistics'],['Reference library','Browse the original appendices and specialist reference banks.','#reference']];
+ const sections=[['Today','Follow the two-year study plan, with full or quick guided lessons.','#learn'],['Trilingual readings','Read original French, Spanish and English texts side by side.','#readings'],['Textbook','Read comparative explanations and hide a comparison language for recall.','#textbook'],['Encyclopedia','Explore vocabulary, idioms, grammar, conjugations and linked word families.','#dictionary'],['Practice','Review saved, due, difficult and custom vocabulary decks.','#practice'],['Listening & speaking','Listen, transcribe, shadow and practise oral production.','#listen'],['Assessments','Try original level-specific home diagnostics.','#assessments'],['Study statistics','Review your calendar, activity and diagnostic history.','#statistics'],['Reference library','Browse the original appendices and specialist reference banks.','#reference']];
  const grid=el('div','','grid welcome-links');for(const [title,description,href] of sections)grid.append(panel(el('h2',title),el('p',description),link('Open '+title.toLowerCase()+' →',href)));
  view.append(grid,panel(el('h2','About this edition'),el('p','The personal-learning manuscript was developed for an English–Spanish bilingual learner. Independent linguistic and editorial review is pending. Audio is synthetic; assessments and practice outcomes are not certified proficiency scores.'),link('Course content and installation →','#install')));
 }
@@ -266,9 +267,10 @@ async function render(){
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
   view.replaceChildren();
-  if(manifest.preview&&route!=='install')view.append(panel(el('p','Sample mode. Install the full course ZIP to unlock the original textbook.','muted'),link('Install full course →','#install')));
+  if(manifest.preview&&route!=='install'&&route!=='readings')view.append(panel(el('p','Sample mode. Install the full course ZIP to unlock the original textbook.','muted'),link('Install full course →','#install')));
   switch(route){
    case 'welcome':welcome();break;
+   case 'readings':renderParallel({view,id});break;
    case 'learn':await learn(id,token);break;
    case 'session':await session(id,mode==='quick'?'quick':'full',token);break;
    case 'textbook':listView(manifest.chapters,'chapter','The textbook','Read the chapters at your own pace. The daily plan links directly to assigned material.');break;

@@ -132,3 +132,7 @@ The Start here guide introduces the bilingual method, complete edition inventory
 The v0.9 desktop/mobile preview browser workflow and production validation passed before merge. v1.0 adds onboarding checks plus conditional hosted and local full-pack browser checks. Production integration tests automatically discover the original ZIP at the documented repository path. No course archive is included by this application-only change. The verified 12,294,163-byte original pack is ready for upload; the `course-content/README.md` provides its SHA-256 and exact destination. Full hosted release is conditional on that one-time file transfer and subsequent successful validation/deployment.
 
 This is the v1.0 application for the personal-learning edition, not a claim of a fully hosted or professionally certified textbook. Physical-device microphone, long-session accessibility and independent linguistic review remain outstanding.
+
+## v1.1 trilingual reading library
+
+Four original A1–B2 readings are available without the original textbook ZIP. Each has aligned natural French, Spanish and English paragraphs, individually hideable comparison languages, and curated French expression glosses. The mobile layout stacks each aligned paragraph. The texts and notes are authored for this personal-learning edition; no third-party articles are copied. They are not a substitute for the original textbook. Word coverage is selective; C1/C2 texts, speech, bookmarks and comprehension exercises are future extensions. No learner data is collected by this module.
