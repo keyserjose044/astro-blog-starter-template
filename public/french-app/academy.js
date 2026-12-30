@@ -115,7 +115,7 @@ async function boot(){
  await render();
 }
 function welcome(){
- const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.1','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
+ const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.2','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
  intro.append(row(link(manifest.preview?'Install the complete course →':'Start today’s lesson →',manifest.preview?'#install':'#learn','guided-start guided-primary'),link(manifest.preview?'Try the sample lesson':'Browse the textbook',manifest.preview?'#learn':'#textbook','guided-start')));
  view.append(intro);
  const access=panel(el('h2','Your access'),el('p',manifest.preview?'The application is ready; the complete textbook is not hosted yet. Use the original content ZIP to unlock the full library on this device.':localPack?'The complete course is loaded from your local content pack.':'The complete course is served by LifeLoggerz. No installation is necessary.'),el('p','Your study history stays in this browser. Export a backup from My progress when switching devices. No account is required.','muted'));view.append(access);
