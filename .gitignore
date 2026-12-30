@@ -29,3 +29,6 @@ pnpm-debug.log*
 
 # Generated image previews
 /public/previews/
+
+# Unpublished French manuscript / generated local course pack
+/public/french-data/
