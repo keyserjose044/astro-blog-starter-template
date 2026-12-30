@@ -12,7 +12,7 @@ export const BANKS=[
  ['familyMembers','Family members',['French','Spanish','English'],['Family anchor','Part of speech','Role','Domain']],
  ['patterns','Word formation',['French pattern','Spanish meaning cue','English meaning cue','French examples','Spanish examples (aligned order)','English examples (aligned order)'],['Pattern type','Limits and exceptions']],
  ['contrastTriads','Spanish–English contrasts',['Spanish','English','French for Spanish meaning','French for English meaning'],['Spanish meaning (English)','English meaning (Spanish)','Contrast type','Usage note']],
- ['phrasebank','Comparative phrasebank',['French','Spanish','English','French phrase','Natural Spanish','Natural English','Spanish natural','English natural'],['Category','Topic','Register','Structural Spanish','Structural English','Spanish structural','English structural','Note','Mental bridge']]
+ ['phrasebank','Comparative phrasebank',['French','Spanish','English','French phrase','Natural Spanish','Natural English','Spanish natural','English natural'],['Category','Topic','Register','Structural Spanish','Structural English','Spanish structural','English structural','Spanish structural bridge','English structural bridge','Note','Usage','Mental bridge']]
 ];
 const bankMap=new Map(BANKS.map(x=>[x[0],x]));
 const sourceMap={Vocabulary:'vocabulary',Idiom:'idioms',FalseFriend:'falseFriends',Construction:'constructions',Collocation:'collocations',Nuance:'nuances',Phrasebank:'phrasebank',ContrastTriad:'contrastTriads'};
@@ -21,7 +21,8 @@ const id=r=>String(r.ID||r.id||r['Rule ID']||'');
 const label=r=>r.French||r.Infinitive||r.Topic||r.construction||r.Terms||r['Family anchor']||r['French pattern']||r['French for Spanish meaning']||r['French phrase']||r.french||id(r);
 const lang=k=>{if(k==='Infinitive'||k==='construction'||k==='Terms'||k==='Family anchor')return 'fr';if(k==='Spanish meaning (English)')return 'en';if(k==='English meaning (Spanish)')return 'es';if(/^French|^french/.test(k))return 'fr';if(/Spanish|spanish/.test(k))return 'es';if(/English|english/.test(k))return 'en';return '';};
 const stripArticle=s=>s.replace(/^(?:le|la|les|un|une|des|du|de la|de l')\s+|^l'/,'');
-export function scoreText(value,q){const t=fold(value);if(!t||!q)return 0;if(t===q)return 120;if(stripArticle(t)===q)return 105;if(t.startsWith(q+' ')||t.startsWith(q+"'"))return 85;if(t.startsWith(q))return 70;const parts=t.split(/[^\p{L}\p{N}]+/u);if(parts.includes(q))return 65;if(t.includes(q))return 35;return 0;}
+const accented=s=>String(s??'').normalize('NFC').toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
+export function scoreText(value,q,rawQuery=q){const t=fold(value),raw=accented(value),exact=accented(rawQuery);if(!t||!q)return 0;if(raw===exact)return 160;if(stripArticle(raw)===exact)return 145;if(t===q)return 120;if(stripArticle(t)===q)return 105;if(t.startsWith(q+' ')||t.startsWith(q+"'"))return 85;if(t.startsWith(q))return 70;const parts=t.split(/[^\p{L}\p{N}]+/u);if(parts.includes(q))return 65;if(t.includes(q))return 35;return 0;}
 export function makeIndex(bank,rows){
  const spec=bankMap.get(bank);if(!spec)return [];
  return rows.map((r,i)=>{
@@ -37,7 +38,7 @@ export function ranked(index,query,language='all',category=''){
  for(const rec of index){
   if(categoryKey&&!rec.context.includes(categoryKey))continue;
   const fields=language==='all'?rec.primary:rec.primary.filter(f=>f.lang===language);
-  let score=q?Math.max(0,...fields.map(f=>scoreText(f.value,q))):1;
+  let score=q?Math.max(0,...fields.map(f=>scoreText(f.value,q,query))):1;
   if(q&&language==='all'&&!score&&rec.extra.includes(q))score=12;
   if(!score)continue;out.push({...rec,score});
  }
