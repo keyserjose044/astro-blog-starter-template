@@ -295,9 +295,9 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
                   <a
                     class="thumb-guide"
                     href={t.postUrl ?? t.href}
-                    aria-label={t.postUrl ? `Read the guide for ${t.title}` : `Open ${t.title}`}
+                    aria-label={t.postUrl ? `Read guide for ${t.title}` : `Open ${t.title}`}
                   >
-                    {t.postUrl && <span class="guide-badge">Guide included</span>}
+                    {t.postUrl && <span class="guide-badge">Read guide</span>}
                   </a>
                   {t.postUrl && (
                     <button type="button" class="sheet-zoom" hidden data-title={t.compactTitle ?? t.title}
