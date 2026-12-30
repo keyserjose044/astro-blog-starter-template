@@ -81,7 +81,7 @@ export function renderListening(ctx){
  const header=panel(row(link('← All units','#listen'),E('span',u.level,'eyebrow')),fr('h2',u.title));view.append(header);
  const nav=E('div','','listening-stages');nav.setAttribute('role','group');nav.setAttribute('aria-label','Listening exercise stages');
  const body=E('section','','panel listening-body');view.append(nav,body);
- let stage='listen',serial=0,disposed=false,cleanupStage=()=>{};
+ let stage='listen',serial=0,disposed=false,saved=false,cleanupStage=()=>{};
  const active=()=>isCurrent()&&!disposed;
  registerCleanup(()=>{disposed=true;cleanupStage();});
  const names={listen:'1. Listen',dictation:'2. Dictation',shadow:'3. Shadow',speak:'4. Speak'};
@@ -90,7 +90,7 @@ export function renderListening(ctx){
   for(const k of kinds){const b=button(names[k]+(progress[k]?' ✓':''),()=>{stage=k;draw();});b.setAttribute('aria-pressed',String(k===stage));nav.append(b);}
  }
  function finish(result={}){
-  if(!active())return;saveStage(u.id,stage,result);tabs();
+  if(!active()||saved)return;saved=true;saveStage(u.id,stage,result);tabs();
   const n=kinds.indexOf(stage);const msg=E('p',n===3?'Speaking practice saved.':'Stage saved.','notice');body.append(msg);
   if(n<3)body.append(button('Next stage →',()=>{stage=kinds[n+1];draw();},'primary'));
   else body.append(link('Back to all units →','#listen'));
@@ -124,10 +124,10 @@ export function renderListening(ctx){
    }catch(e){releaseStream();if(!disposed){record.disabled=false;msg.textContent='Microphone unavailable: '+e.message;}}
   },'primary');
   const stopButton=button('Stop',stop);stopButton.disabled=true;box.append(row(record,stopButton),msg,output);
-  const previous=cleanupStage;cleanupStage=()=>{disposed=true;stop();output.pause();output.removeAttribute('src');if(url)URL.revokeObjectURL(url);chunks=[];previous();};
+  const previous=cleanupStage;cleanupStage=()=>{disposed=true;stop();output.pause();output.removeAttribute('src');output.load();if(url)URL.revokeObjectURL(url);chunks=[];previous();};
  }
  function draw(){
-  cleanupStage();cleanupStage=()=>{};const token=++serial;tabs();body.replaceChildren();if(!active())return;
+  cleanupStage();cleanupStage=()=>{};const token=++serial;saved=false;tabs();body.replaceChildren();if(!active())return;
   const old=getState().details[u.id];if(old?.steps?.[stage])body.append(E('p','Previously practised. You can repeat this stage.','muted'));
   if(stage==='listen'){
    body.append(E('h2','Listen without the transcript'),E('p','Play the recording and answer the questions before comparing with the model.'));
