@@ -9,7 +9,7 @@ export function validateActivity(source){
  const out={};if(!source||typeof source!=='object'||Array.isArray(source))return out;
  for(const [date,x] of Object.entries(source).filter(([d])=>validDate(d)).sort(([a],[b])=>a.localeCompare(b)).slice(-3660)){
   if(!x||typeof x!=='object')continue;
-  const seconds={};for(const k of ACTIVITIES){const v=cap(x.seconds?.[k],86400);if(v)seconds[k]=v;}
+  const seconds={};let remaining=86400;for(const k of ACTIVITIES){const v=cap(x.seconds?.[k],remaining);if(v)seconds[k]=v;remaining-=v;}
   const counts={};for(const k of ['reviews','again','hard','good','easy','stages','assessments','sessions']){const n=cap(x.counts?.[k],1000000);if(n)counts[k]=n;}
   if(Object.keys(seconds).length||Object.keys(counts).length)out[date]={seconds,counts};
  }
@@ -18,7 +18,7 @@ export function validateActivity(source){
 export function addActivity(source,date,{kind,seconds=0,counts={}}={}){
  if(!validDate(date))return source;
  const old=source[date]||{seconds:{},counts:{}},next={seconds:{...old.seconds},counts:{...old.counts}};
- if(ACTIVITIES.includes(kind)&&seconds>0)next.seconds[kind]=cap((next.seconds[kind]||0)+cap(seconds,86400),86400);
+ if(ACTIVITIES.includes(kind)&&seconds>0){const remaining=Math.max(0,86400-totalSeconds(old));next.seconds[kind]=(next.seconds[kind]||0)+Math.min(remaining,cap(seconds,86400));}
  for(const k of ['reviews','again','hard','good','easy','stages','assessments','sessions'])if(counts[k]>0)next.counts[k]=cap((next.counts[k]||0)+cap(counts[k],1000000),1000000);
  return validateActivity({...source,[date]:next});
 }
@@ -49,18 +49,20 @@ export function csvActivity(source){
 // Accumulate visible, recently active time only; cap delayed ticks to avoid
 // counting sleep/background time. Time belongs to actual local calendar dates.
 export function makeClock({getKind,onTime,now=()=>Date.now(),visible=()=>!document.hidden}){
- let last=now(),lastInput=last;
+ let last=now(),lastInput=last,remainder=0,remainderKey='';
  function flush(){
   const t=now(),kind=getKind(),start=Math.max(last,t-15000),end=Math.min(t,lastInput+90000);
   last=t;
-  if(!kind||!visible()||end<=start)return;
+  if(!kind||!visible()||end<=start){if(!kind||!visible()){remainder=0;remainderKey='';}return;}
   let cursor=start;
   while(cursor<end){
-   const d=new Date(cursor),boundary=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),to=Math.min(end,boundary);
-   const sec=Math.floor((to-cursor)/1000);if(sec>0)onTime(dayKey(cursor),kind,sec);cursor=to;
+   const d=new Date(cursor),boundary=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime(),to=Math.min(end,boundary),date=dayKey(cursor),key=date+'|'+kind;
+   if(key!==remainderKey){remainder=0;remainderKey=key;}
+   const elapsed=to-cursor+remainder,sec=Math.floor(elapsed/1000);remainder=elapsed-sec*1000;
+   if(sec>0)onTime(date,kind,sec);cursor=to;
   }
  }
- return {flush,touch(){flush();lastInput=now();},reset(){last=now();lastInput=last;}};
+ return {flush,touch(){flush();lastInput=now();},reset(){last=now();lastInput=last;remainder=0;remainderKey='';}};
 }
 const E=(t,s='',c='')=>{const n=document.createElement(t);if(s!==''&&s!=null)n.textContent=String(s);if(c)n.className=c;return n;};
 const add=(n,...children)=>{n.append(...children.filter(Boolean));return n;};
