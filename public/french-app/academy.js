@@ -1,3 +1,4 @@
+import { renderListening, validateListening, recordStage, unitComplete, linkedUnits } from './listening.js';
 import { guidedLesson, checkAnswer } from './guided.js';
 import { migrateCard, schedule, validateDecks, reviewLab } from './review.js';
 import { createEncyclopedia } from './encyclopedia.js';
@@ -11,7 +12,7 @@ const status = document.querySelector('#course-status');
 const base = root.dataset.base;
 const dataRoot = base + 'french-data/';
 const storageKey = 'llz.french.progress.v1';
-const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}});
+const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}, listeningDetails:{}});
 let state = blank(), persistent = true, generation = 0;
 try {
   const saved = localStorage.getItem(storageKey);
@@ -43,6 +44,7 @@ function validated(obj) {
     }
   }
   out.decks=validateDecks(obj.decks);
+  out.listeningDetails=validateListening(obj.listeningDetails);
   return out;
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));persistent=true;}catch{persistent=false;}}
@@ -73,7 +75,7 @@ const demoText='# Three languages, one starting point\n\nEnglish and Spanish off
 const demoExercises=[{ID:'demo-w1',Prompt:'Translate naturally into French: I miss you.','Model answer':'Tu me manques.','Explanation / review':'The person missed is the French subject.'}];
 let manifest=demoManifest, localPack=null;
 const cache=new Map();
-let audioUrls=[];
+let audioUrls=[], routeCleanup=()=>{};
 async function getJson(path){
  if(typeof path!=='string'||!path||path.includes('..')||path.startsWith('/')||/^[a-z]+:/i.test(path))throw Error('Invalid course asset.');
  if(!cache.has(path))cache.set(path,(localPack?localPack.json(path):fetch(dataRoot+path,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Course asset unavailable: '+path);return r.json();})).catch(e=>{cache.delete(path);throw e;}));
@@ -129,13 +131,13 @@ const draftKey=(id,mode)=>'llz.french.guided.v1.'+mode+'.'+id;
 function getDraft(id,mode){try{return JSON.parse(localStorage.getItem(draftKey(id,mode)));}catch{return null;}}
 function putDraft(id,mode,value){try{localStorage.setItem(draftKey(id,mode),JSON.stringify(value));}catch{}}
 async function session(id,mode,token){
- const [c,v,w]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises')]);if(token!==generation)return;
+ const [c,v,w,units,links]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening'),data('listeningLinks')]);if(token!==generation)return;
  const day=chooseDay(c.days||[],id);if(!day){heading('Guided lesson');view.append(notice('No daily assignments are installed.'));return;}
- guidedLesson({view,day,resources:{vocabulary:v,exercises:w,chapters:manifest.chapters},mode,load:()=>getDraft(day.id,mode),save:value=>putDraft(day.id,mode,value),grade,markExercise:id=>{state.exercises[id]=true;save();},isCurrent:()=>token===generation,
+ guidedLesson({view,day,listeningUnits:units.filter(u=>linkedUnits(links,units,day.id).includes(u.id)),resources:{vocabulary:v,exercises:w,chapters:manifest.chapters},mode,load:()=>getDraft(day.id,mode),save:value=>putDraft(day.id,mode,value),grade,markExercise:id=>{state.exercises[id]=true;save();},isCurrent:()=>token===generation,
  finish:result=>{state.sessions[day.id]??={};state.sessions[day.id][mode]=result;if(mode==='full'&&result.complete&&!result.requiredSkipped&&!result.missing)state.days[day.id]=true;save();}});
 }
 async function learn(id,token){
- const [c,v,w]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises')]);if(token!==generation)return;
+ const [c,v,w,units,links]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening'),data('listeningLinks')]);if(token!==generation)return;
  const days=c.days||[], day=chooseDay(days,id); if(!day){heading('Today');view.append(notice('No daily assignments installed.'));return;}
  const index=days.indexOf(day), vm=byId(v), wm=byId(w), cm=new Map(manifest.chapters.map(x=>[x.id,x]));
  const hero=add(el('section','','hero'),el('div','YOUR LEARNING PLAN · '+day.level_band,'eyebrow'),el('h1',day.theme),el('p','Day '+(index+1)+' · '+day.date+' · '+day.minutes+' min'),row(index>0?link('← Previous',dayHref(days[index-1].id)):null,index<days.length-1?link('Next →',dayHref(days[index+1].id)):null,mark('days',day.id,'Mark day complete')));
@@ -148,7 +150,7 @@ async function learn(id,token){
  if(state.sessions[day.id]?.quick)sessionLinks.append(el('p','Short session saved. Full-day completion remains separate.','muted'));
  view.append(sessionLinks);
 
- const summary=panel(el('h2','Today’s session'),el('p',day.study),el('h3','Listening'),el('p',day.listening),el('h3','Speaking / writing'),el('p',day.production),el('p',day.notes,'muted'));view.append(summary);
+ const summary=panel(el('h2','Today’s session'),el('p',day.study),el('h3','Listening'),el('p',day.listening),el('h3','Speaking / writing'),el('p',day.production),el('p',day.notes,'muted'));for(const unitId of linkedUnits(links,units,day.id)){const unit=units.find(u=>u.id===unitId);summary.append(link('Optional listening unit · '+unit.title,'#listen/'+encodeURIComponent(unit.id)));}view.append(summary);
  const chapters=panel(el('h2','Read'));const list=el('div','','list');for(const id of day.chapter_ids||[]){const ch=cm.get(id);if(ch)list.append(link(ch.title,readerHref('chapter',id)));}chapters.append(list);view.append(chapters);
  const active=panel(el('h2','Active vocabulary'));for(const id of day.vocabulary_ids||[]){const r=vm.get(id);if(r)active.append(comparison(r.French,r.Spanish,r.English),row(mark('bookmarks',id,'Save for review')));}active.append(link('Practise these words →','#practice/'+encodeURIComponent(day.id)));view.append(active);
  const optional=panel(el('h2','Optional recognition'));for(const id of day.recognition_vocabulary_ids||[]){const r=vm.get(id);if(r)optional.append(comparison(r.French,r.Spanish,r.English));}view.append(optional);
@@ -204,26 +206,24 @@ async function practice(dayId,token){
 }
 async function listen(id,token){
  const units=await data('listening');if(token!==generation)return;
- heading('Listening & speaking','Controlled listening, dictation, shadowing and oral production. Included audio is synthetic practice, not independently reviewed native speech.');
- if(!units.length){view.append(notice('The full v1.0 content pack supplies 24 units and 72 MP3s. No audio is bundled in this preview.'));return;}
- const list=el('div','','list');for(const u of units)list.append(link(u.level+' · '+u.title+(state.listening[u.id]?' ✓':''),'#listen/'+encodeURIComponent(u.id)));
- const u=units.find(x=>x.id===id);if(!u){view.append(list);return;}
- const p=panel(el('div',u.level,'eyebrow'),el('h2',u.title));for(const kind of ['standard','slow','dictation']){const path=u.audio?.[kind];if(!path||!/^[\w.-]+\/[\w.-]+\.mp3$/i.test(path))continue;const a=el('audio');a.controls=true;a.preload='none';if(localPack){try{const blob=await localPack.blob(path,'audio/mpeg');if(token!==generation)return;const url=URL.createObjectURL(blob);audioUrls.push(url);a.src=url;}catch(e){p.append(notice(e.message));continue;}}else a.src=dataRoot+path;add(p,el('h3',kind[0].toUpperCase()+kind.slice(1)),a);}
- for(const q of u.questions||[])p.append(add(el('div','','question'),el('p',q.question),details('Reveal answer',el('p',q.answer))));
- p.append(details('Transcript',tagLang(el('p',u.script),'fr')),details('Dictation text',tagLang(el('p',u.dictation),'fr')),el('h3','Speak'),tagLang(el('p',u.oral_prompt),'fr'),details('Model response',tagLang(el('p',u.oral_model),'fr')),el('p',u.partner_followup||''),mark('listening',u.id,'Mark unit practised'));view.append(row(link('← All listening units','#listen')),p);
+ renderListening({view,units,unitId:id,getState:()=>({details:state.listeningDetails,done:state.listening}),
+ saveStage:(unit,stage,result)=>{const updated=recordStage(state.listeningDetails[unit],stage,result);state.listeningDetails[unit]=updated;if(unitComplete(updated))state.listening[unit]=true;save();},
+ loadAudio:async path=>localPack?URL.createObjectURL(await localPack.blob(path,'audio/mpeg')):dataRoot+path,
+ isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
 }
 async function progress(token){
  const [c,v,w,l]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening')]);if(token!==generation)return;
  heading('My progress','Stored on this browser only. It is not uploaded to LifeLoggerz or connected to the private Archive.');
  const count=(rows,key)=>rows.filter(x=>state[key][idOf(x)]).length;
  const grid=el('div','','grid');grid.append(stat(count(c.days||[],'days')+' / '+(c.days||[]).length,'Study days completed'),stat(count(manifest.chapters,'chapters')+' / '+manifest.chapters.length,'Chapters marked read'),stat(count(v,'cards'),'Vocabulary cards practised'),stat(count(w,'exercises')+' / '+w.length,'Workbook items practised'),stat(count(l,'listening')+' / '+l.length,'Listening units practised'));view.append(grid);
+ const stages=Object.values(state.listeningDetails);view.append(panel(el('h2','Listening laboratory'),el('p',stages.reduce((n,x)=>n+Object.keys(x.steps||{}).length,0)+' stages practised · '+stages.filter(x=>x.dictation).length+' dictation units assessed'),el('p','Dictation comparisons and oral self-ratings are saved locally; microphone recordings are not stored.','muted')));
  const sessions=Object.values(state.sessions);view.append(panel(el('h2','Guided study'),el('p',sessions.filter(x=>x.full).length+' full sessions saved · '+sessions.filter(x=>x.quick).length+' short sessions saved'),el('p','Session outcomes are self-reported practice, not a proficiency score.','muted')));
  const upload=el('input');upload.type='file';upload.accept='.json,application/json';upload.setAttribute('aria-label','Import a progress backup');const feedback=el('p','','muted');
  upload.addEventListener('change',async()=>{try{const file=upload.files?.[0];if(!file||file.size>8e6)throw Error('Choose a JSON backup under 8 MB.');const imported=validated(JSON.parse(await file.text()));if(!confirm('Replace this browser’s progress with the selected backup?'))return;state=imported;save();render();}catch(e){feedback.textContent=e.message;}});
  view.append(panel(el('h2','Back up your learning'),btn('Download progress JSON',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='llz-french-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),field('Restore a backup',upload),feedback,el('p','Import replaces local progress only after confirmation.','muted')));
 }
 async function render(){
- const token=++generation;for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
+ const token=++generation;try{routeCleanup();}finally{routeCleanup=()=>{};}for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
  const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':route;
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
@@ -245,5 +245,6 @@ async function render(){
   }
  }catch(e){if(token===generation)view.replaceChildren(notice('Unable to load this section: '+e.message),btn('Retry',render));}
 }
+window.addEventListener('pagehide',()=>{routeCleanup();routeCleanup=()=>{};});
 window.addEventListener('hashchange',()=>{render();document.querySelector('#academy-main').focus({preventScroll:true});window.scrollTo({top:0});});
 boot();
