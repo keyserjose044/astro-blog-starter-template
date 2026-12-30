@@ -1,3 +1,4 @@
+import { validateReadingProgress, changeReading, readingTotals } from '../public/french-app/reading-progress.js';
 import { questions, compareAnswer } from '../public/french-app/active-reading.js';
 import { passages, segment, glossary, filterGlossary } from '../public/french-app/parallel.js';
 import assert from 'node:assert/strict';
@@ -50,3 +51,9 @@ console.log('Advanced reading and glossary checks passed');
 for(const p of passages){assert.equal(questions[p.id].length,2);for(const [prompt,options,correct,explanation] of questions[p.id]){assert.ok(prompt&&explanation);assert.equal(options.length,3);assert.ok(Number.isInteger(correct)&&correct>=0&&correct<options.length);}}
 assert.equal(compareAnswer("J’ouvre la fenêtre !","j'ouvre la fenêtre."),true);assert.equal(compareAnswer("J’ouvre la fenetre","J’ouvre la fenêtre"),false);assert.equal(compareAnswer("","un billet"),false);
 console.log('Active reading exercise checks passed');
+
+let rp=validateReadingProgress({unknown:{completed:true},garden:{lastVisit:42,completed:true,saved:{'0:0':true,'99:0':true},quiz:{0:false,7:true},translation:{'1:0':true,'3:0':true}}},passages);
+assert.deepEqual(Object.keys(rp),['garden']);assert.deepEqual(rp.garden.saved,{'0:0':true});assert.deepEqual(rp.garden.quiz,{0:false});assert.deepEqual(rp.garden.translation,{'1:0':true});
+rp=changeReading(rp,passages,'garden','quiz','0',true);rp=changeReading(rp,passages,'garden','quiz','0',true);assert.equal(readingTotals(rp).quiz,1);assert.equal(readingTotals(rp).correct,1);
+rp=changeReading(rp,passages,'garden','saved','0:0',false);assert.equal(readingTotals(rp).saved,0);assert.equal(readingTotals(validateReadingProgress(JSON.parse(JSON.stringify(rp)),passages)).completed,1);
+console.log('Reading progress validation and round-trip checks passed');

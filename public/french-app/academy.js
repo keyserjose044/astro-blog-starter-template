@@ -1,4 +1,5 @@
-import { renderParallel } from './parallel.js';
+import { renderReadingDashboard, validateReadingProgress, changeReading } from './reading-progress.js';
+import { renderParallel, passages } from './parallel.js';
 import { dayKey, validateActivity, addActivity, makeClock, activityDashboard } from './activity.js';
 import { makeAssessment, assessmentLab, validateAssessmentHistory, scoreAssessment } from './assessment.js';
 import { renderListening, validateListening, recordStage, unitComplete, linkedUnits } from './listening.js';
@@ -15,7 +16,7 @@ const status = document.querySelector('#course-status');
 const base = root.dataset.base;
 const dataRoot = base + 'french-data/';
 const storageKey = 'llz.french.progress.v1';
-const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}, listeningDetails:{}, assessments:[], activity:{}});
+const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}, listeningDetails:{}, assessments:[], activity:{}, readingProgress:{}});
 let state = blank(), persistent = true, generation = 0;
 try {
   const saved = localStorage.getItem(storageKey);
@@ -50,9 +51,11 @@ function validated(obj) {
   out.listeningDetails=validateListening(obj.listeningDetails);
   out.assessments=validateAssessmentHistory(obj.assessments);
   out.activity=validateActivity(obj.activity);
+  out.readingProgress=validateReadingProgress(obj.readingProgress,passages);
   return out;
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));persistent=true;}catch{persistent=false;}updateStatus();}
+const readingActions={getProgress:()=>state.readingProgress,change:(id,action,key,value)=>{state.readingProgress=changeReading(state.readingProgress,passages,id,action,key,value);save();}};
 let activityKind=null;
 function track(date,change){state.activity=addActivity(state.activity,date,change);save();}
 function recordCounts(counts){if(manifest.preview){save();return;}track(dayKey(),{counts});}
@@ -115,7 +118,7 @@ async function boot(){
  await render();
 }
 function welcome(){
- const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.3','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
+ const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.4','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
  intro.append(row(link(manifest.preview?'Install the complete course →':'Start today’s lesson →',manifest.preview?'#install':'#learn','guided-start guided-primary'),link(manifest.preview?'Try the sample lesson':'Browse the textbook',manifest.preview?'#learn':'#textbook','guided-start')));
  view.append(intro);
  const access=panel(el('h2','Your access'),el('p',manifest.preview?'The application is ready; the complete textbook is not hosted yet. Use the original content ZIP to unlock the full library on this device.':localPack?'The complete course is loaded from your local content pack.':'The complete course is served by LifeLoggerz. No installation is necessary.'),el('p','Your study history stays in this browser. Export a backup from My progress when switching devices. No account is required.','muted'));view.append(access);
@@ -252,6 +255,7 @@ async function progress(token){
  heading('My progress','Stored on this browser only. It is not uploaded to LifeLoggerz or connected to the private Archive.');
  const count=(rows,key)=>rows.filter(x=>state[key][idOf(x)]).length;
  const grid=el('div','','grid');grid.append(stat(count(c.days||[],'days')+' / '+(c.days||[]).length,'Study days completed'),stat(count(manifest.chapters,'chapters')+' / '+manifest.chapters.length,'Chapters marked read'),stat(count(v,'cards'),'Vocabulary cards practised'),stat(count(w,'exercises')+' / '+w.length,'Workbook items practised'),stat(count(l,'listening')+' / '+l.length,'Listening units practised'));view.append(grid);
+ view.append(panel(el('h2','Reading dashboard'),el('p','Bookmarks, saved vocabulary, recent readings and checked exercises.'),link('Open reading dashboard →','#reading-progress')));
  view.append(panel(el('h2','Study statistics'),el('p','Actual practice dates, estimated time, streaks, review history and skill development.'),link('Open study dashboard →','#statistics')));
  view.append(panel(el('h2','Assessments'),el('p',state.assessments.length+' diagnostic attempts saved'),link('Review assessment history →','#assessments')));
  const stages=Object.values(state.listeningDetails);view.append(panel(el('h2','Listening laboratory'),el('p',stages.reduce((n,x)=>n+Object.keys(x.steps||{}).length,0)+' stages practised · '+stages.filter(x=>x.dictation).length+' dictation units assessed'),el('p','Dictation comparisons and oral self-ratings are saved locally; microphone recordings are not stored.','muted')));
@@ -262,15 +266,16 @@ async function progress(token){
 }
 async function render(){
  flushStudy();activityKind=null;const token=++generation;try{routeCleanup();}finally{routeCleanup=()=>{};}for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
- const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':route;
+ const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':route==='reading-progress'?'readings':route;
  const mobileNav=document.querySelector('#academy-section');if(mobileNav&&[...mobileNav.options].some(o=>o.value===active))mobileNav.value=active;
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
   view.replaceChildren();
-  if(manifest.preview&&route!=='install'&&route!=='readings')view.append(panel(el('p','Sample mode. Install the full course ZIP to unlock the original textbook.','muted'),link('Install full course →','#install')));
+  if(manifest.preview&&route!=='install'&&route!=='readings'&&route!=='reading-progress')view.append(panel(el('p','Sample mode. Install the full course ZIP to unlock the original textbook.','muted'),link('Install full course →','#install')));
   switch(route){
    case 'welcome':welcome();break;
-   case 'readings':renderParallel({view,id,registerCleanup:fn=>{routeCleanup=fn;}});break;
+   case 'readings':renderParallel({view,id,...readingActions,registerCleanup:fn=>{routeCleanup=fn;}});break;
+   case 'reading-progress':renderReadingDashboard({view,passages,...readingActions});break;
    case 'learn':await learn(id,token);break;
    case 'session':await session(id,mode==='quick'?'quick':'full',token);break;
    case 'textbook':listView(manifest.chapters,'chapter','The textbook','Read the chapters at your own pace. The daily plan links directly to assigned material.');break;

@@ -144,3 +144,7 @@ Adds original B1 poetry, C1 essay and C2 literary prose (indicative difficulty b
 ## v1.3 active reading laboratory
 
 All seven readings include two French comprehension questions, per-paragraph translation from English or Spanish, model-answer comparison, and dictation with optional local French speech synthesis. No audio files are bundled. Actual playback requires an on-device French voice; remote voices are not selected. Speech is canceled when leaving the reading. Comparisons ignore punctuation and case but retain accents; alternate translations require self-review. Practice scores are session-only and not proficiency measures. No private archive access, microphone recording or learner data transmission.
+
+## v1.4 personal reading dashboard
+
+The independent trilingual library now records recent reading visits, manual completion, bookmarks, saved curated expressions, and the latest checked result per distinct comprehension, dictation and translation prompt. Empty free-text attempts are not recorded. No raw answers are saved; exact-match comparisons are not translation quality scores. Reading history and saved items are part of the existing validated browser-local progress JSON export/import. The dashboard is available in the library and My progress. No archive access, login, telemetry or cloud synchronization.

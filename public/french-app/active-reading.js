@@ -25,7 +25,7 @@ export const questions={
 };
 export function normalizeAnswer(s){return s.normalize('NFC').toLocaleLowerCase('fr').replace(/[’‘]/g,"'").replace(/[.,;:!?«»—–]/g,' ').replace(/\s+/g,' ').trim();}
 export function compareAnswer(input,model){return normalizeAnswer(input)===normalizeAnswer(model);}
-export function mountActiveReading({view,p,registerCleanup=()=>{}}){
+export function mountActiveReading({view,p,registerCleanup=()=>{},record=()=>{}}){
  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
  const btn=(text,fn)=>{const n=el('button',text);n.type='button';n.addEventListener('click',fn);return n;};
  const label=(text,control)=>{const l=el('label',text);l.append(control);return l;};
@@ -49,17 +49,17 @@ export function mountActiveReading({view,p,registerCleanup=()=>{}}){
  for(const b of [playButton,all,stopButton])b.disabled=!available;
  if(!available)status.textContent='Speech synthesis is not supported by this browser.';
  index.addEventListener('change',()=>{stop();response.value='';result.replaceChildren();});
- const audioControls=el('div','','row');audioControls.append(index,rate,playButton,all,stopButton);listen.append(audioControls,status,label('Write what you hear',response),btn('Compare dictation',()=>{const model=p.rows[Number(index.value)][0];result.replaceChildren(el('p',compareAnswer(response.value,model)?'Matches the original text (ignoring punctuation and case).':'Compare your spelling, accents and wording with the original.'),el('p',model,'fr'));}),result);box.append(listen);
+ const audioControls=el('div','','row');audioControls.append(index,rate,playButton,all,stopButton);listen.append(audioControls,status,label('Write what you hear',response),btn('Compare dictation',()=>{const model=p.rows[Number(index.value)][0];if(response.value.trim())record('dictation',index.value,compareAnswer(response.value,model));result.replaceChildren(el('p',compareAnswer(response.value,model)?'Matches the original text (ignoring punctuation and case).':'Compare your spelling, accents and wording with the original.'),el('p',model,'fr'));}),result);box.append(listen);
  const quiz=el('details');quiz.append(el('summary','2. Reading comprehension'));const qbank=questions[p.id]||[];const submitted=new Map(),score=el('p','0 of '+qbank.length+' questions answered.','muted');score.setAttribute('role','status');quiz.append(score);
  qbank.forEach(([prompt,options,correct,explanation],i)=>{
   const field=el('fieldset','','active-question');field.append(el('legend',prompt));const feedback=el('p','','active-feedback');feedback.setAttribute('role','status');
   const radios=options.map((option,j)=>{const r=el('input');r.type='radio';r.name='parallel-q-'+p.id+'-'+i;r.value=String(j);const l=el('label');l.append(r,document.createTextNode(' '+option));field.append(l);return r;});
-  field.append(btn('Check answer',()=>{const chosen=radios.find(r=>r.checked);if(!chosen){feedback.textContent='Choose an answer first.';return;}const ok=Number(chosen.value)===correct;submitted.set(i,ok);feedback.textContent=(ok?'Correct. ':'Not quite. ')+explanation;score.textContent=[...submitted.values()].filter(Boolean).length+' correct · '+submitted.size+' of '+qbank.length+' questions answered.';}),feedback);quiz.append(field);
+  field.append(btn('Check answer',()=>{const chosen=radios.find(r=>r.checked);if(!chosen){feedback.textContent='Choose an answer first.';return;}const ok=Number(chosen.value)===correct;submitted.set(i,ok);record('quiz',String(i),ok);feedback.textContent=(ok?'Correct. ':'Not quite. ')+explanation;score.textContent=[...submitted.values()].filter(Boolean).length+' correct · '+submitted.size+' of '+qbank.length+' questions answered.';}),feedback);quiz.append(field);
  });box.append(quiz);
  const translate=el('details');translate.append(el('summary','3. Translate into French'),el('p','Choose Spanish or English as the prompt. Write your French version before revealing the model. Alternative translations may also be valid.','muted'));
  const source=select([['1','Spanish → French'],['2','English → French']],'Translation source language'),part=select(p.rows.map((_,i)=>[String(i),'Paragraph '+(i+1)]),'Translation paragraph');
  const prompt=el('p'),answer=el('textarea');answer.rows=4;answer.lang='fr';answer.setAttribute('aria-label','French translation answer');const feedback=el('div','','active-feedback');feedback.setAttribute('role','status');
  const refresh=()=>{const col=Number(source.value);prompt.textContent=p.rows[Number(part.value)][col];prompt.className=col===1?'es':'en';prompt.lang=col===1?'es':'en';answer.value='';feedback.replaceChildren();};source.addEventListener('change',refresh);part.addEventListener('change',refresh);refresh();
  const tools=el('div','','row');tools.append(source,part);
- translate.append(tools,prompt,label('Your French translation',answer),btn('Reveal model translation',()=>{const model=p.rows[Number(part.value)][0];feedback.replaceChildren(el('p',compareAnswer(answer.value,model)?'Matches the model (ignoring punctuation and case).':'Compare with the model; different natural translations may be correct.'),el('p',model,'fr'));}),feedback);box.append(translate);view.append(box);
+ translate.append(tools,prompt,label('Your French translation',answer),btn('Reveal model translation',()=>{const model=p.rows[Number(part.value)][0];if(answer.value.trim())record('translation',source.value+':'+part.value,compareAnswer(answer.value,model));feedback.replaceChildren(el('p',compareAnswer(answer.value,model)?'Matches the model (ignoring punctuation and case).':'Compare with the model; different natural translations may be correct.'),el('p',model,'fr'));}),feedback);box.append(translate);view.append(box);
 }
