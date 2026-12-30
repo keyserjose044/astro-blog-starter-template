@@ -46,3 +46,12 @@ assert(!JSON.stringify(visible).includes('private diary'))
 assert.equal((await call(path,{...book,version:2,content:{images:[{src:'javascript:alert(1)',caption:''}]}})).status,400)
 assert.equal((await call(path,{...book,version:2})).status,200)
 assert.deepEqual(await (await call('books?book=123')).json(),{id:'123',content:{}})
+
+const details={images:[],place:'Village',period:'1930s',themes:'Belonging',keywords:'home',
+  quotes:[{label:'Chapter 1',text:'First passage'},{label:'12:00',text:'Second passage'}],
+  characters:[{label:'Narrator',text:'Witness'}],chapters:[{label:'Prologue',text:'Opens at home'}]}
+assert.equal((await call(path,{...book,version:3,content:details})).status,200)
+const stored=(await (await call(path)).json()).content
+for (const key of Object.keys(details)) assert.deepEqual(stored[key],details[key])
+assert.equal((await call(path,{...book,version:4,content:{...details,quotes:[{label:'Missing',text:''}]}})).status,400)
+db.exec('DELETE FROM book_notes')

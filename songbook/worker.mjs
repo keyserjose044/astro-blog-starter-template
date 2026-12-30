@@ -53,8 +53,21 @@ async function notebook(req, db, owner, id) {
     const {version,published,personal,content}=JSON.parse(raw)
     check(Number.isSafeInteger(version) && version>=0 && typeof published==='boolean')
     const clean={}
-    for (const key of ['summary','reflections','moments','quotes','characters','chapters','analysis'])
+    for (const key of ['summary','reflections','moments','place','period','themes','keywords','analysis'])
       clean[key]=field(content[key]??'',30000)
+    for (const key of ['quotes','characters','chapters']) {
+      const value=content[key]??[]
+      if (typeof value==='string') {
+        clean[key]=field(value,30000)
+        continue
+      }
+      check(Array.isArray(value))
+      clean[key]=value.map(item=>{
+        const label=field(item.label,300), text=field(item.text,30000)
+        check(text || (key!=='quotes' && label))
+        return {label,text}
+      })
+    }
     check(Array.isArray(content.images) && content.images.length<=6)
     clean.images=content.images.map(item=>{
       const src=field(item.src,400000)

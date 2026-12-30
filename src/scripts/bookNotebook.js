@@ -1,11 +1,20 @@
 const sections = {
-  summary: ['Summary', 'How would I describe this book to a friend?'],
+  summary: ['Plot summary or central argument', 'How would I describe this book to a friend?'],
   reflections: ['Reflections', 'What stayed with me? Did it change anything I do?'],
   moments: ['Memorable moments', 'A scene, a feeling, or where I was listening…'],
-  quotes: ['Quotations', 'A passage and its chapter or timestamp…'],
-  characters: ['Characters', 'Names, relationships and what made them memorable…'],
-  chapters: ['Chapter notes', 'Start each chapter on a new line…'],
+  place: ['Place setting', 'Where does it take place?'],
+  period: ['Time setting', 'When does it take place?'],
+  themes: ['Themes', 'Which ideas recur throughout the book?'],
+  keywords: ['Keywords', 'Topics, objects, places or motifs…'],
   analysis: ['Analysis', 'Themes, disagreements and connections to other books…'],
+}
+const collections = {
+  quotes: ['Quotations', 'quote', 'Speaker, chapter, page or timestamp', 'Passage'],
+  characters: ['Characters and people', 'person', 'Name', 'Role, relationships or observations'],
+  chapters: ['Chapter notes', 'chapter', 'Chapter number or title', 'Notes'],
+}
+function entries(value) {
+  return Array.isArray(value) ? value : value ? [{label:'',text:value}] : []
 }
 const dialog = document.querySelector('#notebook')
 const body = dialog.querySelector('#nb-content')
@@ -47,7 +56,17 @@ function read(entry) {
   for (const [key, [heading]] of Object.entries(sections)) {
     if (!content[key]) continue
     add(body, 'h3', heading)
-    add(body, key === 'quotes' ? 'blockquote' : 'p', content[key])
+    add(body, 'p', content[key])
+  }
+  for (const [key,[heading]] of Object.entries(collections)) {
+    const items = entries(content[key])
+    if (!items.length) continue
+    add(body,'h3',heading)
+    for (const item of items) {
+      const row = add(body,'div')
+      if (item.label) add(row,'strong',item.label)
+      if (item.text) add(row,key === 'quotes' ? 'blockquote' : 'p',item.text)
+    }
   }
   if (content.images?.length) {
     const gallery = add(body, 'div')
@@ -108,10 +127,36 @@ function edit(entry) {
     input.placeholder = hint
     input.maxLength = 30000
     input.value = value || ''
-    input.rows = 3
+    input.rows = ['place','period','keywords'].includes(key) ? 1 : 3
   }
   for (const [key,[heading,hint]] of Object.entries(sections))
     area(key,heading,hint,entry.content[key])
+  const groups = {}
+  for (const [key,[heading,singular,labelTitle,textTitle]] of Object.entries(collections)) {
+    add(fields,'h3',heading)
+    const list = add(fields,'div')
+    groups[key] = list
+    function appendItem(item) {
+      const row = add(list,'div')
+      row.className = 'nb-image'
+      const label = add(add(row,'label',labelTitle),'input')
+      label.maxLength = 300
+      label.value = item?.label || ''
+      const text = add(add(row,'label',textTitle),'textarea')
+      text.rows = 3
+      text.maxLength = 30000
+      text.value = item?.text || ''
+      text.required = key === 'quotes'
+      button(row,'Remove '+singular,()=>{
+        if ((label.value || text.value) && !confirm('Remove this '+singular+'?')) return
+        row.remove()
+        dirty = true
+      })
+      if (!item) label.focus()
+    }
+    entries(entry.content[key]).forEach(appendItem)
+    button(fields,'Add '+singular,()=>appendItem())
+  }
   add(fields,'h3','Images')
   add(fields,'small','Up to six images. Uploads are resized to 960 px. Linked images load from the original site.')
   const gallery = add(fields,'div')
@@ -167,6 +212,16 @@ function edit(entry) {
     event.preventDefault()
     const content = {}
     for (const key of Object.keys(sections)) content[key] = form.elements.namedItem(key).value
+    for (const [key,list] of Object.entries(groups)) {
+      content[key] = Array.from(list.children,row=>({
+        label:row.querySelector('input').value.trim(),
+        text:row.querySelector('textarea').value.trim(),
+      })).filter(item=>item.label || item.text)
+      if (key === 'quotes' && content[key].some(item=>!item.text)) {
+        status.textContent = 'Enter a passage or remove the empty quotation.'
+        return
+      }
+    }
     content.images = Array.from(gallery.children,row=>({
       src:row.dataset.src || row.querySelector('input[type=url]').value,
       caption:row.querySelector('input:not([type])').value,
