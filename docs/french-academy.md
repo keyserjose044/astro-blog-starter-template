@@ -53,3 +53,18 @@ The installed v1.0 pack was inspected: 66 chapters, 50 appendices, 1,281 Markdow
 Run the reader contract tests with `node scripts/test-french-reader.mjs`. They exercise the renderer with a small DOM double; a real browser and the Astro production build are still required before merge. The renderer is intentionally a safe Markdown subset and does not automatically infer the language of arbitrary prose.
 
 The full content pack remains excluded from public Git. Use a local or authenticated environment for the full manuscript until publication is authorized.
+
+## v0.3 linguistic encyclopedia
+
+The dictionary now supports 13 banks, exact-accent-preferred search with accent-tolerant fallback, French/Spanish/English filters, domain/register filters, paginated ranked results, stable entry routes, grouped conjugations, word family members and bidirectional candidate lexical associations. Crosslinks are explicitly labeled as unverified sense associations. The existing progress key and vocabulary IDs remain unchanged.
+
+### Install full content on a deployed or local site
+
+1. Obtain `LLZ_French_Academy_v1.0_Content_Pack.zip`.
+2. Visit `/french/#install`, select the ZIP, then choose Install course.
+3. The browser reads and stores the ZIP in IndexedDB. No manuscript data or learner progress is sent to a server by this installer.
+4. Subsequent visits reopen the installed pack. Removing it does not erase study progress.
+
+This requires a modern browser with IndexedDB, Blob streams and DecompressionStream('deflate-raw'). It validates the ZIP directory, bounded expansion, manifest counts and asset paths; it does not authenticate a pack or constitute a full integrity/linguistic certification. The sample mode remains when neither hosted data nor a local pack is present. The existing importer continues to support hosted assets at `public/french-data/`.
+
+Run `node scripts/test-french-encyclopedia.mjs` for the twelve search/edge regression cases and `node scripts/test-french-reader.mjs` for reader checks. Real-browser installation and storage testing remain necessary. A hosted full data publication requires separately transferring the actual assets into the deployment; this release does not contain those assets.

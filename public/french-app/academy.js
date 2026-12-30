@@ -1,3 +1,5 @@
+import { createEncyclopedia } from './encyclopedia.js';
+import { openPack, savedPack, persistPack, removePack } from './course-pack.js';
 import { readingLayout, chapterGroups, lastRead } from './reader.js';
 // French Through Two Languages: static, ID-driven, browser-local learning lab.
 // No private Archive reads or writes; no learner data is transmitted.
@@ -54,11 +56,12 @@ const demoDay={id:'demo-day',date:'2027-01-01',week:1,level_band:'A1/A2',theme:'
 const demoManifest={edition:'Preview',chapters:[{id:'demo-chapter',title:'Three languages, one starting point',demo:true}],references:[],datasets:{},counts:{chapters:66,appendices:50,vocabulary:11957,days:730,audio:72},preview:true};
 const demoText='# Three languages, one starting point\n\nEnglish and Spanish offer different bridges into French. Start with the French construction, compare the meanings, then practise retrieving it without translating.\n\n## Example\n\n**French:** Tu me manques.\n\n**Natural Spanish:** Me haces falta.\n\n**Natural English:** I miss you.\n\n**Structural English:** ≈ You are missing to me.\n\nThe Spanish pattern helps reveal the grammatical roles. The structural approximation is not a model of idiomatic English.';
 const demoExercises=[{ID:'demo-w1',Prompt:'Translate naturally into French: I miss you.','Model answer':'Tu me manques.','Explanation / review':'The person missed is the French subject.'}];
-let manifest=demoManifest;
+let manifest=demoManifest, localPack=null;
 const cache=new Map();
+let audioUrls=[];
 async function getJson(path){
  if(typeof path!=='string'||!path||path.includes('..')||path.startsWith('/')||/^[a-z]+:/i.test(path))throw Error('Invalid course asset.');
- if(!cache.has(path))cache.set(path,fetch(dataRoot+path,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Course asset unavailable: '+path);return r.json();}).catch(e=>{cache.delete(path);throw e;}));
+ if(!cache.has(path))cache.set(path,(localPack?localPack.json(path):fetch(dataRoot+path,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Course asset unavailable: '+path);return r.json();})).catch(e=>{cache.delete(path);throw e;}));
  return cache.get(path);
 }
 async function data(name){
@@ -71,17 +74,29 @@ async function data(name){
  const p=manifest.datasets[name]; if(!p)return [];
  return getJson(p);
 }
-async function boot(){
- try{
-   const m=await getJson('manifest.json');
-   if(m.schema!==1||!Array.isArray(m.chapters)||!Array.isArray(m.references)||!m.datasets||!m.counts)throw Error('Invalid manifest.');
-   manifest=m;
-   status.textContent='Course '+m.edition+' · Original personal-learning edition; independent proofreading pending.';
- }catch{
-   status.textContent='Foundation preview · sample data only. The full v1.0 content pack has not been installed.';
- }
+function validManifest(m){return m&&m.schema===1&&Array.isArray(m.chapters)&&Array.isArray(m.references)&&m.datasets&&m.counts;}
+function updateStatus(){
+ status.textContent=manifest.preview?'Foundation preview · sample data only. Install the full course ZIP to unlock the textbook.':'Course '+manifest.edition+' · '+(localPack?'Local content pack':'Hosted content')+' · Personal-learning edition; independent proofreading pending.';
  if(!persistent)status.textContent+=' Local progress storage may be unavailable.';
+}
+async function boot(){
+ try{const blob=await savedPack();if(blob){localPack=await openPack(blob);manifest=localPack.manifest;}}catch{}
+ if(!localPack){try{const m=await getJson('manifest.json');if(validManifest(m))manifest=m;}catch{}}
+ updateStatus();
  await render();
+}
+function installation(){
+ heading('Course content','Install the complete French learning package on this device. Your file is read locally; it is not uploaded.');
+ const input=el('input');input.type='file';input.accept='.zip,application/zip,application/x-zip-compressed';input.setAttribute('aria-label','Select French academy content ZIP');
+ const message=el('p','','muted');message.setAttribute('role','status');
+ const install=btn('Install course',async()=>{
+  const file=input.files?.[0];if(!file){message.textContent='Choose the LLZ French Academy content ZIP first.';return;}
+  install.disabled=true;message.textContent='Checking the content pack…';
+  try{const pack=await openPack(file);await persistPack(file);localPack=pack;manifest=pack.manifest;cache.clear();updateStatus();location.hash='#learn';}
+  catch(e){message.textContent='Unable to install: '+e.message;install.disabled=false;}
+ },'primary');
+ view.append(panel(el('h2',localPack?'Full course installed on this device':manifest.preview?'Full course not installed':'Hosted course available'),el('p','Choose LLZ_French_Academy_v1.0_Content_Pack.zip from your Downloads. This installs the original chapters, vocabulary, curriculum, reference data and audio. It does not change your progress.'),field('Course content ZIP',input),row(install),message));
+ if(localPack)view.append(panel(el('h2','Manage local course'),btn('Remove local content',async()=>{if(!confirm('Remove the downloaded textbook from this browser? Study progress will be retained.'))return;try{await removePack();location.reload();}catch(e){message.textContent=e.message;}}),el('p','Browser storage may be cleared by the device. Keep the original ZIP and export your study progress regularly.','muted')));
 }
 const normalize=s=>String(s??'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[’]/g,"'");
 const dateLocal=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -144,41 +159,7 @@ async function readItem(type,id,token){
  view.append(readingLayout(payload,manifest,type,id));
  view.append(row(idx>0?link('← '+items[idx-1].title,readerHref(type,items[idx-1].id)):null,idx<items.length-1?link(items[idx+1].title+' →',readerHref(type,items[idx+1].id)):null));
 }
-const banks=[
- ['vocabulary','Trilingual vocabulary',['French','Spanish','English','Category','Usage / frame / trap']],
- ['idioms','Idioms and slang',['French','Spanish','English','Register','Mental bridge / usage note']],
- ['falseFriends','False friends',['French','Spanish meaning','English meaning','Misleading association','French for the intended meaning','Usage note']],
- ['verbs','Verb conjugations',['Infinitive','Tense or form','Person','French form','Spanish','English']],
- ['grammar','Grammar rules',['Topic','Rule','French','Spanish natural or bridge','English','Watch for']],
- ['constructions','Distinctive constructions',['construction','french','spanish_natural','spanish_structural','english_natural','english_structural','mechanism','trap']],
- ['collocations','Collocations',['French','Spanish','English','Note']],
- ['nuances','Synonyms and nuances',['Terms','Distinctions','French example','Spanish example','English example','Usage note']]
-];
-function bankCard(r,fields,name){
- const n=el('div','','result');
- for(const [i,f] of fields.entries()){
-   if(r[f]==null||r[f]==='')continue;
-   const l=langFor(f), value=el(i===0?'h3':'p',r[f]);tagLang(value,l);
-   add(n,el('span',f.replaceAll('_',' '),'lang-label'),value);
- }
- if(name==='vocabulary')n.append(mark('bookmarks',idOf(r),'Save for review'));
- return n;
-}
-async function dictionary(token){
- heading('Explore the language','Search French, Spanish or English. Accent-insensitive search finds the same entry without requiring an accent keyboard.');
- const select=el('select');for(const b of banks){if(manifest.preview&&b[0]!=='vocabulary')continue;if(!manifest.preview&&!manifest.datasets[b[0]])continue;const o=el('option',b[1]);o.value=b[0];select.append(o);}
- const search=el('input');search.type='search';search.placeholder='Search any language…';search.setAttribute('aria-label','Search dictionary');const results=panel(), count=el('p','','muted'), prev=btn('← Previous',()=>{page--;draw();}),next=btn('Next →',()=>{page++;draw();});view.append(row(field('Reference bank',select),search),count,results,row(prev,next));
- let rows=[],page=0,serial=0,fields=banks[0][2],index=[];
- function draw(){
-  const q=normalize(search.value.trim()),matches=q?index.filter(x=>x.text.includes(q)):index;
-  const pages=Math.max(1,Math.ceil(matches.length/30));page=Math.min(Math.max(page,0),pages-1);results.replaceChildren();
-  count.textContent=matches.length.toLocaleString()+' matches · page '+(page+1)+' of '+pages;prev.disabled=page===0;next.disabled=page>=pages-1;
-  for(const x of matches.slice(page*30,page*30+30))results.append(bankCard(x.row,fields,select.value));
-  if(!matches.length)results.append(el('p','No matches. Try a different term.'));
- }
- async function load(){const s=++serial;results.replaceChildren(el('p','Loading…'));try{rows=await data(select.value);if(s!==serial||token!==generation)return;fields=banks.find(b=>b[0]===select.value)[2];index=rows.map(r=>({row:r,text:normalize(fields.map(f=>r[f]||'').join(' '))}));page=0;draw();}catch(e){if(s===serial&&token===generation)results.replaceChildren(notice(e.message));}}
- select.addEventListener('change',load);search.addEventListener('input',()=>{page=0;draw();});await load();
-}
+function encyclopedia(token){return createEncyclopedia({data,available:key=>manifest.preview?key==='vocabulary':!!manifest.datasets[key],saveWord:id=>mark('bookmarks',id,'Save for review'),view,isCurrent:()=>token===generation});}
 function grade(id,good){const old=state.cards[id]||{interval:0};const interval=good?Math.min(365,old.interval?old.interval*2:1):0;state.cards[id]={interval,due:Date.now()+(good?interval*86400000:10*60000)};save();}
 async function practice(dayId,token){
  const [v,c,w]=await Promise.all([data('vocabulary'),data('curriculum'),data('exercises')]);if(token!==generation)return;
@@ -204,7 +185,7 @@ async function listen(id,token){
  if(!units.length){view.append(notice('The full v1.0 content pack supplies 24 units and 72 MP3s. No audio is bundled in this preview.'));return;}
  const list=el('div','','list');for(const u of units)list.append(link(u.level+' · '+u.title+(state.listening[u.id]?' ✓':''),'#listen/'+encodeURIComponent(u.id)));
  const u=units.find(x=>x.id===id);if(!u){view.append(list);return;}
- const p=panel(el('div',u.level,'eyebrow'),el('h2',u.title));for(const kind of ['standard','slow','dictation']){const path=u.audio?.[kind];if(!path||!/^[\w.-]+\/[\w.-]+\.mp3$/i.test(path))continue;const a=el('audio');a.controls=true;a.preload='none';a.src=dataRoot+path;add(p,el('h3',kind[0].toUpperCase()+kind.slice(1)),a);}
+ const p=panel(el('div',u.level,'eyebrow'),el('h2',u.title));for(const kind of ['standard','slow','dictation']){const path=u.audio?.[kind];if(!path||!/^[\w.-]+\/[\w.-]+\.mp3$/i.test(path))continue;const a=el('audio');a.controls=true;a.preload='none';if(localPack){try{const blob=await localPack.blob(path,'audio/mpeg');if(token!==generation)return;const url=URL.createObjectURL(blob);audioUrls.push(url);a.src=url;}catch(e){p.append(notice(e.message));continue;}}else a.src=dataRoot+path;add(p,el('h3',kind[0].toUpperCase()+kind.slice(1)),a);}
  for(const q of u.questions||[])p.append(add(el('div','','question'),el('p',q.question),details('Reveal answer',el('p',q.answer))));
  p.append(details('Transcript',tagLang(el('p',u.script),'fr')),details('Dictation text',tagLang(el('p',u.dictation),'fr')),el('h3','Speak'),tagLang(el('p',u.oral_prompt),'fr'),details('Model response',tagLang(el('p',u.oral_model),'fr')),el('p',u.partner_followup||''),mark('listening',u.id,'Mark unit practised'));view.append(row(link('← All listening units','#listen')),p);
 }
@@ -218,16 +199,19 @@ async function progress(token){
  view.append(panel(el('h2','Back up your learning'),btn('Download progress JSON',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='llz-french-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),field('Restore a backup',upload),feedback,el('p','Import replaces local progress only after confirmation.','muted')));
 }
 async function render(){
- const token=++generation;let [route,id]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
- const active=route==='chapter'?'textbook':route;
+ const token=++generation;for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
+ const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route;
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
   view.replaceChildren();
+  if(manifest.preview&&route!=='install')view.append(panel(el('p','Using a small demonstration. Install the course ZIP to study the complete textbook.','muted'),link('Install full course →','#install')));
   switch(route){
    case 'learn':await learn(id,token);break;
    case 'textbook':listView(manifest.chapters,'chapter','The textbook','Read the chapters at your own pace. The daily plan links directly to assigned material.');break;
    case 'chapter':await readItem('chapter',id,token);break;
-   case 'dictionary':await dictionary(token);break;
+   case 'dictionary':await encyclopedia(token).search(id);break;
+   case 'entry':{const sep=id.indexOf(':');await encyclopedia(token).entry(id.slice(0,sep),id.slice(sep+1));break;}
+   case 'install':installation();break;
    case 'practice':await practice(id,token);break;
    case 'listen':await listen(id,token);break;
    case 'reference':if(id)await readItem('reference',id,token);else listView(manifest.references,'reference','Reference library','Browse appendices, guides, answer keys and specialized learning resources.');break;
