@@ -1,4 +1,5 @@
-import { makeAssessment, assessmentLab, validateAssessmentHistory } from './assessment.js';
+import { dayKey, validateActivity, addActivity, makeClock, activityDashboard } from './activity.js';
+import { makeAssessment, assessmentLab, validateAssessmentHistory, scoreAssessment } from './assessment.js';
 import { renderListening, validateListening, recordStage, unitComplete, linkedUnits } from './listening.js';
 import { guidedLesson, checkAnswer } from './guided.js';
 import { migrateCard, schedule, validateDecks, reviewLab } from './review.js';
@@ -13,7 +14,7 @@ const status = document.querySelector('#course-status');
 const base = root.dataset.base;
 const dataRoot = base + 'french-data/';
 const storageKey = 'llz.french.progress.v1';
-const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}, listeningDetails:{}, assessments:[]});
+const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}, decks:{}, listeningDetails:{}, assessments:[], activity:{}});
 let state = blank(), persistent = true, generation = 0;
 try {
   const saved = localStorage.getItem(storageKey);
@@ -47,9 +48,16 @@ function validated(obj) {
   out.decks=validateDecks(obj.decks);
   out.listeningDetails=validateListening(obj.listeningDetails);
   out.assessments=validateAssessmentHistory(obj.assessments);
+  out.activity=validateActivity(obj.activity);
   return out;
 }
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));persistent=true;}catch{persistent=false;}}
+let activityKind=null;
+function track(date,change){state.activity=addActivity(state.activity,date,change);save();}
+function recordCounts(counts){track(dayKey(),{counts});}
+const clock=makeClock({getKind:()=>activityKind,onTime:(date,kind,seconds)=>track(date,{kind,seconds})});
+const routeActivity={chapter:'reading',session:'guided',practice:'review',listen:'listening',assessments:'assessment',entry:'reference',dictionary:'reference',reference:'reference'};
+function flushStudy(){clock.flush();}
 function el(tag, text='', cls=''){const n=document.createElement(tag); if(text!==''&&text!=null)n.textContent=String(text);if(cls)n.className=cls;return n;}
 function add(parent,...nodes){parent.append(...nodes.filter(Boolean));return parent;}
 function link(text,href,cls=''){const n=el('a',text,cls);n.href=href;return n;}
@@ -136,7 +144,7 @@ async function session(id,mode,token){
  const [c,v,w,units,links]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening'),data('listeningLinks')]);if(token!==generation)return;
  const day=chooseDay(c.days||[],id);if(!day){heading('Guided lesson');view.append(notice('No daily assignments are installed.'));return;}
  guidedLesson({view,day,listeningUnits:units.filter(u=>linkedUnits(links,units,day.id).includes(u.id)),resources:{vocabulary:v,exercises:w,chapters:manifest.chapters},mode,load:()=>getDraft(day.id,mode),save:value=>putDraft(day.id,mode,value),grade,markExercise:id=>{state.exercises[id]=true;save();},isCurrent:()=>token===generation,
- finish:result=>{state.sessions[day.id]??={};state.sessions[day.id][mode]=result;if(mode==='full'&&result.complete&&!result.requiredSkipped&&!result.missing)state.days[day.id]=true;save();}});
+ finish:result=>{state.sessions[day.id]??={};state.sessions[day.id][mode]=result;recordCounts({sessions:1});if(mode==='full'&&result.complete&&!result.requiredSkipped&&!result.missing)state.days[day.id]=true;save();}});
 }
 async function learn(id,token){
  const [c,v,w,units,links]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening'),data('listeningLinks')]);if(token!==generation)return;
@@ -196,7 +204,7 @@ async function readItem(type,id,token){
  view.append(row(idx>0?link('← '+items[idx-1].title,readerHref(type,items[idx-1].id)):null,idx<items.length-1?link(items[idx+1].title+' →',readerHref(type,items[idx+1].id)):null));
 }
 function encyclopedia(token){return createEncyclopedia({data,available:key=>manifest.preview?key==='vocabulary':!!manifest.datasets[key],saveWord:id=>mark('bookmarks',id,'Save for review'),view,isCurrent:()=>token===generation});}
-function rate(id,rating){state.cards[id]=schedule(state.cards[id],rating);save();}
+function rate(id,rating){state.cards[id]=schedule(state.cards[id],rating);recordCounts({reviews:1,[rating]:1});}
 function grade(id,good){rate(id,good?'good':'again');}
 async function practice(dayId,token){
  const [v,c,w]=await Promise.all([data('vocabulary'),data('curriculum'),data('exercises')]);if(token!==generation)return;
@@ -209,7 +217,7 @@ async function practice(dayId,token){
 async function listen(id,token){
  const units=await data('listening');if(token!==generation)return;
  renderListening({view,units,unitId:id,getState:()=>({details:state.listeningDetails,done:state.listening}),
- saveStage:(unit,stage,result)=>{const updated=recordStage(state.listeningDetails[unit],stage,result);state.listeningDetails[unit]=updated;if(unitComplete(updated))state.listening[unit]=true;save();},
+ saveStage:(unit,stage,result)=>{const updated=recordStage(state.listeningDetails[unit],stage,result);state.listeningDetails[unit]=updated;if(unitComplete(updated))state.listening[unit]=true;recordCounts({stages:1});},
  loadAudio:async path=>localPack?URL.createObjectURL(await localPack.blob(path,'audio/mpeg')):dataRoot+path,
  isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
 }
@@ -219,13 +227,19 @@ async function assessments(token){
  if(!h1||!h2){heading('Assessment assets missing');view.append(notice('The H1 and H2 appendices are required. Check your content pack.'));return;}
  const [items,p1,p2]=await Promise.all([data('assessments'),getJson(h1.path),getJson(h2.path)]);if(token!==generation)return;
  const bank=makeAssessment(items,p1.markdown,p2.markdown);
- assessmentLab({view,bank,history:()=>state.assessments,onSave:attempt=>{state.assessments=validateAssessmentHistory([...state.assessments,attempt]);save();},isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
+ assessmentLab({view,bank,history:()=>state.assessments,onSave:attempt=>{state.assessments=validateAssessmentHistory([...state.assessments,attempt]);recordCounts({assessments:1});},isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
+}
+async function statistics(token){
+ const items=await data('assessments');if(token!==generation)return;
+ heading('French study statistics','Your own practice history on this browser, separate from the public LifeLoggerz archive.');
+ activityDashboard({view,getState:()=>state,onManual:(date,seconds)=>track(date,{kind:'manual',seconds}),base,isCurrent:()=>token===generation,assessmentItems:items,scoreAssessment});
 }
 async function progress(token){
  const [c,v,w,l]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises'),data('listening')]);if(token!==generation)return;
  heading('My progress','Stored on this browser only. It is not uploaded to LifeLoggerz or connected to the private Archive.');
  const count=(rows,key)=>rows.filter(x=>state[key][idOf(x)]).length;
  const grid=el('div','','grid');grid.append(stat(count(c.days||[],'days')+' / '+(c.days||[]).length,'Study days completed'),stat(count(manifest.chapters,'chapters')+' / '+manifest.chapters.length,'Chapters marked read'),stat(count(v,'cards'),'Vocabulary cards practised'),stat(count(w,'exercises')+' / '+w.length,'Workbook items practised'),stat(count(l,'listening')+' / '+l.length,'Listening units practised'));view.append(grid);
+ view.append(panel(el('h2','Study statistics'),el('p','Actual practice dates, estimated time, streaks, review history and skill development.'),link('Open study dashboard →','#statistics')));
  view.append(panel(el('h2','Assessments'),el('p',state.assessments.length+' diagnostic attempts saved'),link('Review assessment history →','#assessments')));
  const stages=Object.values(state.listeningDetails);view.append(panel(el('h2','Listening laboratory'),el('p',stages.reduce((n,x)=>n+Object.keys(x.steps||{}).length,0)+' stages practised · '+stages.filter(x=>x.dictation).length+' dictation units assessed'),el('p','Dictation comparisons and oral self-ratings are saved locally; microphone recordings are not stored.','muted')));
  const sessions=Object.values(state.sessions);view.append(panel(el('h2','Guided study'),el('p',sessions.filter(x=>x.full).length+' full sessions saved · '+sessions.filter(x=>x.quick).length+' short sessions saved'),el('p','Session outcomes are self-reported practice, not a proficiency score.','muted')));
@@ -234,7 +248,7 @@ async function progress(token){
  view.append(panel(el('h2','Back up your learning'),btn('Download progress JSON',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='llz-french-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),field('Restore a backup',upload),feedback,el('p','Import replaces local progress only after confirmation.','muted')));
 }
 async function render(){
- const token=++generation;try{routeCleanup();}finally{routeCleanup=()=>{};}for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
+ flushStudy();activityKind=null;const token=++generation;try{routeCleanup();}finally{routeCleanup=()=>{};}for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
  const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':route;
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
@@ -252,11 +266,16 @@ async function render(){
    case 'listen':await listen(id,token);break;
    case 'reference':if(id)await readItem('reference',id,token);else listView(manifest.references,'reference','Reference library','Browse appendices, guides, answer keys and specialized learning resources.');break;
    case 'assessments':await assessments(token);break;
+   case 'statistics':await statistics(token);break;
    case 'progress':await progress(token);break;
    default:heading('Page not found');view.append(link('Return to today','#learn'));
   }
- }catch(e){if(token===generation)view.replaceChildren(notice('Unable to load this section: '+e.message),btn('Retry',render));}
+   if(token===generation){activityKind=routeActivity[route]||null;clock.reset();}
+ }catch(e){if(token===generation){activityKind=null;view.replaceChildren(notice('Unable to load this section: '+e.message),btn('Retry',render));}}
 }
-window.addEventListener('pagehide',()=>{routeCleanup();routeCleanup=()=>{};});
+window.setInterval(flushStudy,10000);
+for(const event of ['pointerdown','keydown','scroll','touchstart'])window.addEventListener(event,()=>clock.touch(),{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clock.reset();else clock.reset();});
+window.addEventListener('pagehide',()=>{flushStudy();activityKind=null;routeCleanup();routeCleanup=()=>{};});
 window.addEventListener('hashchange',()=>{render();document.querySelector('#academy-main').focus({preventScroll:true});window.scrollTo({top:0});});
 boot();
