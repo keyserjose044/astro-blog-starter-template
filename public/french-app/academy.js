@@ -1,3 +1,4 @@
+import { guidedLesson } from './guided.js';
 import { createEncyclopedia } from './encyclopedia.js';
 import { openPack, savedPack, persistPack, removePack } from './course-pack.js';
 import { readingLayout, chapterGroups, lastRead } from './reader.js';
@@ -9,7 +10,7 @@ const status = document.querySelector('#course-status');
 const base = root.dataset.base;
 const dataRoot = base + 'french-data/';
 const storageKey = 'llz.french.progress.v1';
-const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}});
+const blank = () => ({schema:1, days:{}, chapters:{}, cards:{}, exercises:{}, listening:{}, bookmarks:{}, sessions:{}});
 let state = blank(), persistent = true, generation = 0;
 try {
   const saved = localStorage.getItem(storageKey);
@@ -26,6 +27,18 @@ function validated(obj) {
       if(key==='cards'){
         if(val && typeof val==='object' && Number.isFinite(val.due) && val.due>=0 && Number.isInteger(val.interval) && val.interval>=0 && val.interval<=365) out.cards[id]={due:val.due,interval:val.interval};
       } else if(val===true) out[key][id]=true;
+    }
+  }
+  if(obj.sessions&&typeof obj.sessions==='object'&&!Array.isArray(obj.sessions)){
+    for(const [id,r] of Object.entries(obj.sessions)){
+      if(!/^[\w.-]{1,100}$/.test(id)||['__proto__','constructor','prototype'].includes(id)||!r||typeof r!=='object')continue;
+      const outRecord={};
+      for(const mode of ['full','quick']){
+        const x=r[mode];if(!x||typeof x!=='object')continue;
+        const n=k=>Number.isFinite(x[k])?Math.max(0,Math.min(86400,Math.floor(x[k]))):0;
+        outRecord[mode]={seconds:n('seconds'),done:n('done'),total:n('total'),recall:n('recall'),again:n('again'),skipped:n('skipped'),graded:n('graded'),missing:n('missing'),complete:x.complete===true};
+      }
+      out.sessions[id]=outRecord;
     }
   }
   return out;
@@ -110,12 +123,29 @@ function readerHref(type,id){return '#'+type+'/'+encodeURIComponent(id);}
 function exerciseCard(x){
  const id=idOf(x), a=el('div','','question');add(a,el('p',x.Prompt||x.prompt||x.question||'Exercise'),details('Reveal model answer',el('p',x['Model answer']||x['Model answer or scoring']||x.answer||'See reference.'),el('p',x['Explanation / review']||x.explanation||'','muted')),mark('exercises',id,'Practised'));return a;
 }
+const draftKey=(id,mode)=>'llz.french.guided.v1.'+mode+'.'+id;
+function getDraft(id,mode){try{return JSON.parse(localStorage.getItem(draftKey(id,mode)));}catch{return null;}}
+function putDraft(id,mode,value){try{localStorage.setItem(draftKey(id,mode),JSON.stringify(value));}catch{}}
+async function session(id,mode,token){
+ const [c,v,w]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises')]);if(token!==generation)return;
+ const day=chooseDay(c.days||[],id);if(!day){heading('Guided lesson');view.append(notice('No daily assignments are installed.'));return;}
+ guidedLesson({view,day,resources:{vocabulary:v,exercises:w,chapters:manifest.chapters},mode,load:()=>getDraft(day.id,mode),save:value=>putDraft(day.id,mode,value),grade,markExercise:id=>{state.exercises[id]=true;save();},isCurrent:()=>token===generation,
+ finish:result=>{state.sessions[day.id]??={};state.sessions[day.id][mode]=result;if(mode==='full'&&result.complete&&!result.skipped&&!result.missing)state.days[day.id]=true;save();}});
+}
 async function learn(id,token){
  const [c,v,w]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises')]);if(token!==generation)return;
  const days=c.days||[], day=chooseDay(days,id); if(!day){heading('Today');view.append(notice('No daily assignments installed.'));return;}
  const index=days.indexOf(day), vm=byId(v), wm=byId(w), cm=new Map(manifest.chapters.map(x=>[x.id,x]));
  const hero=add(el('section','','hero'),el('div','YOUR LEARNING PLAN · '+day.level_band,'eyebrow'),el('h1',day.theme),el('p','Day '+(index+1)+' · '+day.date+' · '+day.minutes+' min'),row(index>0?link('← Previous',dayHref(days[index-1].id)):null,index<days.length-1?link('Next →',dayHref(days[index+1].id)):null,mark('days',day.id,'Mark day complete')));
  const select=el('select');days.forEach((d,i)=>{const o=el('option','Day '+(i+1)+' · '+d.theme+' · '+d.date);o.value=d.id;o.selected=d.id===day.id;select.append(o);});select.addEventListener('change',()=>location.hash=dayHref(select.value));hero.append(field('Jump to an assignment',select));view.append(hero);
+ const sessionLinks=panel(el('h2','Study in guided mode'),el('p','Work through today’s assignment in small steps. Return at any time to resume.'));
+ for(const [mode,label] of [['full','Start full lesson'],['quick','10-minute quick session']]){
+   const saved=getDraft(day.id,mode);const a=link(saved&&Object.keys(saved.results||{}).length?'Resume '+(mode==='full'?'full lesson':'quick session'):label,'#session/'+encodeURIComponent(day.id)+'/'+mode,'guided-start '+(mode==='full'?'guided-primary':''));
+   sessionLinks.append(a);
+ }
+ if(state.sessions[day.id]?.quick)sessionLinks.append(el('p','Short session saved. Full-day completion remains separate.','muted'));
+ view.append(sessionLinks);
+
  const summary=panel(el('h2','Today’s session'),el('p',day.study),el('h3','Listening'),el('p',day.listening),el('h3','Speaking / writing'),el('p',day.production),el('p',day.notes,'muted'));view.append(summary);
  const chapters=panel(el('h2','Read'));const list=el('div','','list');for(const id of day.chapter_ids||[]){const ch=cm.get(id);if(ch)list.append(link(ch.title,readerHref('chapter',id)));}chapters.append(list);view.append(chapters);
  const active=panel(el('h2','Active vocabulary'));for(const id of day.vocabulary_ids||[]){const r=vm.get(id);if(r)active.append(comparison(r.French,r.Spanish,r.English),row(mark('bookmarks',id,'Save for review')));}active.append(link('Practise these words →','#practice/'+encodeURIComponent(day.id)));view.append(active);
@@ -194,19 +224,21 @@ async function progress(token){
  heading('My progress','Stored on this browser only. It is not uploaded to LifeLoggerz or connected to the private Archive.');
  const count=(rows,key)=>rows.filter(x=>state[key][idOf(x)]).length;
  const grid=el('div','','grid');grid.append(stat(count(c.days||[],'days')+' / '+(c.days||[]).length,'Study days completed'),stat(count(manifest.chapters,'chapters')+' / '+manifest.chapters.length,'Chapters marked read'),stat(count(v,'cards'),'Vocabulary cards practised'),stat(count(w,'exercises')+' / '+w.length,'Workbook items practised'),stat(count(l,'listening')+' / '+l.length,'Listening units practised'));view.append(grid);
+ const sessions=Object.values(state.sessions);view.append(panel(el('h2','Guided study'),el('p',sessions.filter(x=>x.full).length+' full sessions saved · '+sessions.filter(x=>x.quick).length+' short sessions saved'),el('p','Session outcomes are self-reported practice, not a proficiency score.','muted')));
  const upload=el('input');upload.type='file';upload.accept='.json,application/json';upload.setAttribute('aria-label','Import a progress backup');const feedback=el('p','','muted');
  upload.addEventListener('change',async()=>{try{const file=upload.files?.[0];if(!file||file.size>2e6)throw Error('Choose a JSON backup under 2 MB.');const imported=validated(JSON.parse(await file.text()));if(!confirm('Replace this browser’s progress with the selected backup?'))return;state=imported;save();render();}catch(e){feedback.textContent=e.message;}});
  view.append(panel(el('h2','Back up your learning'),btn('Download progress JSON',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='llz-french-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}),field('Restore a backup',upload),feedback,el('p','Import replaces local progress only after confirmation.','muted')));
 }
 async function render(){
- const token=++generation;for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
- const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route;
+ const token=++generation;for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
+ const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':route;
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
   view.replaceChildren();
   if(manifest.preview&&route!=='install')view.append(panel(el('p','Using a small demonstration. Install the course ZIP to study the complete textbook.','muted'),link('Install full course →','#install')));
   switch(route){
    case 'learn':await learn(id,token);break;
+   case 'session':await session(id,mode==='quick'?'quick':'full',token);break;
    case 'textbook':listView(manifest.chapters,'chapter','The textbook','Read the chapters at your own pace. The daily plan links directly to assigned material.');break;
    case 'chapter':await readItem('chapter',id,token);break;
    case 'dictionary':await encyclopedia(token).search(id);break;
