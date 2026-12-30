@@ -36,7 +36,7 @@ function validated(obj) {
       for(const mode of ['full','quick']){
         const x=r[mode];if(!x||typeof x!=='object')continue;
         const n=k=>Number.isFinite(x[k])?Math.max(0,Math.min(86400,Math.floor(x[k]))):0;
-        outRecord[mode]={seconds:n('seconds'),done:n('done'),total:n('total'),recall:n('recall'),again:n('again'),skipped:n('skipped'),graded:n('graded'),missing:n('missing'),complete:x.complete===true};
+        outRecord[mode]={seconds:n('seconds'),done:n('done'),total:n('total'),recall:n('recall'),again:n('again'),skipped:n('skipped'),requiredSkipped:n('requiredSkipped'),graded:n('graded'),missing:n('missing'),complete:x.complete===true};
       }
       out.sessions[id]=outRecord;
     }
@@ -130,7 +130,7 @@ async function session(id,mode,token){
  const [c,v,w]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises')]);if(token!==generation)return;
  const day=chooseDay(c.days||[],id);if(!day){heading('Guided lesson');view.append(notice('No daily assignments are installed.'));return;}
  guidedLesson({view,day,resources:{vocabulary:v,exercises:w,chapters:manifest.chapters},mode,load:()=>getDraft(day.id,mode),save:value=>putDraft(day.id,mode,value),grade,markExercise:id=>{state.exercises[id]=true;save();},isCurrent:()=>token===generation,
- finish:result=>{state.sessions[day.id]??={};state.sessions[day.id][mode]=result;if(mode==='full'&&result.complete&&!result.skipped&&!result.missing)state.days[day.id]=true;save();}});
+ finish:result=>{state.sessions[day.id]??={};state.sessions[day.id][mode]=result;if(mode==='full'&&result.complete&&!result.requiredSkipped&&!result.missing)state.days[day.id]=true;save();}});
 }
 async function learn(id,token){
  const [c,v,w]=await Promise.all([data('curriculum'),data('vocabulary'),data('exercises')]);if(token!==generation)return;
