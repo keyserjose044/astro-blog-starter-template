@@ -250,6 +250,16 @@ function bootBooksExpansion(attempt = 0) {
   // Only shelf and random selections share a sequence. Other views also
   // use this dialog but have their own collections and ordering.
   const phone = window.matchMedia('(max-width: 900px)');
+  const notebookButton = document.createElement('button');
+  notebookButton.type = 'button';
+  notebookButton.className = 'nb-sheet-button';
+  notebookButton.textContent = 'Reading notebook';
+  const external = sheet.querySelector('[data-rich-sheet-link]');
+  external?.before(notebookButton);
+  notebookButton.onclick = () => {
+    const card = cards.find(item => item.href === external.href);
+    if (card) document.dispatchEvent(new CustomEvent('book-notebook', {detail: card}));
+  };
   const shell = sheet.querySelector('.books-calendar-book-sheet-shell');
   const pager = document.createElement('div');
   pager.className = 'shelf-pager';

@@ -25,19 +25,74 @@ function normalize(row) {
     learned:field(row.learned,10),resources:row.resources.map(resource),archived:row.archived}
   return {song,personal:field(row.personal,30000),version:row.version}
 }
+// Separate storage and public projection. Reuse the Access-protected owner path.
+async function notebook(req, db, owner, id) {
+  if (!/^\d{1,20}$/.test(id)) return reply({},400)
+  if (owner) {
+    await db.prepare(`CREATE TABLE IF NOT EXISTS book_notes (
+      id TEXT PRIMARY KEY, version INTEGER NOT NULL, published INTEGER NOT NULL,
+      content TEXT NOT NULL, personal TEXT NOT NULL)`).run()
+  }
+  if (req.method==='GET') {
+    const empty = {id,version:0,content:{},published:false}
+    if (!owner && !await db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='book_notes'").first())
+      return reply({id,content:{}})
+    const query = owner ? 'SELECT version,published,content,personal FROM book_notes WHERE id=?'
+      : 'SELECT content FROM book_notes WHERE id=? AND published=1'
+    const row = await db.prepare(query).bind(id).first()
+    if (!row) return reply(owner ? empty : {id,content:{}})
+    const content = JSON.parse(row.content)
+    return reply(owner ? {id,content,personal:row.personal,published:!!row.published,version:row.version} : {id,content})
+  }
+  if (!owner || req.method!=='POST') return reply({},405)
+  if (req.headers.get('Origin')!==site || req.headers.get('Content-Type')!=='application/json') return reply({},403)
+  let entry
+  try {
+    const raw=await req.text()
+    check(raw.length<=600000)
+    const {version,published,personal,content}=JSON.parse(raw)
+    check(Number.isSafeInteger(version) && version>=0 && typeof published==='boolean')
+    const clean={}
+    for (const key of ['summary','reflections','moments','quotes','characters','chapters','analysis'])
+      clean[key]=field(content[key]??'',30000)
+    check(Array.isArray(content.images) && content.images.length<=6)
+    clean.images=content.images.map(item=>{
+      const src=field(item.src,400000)
+      if (src.startsWith('data:')) check(/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/.test(src))
+      else {
+        const url=new URL(field(src,2048))
+        check(url.protocol==='https:' && !url.username && !url.password)
+      }
+      return {src,caption:field(item.caption,300)}
+    })
+    entry={id,version:version+1,published,personal:field(personal,30000),content:clean}
+  } catch { return reply({},400) }
+  const insert=db.prepare(`INSERT INTO book_notes(id,version,published,content,personal)
+    VALUES (?,?,?,?,?)
+    ON CONFLICT(id) DO NOTHING RETURNING version`)
+  const args=[entry.version,Number(entry.published),JSON.stringify(entry.content),entry.personal]
+  const row=entry.version===1 ? await insert.bind(id,...args).first()
+    : await db.prepare(`UPDATE book_notes SET version=?,published=?,content=?,personal=?
+      WHERE id=? AND version=? RETURNING version`).bind(...args,id,entry.version-1).first()
+  return row?reply(entry):reply({},409)
+}
+
 export default {
   async fetch(req,env,ctx) {
     try {
       const url=new URL(req.url)
       const owner=url.pathname===base+'owner'
-      if(url.origin!==site || (!owner && url.pathname!==base+'songs')) return reply({},404)
+      const books=url.pathname===base+'books' || (owner && url.searchParams.has('book'))
+      const id=url.searchParams.get('book') || ''
+      if(url.origin!==site || (!books && !owner && url.pathname!==base+'songs')) return reply({},404)
       if(owner) {
         const identity=await ctx.access?.getIdentity()
         if(!env.OWNER_EMAIL || identity?.email?.toLowerCase()!==env.OWNER_EMAIL.toLowerCase()) return reply({},403)
         if(req.method==='GET' && url.searchParams.has('login'))
-          return Response.redirect(site+'/pursuits/?editSongs=1#guitar/song-grid',303)
+          return Response.redirect(books ? site+'/books/?editBooks=1&book='+encodeURIComponent(id) : site+'/pursuits/?editSongs=1#guitar/song-grid',303)
       }
       const db=env.SONGBOOK
+      if (books) return await notebook(req,db,owner,id)
       if(req.method==='GET') {
         const columns=owner?'s.song,s.personal,s.version':'s.song'
         const {results}=await db.prepare('SELECT '+columns+' FROM revisions s JOIN (SELECT id,MAX(version) v FROM revisions GROUP BY id) latest ON latest.id=s.id AND latest.v=s.version ORDER BY s.rowid DESC').all()
