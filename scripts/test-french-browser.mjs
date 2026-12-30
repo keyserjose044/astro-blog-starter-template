@@ -66,6 +66,20 @@ try{
   await page.getByRole('button',{name:'Compare dictation'}).click();
   await page.getByText('Matches the original text (ignoring punctuation and case).',{exact:true}).waitFor();
   await noOverflow(page);
+  await page.getByRole('button',{name:'Bookmark reading',exact:true}).click();
+  await page.getByRole('button',{name:'Mark reading complete',exact:true}).click();
+  await page.locator('.parallel-note:visible').getByRole('button',{name:'Save expression',exact:true}).click();
+  const record=await page.evaluate(()=>JSON.parse(localStorage.getItem('llz.french.progress.v1')).readingProgress.garden);
+  check(record.bookmarked&&record.completed&&record.saved['0:0']&&record.quiz['0']&&record.translation['2:0']&&record.dictation['0'],'Reading progress and exercise outcomes saved');
+  await page.reload();
+  await page.getByRole('heading',{name:'Le jardin oublié'}).waitFor();
+  check(await page.getByRole('button',{name:'✓ Bookmark reading',exact:true}).getAttribute('aria-pressed')==='true','Bookmark persisted after reload');
+  await go(page,'#reading-progress','My reading dashboard');
+  await page.getByRole('heading',{name:'Saved vocabulary',exact:true}).waitFor();
+  check(await page.getByText('étions',{exact:true}).count()===1,'Saved expression visible in dashboard');
+  await page.getByRole('button',{name:'Remove expression',exact:true}).click();
+  await page.getByText('Save an expression from its contextual note to build your vocabulary list.',{exact:true}).waitFor();
+  await noOverflow(page);
   if(viewport.width<761){await page.locator('#academy-section').selectOption('textbook');await heading(page,'The textbook');}
   else await go(page,'#textbook','The textbook');
   await page.locator('a[href="#chapter/demo-chapter"]').first().click();
