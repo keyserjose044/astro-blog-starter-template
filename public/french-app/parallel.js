@@ -1,3 +1,4 @@
+import { mountActiveReading } from './active-reading.js';
 // Original short parallel texts; not excerpts from the textbook or third-party articles.
 export const passages=[
  {id:'morning',level:'A1',genre:'Everyday life',title:'Un nouveau jour',es:'Un nuevo día',en:'A new day',rows:[
@@ -48,7 +49,7 @@ export function segment(text,notes){
 export function glossary(p){return p.rows.flatMap((row,index)=>row[3].map(note=>({note,row:index+1})));}
 export function normalizeSearch(value){return value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase().trim();}
 export function filterGlossary(p,query){const q=normalizeSearch(query);return glossary(p).filter(x=>!q||x.note.some(t=>normalizeSearch(t).includes(q)));}
-export function renderParallel({view,id}){
+export function renderParallel({view,id,registerCleanup}){
  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
  const link=(text,href)=>{const a=el('a',text);a.href=href;return a;};
  const panel=()=>el('section','','panel');
@@ -86,6 +87,7 @@ export function renderParallel({view,id}){
   }
   row.append(grid,detail);rows.append(row);
  }
+ mountActiveReading({view,p,registerCleanup});
  const bank=panel();bank.append(el('h2','Reading glossary'),el('p','Search the curated vocabulary in any of the three languages. Select a term to return to its paragraph.','muted'));
  const search=el('input');search.type='search';search.placeholder='Search French, Spanish or English';search.setAttribute('aria-label','Search reading glossary');
  const entries=el('div','','list');
