@@ -1,3 +1,4 @@
+import { readingCards, reviewStats, readingQueue, reviewPrompt } from '../public/french-app/reading-review.js';
 import { validateReadingProgress, changeReading, readingTotals } from '../public/french-app/reading-progress.js';
 import { questions, compareAnswer } from '../public/french-app/active-reading.js';
 import { passages, segment, glossary, filterGlossary } from '../public/french-app/parallel.js';
@@ -57,3 +58,9 @@ assert.deepEqual(Object.keys(rp),['garden']);assert.deepEqual(rp.garden.saved,{'
 rp=changeReading(rp,passages,'garden','quiz','0',true);rp=changeReading(rp,passages,'garden','quiz','0',true);assert.equal(readingTotals(rp).quiz,1);assert.equal(readingTotals(rp).correct,1);
 rp=changeReading(rp,passages,'garden','saved','0:0',false);assert.equal(readingTotals(rp).saved,0);assert.equal(readingTotals(validateReadingProgress(JSON.parse(JSON.stringify(rp)),passages)).completed,1);
 console.log('Reading progress validation and round-trip checks passed');
+
+let rr=changeReading({},passages,'garden','saved','0:0',true);
+let rc=readingCards(passages,rr);assert.equal(rc.length,1);assert.equal(reviewStats(rc).due,1);assert.equal(reviewPrompt(rc[0],'es').text,'éramos');assert.equal(reviewPrompt(rc[0],'en').text,'were');assert.ok(reviewPrompt(rc[0],'cloze').text.includes('[…]'));assert.ok(!reviewPrompt(rc[0],'cloze').text.includes('étions'));
+rr=changeReading(rr,passages,'garden','review','0:0','good');rc=readingCards(passages,rr);assert.equal(rc[0].review.interval,1);assert.equal(reviewStats(rc).practised,1);assert.equal(readingQueue(rc,'due').length,0);assert.equal(readingQueue(rc,'all').length,1);assert.equal(readingQueue(rc,'due',rc[0].review.due).length,1);
+rr=validateReadingProgress(JSON.parse(JSON.stringify(rr)),passages);assert.equal(rr.garden.review['0:0'].lastRating,'good');rr=changeReading(rr,passages,'garden','saved','0:0',false);assert.equal(readingCards(passages,rr).length,0);assert.deepEqual(rr.garden.review,{});
+console.log('Saved reading review schedule and persistence checks passed');
