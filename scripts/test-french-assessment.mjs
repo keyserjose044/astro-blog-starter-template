@@ -1,0 +1,30 @@
+import {LEVELS,SKILLS,makeAssessment,parsePassages,sourcesFor,scoreAssessment,remediation,validateAssessmentHistory} from '../public/french-app/assessment.js';
+
+const checks=[];const ok=(v,n)=>{if(!v)throw Error(n);checks.push(n)};
+const a=[];for(const l of LEVELS)for(const [s,k,n,max] of [['Listening','L',10,2],['Reading','R',10,2],['Writing','W',2,25],['Speaking','S',2,25],['Grammar','G',10,1],['Mediation','M',1,10]])for(let i=1;i<=n;i++)a.push({ID:l+'-'+(['L','R'].includes(k)?k+Math.ceil(i/5)+'-0'+((i-1)%5+1):k+(k==='G'?String(i).padStart(2,'0'):i)),Level:l,Skill:s,Prompt:'Prompt','Model answer or scoring':'Model','Raw max points':String(max),'Source title':['L','R'].includes(k)?k+Math.ceil(i/5):''});
+const h=k=>LEVELS.map(l=>'# '+l+' — Assessment\n'+[1,2].map(i=>'### '+k+' '+i+': '+k[0]+i+'\n\nPassage '+i+'.\n\n1. Question').join('\n')).join('\n');
+const bank=makeAssessment(a,h('Reading'),h('Listening'));
+ok(bank.errors.length===0&&bank.passages.size===24,'six complete sets and source titles');
+ok(parsePassages(h('Reading'),'Reading').get('A1-R1').text==='Passage 1.','source extraction excludes questions');
+ok(makeAssessment(a.slice(1),h('Reading'),h('Listening')).errors.length>0,'missing item detection');
+ok(makeAssessment(a,h('Reading'),'').errors.length>0,'missing source detection');
+const items=a.filter(x=>x.Level==='A1');const marks=Object.fromEntries(items.map(x=>[x.ID,Number(x['Raw max points'])]));
+const perfect=scoreAssessment(items,marks);
+ok(perfect.total===100&&perfect.grammar.points===10&&perfect.mediation.points===10,'core total excludes supplemental');
+ok(perfect.skills.Writing.points===25&&perfect.skills.Speaking.points===25,'productive task averaging');
+const mid={...marks,'A1-L1-01':0,'A1-R1-01':1,'A1-W1':15,'A1-G01':.5};
+const scored=scoreAssessment(items,mid);
+ok(scored.skills.Listening.points===22.5&&scored.skills.Reading.points===23.75,'receptive conversion to 25');
+ok(scored.skills.Writing.points===20&&scored.grammar.points===9.5&&scored.total===91.25,'mixed score calculation');
+const incomplete={...marks};delete incomplete['A1-W2'];
+ok(scoreAssessment(items,incomplete).skills.Writing.provisional&&scoreAssessment(items,incomplete).total===null,'incomplete production prevents total');
+delete incomplete['A1-R1-01'];ok(scoreAssessment(items,incomplete).skills.Reading.points===null,'incomplete receptive score withheld');
+const weak=scoreAssessment(items,Object.fromEntries(items.map(x=>[x.ID,x.Skill==='Grammar'||x.Skill==='Mediation'||x.Skill==='Listening'?0:Number(x['Raw max points'])])));
+ok(remediation(weak,'A1').length>=4,'diagnostic remediation rules');
+ok(remediation(perfect,'C2').some(x=>x[0].includes('authentic')),'advanced caution');
+ok(sourcesFor(a.find(x=>x.ID==='C2-M1'),bank.passages).map(x=>x.id).join(',')==='C2-R1,C2-R2','mediation source pair');
+ok(sourcesFor(a.find(x=>x.ID==='C2-S1'),bank.passages).map(x=>x.id).join(',')==='C2-L1,C2-L2','speaking audio source pair');
+const hist=validateAssessmentHistory([{level:'A1',scope:'full',date:1,marks:{'A1-L1-01':2,'A1-G01':.5,'A1-M1':11,'B2-W1':20,'bad':1},method:'partner',listeningMode:'tts'},{level:'X',scope:'full',date:1,marks:{}}]);
+ok(hist.length===1&&Object.keys(hist[0].marks).length===2&&hist[0].method==='partner','history validation');
+
+console.log(checks.length+' assessment regression checks passed');
