@@ -131,7 +131,7 @@ export function guidedLesson(ctx){
    card.append(input);const reveal=button('Compare with model',()=>{reveal.disabled=true;input.disabled=true;
     card.append(E('h3','Model answer'),E('p',r['Model answer']||r['Model answer or scoring']||r.answer||'Review the assigned reference.'),E('p',r['Explanation / review']||r.explanation||'','muted'),row(button('Needs practice',()=>complete('again',s.key)),button('Practised successfully',()=>complete('self',s.key),'primary')));});card.append(reveal);skip();
   }
-  else if(s.kind==='listen'){card.append(E('p',s.text),link('Open listening laboratory →','#listen'));next('I completed listening');skip();}
+  else if(s.kind==='listen'){card.append(E('p',s.text));for(const unit of ctx.listeningUnits||[])card.append(link('Optional assigned listening · '+unit.title,'#listen/'+encodeURIComponent(unit.id)));card.append(link('Open listening laboratory →','#listen'));next('I completed listening');skip();}
   else if(s.kind==='produce'){card.append(E('p',s.text));const area=E('textarea');area.rows=5;area.lang='fr';area.placeholder='Optional practice notes; not saved or transmitted.';area.setAttribute('aria-label','Optional French production notes');card.append(area,E('p','Speak aloud or write independently. Self-assess clarity and accuracy.','muted'));next('I practised production');skip();}
   else if(s.kind==='recognize'){for(const r of s.records)card.append(comparison(r));next('Reviewed optional words');skip();}
   const focus=card.querySelector('h2');if(focus){focus.tabIndex=-1;focus.focus({preventScroll:true});}
