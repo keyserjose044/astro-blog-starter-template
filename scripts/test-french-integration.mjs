@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {readFile,stat} from 'node:fs/promises';
 import {crc32,openPack,verifyPack} from '../public/french-app/course-pack.js';
 import {makePlan,focusResource} from '../public/french-app/guided.js';
 import {makeAssessment} from '../public/french-app/assessment.js';
@@ -16,7 +16,8 @@ assert.equal(focusResource({focus_bank:'Sound',focus_id:'P056'}).href,'#referenc
 assert.equal(full.steps.find(s=>s.kind==='diagnostic').level,'B1');
 assert.equal(makePlan(day,resources,'quick').steps.filter(s=>s.kind==='recall').length,3);
 console.log('9 integration checks passed');
-const path=process.env.LLZ_FRENCH_PACK;
+const defaultPack='course-content/LLZ_French_Academy_v1.0_Content_Pack.zip';
+const path=process.env.LLZ_FRENCH_PACK||((await stat(defaultPack).catch(e=>{if(e.code!=='ENOENT')throw e;return null;}))?.isFile()?defaultPack:null);
 if(path){
  const pack=await openPack(new Blob([await readFile(path)]));const verified=await verifyPack(pack);
  const m=pack.manifest,load=k=>pack.json(m.datasets[k]);
