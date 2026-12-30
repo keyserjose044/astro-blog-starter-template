@@ -6,12 +6,13 @@ import path from 'node:path';
 import {chromium} from 'playwright';
 const root=path.resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.mp3':'audio/mpeg'};
+let serveHosted=false;
 const server=createServer(async(req,res)=>{
  try{
   const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   // Deliberately exercise the preview and local ZIP installation independently
   // of any content currently present in the build.
-  if(pathname.startsWith('/french-data/')){res.writeHead(404);res.end();return;}
+  if(!serveHosted&&pathname.startsWith('/french-data/')){res.writeHead(404);res.end();return;}
   let target=path.resolve(root,'.'+pathname);if(target!==root&&!target.startsWith(root+path.sep))throw Error('Invalid path');
   if((await stat(target)).isDirectory())target=path.join(target,'index.html');
   const bytes=await readFile(target);res.writeHead(200,{'Content-Type':mime[path.extname(target)]||'application/octet-stream'});res.end(bytes);
@@ -29,6 +30,9 @@ try{
  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
   const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);await heading(page,'Baseline and introductions');await noOverflow(page);
+  await go(page,'#welcome','Learn French through what you already know.');await noOverflow(page);
+  await page.getByText('The application is ready; the complete textbook is not hosted yet.',{exact:false}).waitFor();
+  check(await page.locator('a[href="#install"]').count()>0,'Onboarding has local install route');
   if(viewport.width<761){await page.locator('#academy-section').selectOption('textbook');await heading(page,'The textbook');}
   else await go(page,'#textbook','The textbook');
   await page.locator('a[href="#chapter/demo-chapter"]').first().click();
@@ -74,5 +78,18 @@ try{
   check(await page.evaluate(()=>JSON.parse(localStorage.getItem('llz.french.progress.v1')).listeningDetails['LS-A1-01'].dictation.accuracy===100),'Full pack dictation persisted');
   await noOverflow(page);await page.close();
  }else console.log('Full-pack browser checks skipped: original ZIP not present in this checkout.');
+ if((await stat(path.join(root,'french-data/manifest.json')).catch(()=>null))?.isFile()){
+  serveHosted=true;
+  const page=await browser.newPage({viewport:{width:390,height:844}});
+  await page.goto(url);await page.locator('#course-status').filter({hasText:'Hosted content'}).waitFor();
+  await go(page,'#welcome','Learn French through what you already know.');
+  await page.getByText('No installation is necessary.',{exact:false}).waitFor();
+  await go(page,'#install','Course content');await page.getByRole('heading',{name:'Complete course hosted'}).waitFor();
+  check(await page.locator('input[type=file]').count()===0,'Hosted course does not require local file');
+  await go(page,'#textbook','The textbook');await page.getByText('66 of 66 chapters',{exact:false}).waitFor();
+  await go(page,'#assessments','Assessments');await page.getByRole('button',{name:'Start assessment'}).waitFor();
+  await noOverflow(page);await page.close();
+ }else console.log('Hosted-course browser checks skipped: no hosted assets in build.');
+
  console.log(checks+' browser smoke assertions passed');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
