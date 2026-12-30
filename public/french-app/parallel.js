@@ -49,23 +49,25 @@ export function segment(text,notes){
 export function glossary(p){return p.rows.flatMap((row,index)=>row[3].map(note=>({note,row:index+1})));}
 export function normalizeSearch(value){return value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase().trim();}
 export function filterGlossary(p,query){const q=normalizeSearch(query);return glossary(p).filter(x=>!q||x.note.some(t=>normalizeSearch(t).includes(q)));}
-export function renderParallel({view,id,registerCleanup}){
+export function renderParallel({view,id,registerCleanup,getProgress,change}){
  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
  const link=(text,href)=>{const a=el('a',text);a.href=href;return a;};
  const panel=()=>el('section','','panel');
  const button=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b;};
  const p=passages.find(x=>x.id===id);
  view.append(el('h1','Trilingual reading library'),el('p','Read original short texts in French, Spanish and English. Compare natural translations line by line; tap the underlined French expressions for contextual insights. Available independently of the textbook ZIP.','muted'));
+ view.append(link('My reading dashboard →','#reading-progress'));
  if(!p){
   const select=el('select');select.setAttribute('aria-label','Filter reading level');
   for(const level of ['All levels','A1','A2','B1','B2','C1','C2']){const o=el('option',level);o.value=level;select.append(o);}
   const genre=el('select');genre.setAttribute('aria-label','Filter reading genre');for(const g of ['All genres',...new Set(passages.map(x=>x.genre))]){const o=el('option',g);o.value=g;genre.append(o);}
   const results=el('div','','list');
-  const draw=()=>{results.replaceChildren();for(const x of passages.filter(x=>(select.value==='All levels'||x.level===select.value)&&(genre.value==='All genres'||x.genre===genre.value))){const a=link(x.title,'#readings/'+x.id);a.append(el('small',x.level+' · '+x.genre+' · '+x.en));results.append(a);}};
+  const draw=()=>{results.replaceChildren();for(const x of passages.filter(x=>(select.value==='All levels'||x.level===select.value)&&(genre.value==='All genres'||x.genre===genre.value))){const a=link(x.title,'#readings/'+x.id);a.append(el('small',x.level+' · '+x.genre+' · '+x.en+(getProgress()[x.id]?.completed?' · Completed':'')+(getProgress()[x.id]?.bookmarked?' · Bookmarked':'')));results.append(a);}};
   select.addEventListener('change',draw);genre.addEventListener('change',draw);const filters=el('div','','row');filters.append(select,genre);view.append(filters,results);draw();return;
  }
+ change(p.id,'visit');
  view.append(link('← All readings','#readings'));
- const intro=panel();intro.append(el('div',p.level+' · '+p.genre,'eyebrow'),el('h2',p.title,'fr'),el('p',p.es,'es'),el('p',p.en,'en'));view.append(intro);
+ const intro=panel();intro.append(el('div',p.level+' · '+p.genre,'eyebrow'),el('h2',p.title,'fr'),el('p',p.es,'es'),el('p',p.en,'en'));const personal=el('div','','row');for(const [action,label] of [['bookmarked','Bookmark reading'],['completed','Mark reading complete']]){const b=button(label,()=>{change(p.id,action,null,!getProgress()[p.id]?.[action]);refresh();});const refresh=()=>{const on=!!getProgress()[p.id]?.[action];b.textContent=(on?'✓ ':'')+label;b.setAttribute('aria-pressed',String(on));};refresh();personal.append(b);}intro.append(personal);view.append(intro);
  const controls=el('div','','row parallel-controls'),rows=el('div','','parallel-rows');
  for(const [code,label] of [['es','Spanish'],['en','English']]){
   const l=el('label'),c=el('input');c.type='checkbox';c.checked=true;
@@ -80,14 +82,14 @@ export function renderParallel({view,id,registerCleanup}){
    const cell=el('div','','parallel-cell');cell.dataset.language=code;cell.append(el('span',label,'lang-label'));const line=el('p','',code);line.lang=code;
    if(code==='fr')for(const part of segment(value,notes)){
     if(!part.note){line.append(document.createTextNode(part.text));continue;}
-    const b=button(part.text,()=>{if(active===b){detail.hidden=true;b.setAttribute('aria-expanded','false');active=null;return;}if(active)active.setAttribute('aria-expanded','false');active=b;b.setAttribute('aria-expanded','true');const [term,sp,eng,explanation]=part.note;detail.replaceChildren(el('strong',term,'fr'),el('p',sp+' · '+eng),el('p',explanation));detail.hidden=false;});
+    const b=button(part.text,()=>{if(active===b){detail.hidden=true;b.setAttribute('aria-expanded','false');active=null;return;}if(active)active.setAttribute('aria-expanded','false');active=b;b.setAttribute('aria-expanded','true');const [term,sp,eng,explanation]=part.note;const key=Array.from(rows.children).indexOf(row)+':'+notes.indexOf(part.note);const saveWord=button('Save expression',()=>{change(p.id,'saved',key,!getProgress()[p.id]?.saved[key]);refresh();});const refresh=()=>{const on=!!getProgress()[p.id]?.saved[key];saveWord.textContent=on?'✓ Save expression':'Save expression';saveWord.setAttribute('aria-pressed',String(on));};refresh();detail.replaceChildren(el('strong',term,'fr'),el('p',sp+' · '+eng),el('p',explanation),saveWord);detail.hidden=false;});
     b.className='parallel-word';b.setAttribute('aria-expanded','false');line.append(b);
    }else line.textContent=value;
    cell.append(line);grid.append(cell);
   }
   row.append(grid,detail);rows.append(row);
  }
- mountActiveReading({view,p,registerCleanup});
+ mountActiveReading({view,p,registerCleanup,record:(action,key,value)=>change(p.id,action,key,value)});
  const bank=panel();bank.append(el('h2','Reading glossary'),el('p','Search the curated vocabulary in any of the three languages. Select a term to return to its paragraph.','muted'));
  const search=el('input');search.type='search';search.placeholder='Search French, Spanish or English';search.setAttribute('aria-label','Search reading glossary');
  const entries=el('div','','list');
