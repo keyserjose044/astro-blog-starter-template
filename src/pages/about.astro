@@ -62,10 +62,39 @@ const structuredData = {
 </AboutLayout>
 
 <style>
+  :global(main:has(.about-gateway-intro)) {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 0;
+  }
+  :global(.wrap:has(.about-gateway-intro)) { padding-bottom: 0; }
+  :global(.prose:has(.about-gateway-intro) > .title) { margin: 0; padding: 1.5rem 0 1rem; }
+  :global(.prose:has(.about-gateway-intro) > .title h1) {
+    margin: 0;
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    letter-spacing: -.035em;
+  }
+  :global(.prose:has(.about-gateway-intro) > .title hr) { display: none; }
+  .about-split { padding: 0 0 1.5rem; }
+  .about-split p { margin-block: 0; }
+  .about-gateway-intro h2 { font-size: clamp(1.5rem, 2.3vw, 2rem); margin-bottom: .5rem; }
+  .about-gateway-intro { margin-bottom: 1.1rem; text-wrap: pretty; }
+  .about-choice { padding: clamp(1.1rem, 2vw, 1.65rem); min-height: 0; border-radius: 18px; }
+  .about-choice-icon { margin-bottom: .75rem; }
+  .about-choice-cta { padding-top: 1rem; }
+  .about-secondary-nav {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: .25rem 1rem; padding: .55rem 1rem; margin-top: 1rem;
+  }
+  .about-secondary-nav a { margin: 0; display: inline-flex; align-items: center; min-height: 38px; }
   .phone-label { display: none; }
 
   @media (max-width: 768px) {
-    .about-split, .about-choice-grid { padding-top: 0; }
+    :global(.prose:has(.about-gateway-intro) > .title) { padding: 1rem 0; text-align: left; }
+    .about-split { padding-bottom: 1rem; }
+    .about-secondary-nav { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 .5rem; }
+    .about-secondary-nav span { grid-column: 1/-1; margin: 0; }
+    .about-secondary-nav a { min-height: 44px; }
     .about-gateway-intro, .wide-label, .about-choice-question, .about-choice-cta { display: none; }
     .phone-label { display: inline; }
     .about-choice { min-height: 0; padding: 1rem; }
