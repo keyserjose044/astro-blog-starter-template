@@ -63,6 +63,7 @@ export function sessionSummary(plan,results){
   recall:graded.filter(s=>results[s.key]==='match'||results[s.key]==='self').length,
   again:graded.filter(s=>results[s.key]==='again').length,
   skipped:plan.steps.filter(s=>results[s.key]==='skip').length,
+  requiredSkipped:plan.steps.filter(s=>s.kind!=='recognize'&&results[s.key]==='skip').length,
   graded:graded.length,complete:plan.steps.every(s=>!!results[s.key])};
 }
 const E=(t,s='',c='')=>{const n=document.createElement(t);if(s!==''&&s!=null)n.textContent=String(s);if(c)n.className=c;return n;};
@@ -82,7 +83,7 @@ export function guidedLesson(ctx){
  const host=E('section','','guided-session');view.append(host);
  function persist(){save({dayId:plan.dayId,mode:plan.mode,results:draft.results,seconds:draft.seconds});}
  function tick(){const now=Date.now();if(!document.hidden)draft.seconds+=Math.min(300,Math.max(0,Math.floor((now-stepStart)/1000)));stepStart=now;}
- function complete(value){if(!isCurrent()||left)return;tick();const step=plan.steps[draft.index];if(!step)return;draft.results[step.key]=value;
+ function complete(value,expectedKey){if(!isCurrent()||left||plan.steps[draft.index]?.key!==expectedKey)return;tick();const step=plan.steps[draft.index];if(!step)return;draft.results[step.key]=value;
   if(step.kind==='recall'&&['match','self','again'].includes(value))grade(step.ref,value!=='again');
   if(step.kind==='exercise'&&['self','again'].includes(value))markExercise(step.ref);
   draft.index++;persist();draw();
@@ -103,8 +104,8 @@ export function guidedLesson(ctx){
    host.append(summary);return;
   }
   const s=plan.steps[draft.index],card=add(E('section','','guided-card'),E('div',titles[s.kind]+' · '+(draft.index+1),'eyebrow'),E('h2',s.title));host.append(card);
-  const next=(label='Continue')=>card.append(row(button(label,()=>complete('done'),'primary')));
-  const skip=()=>card.append(button('Skip this step',()=>complete('skip'),'guided-skip'));
+  const next=(label='Continue')=>card.append(row(button(label,()=>complete('done',s.key),'primary')));
+  const skip=()=>card.append(button('Skip this step',()=>complete('skip',s.key),'guided-skip'));
   if(s.kind==='intro'||s.kind==='reflect'){card.append(E('p',s.text));next(s.kind==='intro'?'Begin lesson':'See session review');}
   else if(s.kind==='read'){card.append(E('p',s.text||'Read the chapter, then return here.'));if(s.ref)card.append(link('Open assigned chapter →','#chapter/'+encodeURIComponent(s.ref)));next('I have read it');skip();}
   else if(s.kind==='discover'){card.append(comparison(s.record));next('Try to recall it');}
@@ -118,7 +119,7 @@ export function guidedLesson(ctx){
    function show(result){if(checked)return;checked=true;input.disabled=true;submit.disabled=true;reveal.disabled=true;
     const text=result==='match'?'Matches the textbook answer.':result==='accent'?'Close: check the accents.':'Compare your answer with the model. Another natural translation may also be valid.';
     feedback.replaceChildren(E('p',text,result==='match'?'guided-correct':'notice'),comparison(r));
-    feedback.append(row(button('Needs practice',()=>complete('again')),button(result==='match'?'Continue':'My answer is equivalent',()=>complete(result==='match'?'match':'self'),'primary')));
+    feedback.append(row(button('Needs practice',()=>complete('again',s.key)),result==='reveal'?null:button(result==='match'?'Continue':'My answer is equivalent',()=>complete(result==='match'?'match':'self',s.key),'primary')));
    }
    const submit=button('Check answer',check,'primary'),reveal=button('Reveal model',()=>show('reveal'));
    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
@@ -128,7 +129,7 @@ export function guidedLesson(ctx){
    const r=s.record;card.append(E('p',r.Prompt||r.prompt||r.question||'Complete the assigned exercise.'));
    const input=E('textarea');input.rows=4;input.setAttribute('aria-label','Your practice answer');input.placeholder='Work out your answer before revealing the model.';
    card.append(input);const reveal=button('Compare with model',()=>{reveal.disabled=true;input.disabled=true;
-    card.append(E('h3','Model answer'),E('p',r['Model answer']||r['Model answer or scoring']||r.answer||'Review the assigned reference.'),E('p',r['Explanation / review']||r.explanation||'','muted'),row(button('Needs practice',()=>complete('again')),button('Practised successfully',()=>complete('self'),'primary')));});card.append(reveal);skip();
+    card.append(E('h3','Model answer'),E('p',r['Model answer']||r['Model answer or scoring']||r.answer||'Review the assigned reference.'),E('p',r['Explanation / review']||r.explanation||'','muted'),row(button('Needs practice',()=>complete('again',s.key)),button('Practised successfully',()=>complete('self',s.key),'primary')));});card.append(reveal);skip();
   }
   else if(s.kind==='listen'){card.append(E('p',s.text),link('Open listening laboratory →','#listen'));next('I completed listening');skip();}
   else if(s.kind==='produce'){card.append(E('p',s.text));const area=E('textarea');area.rows=5;area.lang='fr';area.placeholder='Optional practice notes; not saved or transmitted.';area.setAttribute('aria-label','Optional French production notes');card.append(area,E('p','Speak aloud or write independently. Self-assess clarity and accuracy.','muted'));next('I practised production');skip();}
