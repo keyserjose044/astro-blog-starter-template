@@ -68,3 +68,11 @@ The dictionary now supports 13 banks, exact-accent-preferred search with accent-
 This requires a modern browser with IndexedDB, Blob streams and DecompressionStream('deflate-raw'). It validates the ZIP directory, bounded expansion, manifest counts and asset paths; it does not authenticate a pack or constitute a full integrity/linguistic certification. The sample mode remains when neither hosted data nor a local pack is present. The existing importer continues to support hosted assets at `public/french-data/`.
 
 Run `node scripts/test-french-encyclopedia.mjs` for the twelve search/edge regression cases and `node scripts/test-french-reader.mjs` for reader checks. Real-browser installation and storage testing remain necessary. A hosted full data publication requires separately transferring the actual assets into the deployment; this release does not contain those assets.
+
+## v0.4 guided learning sessions
+
+Today now offers a full guided lesson and a shorter 10-minute practice path. Sessions derive their steps from the selected daily curriculum record: assigned reading, active vocabulary, scheduled recall, workbook, listening, production, optional recognition vocabulary and reflection. The quick path samples up to three recall items and defers reading/workbook/recognition. It is a suggested time budget, not a timed test.
+
+Typed French recall compares the normalized textbook answer, flags accent differences and permits self-evaluation of other natural translations. Open workbook and speaking tasks are self-assessed; no automated CEFR or speech score is implied. Model reveals do not count as exact recall. Step outcomes resume locally when navigating away to a chapter or the audio laboratory. In-progress step drafts stay in local storage; saved session summaries are included in the existing progress backup. A quick session does not mark the full assignment completed, and required skipped steps or missing resources prevent automatic full-day completion.
+
+Run `node scripts/test-french-guided.mjs` for 18 regression checks covering answer comparison, full/quick sequencing, deduplication, resume and completion. Real-device interaction testing remains outstanding. Approximate study time is a capped foreground step estimate, not the LLZ personal archive time log.
