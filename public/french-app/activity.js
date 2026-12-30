@@ -74,7 +74,7 @@ const min=s=>Math.round(s/60);
 const format=s=>s>=3600?(s/3600).toFixed(1)+' h':min(s)+' min';
 const label=k=>({reading:'Textbook reading',guided:'Guided lessons',review:'Vocabulary review',listening:'Listening / speaking',assessment:'Assessments',reference:'Dictionary / references',manual:'Manual additional practice'})[k]||k;
 export function activityDashboard(ctx){
- const {view,getState,onManual,base,isCurrent,assessmentItems=[],scoreAssessment}=ctx;
+ const {view,getState,onManual,base,isCurrent,assessmentItems=[],scoreAssessment,vocabularyIds}=ctx;
  const host=E('div','','activity-dashboard');view.append(host);
  let month=new Date();month=new Date(month.getFullYear(),month.getMonth(),1);
  let selected=dayKey();
@@ -99,7 +99,7 @@ export function activityDashboard(ctx){
   if(!s.total)time.append(E('p','Study activity will appear here after you use the academy.','muted'));
   for(const k of ACTIVITIES)if(s.seconds[k]){const bar=E('progress');bar.max=s.total;bar.value=s.seconds[k];bar.setAttribute('aria-label',label(k));time.append(row(E('span',label(k)),E('strong',format(s.seconds[k]))),bar);}host.append(time);
   const reviews=panel(E('h2','Vocabulary review history'));
-  const cards=Object.values(state.cards||{}),due=cards.filter(c=>c.due<=Date.now()).length;
+  const cards=Object.entries(state.cards||{}).filter(([id])=>!vocabularyIds||vocabularyIds.has(id)).map(([,card])=>card),due=cards.filter(c=>c.due<=Date.now()).length;
   reviews.append(E('p',cards.length+' practised vocabulary records · '+due+' scheduled cards due now'),E('p',(s.counts.reviews||0)+' recorded review actions since v0.8'));
   const reviewTotal=['again','hard','good','easy'].reduce((n,k)=>n+(s.counts[k]||0),0);
   if(reviewTotal)for(const k of ['again','hard','good','easy']){const bar=E('progress');bar.max=reviewTotal;bar.value=s.counts[k]||0;bar.setAttribute('aria-label',k+' review actions');reviews.append(row(E('span',k[0].toUpperCase()+k.slice(1)),E('strong',String(s.counts[k]||0))),bar);}
