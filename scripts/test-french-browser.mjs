@@ -164,7 +164,7 @@ try{
   await page.getByRole('link',{name:'Verb conjugations',exact:false}).first().click();await heading(page,'Linguistic encyclopedia');
   check(await page.getByLabel('Reference bank').inputValue()==='verbs','Hosted bank shortcut selects verbs');
   await go(page,'#explore/four%20types%20of%20transfer','Explore the academy');
-  await page.getByRole('link',{name:/Four types of transfer/i}).click();
+  await page.getByRole('link',{name:'2. Four types of transfer',exact:true}).click();
   await page.locator('.reader').waitFor();
   await page.waitForFunction(()=>document.activeElement?.id==='read-2-four-types-of-transfer');
   check(await page.locator('#read-2-four-types-of-transfer').isVisible(),'Section directory opens and focuses the matching chapter section');
