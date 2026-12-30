@@ -39,9 +39,9 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
       .templates-page {
         display: block;
         inline-size: 100%;
-        max-inline-size: 1120px;
+        max-inline-size: 1240px;
         margin-inline: auto;
-        padding: 2rem 1rem 4rem;
+        padding: 1.6rem 1rem 2rem;
         overflow-x: hidden;
         contain: layout;
         text-align: center;
@@ -55,15 +55,17 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
       }
 
       .page-title {
-        margin: 1.5rem 0 0.5rem;
-        font-size: clamp(1.75rem, 3vw, 2.35rem);
+        margin: 0 0 .55rem;
+        letter-spacing: -.035em;
+        font-size: clamp(2rem, 3.6vw, 3.25rem);
         font-weight: 800;
         overflow-wrap: anywhere;
       }
 
       .subtitle {
         max-width: 760px;
-        margin: 0 auto 2rem;
+        margin: 0 auto 1.25rem;
+        text-wrap: balance;
         color: var(--muted);
         font-size: 1.05rem;
         line-height: 1.6;
@@ -72,7 +74,7 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
 
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1rem;
         align-items: stretch;
         inline-size: 100%;
@@ -104,7 +106,7 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
         position: relative;
         display: block;
         inline-size: 100%;
-        block-size: 300px;
+        block-size: clamp(208px, 26vw, 310px);
         overflow: hidden;
         border-bottom: 1px solid var(--border);
         border-radius: 18px 18px 0 0;
@@ -225,6 +227,39 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
         justify-content: center;
       }
 
+      @media (min-width: 1025px), (min-width: 769px) and (pointer: fine) {
+        .templates-page {
+          --accent: #1649d8;
+          --text: #122343;
+          --muted: #495d7c;
+          --border: #d9e3f8;
+        }
+        .card h3 { font-size: clamp(1.08rem, 1.55vw, 1.3rem); text-wrap: balance; }
+        .desc { text-wrap: pretty; }
+        .download-block :global(.download-meta) {
+          flex-wrap: wrap;
+          white-space: normal;
+          color: var(--muted);
+        }
+        .download-block :global(.actions) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .download-block :global(.btn) {
+          box-sizing: border-box;
+          min-height: 44px;
+          padding-inline: .25rem;
+          border-radius: 12px;
+          font-size: clamp(.82rem, 1.2vw, .94rem);
+          white-space: normal;
+          line-height: 1.25;
+        }
+        .download-block :global(.btn--secondary:not(:hover)) { background: #eef3ff; border-color: #d9e3f8; }
+      }
+      @media (min-width: 769px) and (max-width: 1024px) and (pointer: fine) {
+        .grid { gap: .65rem; }
+        .content { padding: .85rem .55rem; }
+        .download-block :global(.download-meta) { display: grid; gap: .15rem; }
+        .download-block :global(.meta-sep) { display: none; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .card,
         .thumb img {
@@ -260,9 +295,9 @@ const sharedUpdate = templates.every(item => item.updated === templates[0]?.upda
                   <a
                     class="thumb-guide"
                     href={t.postUrl ?? t.href}
-                    aria-label={t.postUrl ? `Read the guide for ${t.title}` : `Open ${t.title}`}
+                    aria-label={t.postUrl ? `Read guide for ${t.title}` : `Open ${t.title}`}
                   >
-                    {t.postUrl && <span class="guide-badge">Guide included</span>}
+                    {t.postUrl && <span class="guide-badge">Read guide</span>}
                   </a>
                   {t.postUrl && (
                     <button type="button" class="sheet-zoom" hidden data-title={t.compactTitle ?? t.title}
