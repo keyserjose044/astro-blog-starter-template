@@ -38,3 +38,18 @@ Open the dev server at `/french/`. The importer validates the canonical counts, 
 5. Editorial and accessibility review, authentic speech recordings and source/licensing decisions before any public complete-course release.
 
 The manuscript is a personal-learning edition, not independently validated commercial material. Synthetic recordings and self-reported completions are clearly identified; reading progress is not an assessment of proficiency.
+
+## v0.2 reader and navigation
+
+- Nine thematic chapter groups; searchable chapter/appendix index and local read markers.
+- Structured chapter outlines with unique heading IDs, section navigation and explicit section resume.
+- Language-tagged tables and five-layer comparisons, with independent Spanish and English recall controls and text-size settings.
+- Wiki links to chapters/appendices and listening-unit routes. Historical editorial reports not shipped in the content pack remain readable labels, not dead links.
+- Large tables initially display 100 rows, with incremental expansion or Show all. Printing includes the displayed rows; expand first when printing a complete table.
+- Desktop and mobile Languages views now link to the academy route in the draft branch.
+
+The installed v1.0 pack was inspected: 66 chapters, 50 appendices, 1,281 Markdown tables, 40,919 table body rows, 47 tables over 150 rows. The source Markdown has 132 wiki references: 57 chapter/appendix links, 72 audio references, and 3 editorial report references not included in the pack. These are content inventory counts, not a claim of pixel-level browser validation.
+
+Run the reader contract tests with `node scripts/test-french-reader.mjs`. They exercise the renderer with a small DOM double; a real browser and the Astro production build are still required before merge. The renderer is intentionally a safe Markdown subset and does not automatically infer the language of arbitrary prose.
+
+The full content pack remains excluded from public Git. Use a local or authenticated environment for the full manuscript until publication is authorized.
