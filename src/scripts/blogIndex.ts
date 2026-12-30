@@ -31,7 +31,8 @@ export function initBlog() {
   }
   function linkedMode() {
     const view = new URLSearchParams(location.search).get('view');
-    return view === 'stories' || view === 'essays' ? view : 'all';
+    if (view === 'start' && mobile.matches) return view;
+    return view && Array.from(chips).some(chip => chip.dataset.filter === view) ? view : 'all';
   }
   let mode = linkedMode();
   let reading = false;
@@ -51,7 +52,7 @@ export function initBlog() {
     for (const item of articles) {
       const inTopic = start ? !!item.dataset.step : mode === 'all' || item.dataset.tags?.split('|').includes(mode);
       const text = normalize(item.dataset.search || '');
-      const matches = mobile.matches ? query.split(/\s+/).every(word => text.includes(word)) : text.includes(query);
+      const matches = query.split(/\s+/).every(word => text.includes(word));
       item.hidden = !(inTopic && matches);
       if (!item.hidden) total++;
     }
@@ -71,9 +72,10 @@ export function initBlog() {
 
   function select(value = 'all') {
     const url = new URL(location.href);
-    if (value === 'stories' || value === 'essays') url.searchParams.set('view', value);
+    if (value !== 'all') url.searchParams.set('view', value);
     else url.searchParams.delete('view');
-    if (!search?.value) url.searchParams.delete('q');
+    if (search?.value.trim()) url.searchParams.set('q', search.value.trim());
+    else url.searchParams.delete('q');
     history.replaceState(history.state, '', url);
     mode = value;
     render();
@@ -84,7 +86,7 @@ export function initBlog() {
     search!.focus();
   }
 
-  search.addEventListener('input', render);
+  search.addEventListener('input', () => select(mode));
   modes.forEach(button => button.addEventListener('click', () => select(button.dataset.mode)));
   chips.forEach(button => button.addEventListener('click', () => select(button.dataset.filter)));
   topic.addEventListener('change', () => select(topic.value));

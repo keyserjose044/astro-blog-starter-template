@@ -116,10 +116,12 @@ const aboutItems: NavChild[] = [
   },
 ];
 
+const inStories = isWithin('stories');
+const inExplorers = isWithin('months', 'years');
 const mobileShortcuts = [
   { label: 'Home', href: '', path: 'M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z' },
-  { label: 'Stats', href: 'stats/', path: 'M3 3v18h18M7 16v-4m6 4V5m6 11V9' },
-  { label: 'Blog', href: 'blog/', path: 'M14 5H4v16h16V11M9 16l1-4L19 3l3 3-9 9Z' },
+  { label: 'Stats', related: inExplorers, href: 'stats/', path: 'M3 3v18h18M7 16v-4m6 4V5m6 11V9' },
+  { label: 'Blog', related: inStories, href: 'blog/', path: 'M14 5H4v16h16V11M9 16l1-4L19 3l3 3-9 9Z' },
   { label: 'Pursuits', href: 'pursuits/', path: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12h.01' },
 ];
 
@@ -139,9 +141,9 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
     </h2>
 
     <div class="desktop-links">
-      <NavTooltipLink href={base} exact={true} tip="Start here: overview and latest from the blog">Home</NavTooltipLink>
-      <NavTooltipLink href={link('blog/')} tip="Essays, Data Stories and practical guides">Blog</NavTooltipLink>
-      <NavTooltipLink href={link('stats/')} tip="Dashboards, records, totals, and long-term patterns">Stats</NavTooltipLink>
+      <NavTooltipLink href={base} exact={true} tip="Daily snapshot, activities and archive highlights">Home</NavTooltipLink>
+      <NavTooltipLink href={link('blog/')} related={inStories} tip="Essays, Data Stories and practical guides">Blog</NavTooltipLink>
+      <NavTooltipLink href={link('stats/')} related={inExplorers} tip="Daily snapshot, Month and Year Explorers, patterns and totals">Stats</NavTooltipLink>
 
       <details class:list={['desktop-dropdown', { 'section-active': pursuitsActive }]}>
         <summary>
@@ -234,7 +236,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
         <div class="menu-sheet">
           <div class="menu-shortcuts">
             {mobileShortcuts.map(item => (
-              <HeaderLink href={link(item.href)} exact={!item.href}>
+              <HeaderLink href={link(item.href)} exact={!item.href} related={item.related}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d={item.path} />
                 </svg>
@@ -326,15 +328,22 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
       }, 120);
     };
 
-    dropdown.addEventListener('mouseenter', openDropdown);
+    // Pointer hover previews the menu. Keyboard users can Tab past a closed group.
+    let preview = false;
+    dropdown.addEventListener('mouseenter', () => {
+      if (dropdown.open || !matchMedia('(hover: hover)').matches) return;
+      preview = true;
+      openDropdown();
+    });
     dropdown.addEventListener('mouseleave', scheduleClose);
-    dropdown.addEventListener('focusin', openDropdown);
     dropdown.addEventListener('focusout', scheduleClose);
 
     summary?.addEventListener('click', (event) => {
       if (!window.matchMedia('(min-width: 1001px)').matches) return;
       event.preventDefault();
-      openDropdown();
+      if (dropdown.open && !(preview && event.detail > 0)) dropdown.open = false;
+      else openDropdown();
+      preview = false;
     });
 
     dropdown.querySelectorAll('a').forEach((anchor) => {
@@ -352,7 +361,9 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
   const mobileMenu = document.querySelector<HTMLDetailsElement>('.mobile-nav .nav-toggle');
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
+    const focusedMenu = desktopDropdowns.find(menu => menu.open && menu.contains(document.activeElement));
     closeDesktopDropdowns();
+    focusedMenu?.querySelector('summary')?.focus();
     if (mobileMenu?.open && mobileMenu.getClientRects().length) {
       mobileMenu.open = false;
       mobileMenu.querySelector('summary')?.focus();
@@ -392,7 +403,7 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
   .desktop-dropdown[open] > summary .chevron { transform:rotate(180deg) translateY(1px); }
   .dropdown-panel { position:absolute; top:calc(100% - .12rem); left:50%; width:min(300px,82vw); padding:.45rem; border:1px solid rgba(15,23,42,.08); border-radius:.85rem; background:rgba(255,255,255,.985); box-shadow:0 18px 45px rgba(15,23,42,.14); opacity:0; visibility:hidden; pointer-events:none; transform:translate(-50%,.45rem); transition:opacity .14s ease-out,transform .14s ease-out,visibility .14s ease-out; z-index:70; }
   .desktop-dropdown[open] > .dropdown-panel { opacity:1; visibility:visible; pointer-events:auto; transform:translate(-50%,0); }
-  .stats-explore-panel { width:min(340px,86vw); max-height:calc(100vh - 82px); overflow-y:auto; }
+  .dropdown-panel { max-height:calc(100dvh - 82px); overflow-y:auto; overscroll-behavior:contain; }
   .about-panel { left:auto; right:0; transform:translate(0,.45rem); }
   .desktop-dropdown[open] > .about-panel { transform:translate(0,0); }
   :global(a.dropdown-link) { position:relative; display:grid; grid-template-columns:1.65rem minmax(0,1fr) 1.15rem; gap:.58rem; align-items:center; width:100%; min-height:44px; padding:.62rem .65rem; border:1px solid transparent; border-radius:.65rem; color:#0f172a; text-decoration:none!important; cursor:pointer; transition:background .14s ease-out,border-color .14s ease-out,color .14s ease-out,transform .14s ease-out,box-shadow .14s ease-out; }
