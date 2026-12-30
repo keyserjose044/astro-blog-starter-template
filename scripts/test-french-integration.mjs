@@ -1,3 +1,4 @@
+import { questions, compareAnswer } from '../public/french-app/active-reading.js';
 import { passages, segment, glossary, filterGlossary } from '../public/french-app/parallel.js';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
@@ -45,3 +46,7 @@ assert.equal(new Set(passages.map(p=>p.level)).size,6);
 const poem=passages.find(p=>p.genre==='Poetry');assert.ok(poem&&poem.rows.length===4);
 const advanced=passages.find(p=>p.id==='memory');assert.equal(filterGlossary(advanced,'a notre insu').length,1);assert.equal(filterGlossary(advanced,'unbeknownst').length,1);assert.equal(filterGlossary(advanced,'sin que lo supieramos').length,1);assert.equal(filterGlossary(advanced,'').length,glossary(advanced).length);
 console.log('Advanced reading and glossary checks passed');
+
+for(const p of passages){assert.equal(questions[p.id].length,2);for(const [prompt,options,correct,explanation] of questions[p.id]){assert.ok(prompt&&explanation);assert.equal(options.length,3);assert.ok(Number.isInteger(correct)&&correct>=0&&correct<options.length);}}
+assert.equal(compareAnswer("J’ouvre la fenêtre !","j'ouvre la fenêtre."),true);assert.equal(compareAnswer("J’ouvre la fenetre","J’ouvre la fenêtre"),false);assert.equal(compareAnswer("","un billet"),false);
+console.log('Active reading exercise checks passed');
