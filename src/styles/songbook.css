@@ -1,0 +1,34 @@
+.guitar-page .book-action,.guitar-page .book-save,.book-editor button {
+  font:600 .9rem/1.2 system-ui; color:#243044; background:white; border:1px solid #cdd5df;
+  border-radius:11px; min-height:44px; padding:9px 14px; cursor:pointer; white-space:nowrap;
+}
+.guitar-page .book-save { background:#943c10; color:white; border-color:#943c10 }
+.guitar-page .book-login { font-size:.84rem; color:#624329; padding:12px 4px }
+.book-message:not(:empty) { display:block; margin:8px 0; color:#425264 }
+.book-editor { width:min(650px,94vw); max-height:90dvh; padding:0; border:none; border-radius:20px;
+  background:white; color:#182337; box-shadow:0 22px 70px #08162744; overscroll-behavior:contain }
+.book-editor::backdrop { background:#101929ad }
+.book-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px;
+  padding:clamp(14px,4vw,28px); padding-bottom:0; font:500 15px/1.4 system-ui }
+.book-form h2,.book-form small,.book-wide,.book-actions,.book-error { grid-column:1/-1; margin:0 }
+.book-form small { color:#526072 }
+.book-form label { display:grid; gap:5px; min-width:0; font-size:14px; font-weight:650 }
+.book-form :is(input,select,textarea) { font:400 16px/1.4 system-ui; box-sizing:border-box; width:100%; min-width:0;
+  background:#fafbfc; border:1px solid #cdd5df; padding:10px; border-radius:10px; color:#182337 }
+.book-form textarea { min-height:100px; resize:vertical }
+.book-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; position:sticky; bottom:0;
+  background:white; padding:12px 0; border-top:1px solid #dce3eb }
+.book-error { color:#992c18 }
+.book-error:empty { display:none }
+.book-copy { white-space:pre-wrap }
+.guitar-page :is(.song-dialog,.song-copy) { overflow-wrap:anywhere }
+.guitar-page .dialog-head > div { min-width:0 }
+.guitar-page .song-media iframe { width:100%; aspect-ratio:16/9; border:none; border-radius:12px }
+.guitar-page .song-resources .book-action { white-space:normal; overflow-wrap:anywhere }
+@media(min-width:1025px) { .guitar-page .repertoire-card img.song-thumb { width:100%; object-fit:cover; aspect-ratio:16/9 } }
+@media(max-width:520px) {
+  .book-form { gap:10px }
+  .book-actions button { padding:8px; font-size:.82rem }
+  .guitar-page .dialog-head { flex-wrap:wrap }
+  .guitar-page .dialog-head > div { flex:1 0 100% }
+}

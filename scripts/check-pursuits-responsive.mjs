@@ -181,6 +181,46 @@ try {
   assert.deepEqual(errors, []);
   await page.close();
   console.log('Legacy URLs and responsive reparenting passed');
+  for (const width of [390,1440]) {
+    const {page: tab,errors: issues} = await pageFor(width)
+    const records = new Map()
+    await tab.route('**/api/songbook/*', route => {
+      const req = route.request()
+      const owner = req.url().endsWith('/owner')
+      if (req.method() === 'POST') {
+        assert.ok(owner)
+        const song = req.postDataJSON()
+        song.version++
+        records.set(song.id,song)
+        return route.fulfill({json:song})
+      }
+      const songs = [...records.values()].map(({personal,...song})=>owner?{...song,personal}:song)
+      return route.fulfill({json:{owner,songs}})
+    })
+    await tab.goto(origin+'/pursuits/?editSongs=1#guitar/song-grid',{waitUntil:'domcontentloaded'})
+    await tab.getByRole('button',{name:'+ Add song',exact:true}).click()
+    const form = tab.locator('.book-editor')
+    assert.ok(await form.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+    await form.locator('[name=title]').fill('Synthetic practice entry')
+    await form.locator('.book-save').click()
+    await tab.locator('.song-dialog[open] .dialog-head .book-action').click()
+    await form.locator('[name=personal]').fill('Synthetic private note')
+    await form.locator('[name=links]').fill('https://youtu.be/abcdefghijk\nhttps://youtu.be/abcdefghijl')
+    await form.locator('.book-save').click()
+    await tab.getByText('Private · Synthetic private note').waitFor()
+    for(const mode of ['?editSongs=1','']) {
+      await tab.goto(origin+'/pursuits/'+mode+'#guitar/song-grid',{waitUntil:'domcontentloaded'})
+      await tab.locator(mode?'.repertoire-toolbar .book-save':'.book-login').waitFor()
+      await tab.locator('#song-search').fill('Synthetic practice entry')
+      await tab.getByText('Synthetic practice entry',{exact:true}).click()
+      assert.equal(await tab.locator('.song-dialog[open] [data-video-id]').count(),2)
+      assert.equal(await tab.getByText('Private · Synthetic private note').count(),mode?1:0)
+      assert.equal(await tab.locator('.song-dialog[open] .dialog-head .book-action').count(),mode?1:0)
+    }
+    assert.deepEqual(issues,[])
+    await tab.close()
+    console.log('Songbook editor passed at',width)
+  }
 } finally {
   await browser.close();
 }

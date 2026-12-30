@@ -1,3 +1,4 @@
+import { mountSongbook } from './songbook.js';
 import { initMobileGuitar } from './mobileGuitar';
 
 export function initGuitarPage() {
@@ -27,7 +28,6 @@ export function initGuitarPage() {
   const capoSelectionTitle = document.querySelector('#capo-selection-title');
   const songResults = document.querySelector('#song-results');
   const songEmpty = document.querySelector('#song-empty');
-  const songCards = [...document.querySelectorAll('.repertoire-card')];
   let capoActive = false;
   const phone = initMobileGuitar();
 
@@ -36,7 +36,7 @@ export function initGuitarPage() {
     const genre = songGenre?.value || '';
     const capo = songCapo?.value || '0';
     let visible = 0;
-    songCards.forEach((card) => {
+    page.querySelectorAll(".repertoire-card").forEach((card) => {
       const text = normalize(card.dataset.search || '');
       const matches = (!query || query.split(/\s+/).every((word) => text.includes(word)))
         && (!genre || card.dataset.genre === genre)
@@ -93,35 +93,7 @@ export function initGuitarPage() {
   capoLower?.addEventListener('click', () => setCapo(capoActive ? Number(songCapo?.value) - 1 : 0));
   capoHigher?.addEventListener('click', () => setCapo(capoActive ? Number(songCapo?.value) + 1 : 1));
 
-  document.querySelectorAll('[data-song-open]').forEach((button) => {
-    button.addEventListener('click', () => document.getElementById(`song-${button.dataset.songOpen}`)?.showModal());
-  });
-  document.querySelectorAll('.song-dialog').forEach((dialog) => {
-    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-    dialog.addEventListener('close', () => {
-      const media = dialog.querySelector('[data-song-media]');
-      if (media) media.replaceChildren();
-      const hint = document.createElement('p');
-      hint.textContent = dialog.querySelector('[data-video-id]') ? 'Choose a video below to play it here.' : 'No video has been linked for this song yet.';
-      media?.append(hint);
-    });
-    dialog.querySelectorAll('[data-video-id]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const id = button.dataset.videoId || '';
-        if (!/^[A-Za-z0-9_-]{11}$/.test(id)) return;
-        const iframe = document.createElement('iframe');
-        iframe.src = `https://www.youtube-nocookie.com/embed/${id}`;
-        iframe.title = button.textContent?.trim() || 'Song video';
-        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-        dialog.querySelector('[data-song-media]')?.replaceChildren(iframe);
-      });
-    });
-  });
+  mountSongbook(page, filterSongs);
   filterSongs();
 
   const filterCards = () => {
@@ -192,4 +164,5 @@ export function initGuitarPage() {
   });
   return phone;
 }
+
 
