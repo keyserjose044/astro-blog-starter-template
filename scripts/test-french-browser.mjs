@@ -30,6 +30,9 @@ try{
  for(const viewport of [{width:390,height:844},{width:1280,height:900}]){
   const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(url);await heading(page,'Learn French through what you already know.');await noOverflow(page);
+  const appSrc=await page.locator('script[src*="/academy.js"]').getAttribute('src');
+  const appCss=await page.locator('link[href*="/academy.css"]').getAttribute('href');
+  check(/^\/french-app-[a-f0-9]{16}\/academy\.js$/.test(appSrc)&&appCss===appSrc.replace(/\.js$/,'.css'),'Page loads matching immutable application assets');
   await page.getByLabel('Search academy resources').fill('forgotten garden');
   await page.getByRole('button',{name:'Search resources'}).click();await heading(page,'Explore the academy');
   await page.getByRole('link',{name:'Le jardin oublié',exact:true}).waitFor();
