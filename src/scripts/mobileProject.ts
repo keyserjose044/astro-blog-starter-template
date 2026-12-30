@@ -31,7 +31,7 @@ function showWeek(host: HTMLElement, dates: string[], rows: Map<string, DailyRec
     if (entry instanceof HTMLAnchorElement) entry.href = '/stats/?date=' + date + '#daily';
     const amount = value === null ? '—' : String(Number(value.toFixed(1)));
     const description = value === null ? 'No value recorded' : amount + ' ' + unit;
-    entry.setAttribute('aria-label', label(date, { dateStyle: 'long' }) + ', ' + description);
+    entry.setAttribute('aria-description', label(date, { dateStyle: 'long' }) + ', ' + description);
     const bar = document.createElement('i');
     bar.style.height = value && max ? Math.max(2, value / max * 55) + 'px' : '0px';
     entry.append(amount, bar, label(date, { weekday: 'short' }));

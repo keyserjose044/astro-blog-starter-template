@@ -67,6 +67,27 @@ try {
           (innerWidth <= 700 ? story.top > year.bottom && Math.abs(story.right-year.right)<1 : story.top === year.top);
       }), 'Responsive archive cards');
       await graph.locator('.sev2-chart svg').waitFor();
+      if (width === 1440 || width === 390) {
+        const plot = graph.locator('.sev2-chart svg').first();
+        const marks = plot.locator('.sev2-point');
+        await marks.first().waitFor();
+        assert(await marks.count() > 1);
+        assert.equal(await plot.locator('[tabindex="0"]').count(), 1);
+        await marks.first().focus();
+        await page.keyboard.press('ArrowRight');
+        assert(await marks.nth(1).evaluate(p => p === document.activeElement));
+        await page.keyboard.press('End');
+        assert(await marks.last().evaluate(p => p === document.activeElement));
+        await page.keyboard.press('Home');
+        assert(await marks.first().evaluate(p => p === document.activeElement));
+        await page.keyboard.press('Tab');
+        assert(await plot.evaluate(el => !el.contains(document.activeElement)));
+        await page.keyboard.press('Shift+Tab');
+        assert(await marks.first().evaluate(p => p === document.activeElement));
+        await page.keyboard.press('Escape');
+        assert(await page.locator('.sev2-tooltip').isHidden());
+        await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
+      }
       await page.waitForFunction(() => document.querySelectorAll('[data-day-metrics] button').length === 8);
       if (!mobile) await page.waitForFunction(() => document.querySelectorAll('.stats-support-chart svg').length === 2);
       assert.equal(await dashboard.locator('.stats-desktop-daily').count(), 0);

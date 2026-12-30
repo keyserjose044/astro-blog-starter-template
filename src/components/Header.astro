@@ -128,6 +128,7 @@ const cultureActive = isWithin('books', 'music/albums', 'music/composers', 'art'
 const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
 ---
 
+<a class="skip-main" href="#main-content">Skip to main content</a>
 <header class="site-header">
   <nav class="desktop-nav" aria-label="Primary navigation">
     <h2>
@@ -286,8 +287,17 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
     </details>
   </nav>
 </header>
+<span id="main-content" tabindex="-1"></span>
 
 <script>
+  document.querySelector('.skip-main')?.addEventListener('click', event => {
+    const main = document.querySelector('main');
+    if (!main) return;
+    event.preventDefault();
+    if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({ block: 'start', behavior: 'instant' });
+  });
   import '../scripts/siteMotion.js';
   const desktopDropdowns = Array.from(document.querySelectorAll<HTMLDetailsElement>('.desktop-dropdown'));
 
@@ -409,6 +419,25 @@ const aboutActive = isWithin('about', 'timeline', 'inspirations', 'faq');
 </style>
 
 <style is:global>
+  .skip-main { position:fixed; z-index:2147483647; top:10px; left:10px; transform:translateY(-160%); background:white; color:#143a95; padding:.75rem 1rem; border-radius:8px }
+  .skip-main:focus { transform:none }
+  :is(.sev2-point,.stats-support-point,.pursuits-live-mark):focus-visible {
+    stroke:#101828 !important; stroke-width:3px !important; vector-effect:non-scaling-stroke;
+    filter:drop-shadow(0 0 2px white); outline:2px solid #1649c9 !important; outline-offset:3px;
+  }
+  :is(a,button,input,select,summary,[tabindex]):focus-visible { scroll-margin-block:90px 24px }
+  @media (max-width:767px) {
+    .stats-dashboard .stats-desktop-metric-name, .stats-dashboard .hobby-tile-name {
+      display:block !important; position:absolute; width:1px !important; height:1px; overflow:hidden; clip-path:inset(50%);
+    }
+  }
+  @media (max-width:700px) {
+    .home-main .hobby-tile-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  }
+  .stats-support-summary article > span, .stats-explorer-v2 :is([data-sev2-average-label],[data-sev2-peak-label]),
+  .day-week-card-v2 .day-week-card-v2__head > span { color:#52627a !important }
+  main:focus-visible { outline-offset:-3px }
+
   .motion-indicator {
     position:absolute; height:3px; pointer-events:none; border-radius:8px;
     background:linear-gradient(90deg,#244ecc,#8851d9,#df5379);

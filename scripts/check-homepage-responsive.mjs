@@ -172,9 +172,9 @@ try {
         ['/years/?year=2024&metric=guitar', '193h 25m', 366],
         ['/years/?year=2023&metric=sleep', '7h 20m avg.', 365],
       ]);
-      assert(await features.locator('[aria-label="Pause heatmap rotation"]').isVisible());
+      assert(await features.locator('[aria-label="Play heatmap rotation"]').isVisible());
       assert(await features.locator('.stories a[href="/stories/march-2026/"] .dawn').isVisible());
-      assert(await features.locator('[aria-label="Pause graph rotation"]').isVisible());
+      assert(await features.locator('[aria-label="Play graph rotation"]').isVisible());
       for (const href of ['/months/', '/years/', '/years/?year=2025&metric=audio', '/stories/march-2026/', '/stories/eras/', '/stories/self-improvement/', '/blog/?view=stories']) {
         assert(await features.locator(`a[href="${href}"]`).isVisible());
       }
@@ -188,7 +188,11 @@ try {
         const monthPreview = features.locator('.month-story .current');
         const yearPreview = features.locator('.year-story .current');
         const toggle = features.locator('.year-story button');
-        await toggle.click();
+        // Reduced motion starts both previews paused. Opt in before testing rotation.
+        const initialMonth = await monthPreview.getAttribute('href');
+        await page.waitForTimeout(2200);
+        assert.equal(await monthPreview.getAttribute('href'), initialMonth);
+        await features.locator('.month-story button').click();
         const paused = await yearPreview.getAttribute('href');
         const rotating = await monthPreview.getAttribute('href');
         await page.waitForFunction(old => document.querySelector('.month-story .current').getAttribute('href') !== old,
@@ -268,6 +272,9 @@ try {
         // Date change should refresh media without showing an older result.
         const motion = snapshot.locator('[data-snapshot-motion]');
         await motion.scrollIntoViewIfNeeded();
+        assert.match(await motion.innerText(), /Play/);
+        assert.equal(await snapshot.evaluate(el => el.classList.contains('awake')), false);
+        await motion.click();
         const scenes = snapshot.locator('.scene');
         assert.equal(await scenes.count(),8);
         await page.waitForFunction(() => document.querySelector('[data-mobile-snapshot]').classList.contains('awake'), null, {timeout:4000});
@@ -403,6 +410,10 @@ try {
   const grid = preview.locator('#archive-heading');
   const play = grid.locator('.motion-toggle');
   await grid.scrollIntoViewIfNeeded();
+  assert.match(await play.innerText(), /Play previews/);
+  assert.equal(await grid.locator('.playing').count(), 0);
+  assert.equal(await grid.locator('video').getAttribute('src'), null);
+  await play.click();
   assert.match(await play.innerText(), /Pause previews/);
   for (const scene of ['Inspirations','Blog']) {
     const shelf = grid.locator('[data-scene="'+scene+'"] .shelf');

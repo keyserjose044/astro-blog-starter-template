@@ -62,6 +62,7 @@ const {
 } = Astro.props;
 
 // The overview mounts one inert template at a time. Individual URLs keep their page shell.
+const Document = embedded ? Fragment : 'html';
 const Frame = embedded ? 'template' : VideoBg;
 const Root = embedded ? 'section' : 'main';
 const rawBase = import.meta.env.BASE_URL || '/';
@@ -76,6 +77,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
 };
 ---
 
+<Document lang="en">
 {!embedded && <BaseHead
   canonicalPath="/pursuits/"
   title={`${SITE_TITLE} — Pursuits — ${title}`}
@@ -167,6 +169,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
   </Root>
   {!embedded && <Footer compactStats={!!mobile} />}
 </Frame>
+</Document>
 
 <style>
   .pursuit-page {
@@ -180,7 +183,7 @@ const statusLabels: Record<RoadmapStatus, string> = {
     padding:0 0 54px;
   }
   .pursuit-page--dance { --accent:#c3428f; --accent-soft:#fff0f8; --accent-deep:#912861; }
-  .pursuit-page--running { --accent:#278a63; --accent-soft:#edf9f3; --accent-deep:#176244; }
+  .pursuit-page--running { --accent:#176748; --accent-soft:#edf9f3; --accent-deep:#176244; }
   .pursuit-page--languages { --accent:#405cf5; --accent-soft:#eef1ff; --accent-deep:#2c3fb8; }
   * { box-sizing:border-box; }
   .hero {

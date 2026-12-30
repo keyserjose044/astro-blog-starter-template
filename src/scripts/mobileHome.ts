@@ -30,7 +30,12 @@ export function initMobileHome(pulse: HTMLElement) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const running = new WeakMap<Element, Animation>();
   const toggle = panel.querySelector<HTMLButtonElement>('[data-snapshot-motion]')!;
-  let paused = false;
+  const motionOff = () => reduced.matches && !document.documentElement.hasAttribute('data-motion-enabled');
+  let paused = motionOff();
+  new MutationObserver(() => {
+    paused = motionOff();
+    syncMotion();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion-enabled'] });
   let visible = true;
   function syncMotion() {
     const awake = !paused && visible && !document.hidden;
@@ -43,7 +48,7 @@ export function initMobileHome(pulse: HTMLElement) {
       });
     });
     if (!awake) panel!.querySelectorAll('*').forEach(node => running.get(node)?.cancel());
-    toggle.textContent = paused ? '▶ Play' : 'Ⅱ Pause';
+    toggle.innerHTML = paused ? '<span aria-hidden="true">▶</span> Play' : '<span aria-hidden="true">⏸</span> Pause';
     toggle.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' snapshot animations');
   }
   toggle.addEventListener('click', () => { paused = !paused; syncMotion(); });

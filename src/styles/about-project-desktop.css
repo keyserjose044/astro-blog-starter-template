@@ -47,7 +47,7 @@
   .project-year-preview img { display: block; width: 100%; height: 100%; aspect-ratio: 2.05; object-fit: cover; object-position: top center; border-radius: 0; box-shadow: none; }
   .project-year-label { display: flex; justify-content: space-between; align-items: center; gap: .3rem; padding: .45rem .55rem .15rem; }
   .project-year-label strong { font-size: 1.25rem; letter-spacing: -.03em; color: #254ccd; }
-  .project-year-label span { color: #617089; font-size: .7rem; font-weight: 700; text-align: right; }
+  .project-year-label span { color: #53637b; font-size: .7rem; font-weight: 700; text-align: right; }
   .project-year-title { display: block; line-height: 1.25; font-size: .89rem; font-weight: 800; padding: 0 .55rem .6rem; }
   .project-chapter { border: 1px solid #dce4ed; border-radius: 14px; background: #f7f9fc; padding: .85rem; }
   .project-chapter + .project-chapter { margin-top: .7rem; }

@@ -38,11 +38,15 @@ const totalListeningMinutes = Math.round(albums.reduce((total, album) => {
 const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
 ---
 
+<html lang="en">
+<head>
 <BaseHead
   title={`${SITE_TITLE} — Music — Albums`}
   description="Explore my album-listening archive by artist, style, subgenre, mood, country, release period, and listening date."
 />
 
+</head>
+<body>
 <VideoBg>
   <Header />
   <main id="top" class="albums-page">
@@ -303,3 +307,5 @@ const totalListeningTime = formatAlbumDuration(totalListeningMinutes);
   </main>
   <Footer compactStats />
 </VideoBg>
+</body>
+</html>

@@ -83,13 +83,13 @@ export function mountMilestones(section: HTMLElement, records: DailyRecord[]) {
     const record = document.querySelector<HTMLElement>(`[data-next-for="${metric.key}"]`);
     if (record) record.textContent = `Next milestone · ${nextMark} · ${toGo}`;
     return `<article class="stats-milestone-progress" data-metric="${metric.key}">
-      <button type="button" class="lifetime-mobile lifetime-goal" data-goal-record="${metric.key}" aria-label="${metric.label}, ${formatNumber(current, 1)} of ${nextMark}, ${toGo}. View records">
-        <strong>${metric.icon} ${title}</strong>
+      <button type="button" class="lifetime-mobile lifetime-goal" data-goal-record="${metric.key}" aria-description="View records for ${metric.label}">
+        <strong><span aria-hidden="true">${metric.icon}</span> ${title}</strong>
         <span>${formatNumber(current, 1)} / ${nextMark}</span>
         <span class="lifetime-track" aria-hidden="true"><i style="width:${overall * 100}%"></i></span>
         <small>${toGo}</small>
       </button>
-      <div class="stats-milestone-progress__top"><span aria-hidden="true">${metric.icon}</span><div><strong>${escapeHtml(metric.label)}</strong><small>Next: ${escapeHtml(formatNumber(next, metric.digits))} ${escapeHtml(metric.unit)}</small></div></div><div class="stats-milestone-progress__bar" role="progressbar" aria-valuemin="${prior}" aria-valuemax="${next}" aria-valuenow="${current.toFixed(1)}"><i style="--milestone-progress:${ratio}"></i></div><div class="stats-milestone-progress__numbers"><span>${escapeHtml(formatNumber(current, 1))} logged</span><span>${escapeHtml(formatNumber(remaining, 1))} to go</span></div></article>`;
+      <div class="stats-milestone-progress__top"><span aria-hidden="true">${metric.icon}</span><div><strong>${escapeHtml(metric.label)}</strong><small>Next: ${escapeHtml(formatNumber(next, metric.digits))} ${escapeHtml(metric.unit)}</small></div></div><div class="stats-milestone-progress__bar" role="progressbar" aria-label="${metric.label}" aria-valuemin="${prior}" aria-valuemax="${next}" aria-valuenow="${current.toFixed(1)}"><i style="--milestone-progress:${ratio}"></i></div><div class="stats-milestone-progress__numbers"><span>${escapeHtml(formatNumber(current, 1))} logged</span><span>${escapeHtml(formatNumber(remaining, 1))} to go</span></div></article>`;
   }).join('');
 }
 

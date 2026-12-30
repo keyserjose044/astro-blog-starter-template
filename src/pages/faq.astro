@@ -47,7 +47,7 @@ const faqSchema = {
   </script>
   <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
-  <main class="faq-page" id="faq-top">
+  <div class="faq-page" id="faq-top">
     <div class="profile-intro"><h1>LifeLoggerz FAQ</h1></div>
     <section class="faq-intro" aria-labelledby="faq-intro-title">
       <div class="faq-intro-copy">
@@ -230,7 +230,7 @@ const faqSchema = {
         <a class="text-link" href="mailto:lifeloggerz.official@gmail.com">Ask a question →</a>
       </div>
     </section>
-  </main>
+  </div>
 
   <script>
   import { faqKey } from '../data/faqKey';
@@ -1630,6 +1630,7 @@ const faqSchema = {
       .faq-answer p { color: #344158; font-size: .94rem; line-height: 1.52; }
       .answer-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .85rem; }
       .answer-link {
+        display: inline-flex; align-items: center; min-height: 30px;
         margin: .55rem 0 0;
         font-size: .85rem;
         line-height: 1.35;

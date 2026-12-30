@@ -177,7 +177,7 @@
     border-top: 3px solid var(--hue) !important; min-height: 74px;
     line-height: 1.2; padding: .3rem .2rem;
   }
-  .home-main #home-patterns .hobby-tile-name[hidden] { display: block; font-size: .73rem; }
+  .home-main #home-patterns .hobby-tile-name { display: block; font-size: .73rem; }
   .home-main #home-patterns .hobby-mobile-item strong { font-size: .9rem; }
   .home-main #home-patterns .hobby-mobile-item small { color: var(--home-muted); font-size: .73rem; }
   .home-main #home-patterns .hobby-mobile-item[aria-pressed="false"] { border-top: 3px dashed var(--home-edge) !important; color: var(--home-muted); }

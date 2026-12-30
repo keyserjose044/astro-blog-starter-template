@@ -1,3 +1,4 @@
+import { prepareChart } from './chartKeyboard';
 import './pursuitCalendarPeriodPolish';
 import { getPursuitsArchive } from '../utils/pursuitsData';
 import type { DailyMeta, DailyRecord } from '../utils/dailyData';
@@ -92,13 +93,13 @@ function showTooltip(target: SVGElement, text: string, event?: PointerEvent) {
 
 function bindSparkTooltip(target: SVGRectElement, text: string) {
   target.classList.add('pursuits-live-mark');
-  target.setAttribute('tabindex', '0');
   target.setAttribute('aria-label', text);
   target.addEventListener('pointerenter', (event) => showTooltip(target, text, event));
   target.addEventListener('pointermove', (event) => showTooltip(target, text, event));
   target.addEventListener('pointerleave', () => { tooltipElement().hidden = true; });
   target.addEventListener('focus', () => showTooltip(target, text));
   target.addEventListener('blur', () => { tooltipElement().hidden = true; });
+  target.addEventListener('keydown', event => { if (event.key === 'Escape') tooltipElement().hidden = true; });
 }
 
 function buildSparkPoints(records: DailyRecord[], key: PursuitKey, meta: DailyMeta) {
@@ -169,7 +170,7 @@ function drawSpark(card: HTMLElement, records: DailyRecord[], meta: DailyMeta) {
     chart.append(rect);
   });
 
-  host.replaceChildren(chart);
+  prepareChart(chart); host.replaceChildren(chart);
 }
 
 function initOverview(root: HTMLElement) {

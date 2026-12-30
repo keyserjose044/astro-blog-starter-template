@@ -10,7 +10,7 @@ const base = (import.meta.env.BASE_URL || '/').replace(/\/?$/, '/');
 ---
 <ul class:list={['shelf',{compact}]}>
   {visible.map(story=><li>
-    <a aria-label={compact ? story.title : undefined} href={base+'stories/'+story.slug+'/'}>
+    <a href={base+'stories/'+story.slug+'/'}>
       <div class="thumb"><StoryArt slug={story.slug} /></div>
       <div class="copy">
         {!compact && <span>{story.period}</span>}
