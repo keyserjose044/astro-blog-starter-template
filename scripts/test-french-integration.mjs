@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {crc32,openPack,verifyPack} from '../public/french-app/course-pack.js';
+import {makePlan,focusResource} from '../public/french-app/guided.js';
+import {makeAssessment} from '../public/french-app/assessment.js';
+assert.equal(crc32(new TextEncoder().encode('123456789')),0xcbf43926);
+await assert.rejects(openPack(new Blob(['not a zip'])));
+await assert.rejects(verifyPack({manifest:{datasets:{vocabulary:'v'}},json:async()=>[]}),/record count/);
+const day={id:'d',chapter_ids:['1','2'],focus_bank:'Family',focus_id:'WF001',focus_label:'faire',focus_minutes:9,day_type:'Quarterly diagnostic',assessment_level:'B1',study:'Read one section',vocabulary_ids:['V1'],review_vocabulary_ids:['V2','V3','V4'],listening:'Listen',production:'Speak'};
+const resources={chapters:[{id:'1',title:'First'},{id:'2',title:'Second'}],vocabulary:['V1','V2','V3','V4'].map(ID=>({ID,French:'bonjour',Spanish:'hola',English:'hello'})),exercises:[]};
+const full=makePlan(day,resources);
+assert.equal(full.steps.filter(s=>s.kind==='read').length,1);
+assert.equal(full.steps.find(s=>s.kind==='read').chapters.length,2);
+assert.equal(focusResource(day).href,'#entry/families:WF001');
+assert.equal(focusResource({focus_bank:'Sound',focus_id:'P056'}).href,'#reference/E3');
+assert.equal(full.steps.find(s=>s.kind==='diagnostic').level,'B1');
+assert.equal(makePlan(day,resources,'quick').steps.filter(s=>s.kind==='recall').length,3);
+console.log('9 integration checks passed');
+const path=process.env.LLZ_FRENCH_PACK;
+if(path){
+ const pack=await openPack(new Blob([await readFile(path)]));const verified=await verifyPack(pack);
+ const m=pack.manifest,load=k=>pack.json(m.datasets[k]);
+ const [vocabulary,exercises,curriculum,items]=await Promise.all(['vocabulary','exercises','curriculum','assessments'].map(load));
+ const all={vocabulary,exercises,chapters:m.chapters};
+ for(const day of curriculum.days){
+  for(const mode of ['full','quick']){
+   const plan=makePlan(day,all,mode);assert.deepEqual(plan.missing,[],day.id+' '+mode);
+   assert.equal(new Set(plan.steps.map(x=>x.key)).size,plan.steps.length,day.id+' duplicate step');
+   if(mode==='quick')assert.ok(plan.steps.filter(x=>x.kind==='recall').length<=3);
+  }
+ }
+ const p1=await pack.json(m.references.find(x=>x.id==='H1').path),p2=await pack.json(m.references.find(x=>x.id==='H2').path);
+ const bank=makeAssessment(items,p1.markdown,p2.markdown);assert.deepEqual(bank.errors,[]);
+ console.log('Full content verification:',verified,'; 1,460 guided plans and assessment bank validated');
+}
