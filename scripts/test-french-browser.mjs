@@ -35,6 +35,7 @@ try{
   check(await page.locator('a[href="#install"]').count()>0,'Onboarding has local install route');
   await go(page,'#readings','Trilingual reading library');
   await page.getByLabel('Filter reading level').selectOption('B1');
+  await page.getByLabel('Filter reading genre').selectOption('Short story');
   check(await page.locator('a[href^="#readings/"]').count()===1,'Reading level filter');
   await page.locator('a[href="#readings/garden"]').click();
   await page.getByRole('heading',{name:'Le jardin oublié'}).waitFor();
@@ -44,6 +45,11 @@ try{
   check(await page.locator('.parallel-cell[data-language=en]:visible').count()===0,'English hidden');
   await page.getByRole('checkbox',{name:'Spanish'}).uncheck();
   check(await page.locator('.parallel-cell[data-language=fr]:visible').count()===3,'French remains visible');
+  await page.getByLabel('Search reading glossary').fill('enfance');
+  await page.getByText('No matching glossary entries.',{exact:true}).waitFor();
+  await page.getByLabel('Search reading glossary').fill('etions');
+  await page.locator('button').filter({hasText:'étions · éramos · were'}).click();
+  check(await page.getByRole('button',{name:'étions',exact:true}).getAttribute('aria-expanded')==='true','Glossary opens contextual note');
   await noOverflow(page);
   if(viewport.width<761){await page.locator('#academy-section').selectOption('textbook');await heading(page,'The textbook');}
   else await go(page,'#textbook','The textbook');

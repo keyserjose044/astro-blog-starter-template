@@ -19,6 +19,24 @@ export const passages=[
  ['À force de vouloir tout faire, on risque de ne rien faire avec soin.','De tanto querer hacerlo todo, corremos el riesgo de no hacer nada con cuidado.','By trying to do everything, we risk doing nothing carefully.',[['À force de','De tanto','By repeatedly','Introduces a cause through repetition or intensity.'],['on risque de','corremos el riesgo de','we risk','On often means we in everyday French.']]],
  ['Il ne s’agit pas de remplir chaque minute, mais de choisir ce qui mérite notre attention.','No se trata de llenar cada minuto, sino de elegir lo que merece nuestra atención.','The point is not to fill every minute, but to choose what deserves our attention.',[['Il ne s’agit pas de','No se trata de','The point is not to','Impersonal construction closely parallels Spanish se trata de.'],['ce qui','lo que','what','Ce qui introduces a relative clause where it acts as the subject.']]],
  ['Encore faut-il accepter que certaines possibilités nous échappent.','Aun así, hay que aceptar que algunas posibilidades se nos escapen.','We still have to accept that some possibilities will slip away from us.',[['Encore faut-il','Aun así, hay que','We still have to','Literary inversion adds a qualification to the preceding statement.'],['nous échappent','se nos escapen','slip away from us','Échapper à quelqu’un: the person is an indirect object.']]]
+ ]},
+ {id:'river',level:'B1',genre:'Poetry',title:'Au bord de l’eau',es:'A orillas del agua',en:'Beside the water',rows:[
+ ['Le jour s’efface au bord de l’eau,','El día se desvanece a orillas del agua,','The day fades beside the water,',[['s’efface','se desvanece','fades','S’effacer can figuratively mean to fade or disappear.'],['au bord de','a orillas de','beside','Bord denotes an edge or bank.']]],
+ ['Et le vent emporte mes paroles.','Y el viento se lleva mis palabras.','And the wind carries my words away.',[['emporte','se lleva','carries away','Emporter implies taking something away.']]],
+ ['Demain, peut-être, un chant nouveau','Mañana, quizá, un canto nuevo','Tomorrow, perhaps, a new song',[['peut-être','quizá','perhaps','Fixed adverb expressing possibility.']]],
+ ['Naîtra sous les branches du saule.','Nacerá bajo las ramas del sauce.','Will be born beneath the willow branches.',[['Naîtra','Nacerá','Will be born','Future of naître; irregular stem naîtr-.'],['saule','sauce','willow','Spanish sauce here is a tree, not the English word sauce.']]]
+ ]},
+ {id:'knowledge',level:'C1',genre:'Essay',title:'Les limites du savoir',es:'Los límites del saber',en:'The limits of knowledge',rows:[
+ ['Si étendues que soient nos connaissances, elles ne sauraient nous dispenser de remettre en question nos propres convictions.','Por extensos que sean nuestros conocimientos, no pueden eximirnos de cuestionar nuestras propias convicciones.','However extensive our knowledge may be, it cannot exempt us from questioning our own convictions.',[['Si étendues que soient','Por extensos que sean','However extensive ... may be','Concessive construction with the subjunctive and inversion.'],['ne sauraient','no pueden','cannot','Conditional of savoir used to express impossibility in a formal register.'],['remettre en question','cuestionar','question','Fixed expression: to challenge or reconsider.']]],
+ ['Il arrive que l’on confonde la cohérence d’un raisonnement avec la justesse de ses prémisses.','Ocurre que se confunde la coherencia de un razonamiento con la validez de sus premisas.','Sometimes we confuse the coherence of an argument with the soundness of its premises.',[['Il arrive que','Ocurre que','Sometimes','This impersonal expression takes the subjunctive.'],['justesse','validez','soundness','Here justesse refers to correctness, not justice.']]],
+ ['Encore convient-il de distinguer ce dont nous sommes certains de ce que nous tenons simplement pour vrai.','Aun así, conviene distinguir aquello de lo que estamos seguros de lo que simplemente damos por cierto.','We must also distinguish what we are certain of from what we merely take to be true.',[['Encore convient-il','Aun así, conviene','We must also','Formal inversion introducing a qualification.'],['ce dont','aquello de lo que','what ... of','Dont supplies the de required by certain de.'],['tenons simplement pour vrai','simplemente damos por cierto','merely take to be true','Tenir pour + adjective means to regard as.']]],
+ ['Faute d’une telle distinction, le doute risque de céder la place à une assurance que rien ne justifie.','A falta de tal distinción, la duda corre el riesgo de ceder el paso a una seguridad que nada justifica.','Without such a distinction, doubt may give way to unwarranted certainty.',[['Faute d’une','A falta de una','Without a','Faute de expresses absence or insufficiency.'],['céder la place','ceder el paso','give way','Idiomatic expression with a close Spanish equivalent.']]]
+ ]},
+ {id:'memory',level:'C2',genre:'Literary prose',title:'Ce que la mémoire retient',es:'Lo que la memoria conserva',en:'What memory retains',rows:[
+ ['Il est des souvenirs dont l’éclat tient moins à ce que nous avons vécu qu’à la lumière dont, après coup, nous les nimbons.','Hay recuerdos cuyo brillo se debe menos a lo que vivimos que a la luz con que, a posteriori, los envolvemos.','There are memories whose radiance owes less to what we experienced than to the light with which we later surround them.',[['Il est des','Hay','There are','Literary equivalent of il y a des.'],['tient moins à','se debe menos a','owes less to','Tenir à can express the cause or source of something.'],['après coup','a posteriori','after the fact','Refers to retrospective understanding.'],['nimbons','envolvemos','surround with light','Nimber means to surround with a halo; a figurative literary verb.']]],
+ ['Que l’on s’avise de les examiner de près, et voilà que leur apparente fidélité se lézarde.','Basta con que se nos ocurra examinarlos de cerca para que su aparente fidelidad se resquebraje.','Should we venture to examine them closely, their apparent fidelity begins to crack.',[['Que l’on s’avise de','Basta con que se nos ocurra','Should we venture to','Independent subjunctive introducing a hypothetical condition.'],['et voilà que','para que','and suddenly','Presents a sudden consequence.'],['se lézarde','se resquebraje','begins to crack','Literal cracking of a wall, used figuratively here.']]],
+ ['Ce n’est point tant le passé qui nous échappe que la part de nous-mêmes que nous y avions déposée.','No es tanto el pasado lo que se nos escapa como la parte de nosotros mismos que habíamos depositado en él.','It is not so much the past that eludes us as the part of ourselves we had placed within it.',[['Ce n’est point tant','No es tanto','It is not so much','Point is a literary negative marker; tant... que sets up a contrast.'],['nous échappe','se nos escapa','eludes us','Échapper takes an indirect object.'],['y avions déposée','habíamos depositado en él','had placed within it','Y refers to the past; déposée agrees with preceding direct object la part.']]],
+ ['Aussi serait-il vain de prétendre restituer intact ce que le temps, à notre insu, a remanié.','Por ello, sería inútil pretender restituir intacto lo que el tiempo, sin que lo supiéramos, ha transformado.','It would therefore be futile to claim we could restore intact what time, unbeknownst to us, has reshaped.',[['Aussi serait-il','Por ello, sería','It would therefore be','Sentence-initial aussi expressing consequence often triggers inversion in formal prose.'],['à notre insu','sin que lo supiéramos','unbeknownst to us','Fixed expression meaning without our knowledge.'],['remanié','transformado','reshaped','Remanier means to rework or rearrange.']]]
  ]}
 ];
 export function segment(text,notes){
@@ -27,6 +45,9 @@ export function segment(text,notes){
  for(const {note,start} of spans){if(start<end)continue;if(start>end)out.push({text:text.slice(end,start)});out.push({text:note[0],note});end=start+note[0].length;}
  if(end<text.length)out.push({text:text.slice(end)});return out;
 }
+export function glossary(p){return p.rows.flatMap((row,index)=>row[3].map(note=>({note,row:index+1})));}
+export function normalizeSearch(value){return value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase().trim();}
+export function filterGlossary(p,query){const q=normalizeSearch(query);return glossary(p).filter(x=>!q||x.note.some(t=>normalizeSearch(t).includes(q)));}
 export function renderParallel({view,id}){
  const el=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
  const link=(text,href)=>{const a=el('a',text);a.href=href;return a;};
@@ -36,10 +57,11 @@ export function renderParallel({view,id}){
  view.append(el('h1','Trilingual reading library'),el('p','Read original short texts in French, Spanish and English. Compare natural translations line by line; tap the underlined French expressions for contextual insights. Available independently of the textbook ZIP.','muted'));
  if(!p){
   const select=el('select');select.setAttribute('aria-label','Filter reading level');
-  for(const level of ['All levels','A1','A2','B1','B2']){const o=el('option',level);o.value=level;select.append(o);}
+  for(const level of ['All levels','A1','A2','B1','B2','C1','C2']){const o=el('option',level);o.value=level;select.append(o);}
+  const genre=el('select');genre.setAttribute('aria-label','Filter reading genre');for(const g of ['All genres',...new Set(passages.map(x=>x.genre))]){const o=el('option',g);o.value=g;genre.append(o);}
   const results=el('div','','list');
-  const draw=()=>{results.replaceChildren();for(const x of passages.filter(x=>select.value==='All levels'||x.level===select.value)){const a=link(x.title,'#readings/'+x.id);a.append(el('small',x.level+' · '+x.genre+' · '+x.en));results.append(a);}};
-  select.addEventListener('change',draw);view.append(select,results);draw();return;
+  const draw=()=>{results.replaceChildren();for(const x of passages.filter(x=>(select.value==='All levels'||x.level===select.value)&&(genre.value==='All genres'||x.genre===genre.value))){const a=link(x.title,'#readings/'+x.id);a.append(el('small',x.level+' · '+x.genre+' · '+x.en));results.append(a);}};
+  select.addEventListener('change',draw);genre.addEventListener('change',draw);const filters=el('div','','row');filters.append(select,genre);view.append(filters,results);draw();return;
  }
  view.append(link('← All readings','#readings'));
  const intro=panel();intro.append(el('div',p.level+' · '+p.genre,'eyebrow'),el('h2',p.title,'fr'),el('p',p.es,'es'),el('p',p.en,'en'));view.append(intro);
@@ -64,5 +86,10 @@ export function renderParallel({view,id}){
   }
   row.append(grid,detail);rows.append(row);
  }
+ const bank=panel();bank.append(el('h2','Reading glossary'),el('p','Search the curated vocabulary in any of the three languages. Select a term to return to its paragraph.','muted'));
+ const search=el('input');search.type='search';search.placeholder='Search French, Spanish or English';search.setAttribute('aria-label','Search reading glossary');
+ const entries=el('div','','list');
+ const drawGlossary=()=>{entries.replaceChildren();for(const {note,row} of filterGlossary(p,search.value)){const b=button(note[0]+' · '+note[1]+' · '+note[2],()=>{const target=rows.children[row-1];const term=[...target.querySelectorAll('.parallel-word')].find(x=>x.textContent===note[0]);if(term){if(term.getAttribute('aria-expanded')!=='true')term.click();term.focus({preventScroll:true});term.scrollIntoView({block:'center'});}});b.append(el('small',note[3]));entries.append(b);}if(!entries.childElementCount)entries.append(el('p','No matching glossary entries.','muted'));};
+ search.addEventListener('input',drawGlossary);bank.append(search,entries);view.append(bank);drawGlossary();
  const next=passages[passages.indexOf(p)+1];view.append(next?link('Next reading: '+next.title+' →','#readings/'+next.id):link('Return to reading library','#readings'));
 }

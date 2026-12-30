@@ -1,4 +1,4 @@
-import { passages, segment } from '../public/french-app/parallel.js';
+import { passages, segment, glossary, filterGlossary } from '../public/french-app/parallel.js';
 import assert from 'node:assert/strict';
 import {readFile,stat} from 'node:fs/promises';
 import {crc32,openPack,verifyPack} from '../public/french-app/course-pack.js';
@@ -40,3 +40,8 @@ if(path){
 assert.equal(new Set(passages.map(p=>p.id)).size,passages.length);
 for(const p of passages){assert.ok(p.rows.length>=3);for(const [fr,es,en,notes] of p.rows){assert.ok(fr&&es&&en);const parts=segment(fr,notes);assert.equal(parts.map(x=>x.text).join(''),fr);assert.equal(parts.filter(x=>x.note).length,notes.length);for(const note of notes)assert.ok(note.every(Boolean));}}
 console.log('Trilingual reading content checks passed');
+
+assert.equal(new Set(passages.map(p=>p.level)).size,6);
+const poem=passages.find(p=>p.genre==='Poetry');assert.ok(poem&&poem.rows.length===4);
+const advanced=passages.find(p=>p.id==='memory');assert.equal(filterGlossary(advanced,'a notre insu').length,1);assert.equal(filterGlossary(advanced,'unbeknownst').length,1);assert.equal(filterGlossary(advanced,'sin que lo supieramos').length,1);assert.equal(filterGlossary(advanced,'').length,glossary(advanced).length);
+console.log('Advanced reading and glossary checks passed');
