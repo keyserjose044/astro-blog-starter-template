@@ -1,6 +1,7 @@
+import { loadMusicSnapshot } from './music-snapshot.js';
+
 /* LifeLoggerz Albums: Unicode-safe Titles mode for the complete Listening Log. */
 
-const ALBUMS_LISTENING_TITLES_IDENTITY_VERSION = '20260802-0945';
 const ALBUMS_LISTENING_TITLES_PAGE_SIZE = 50;
 
 const titleClean = (value) => String(value ?? '').trim();
@@ -174,14 +175,7 @@ function bootAlbumsTitlesIdentity() {
   const viewToggle = document.querySelector('#album-view-toggle');
   if (!expansion || !viewToggle || document.body.dataset.albumsTitlesIdentityReady) return;
 
-  fetch(new URL(`../data/music-listening.json?v=${ALBUMS_LISTENING_TITLES_IDENTITY_VERSION}`, import.meta.url).toString(), {
-    cache: 'no-store',
-    headers: { Accept: 'application/json' },
-  })
-    .then((response) => {
-      if (!response.ok) throw new Error(`Music snapshot returned ${response.status}`);
-      return response.json();
-    })
+  loadMusicSnapshot()
     .then((payload) => {
       const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.rows) ? payload.rows : [];
       const entries = rows.map(normalizeTitleEntry).filter(Boolean);

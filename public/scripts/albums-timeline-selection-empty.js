@@ -1,8 +1,8 @@
 /* Keep Timeline Selection visible before a release/listening period is chosen. */
 
-import('./albums-listening-log.js?v=20261220-mobile-covers')
-  .then(() => import('./albums-listening-log-identity.js?v=20260802-0945'))
-  .then(() => import('./albums-listening-log-titles-identity.js?v=20260802-0945'))
+import('./albums-listening-log.js?v=20261229-shared-data')
+  .then(() => import('./albums-listening-log-identity.js?v=20261229-shared-data'))
+  .then(() => import('./albums-listening-log-titles-identity.js?v=20261229-shared-data'))
   .then(() => import('./albums-repeated-thumbnails.js?v=20260802-1115'))
   .catch((error) => {
     console.warn('[Albums] Listening Log modules could not be loaded:', error);

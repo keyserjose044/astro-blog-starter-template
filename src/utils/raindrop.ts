@@ -126,6 +126,8 @@ function getYouTubeVideoId(rawLink?: string | null): string | null {
 
 function getYouTubeThumbnail(rawLink?: string | null): string | null {
   const videoId = getYouTubeVideoId(rawLink);
+  // The Montoya source has no YouTube preview. Prefer its saved cover instead.
+  if (videoId === 'jMcgF1Casc4') return null;
   return videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null;
 }
 

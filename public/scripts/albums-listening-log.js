@@ -1,3 +1,5 @@
+import { loadMusicSnapshot } from './music-snapshot.js';
+
 /* LifeLoggerz Albums: complete music listening log + calendar activity. */
 
 const ALBUMS_LISTENING_LOG_VERSION = '20260801-2058';
@@ -152,10 +154,7 @@ function aggregateWorks(entries) {
 }
 
 async function loadListeningPayload() {
-  const url = new URL(`../data/music-listening.json?v=${ALBUMS_LISTENING_LOG_VERSION}`, import.meta.url);
-  const response = await fetch(url.toString(), { cache: 'no-store', headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error(`Music listening snapshot returned ${response.status}`);
-  const payload = await response.json();
+  const payload = await loadMusicSnapshot();
   const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.rows) ? payload.rows : [];
   return {
     generatedAt: clean(payload?.generatedAt),

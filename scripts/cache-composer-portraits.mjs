@@ -1,5 +1,6 @@
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { portraitPreview } from './portrait-preview.mjs';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -179,8 +180,12 @@ async function cachePortrait(item) {
     const downloaded = await downloadCandidate(id, url);
     if (!downloaded) continue;
 
-    const filename = `${id}.${downloaded.extension}`;
-    await writeFile(path.join(OUTPUT_DIR, filename), downloaded.bytes);
+    const preview = await portraitPreview(downloaded).catch(error => {
+      console.warn(`[composer portraits] ${id}: keeping original`, error.message);
+      return downloaded;
+    });
+    const filename = `${id}.${preview.extension}`;
+    await writeFile(path.join(OUTPUT_DIR, filename), preview.bytes);
     return `/images_webp/composers/${filename}`;
   }
 

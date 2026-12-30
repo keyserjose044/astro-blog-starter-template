@@ -14,10 +14,12 @@
 
   const usePlaceholder = (image) => {
     if (!isAlbumImage(image)) return;
-    if (image.dataset.albumFallbackApplied === 'true') return;
-    image.dataset.albumFallbackApplied = 'true';
+    if (image.getAttribute('src') === PLACEHOLDER) return;
+    const remaining = JSON.parse(image.dataset.coverFallbacks || '[]');
+    const next = remaining.shift();
+    image.dataset.coverFallbacks = JSON.stringify(remaining);
     image.removeAttribute('srcset');
-    image.src = PLACEHOLDER;
+    image.src = next || PLACEHOLDER;
   };
 
   document.addEventListener(
