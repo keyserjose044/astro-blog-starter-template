@@ -435,7 +435,7 @@ const developingSkills = allNodes.filter((node) => node.status === 'developing')
     {embedded ? <PursuitsNav active="guitar" /> : <MusicNav active="guitar" />}
 
     <section class="hero" aria-labelledby="guitar-title">
-      <video autoplay muted loop playsinline preload="metadata">
+      <video autoplay={!embedded} muted loop playsinline preload={embedded ? "none" : "metadata"} poster="/videos/guitar-poster.webp">
         <source src="/videos/guitar.mp4" type="video/mp4" />
       </video>
       <div class="hero-overlay">

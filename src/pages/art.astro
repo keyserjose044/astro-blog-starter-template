@@ -1,4 +1,5 @@
 ---
+import { artPreview } from '../utils/preview';
 // src/pages/art.astro
 // Revision: Gallery, List, Artists, Timeline, World Map, filters, surprises, and artwork viewer — July 2026
 import '../styles/mobile-art.css';
@@ -152,6 +153,9 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
 
         <div id="art-grid" class="art-grid" role="list" data-art-view="gallery">
           {art.map((item, index) => {
+            const thumbnail = artPreview(item.cover);
+            const full = thumbnail !== item.cover ? item.cover : undefined;
+            const fallbacks = full ? [full, ...item.coverFallbacks] : item.coverFallbacks;
             const meta = parseArtMeta(item.note);
             const viewedYear = getArtViewedYear(meta.dateViewed);
             const dateInfo = getArtworkDateInfo(meta.artworkYear);
@@ -161,8 +165,8 @@ const artistCount = new Set(metadata.map((meta) => meta.artist.trim().toLowerCas
                 data-date-viewed={meta.dateViewed} data-viewed-year={viewedYear} data-artwork-label={dateInfo.label} data-artwork-year={dateInfo.year ?? ''}
                 data-artwork-sort={dateInfo.sortYear ?? ''} data-artwork-precision={dateInfo.precision} data-artwork-period={dateInfo.periodKey}
                 data-artwork-period-label={dateInfo.periodLabel} data-artwork-period-order={dateInfo.periodOrder} data-source={meta.source}
-                data-cover={item.cover} data-cover-fallbacks={JSON.stringify(item.coverFallbacks)} data-href={item.href} data-note-raw={item.note || ''} data-original-index={index}>
-                <figure class="art-card-figure"><img class="art-cover" src={item.cover} data-cover-fallbacks={JSON.stringify(item.coverFallbacks)} alt={item.title} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" /><figcaption class="art-gallery-caption"><strong>{item.title}</strong>{meta.artist ? <span>{meta.artist}</span> : null}</figcaption></figure>
+                data-cover={thumbnail} data-full-cover={full} data-cover-fallbacks={JSON.stringify(fallbacks)} data-href={item.href} data-note-raw={item.note || ''} data-original-index={index}>
+                <figure class="art-card-figure"><img class="art-cover" src={thumbnail} data-cover-fallbacks={JSON.stringify(fallbacks)} alt={item.title} loading={index < 4 ? 'eager' : 'lazy'} decoding="async" /><figcaption class="art-gallery-caption"><strong>{item.title}</strong>{meta.artist ? <span>{meta.artist}</span> : null}</figcaption></figure>
                 <div class="art-card-copy">
                   <div class="art-title">{item.title}<span aria-hidden="true">↗</span><span class="sr-only"> (opens artwork viewer)</span></div>
                   <div class="art-card-meta">

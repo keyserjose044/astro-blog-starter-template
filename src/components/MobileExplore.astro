@@ -1,4 +1,5 @@
 ---
+import { preview } from '../utils/preview';
 import { getCollection } from 'astro:content';
 import AboutPhotoBubble from './AboutPhotoBubble.astro';
 import { fetchAllRaindrops } from '../utils/raindrop';
@@ -133,7 +134,7 @@ const desktopDestinations = [
           {'photo' in card ? (
             <img class={`sprite-${card.photo}`} src={image('explore-still-lifes.webp')} alt="" loading="lazy" decoding="async" />
           ) : card.images.map(file => (
-            <img src={image(file)} alt="" loading="lazy" decoding="async" />
+            <img src={preview(image(file))} alt="" loading="lazy" decoding="async" />
           ))}
           {shelves[card.title]?.length > 0 && (
             <span class="shelf" data-covers={JSON.stringify(shelves[card.title])}>

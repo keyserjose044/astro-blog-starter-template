@@ -61,7 +61,7 @@
         image.alt = title.textContent = button.dataset.title!;
         guide.href = link.href;
         guide.textContent = link.dataset.viewerLabel ? link.dataset.viewerLabel + ' →' : defaultLabel;
-        image.src = preview.currentSrc || preview.src;
+        image.src = preview.dataset.original || preview.currentSrc || preview.src;
         viewer.showModal();
         if (image.complete) zoom(initialScale, true);
       };
