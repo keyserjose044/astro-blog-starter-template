@@ -1,0 +1,30 @@
+import {checkAnswer, makePlan, reconcileDraft, sessionSummary} from '../public/french-app/guided.js';
+
+const checks=[];const ok=(a,n)=>{if(!a)throw Error(n);checks.push(n)};
+ok(checkAnswer(" J’aime   le français ! ","J'aime le français.")==='match','apostrophe, spacing and punctuation');
+ok(checkAnswer('peche','pêche')==='accent','accent differences');
+ok(checkAnswer('pêche','péché')==='accent','distinguishes accents from exact match');
+ok(checkAnswer('','bonjour')==='empty','empty response');
+ok(checkAnswer('salut','bonjour')==='compare','alternative translation not rejected automatically');
+const day={id:'d1',study:'Read',chapter_ids:['20'],vocabulary_ids:['V1','V2'],review_vocabulary_ids:['V1'],recognition_vocabulary_ids:['V3'],exercise_ids:['W1'],listening:'Listen',production:'Speak'};
+const resources={chapters:[{id:'20',title:'En'}],vocabulary:[{ID:'V1',French:'bonjour',Spanish:'hola',English:'hello'},{ID:'V2',French:'le béton',Spanish:'el concreto',English:'concrete'},{ID:'V3',French:'salut',Spanish:'hola',English:'hi'}],exercises:[{ID:'W1',Prompt:'Translate'}]};
+const full=makePlan(day,resources);
+ok(full.missing.length===0,'all links resolved');
+ok(full.steps.filter(s=>s.kind==='recall').length===2,'deduplicated recall');
+ok(full.steps.filter(s=>s.kind==='discover').length===1,'only new word introduced');
+ok(full.steps.some(s=>s.kind==='read')&&full.steps.some(s=>s.kind==='exercise'),'full reading and workbook');
+ok(full.steps.filter(s=>s.kind==='recall').map(s=>s.direction).join(',')==='es,en','alternating comparison languages');
+const quick=makePlan(day,resources,'quick');
+ok(!quick.steps.some(s=>['read','exercise','recognize','discover'].includes(s.kind)),'quick mode defers full material');
+ok(quick.steps.some(s=>s.kind==='listen')&&quick.steps.some(s=>s.kind==='produce'),'quick listening and production');
+const resume=reconcileDraft({dayId:'d1',mode:'full',results:{'intro:start':'done','unrelated':'done'},seconds:80},full);
+ok(resume.index===1&&resume.seconds===80&&!resume.results.unrelated,'resume with validated step IDs');
+ok(reconcileDraft({dayId:'d2',mode:'full',results:{'intro:start':'done'}},full).index===0,'reject wrong day draft');
+const all=Object.fromEntries(full.steps.map(s=>[s.key,s.kind==='recognize'?'skip':s.kind==='recall'?'match':'done']));
+const summary=sessionSummary(full,all);
+ok(summary.complete&&summary.skipped===1&&summary.requiredSkipped===0,'optional skip does not prevent day completion');
+all['read:20']='skip';ok(sessionSummary(full,all).requiredSkipped===1,'required skip tracked');
+ok(makePlan({...day,chapter_ids:['999']},resources).missing.includes('chapter 999'),'missing resource detected');
+ok(!sessionSummary(full,{}).complete,'unfinished session not complete');
+
+console.log(checks.length+' guided lesson regression checks passed');
