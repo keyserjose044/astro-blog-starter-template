@@ -1,0 +1,41 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="description" content="A comparative French learning environment for English–Spanish bilinguals." />
+  <title>French Through Two Languages | LifeLoggerz</title>
+  <link rel="stylesheet" href={base + 'french-app/academy.css'} />
+</head>
+<body>
+  <header class="academy-header">
+    <a href={base + 'pursuits/'} class="back">← LifeLoggerz / Pursuits</a>
+    <span class="edition">Learning lab · v1.0</span>
+  </header>
+  <div class="academy" id="academy" data-base={base}>
+    <aside class="sidebar">
+      <div class="brand"><span class="brandmark" aria-hidden="true">F<span>·</span>2</span><div><strong>French Through<br/>Two Languages</strong><small>Learning academy</small></div></div>
+      <nav aria-label="French academy">
+        <a href="#learn" data-route="learn">Today</a>
+        <a href="#textbook" data-route="textbook">Textbook</a>
+        <a href="#dictionary" data-route="dictionary">Dictionary</a>
+        <a href="#practice" data-route="practice">Practice &amp; review</a>
+        <a href="#listen" data-route="listen">Listening &amp; speaking</a>
+        <a href="#reference" data-route="reference">Reference library</a>
+        <a href="#progress" data-route="progress">My progress</a>
+      </nav>
+      <p class="sidebar-note">French <span lang="fr" class="fr">·</span> Spanish <span lang="es" class="es">·</span> English <span class="en">·</span><br/>Learn through both languages; practise directly in French.</p>
+    </aside>
+    <main id="academy-main" tabindex="-1">
+      <div id="course-status" role="status" class="status">Loading the course…</div>
+      <div id="view"><noscript>This interactive learning prototype needs JavaScript enabled.</noscript></div>
+    </main>
+  </div>
+  <footer class="academy-footer">LifeLoggerz · First personal-learning edition · Progress is saved in this browser only.</footer>
+  <script is:inline type="module" src={base + 'french-app/academy.js'}></script>
+</body>
+</html>
