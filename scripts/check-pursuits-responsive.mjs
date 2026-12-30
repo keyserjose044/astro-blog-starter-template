@@ -205,7 +205,7 @@ try {
     await form.locator('.book-save').click()
     await tab.locator('.song-dialog[open] .dialog-head .book-action').click()
     await form.locator('[name=personal]').fill('Synthetic private note')
-    await form.locator('[name=links]').fill('https://youtu.be/abcdefghijk\\nhttps://youtu.be/abcdefghijl')
+    await form.locator('[name=links]').fill('https://youtu.be/abcdefghijk\nhttps://youtu.be/abcdefghijl')
     await form.locator('.book-save').click()
     await tab.getByText('Private · Synthetic private note').waitFor()
     for(const mode of ['?editSongs=1','']) {
