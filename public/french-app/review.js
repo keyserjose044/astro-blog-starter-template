@@ -127,7 +127,7 @@ export function reviewLab(ctx){
   card.append(E('div',label,'eyebrow'),prompt,E('p',old?'Reviews: '+migrateCard(old).reviews+' · Lapses: '+migrateCard(old).lapses:'New card','muted'));
   if(!revealed){
    const input=E('input');input.type='text';input.lang=dir==='fr'?'en':'fr';input.autocomplete='off';input.placeholder=dir==='fr'?'Recall the meaning (optional)':'Try the French expression…';input.setAttribute('aria-label','Your recall attempt');
-   const feedback=E('p','','muted');const reveal=button('Reveal answer',()=>{if(current!==epoch)return;revealed=true;drawReveal(input.value,dir);},'primary');
+   const feedback=E('p','','muted');const reveal=button('Reveal answer',()=>{if(current!==epoch||revealed)return;revealed=true;drawReveal(input.value,dir);},'primary');
    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();reveal.click();}});
    card.append(input,row(reveal),feedback);
   }else drawReveal('',dir);
@@ -163,7 +163,7 @@ export function reviewLab(ctx){
     const candidates=q?records.filter(r=>[r.French,r.Spanish,r.English].some(v=>text(v).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().includes(q))).slice(0,25):currentDeck.ids.map(x=>vm.get(x)).filter(Boolean).slice(0,50);
     results.replaceChildren();for(const r of candidates){const key=r.ID||r.id;const b=button(currentDeck.ids.includes(key)?'Remove':'Add',()=>{const decks=validateDecks(getState().decks),target=decks[id];if(!target)return;if(target.ids.includes(key))target.ids=target.ids.filter(x=>x!==key);else if(target.ids.length<12000)target.ids.push(key);updateDecks(decks);detail.querySelector('summary').textContent=target.name+' · '+target.ids.length+' words';refreshCustom();drawResults();});
      results.append(row(E('span',r.French+' · '+(r.Spanish||r.English),'review-deck-word'),b));}
-    if(!candidates.length)results.append(E('p',q?'No matches.':'Search to add words.','muted'));
+    if(!candidates.length)results.append(E('p',q?'No matches.':'Search to add words.','muted'));else if(!q&&currentDeck.ids.length>50)results.append(E('p','Showing the first 50 deck words. Search by word to find and remove others.','muted'));
    };
    search.addEventListener('input',drawResults);detail.append(search,results,button('Delete deck',()=>{if(!confirm('Delete this deck? Vocabulary review history will remain.'))return;const decks=validateDecks(getState().decks);delete decks[id];updateDecks(decks);refreshCustom();renderDecks();}));
    list.append(detail);drawResults();
