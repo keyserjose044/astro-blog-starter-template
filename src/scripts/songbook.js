@@ -15,6 +15,69 @@ const button = (text, action) => {
   return el
 }
 
+
+const chordName = /^(?:[A-G](?:#|b|♯|♭)?(?:maj|min|dim|aug|sus|add|m|M|Δ|ø|°|[-+0-9#b(),])*(?:\/[A-G][#b♯♭]?)?|N\.C\.)$/
+const palette = text => [...new Set(text.split(/[\s·,–—|-]+/).filter(c=>c.length<=24 && chordName.test(c)))]
+
+function lyrics(text) {
+  const sheet=node('div','','lyric-sheet')
+  for(const raw of text.split(/\r?\n/)) {
+    const line=node('div','','lyric-line')
+    sheet.append(line)
+    if(/^\[[^\[\]]+\]$/.test(raw) && !chordName.test(raw.slice(1,-1))) {
+      line.className='lyric-section'
+      line.textContent=raw.slice(1,-1)
+      continue
+    }
+    for(const token of raw.split(/(\s+)/)) {
+      if(!token) continue
+      if(!token.includes('[')) {line.append(token);continue}
+      const word=node('span','','lyric-word')
+      let start=0, target=word
+      for(const m of token.matchAll(/\[([^\[\]]{1,24})\]/g)) {
+        if(!chordName.test(m[1])) continue
+        target.append(token.slice(start,m.index))
+        target=node('span','','lyric-anchor')
+        target.append(node('b',m[1],'lyric-chord'))
+        word.append(target)
+        start=m.index+m[0].length
+        line.classList.add('with-chords')
+      }
+      target.append(token.slice(start))
+      line.append(word)
+    }
+  }
+  return sheet
+}
+
+function arrange(form,area,chords) {
+  const panel=node('div','','book-wide arrangement')
+  const help=node('small','Place the cursor before a syllable and tap a chord, or type [Am] directly. Use blank lines between verses and [Chorus] for a heading.')
+  const tools=node('div','','chord-tools')
+  const preview=node('div','','arrangement-preview')
+  const refresh=()=>{
+    preview.hidden=!area.value
+    preview.replaceChildren(node('h4','Live preview'),lyrics(area.value))
+  }
+  function insert(c) {
+    const pos=area.selectionStart
+    if(area.value.length+c.length+2>area.maxLength) return
+    area.setRangeText('['+c+']',pos,pos,'end')
+    area.focus()
+    area.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+  function sync(){
+    tools.replaceChildren(...palette(chords.value).map(c=>button(c,()=>insert(c))))
+    tools.hidden=!tools.children.length
+  }
+  area.addEventListener('input',refresh)
+  chords.addEventListener('input',sync)
+  panel.append(help,tools,area.parentElement,preview)
+  form.append(panel)
+  sync()
+  refresh()
+}
+
 export function mountSongbook(page, filter) {
   const grid = page.querySelector('.repertoire-grid')
   if (!grid || grid.dataset.connected) return
@@ -78,13 +141,14 @@ export function mountSongbook(page, filter) {
 
   function view(song) {
     const dialog = popup.cloneNode(true)
+    dialog.classList.add("score-dialog")
     dialog.id = 'song-'+song.id
     const title = dialog.querySelector('h3')
     title.id = 'song-title-'+song.id
     dialog.setAttribute('aria-labelledby',title.id)
     title.textContent = song.title
     dialog.querySelector('.section-kicker').textContent = song.genre
-    title.nextElementSibling.textContent = song.artist || song.status
+    title.nextElementSibling.textContent = song.artist || ''
     const close = dialog.querySelector('[data-close-dialog]')
     close.onclick = ()=>dialog.close()
     if(owner) {
@@ -97,9 +161,33 @@ export function mountSongbook(page, filter) {
       song.tuning,song.status,song.learned].filter(Boolean).map(t=>node('li',t)))
     while(facts.nextElementSibling) facts.nextElementSibling.remove()
     const body = facts.parentElement
-    for(const [label,value] of [['Chords',song.chords],['Playing notes',song.notes],['Private',song.personal]]) {
-      if(value) body.append(node('p',label+' · '+value,'song-notes book-copy'))
+    const layout=node('div','','score-layout')
+    const side=node('div','','score-side')
+    const music=node('div','','score-main')
+    body.append(layout)
+    layout.append(side,music)
+    const names=palette(song.chords||'')
+    if(song.chords) {
+      const strip=node('div','','chord-strip')
+      for(const c of song.chords.split(/([\s·,–—|-]+)/)) {
+        if(names.includes(c)) strip.append(node('span',c))
+        else if(c.trim() && !/^[\s·,–—|-]+$/.test(c)) strip.append(c)
+      }
+      side.append(node('h4','Chords'),strip)
     }
+    if(song.notes) side.append(node('h4','Playing notes'),node('div',song.notes,'book-copy'))
+    if(song.personal) {
+      const sheet=lyrics(song.personal)
+      const head=node('div','','sheet-heading')
+      head.append(node('h4','Lyrics & arrangement'),node('small','Private'))
+      if(sheet.querySelector('.lyric-chord')) {
+        const toggle=button('Hide chords',()=>{
+          toggle.textContent=sheet.classList.toggle('words-only')?'Show chords':'Hide chords'
+        })
+        head.append(toggle)
+      }
+      music.append(head,sheet)
+    } else layout.classList.add('no-sheet')
     const media = popup.querySelector('.song-media').cloneNode(false)
     media.dataset.songMedia=''
     const links = node('div','','song-resources')
@@ -114,8 +202,19 @@ export function mountSongbook(page, filter) {
           frame.title=r.title
           frame.allowFullscreen=true
           frame.referrerPolicy='strict-origin-when-cross-origin'
+          links.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===play)))
           media.replaceChildren(frame)
         })
+        if(!media.children.length) {
+          const cover=button('',()=>play.click())
+          cover.className='score-cover'
+          cover.setAttribute('aria-label','Play '+r.title)
+          const image=document.createElement('img')
+          image.alt=''
+          image.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg'
+          cover.append(image,node('span','▶'))
+          media.append(cover)
+        }
         play.dataset.videoId=id
         links.append(play)
       } else if(r.url.startsWith('https://')) {
@@ -124,7 +223,8 @@ export function mountSongbook(page, filter) {
         links.append(a)
       }
     }
-    if(song.resources.length) body.append(media,node('h4','Videos and resources'),links)
+    if(song.resources.length) side.prepend(node('h4','Videos & resources'),media,links)
+    if(!side.children.length) side.remove()
     dialog.onclick=e=>{if(e.target===dialog) dialog.close()}
     dialog.onclose=()=>dialog.remove()
     page.append(dialog)
@@ -179,9 +279,9 @@ export function mountSongbook(page, filter) {
     const links=field('links','Videos and links · One per line, first video is the cover','area',true)
     links.placeholder='Paste YouTube links or use Label | https://…'
     links.value=song.resources.map(r=>r.title+' | '+r.url).join('\n')
-    field('chords','Chords',null,true)
+    const chords=field('chords','Chords',null,true)
     field('notes','Public playing notes','area',true)
-    field('personal','Private · Lyrics, arrangement and practice notes','area',true)
+    arrange(form,field('personal','Private lyrics, arrangement & notes','area',true),chords)
     let archive=!!song.archived
     if(!fresh) actions.prepend(button(song.archived?'Restore':'Archive',()=>{
       if(!busy && confirm(song.archived?'Restore this song to public view?':'Remove this song from public view?')) {

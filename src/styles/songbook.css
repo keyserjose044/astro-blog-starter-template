@@ -32,3 +32,61 @@
   .guitar-page .dialog-head { flex-wrap:wrap }
   .guitar-page .dialog-head > div { flex:1 0 100% }
 }
+
+.guitar-page dialog:is(.score-dialog,.book-editor) {
+  color-scheme:light; background:#fff; color:#202937; text-align:left;
+  max-height:90dvh; overscroll-behavior:contain; box-sizing:border-box;
+}
+.guitar-page dialog.score-dialog { width:min(1060px,96vw); max-width:96vw; margin:auto; padding:0 }
+.guitar-page .score-dialog .dialog-inner { padding:clamp(16px,3vw,32px) }
+.guitar-page .score-dialog .dialog-head { flex-wrap:nowrap; gap:10px; align-items:flex-start }
+.guitar-page .score-dialog .dialog-head > div { flex:1 1 auto; min-width:0 }
+.guitar-page .score-dialog .dialog-head h3 { color:#182233; font-size:clamp(20px,2.3vw,30px); line-height:1.18; margin:5px 0 }
+.guitar-page .score-dialog .dialog-head p { color:#515d70 }
+.guitar-page .score-dialog .dialog-head .section-kicker { color:#914118; font-weight:750 }
+.guitar-page .score-dialog .dialog-close { color:#192333; background:white }
+.guitar-page .score-dialog .song-facts { gap:7px; margin:16px 0 22px; display:flex; flex-wrap:wrap; padding:0; list-style:none }
+.guitar-page .score-dialog .song-facts li { color:#364256; background:#eff2f6; padding:6px 12px; border-radius:20px; font-size:13px }
+.score-layout { display:grid; grid-template-columns:minmax(0,35%) minmax(0,1fr); gap:clamp(20px,3vw,40px); border-top:1px solid #e1e5eb; padding-top:22px }
+.score-side,.score-main,.arrangement { min-width:0 }
+.score-side { align-self:start; background:#faf7f3; border-radius:16px; padding:18px; color:#293340; line-height:1.55 }
+.score-layout.no-sheet { display:block; max-width:700px; margin:auto }
+.score-layout:not(:has(.score-side)) { display:block }
+.guitar-page .score-dialog:not(:has(.sheet-heading)) { width:min(750px,96vw) }
+.guitar-page .score-dialog h4,.book-editor .arrangement h4 { font:700 16px/1.4 system-ui; color:#202937; margin:0 0 10px }
+.guitar-page .score-side h4:not(:first-child) { margin-top:22px }
+.guitar-page .score-dialog .song-media { display:block; margin:0 }
+.score-cover { display:grid; width:100%; padding:0; cursor:pointer; overflow:hidden; border:0; border-radius:12px; background:#222 }
+.score-cover > * { grid-area:1/1 }
+.score-cover img { width:100%; aspect-ratio:16/9; object-fit:cover }
+.score-cover span { place-self:center; background:#111c; color:white; font:20px/48px system-ui; border-radius:50%; width:48px }
+.guitar-page .score-dialog .song-resources,.chord-strip,.chord-tools:not([hidden]),.sheet-heading { display:flex; align-items:center; flex-wrap:wrap; gap:8px }
+.guitar-page .score-dialog .song-resources { margin-top:10px }
+.guitar-page .score-dialog .song-resources a { color:#813610; text-decoration:underline }
+.guitar-page .score-dialog .song-resources [aria-pressed=true] { color:white; background:#893b14 }
+.chord-strip span,.guitar-page .chord-tools button { padding:5px 10px; background:#fff; border:1px solid #ebc9ad; color:#883a13; border-radius:8px; font:700 16px/1.4 monospace }
+.sheet-heading { margin-bottom:16px }
+.guitar-page .sheet-heading h4 { margin:0 }
+.sheet-heading small { color:#576473; font-size:12px }
+.sheet-heading button { margin-left:auto }
+.lyric-sheet { font:400 18px/1.65 system-ui; color:#202937; text-align:left }
+.lyric-line { white-space:pre-wrap; min-height:1.15em; overflow-wrap:anywhere }
+.lyric-section { color:#7d3915; font:700 14px/1.6 system-ui; margin:14px 0 6px }
+.lyric-word { display:inline-block; max-width:100%; vertical-align:baseline }
+.lyric-anchor { position:relative; display:inline-block; max-width:100%; vertical-align:baseline }
+.lyric-sheet:not(.words-only) .with-chords { line-height:2.85 }
+.lyric-chord { display:block; position:relative; top:-.18em; height:16px; margin-bottom:-16px; padding-right:.32em; font:700 16px/1 monospace; color:#a13f0e; white-space:nowrap }
+.lyric-anchor::after { content:"\200B" }
+.lyric-sheet.words-only .lyric-chord { display:none }
+.arrangement { background:#fbf8f3; padding:14px; border-radius:12px; display:grid; gap:12px; grid-template-columns:minmax(0,1fr) }
+.book-form .arrangement textarea { background:#fff; min-height:240px; line-height:1.65 }
+.arrangement-preview { background:#fff; padding:15px; border-radius:10px; max-height:340px; overflow:auto }
+.book-actions { z-index:2 }
+@media(max-width:760px) {
+  .score-layout { grid-template-columns:minmax(0,1fr); padding-top:14px }
+  .score-side { padding:14px }
+  .guitar-page .score-dialog .dialog-head { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px }
+  .guitar-page .score-dialog .dialog-close { grid-column:3 }
+  .guitar-page .score-dialog .dialog-head .book-action { padding:6px 9px }
+  .lyric-sheet { font-size:17px }
+}
