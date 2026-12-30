@@ -7,8 +7,8 @@ const output = 'faq-responsive-audit';
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch(process.env.HOME_QA_CHROMIUM ? { executablePath: process.env.HOME_QA_CHROMIUM } : {});
 const topics = [
-  ['getting-started', 5], ['what-i-track', 5], ['tools-templates', 5],
-  ['privacy-data', 3], ['philosophy-purpose', 4], ['contact-collaboration', 2],
+  ['getting-started', 5], ['what-i-track', 7], ['tools-templates', 5],
+  ['privacy-data', 4], ['philosophy-purpose', 7],
 ];
 const failures = [];
 const desktopWidths = [769, 1024, 1100, 1440, 1920];
@@ -40,9 +40,9 @@ try {
       const nav = main.locator('.category-nav');
       const search = main.locator('#faq-search');
       const toggle = main.locator('#toggle-all');
-      assert.equal(await items.count(), 24);
-      assert.equal(await main.locator('.faq-group').count(), 6);
-      assert.equal(await nav.locator('a').count(), 7);
+      assert.equal(await items.count(), 28);
+      assert.equal(await main.locator('.faq-group').count(), 5);
+      assert.equal(await nav.locator('a').count(), 6);
       assert.equal(await visible.count(), 5, 'Default mobile-inspired topic');
       assert.equal(await openItems.count(), 5, 'Full desktop answers open by default');
       assert.equal(await groups.first().getAttribute('id'), 'getting-started');
@@ -62,7 +62,7 @@ try {
       const schema = await page.evaluate(() => Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
         .map(node => { try { return JSON.parse(node.textContent); } catch { return null; } })
         .find(json => json?.['@type'] === 'FAQPage'));
-      assert.equal(schema.mainEntity.length, 24);
+      assert.equal(schema.mainEntity.length, 28);
       const rendered = await items.evaluateAll(els => els.map(el => ({
         question: el.querySelector('.question-text .faq-wide').textContent.trim(),
         answer: el.querySelector('p.faq-wide').textContent.trim(),
@@ -88,22 +88,22 @@ try {
         assert.equal(new URL(page.url()).hash, '#' + key);
       }
       await nav.locator('[data-nav-target=all]').click();
-      assert.equal(await visible.count(), 24);
-      assert.equal(await openItems.count(), 24);
+      assert.equal(await visible.count(), 28);
+      assert.equal(await openItems.count(), 28);
       const allHeight = await height(page);
       assert(initialHeight < allHeight * .75, 'Default topic is substantially shorter than all questions');
-      assert(await main.locator('#who-is-lifeloggerz-for .answer-links a[href="/about/lifeloggerz/"]').isVisible(), 'Mobile How it started link retained');
-      assert(await main.locator('#do-you-review-the-data .answer-links a[href*="date=random"]').isVisible(), 'Mobile random day link retained');
+      assert(await main.locator('#why-public .answer-links a[href="/about/lifeloggerz/"]').isVisible(), 'Mobile How it started link retained');
+      assert(await main.locator('#who-is-lifeloggerz-for .answer-links a[href*="date=random"]').isVisible(), 'Mobile random day link retained');
       await toggle.click();
       assert.equal(await openItems.count(), 0);
       await visible.first().locator('summary').click();
       assert.equal(await openItems.count(), 1, 'Individual native disclosure works');
       await toggle.click();
-      assert.equal(await openItems.count(), 24);
+      assert.equal(await openItems.count(), 28);
 
       await nav.locator('[data-nav-target=getting-started]').click();
       await search.fill('Google Sheets');
-      assert(await visible.count() > 0 && await visible.count() < 24);
+      assert(await visible.count() > 0 && await visible.count() < 28);
       assert.equal(await visible.count(), await openItems.count(), 'Search returns fully open answers across topics');
       assert(await main.locator('#why-google-sheets').isVisible());
       assert.equal(await nav.locator('[aria-current=true]').count(), 0);
@@ -120,8 +120,8 @@ try {
       await search.fill('privacy');
       await page.keyboard.press('Escape');
       assert.equal(await search.inputValue(), '');
-      await main.locator('[data-open-question=habit-tracker-difference]').click();
-      assert(await main.locator('#habit-tracker-difference[open]').isVisible());
+      await main.locator('[data-open-question=every-day]').click();
+      assert(await main.locator('#every-day[open]').isVisible());
       assert.equal(await groups.first().getAttribute('id'), 'what-i-track');
       await open(page, '/faq/#protect-and-back-up');
       await main.locator('#protect-and-back-up[open]').waitFor();
@@ -131,7 +131,7 @@ try {
       await main.locator('#why-google-sheets[open]').waitFor();
       assert.equal(await groups.first().getAttribute('id'), 'tools-templates');
       await noOverflow(page);
-      console.log('PASS desktop ' + width + ': ' + initialHeight + 'px default vs ' + allHeight + 'px all open; all 24 answers and links accessible');
+      console.log('PASS desktop ' + width + ': ' + initialHeight + 'px default vs ' + allHeight + 'px all open; all 28 answers and links accessible');
     } catch (err) {
       failures.push(width + ': ' + err.stack);
       await page.screenshot({ path: output + '/failure-' + width + '.jpg', type: 'jpeg', fullPage: true }).catch(() => {});
@@ -147,13 +147,13 @@ try {
       const mobile = page.locator('.mobile-project[data-current-view=faq] [data-mobile-faq]');
       await mobile.waitFor();
       assert.equal(new URL(page.url()).searchParams.get('test'), 'preserved');
-      assert.equal(await mobile.locator('[data-faq-item]').count(), 24);
+      assert.equal(await mobile.locator('[data-faq-item]').count(), 28);
       assert.equal(await mobile.locator('[data-faq-topic]').count(), 6);
       assert.equal(await mobile.locator('[data-faq-item]:visible[open]').count(), 1, 'Mobile still opens just the first question');
       await mobile.locator('[data-faq-topic=privacy-data]').tap();
-      assert.equal(await mobile.locator('[data-faq-item]:visible').count(), 3);
+      assert.equal(await mobile.locator('[data-faq-item]:visible').count(), 4);
       await mobile.locator('[data-faq-toggle]').tap();
-      assert.equal(await mobile.locator('[data-faq-item]:visible[open]').count(), 3);
+      assert.equal(await mobile.locator('[data-faq-item]:visible[open]').count(), 4);
       await noOverflow(page);
       await page.screenshot({ path: output + '/mobile-' + width + '.jpg', type: 'jpeg', quality: 85, fullPage: true });
       console.log('PASS touch ' + width + ': original consolidated FAQ and deep links');
@@ -165,7 +165,7 @@ try {
 
   const fallback = await browser.newPage({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
   await open(fallback, '/faq/');
-  assert.equal(await fallback.locator('.faq-item:visible').count(), 24);
+  assert.equal(await fallback.locator('.faq-item:visible').count(), 28);
   assert.equal(await fallback.locator('.faq-tools').isVisible(), false, 'No nonfunctional search UI without scripts');
   await fallback.locator('#why-google-sheets summary').click();
   assert(await fallback.locator('#why-google-sheets[open] p.faq-wide').isVisible());
