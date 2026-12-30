@@ -1,0 +1,36 @@
+import {DAY,migrateCard,schedule,difficulty,selectQueue,validateDecks,nextQueue,intervalLabel} from '../public/french-app/review.js';
+
+const checks=[];const ok=(a,n)=>{if(!a)throw Error(n);checks.push(n)};
+const now=1700000000000;
+const old={interval:7,due:now+DAY};const migrated=migrateCard(old);
+ok(migrated.interval===7&&migrated.due===old.due,'legacy due date and interval preserved');
+ok(migrated.ease===2.5&&migrated.reviews===0,'legacy defaults');
+const again=schedule(old,'again',now);
+ok(again.interval===0&&again.due===now+600000&&again.lapses===1,'again schedules ten minutes and counts lapse');
+ok(schedule({},'hard',now).due===now+1800000,'new hard schedules thirty minutes');
+ok(schedule({},'good',now).interval===1,'new good schedules one day');
+ok(schedule({},'easy',now).interval===4,'new easy schedules four days');
+const hard=schedule(old,'hard',now),good=schedule(old,'good',now),easy=schedule(old,'easy',now);
+ok(hard.interval<good.interval&&good.interval<easy.interval,'rating intervals ordered');
+ok(hard.ease<migrated.ease&&easy.ease>migrated.ease,'ease adapts');
+ok(schedule({interval:365,ease:3.2},'easy',now).interval===365,'maximum interval capped');
+ok(schedule({ease:1.3},'again',now).ease===1.3,'minimum ease capped');
+ok(difficulty(again)>difficulty(good),'difficulty prioritizes lapses');
+const records=[{ID:'V1',French:'bonjour',Spanish:'hola',English:'hello'},{ID:'V2',French:'béton',Spanish:'concreto',English:'concrete'},{ID:'V3',French:'être',English:'be'}];
+const cards={V1:{due:now-1000,interval:1},V2:{due:now+DAY,interval:2}};
+const q=mode=>selectQueue({mode,records,cards,bookmarks:{V3:true},now,day:{review_vocabulary_ids:['V1','V1'],vocabulary_ids:['V2']},deck:['V2','V2','bad'],limit:20});
+ok(q('due').ids.join(',')==='V3,V1','due queue excludes future cards');
+ok(q('new').ids.join(',')==='V3','new queue excludes tracked cards');
+ok(q('daily').ids.join(',')==='V1,V2','daily queue deduplicates');
+ok(q('custom').ids.join(',')==='V2','custom queue deduplicates and resolves IDs');
+ok(q('saved').ids.join(',')==='V3','saved queue');
+ok(selectQueue({mode:'difficult',records,cards:{V1:again},now}).ids.join(',')==='V1','difficult queue');
+ok(selectQueue({mode:'new',records,limit:2}).total===3&&selectQueue({mode:'new',records,limit:2}).ids.length===2,'bounded sessions retain total');
+const rep={};let queue=nextQueue(['V1','V2','V3'],'V1','again',rep);
+ok(queue.join(',')==='V2,V3,V1','again card returns after intervening cards');
+nextQueue(['V1'],'V1','again',rep);queue=nextQueue(['V1'],'V1','again',rep);ok(queue.length===0,'repeat cap');
+const decks=validateDecks({test:{name:'Engineering',ids:['V1','V1','bad id']},empty:{name:'',ids:['V2']}});
+ok(decks.test.ids.join(',')==='V1'&&!decks.empty,'deck validation');
+ok(intervalLabel(schedule({},'good',now),now)==='1 day','interval preview');
+
+console.log(checks.length+' adaptive review regression checks passed');
