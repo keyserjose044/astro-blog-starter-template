@@ -6,13 +6,16 @@ const slug=s=>fold(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const codeLang={fr:'French',es:'Spanish',en:'English'};
 function languageFor(label){
  const s=fold(label).replace(/\*/g,'').trim();
+ if(/\b(?:register|region|usage|note|trap|context|proficiency)\b/.test(s)&&!/\b(?:example|sentence|translation|bridge)\b/.test(s))return '';
  const codes=[[/\b(?:french|francais|fr)\b/,'fr'],[/\b(?:spanish|espanol|es)\b/,'es'],[/\b(?:english|anglais|en)\b/,'en']].filter(([r])=>r.test(s));
  return codes.length===1?codes[0][1]:'';
 }
 function tag(n,code,bridge=false){if(code){n.lang=code;n.classList.add('reader-lang','reader-'+code,code);n.dataset.lang=code;}if(bridge)n.classList.add('bridge');return n;}
 const bridgeLabel=s=>/structural|bridge|literal|approximation/i.test(s);
 function resolveWiki(target,manifest){
- const name=target.split('#')[0].trim().replace(/\.md$/i,'');
+ const name=target.split('#')[0].trim().replace(/^.*\//,'').replace(/\.md$/i,'');
+ const audio=name.match(/^(LS-(?:A1|A2|B1|B2|C1|C2)-\d{2})-(?:standard|slow|dictation)\.mp3$/i);
+ if(audio&&!manifest.preview)return '#listen/'+encodeURIComponent(audio[1].toUpperCase());
  const app=name.match(/^Appendix\s+([A-Z]+\d+)\b/i);
  const ch=name.match(/^(?:Chapter\s+)?0*(\d+[A-Z]?)\s*(?:[-—·:]|$)/i);
  const list=app?manifest.references:ch?manifest.chapters:[];
@@ -21,16 +24,16 @@ function resolveWiki(target,manifest){
 }
 function safeLink(parent,label,url){
  const a=make('a',label);
- if(!/^https?:\/\/[^ ]+$/i.test(url)&&!/^#(?:chapter|reference)\/[\w.-]+$/i.test(url)){parent.append(document.createTextNode(label+' ('+url+')'));return;}
+ if(!/^https?:\/\/[^ ]+$/i.test(url)&&!/^#(?:chapter|reference|listen)\/[\w.-]+$/i.test(url)){parent.append(document.createTextNode(label+' ('+url+')'));return;}
  a.href=url;if(/^https?:/i.test(url)){a.target='_blank';a.rel='noopener noreferrer';}parent.append(a);
 }
 function inline(parent,text,manifest){
- const pieces=String(text).split(/(\[\[[^\]]+\]\]|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\x60[^\x60\n]+\x60)/g);
+ const pieces=String(text).split(/(!?\[\[[^\]]+\]\]|\[[^\]\n]+\]\([^\s)]+\)|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\x60[^\x60\n]+\x60)/g);
  for(const p of pieces){
   if(!p)continue;
-  if(p.startsWith('[[')&&p.endsWith(']]')){
-   const inner=p.slice(2,-2), [target,label]=inner.split('|');const href=resolveWiki(target,manifest);
-   if(href)safeLink(parent,label||target,href);else parent.append(document.createTextNode(label||target));
+  if(/^!?\[\[/.test(p)&&p.endsWith(']]')){
+   const inner=p.slice(p.startsWith('!')?3:2,-2), [target,label]=inner.split('|');const href=resolveWiki(target,manifest);
+   if(href)safeLink(parent,label||(href.startsWith('#listen/')?'Open listening unit ('+target+')':target),href);else parent.append(document.createTextNode(label||target));
   }else if(/^\[[^\]]+\]\(/.test(p)){const m=p.match(/^\[([^\]]+)\]\(([^)]+)\)$/);const href=resolveWiki(m[2],manifest);safeLink(parent,m[1],href||m[2]);}
   else if(p.startsWith('**')&&p.endsWith('**'))parent.append(make('strong',p.slice(2,-2)));
   else if(p.startsWith('*')&&p.endsWith('*'))parent.append(make('em',p.slice(1,-1)));
@@ -66,12 +69,12 @@ function table(headers,rows,manifest){
    });frag.append(tr);
   }
   body.append(frag);shown=Math.min(shown+size,rows.length);
-  if(more){more.textContent='Show next '+Math.min(size,rows.length-shown)+' rows ('+shown.toLocaleString()+' / '+rows.length.toLocaleString()+')';more.hidden=shown>=rows.length;}
+  if(more){more.textContent=shown>=rows.length?'All '+rows.length.toLocaleString()+' rows shown':'Show next '+Math.min(size,rows.length-shown)+' rows ('+shown.toLocaleString()+' / '+rows.length.toLocaleString()+')';more.disabled=shown>=rows.length;}
  }
  const more=rows.length>150?make('button','','reader-more'):null;
  if(more){more.type='button';more.addEventListener('click',renderBatch);}
  renderBatch();
- const group=make('div','','reader-table-group');group.append(wrap);if(more)group.append(more);return group;
+ const group=make('div','','reader-table-group');group.append(wrap);if(more){group.append(more);const all=make('button','Show all '+rows.length.toLocaleString()+' rows','reader-more');all.type='button';all.addEventListener('click',()=>{while(shown<rows.length)renderBatch();all.disabled=true;});group.append(all);const note=make('p','Printing includes the currently displayed rows only. Use Show all before printing a complete table.','muted reader-print-note');group.append(note);}return group;
 }
 export function buildReader(md,manifest){
  const article=make('article','','reader'), sections=[], ids=new Map(), lines=String(md??'').split(/\r?\n/);
