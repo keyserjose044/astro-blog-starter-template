@@ -83,7 +83,7 @@ const demoDay={id:'demo-day',date:'2027-01-01',week:1,level_band:'A1/A2',theme:'
 const demoManifest={edition:'Preview',chapters:[{id:'demo-chapter',title:'Three languages, one starting point',demo:true}],references:[],datasets:{},counts:{chapters:66,appendices:50,vocabulary:11957,days:730,audio:72},preview:true};
 const demoText='# Three languages, one starting point\n\nEnglish and Spanish offer different bridges into French. Start with the French construction, compare the meanings, then practise retrieving it without translating.\n\n## Example\n\n**French:** Tu me manques.\n\n**Natural Spanish:** Me haces falta.\n\n**Natural English:** I miss you.\n\n**Structural English:** ≈ You are missing to me.\n\nThe Spanish pattern helps reveal the grammatical roles. The structural approximation is not a model of idiomatic English.';
 const demoExercises=[{ID:'demo-w1',Prompt:'Translate naturally into French: I miss you.','Model answer':'Tu me manques.','Explanation / review':'The person missed is the French subject.'}];
-let manifest=demoManifest, localPack=null;
+let manifest=demoManifest, localPack=null, temporaryPack=false, hostedAvailable=false;
 const cache=new Map();
 let audioUrls=[], routeCleanup=()=>{};
 async function getJson(path){
@@ -103,25 +103,37 @@ async function data(name){
 }
 function validManifest(m){return m&&m.schema===1&&Array.isArray(m.chapters)&&Array.isArray(m.references)&&m.datasets&&m.counts;}
 function updateStatus(){
- const message=(manifest.preview?'Foundation preview · sample data only. Install the full course ZIP to unlock the textbook.':'Course '+manifest.edition+' · '+(localPack?'Local content pack':'Hosted content')+' · Personal-learning edition; independent proofreading pending.')+(!persistent?' Warning: progress could not be saved reliably. Export a backup before closing.':'');
+ const message=(manifest.preview?'Academy ready · sample content only. Install the full course ZIP to unlock all lessons.':'Course '+manifest.edition+' · '+(localPack?'Local content pack'+(temporaryPack?' (this visit only)':''):'Hosted content')+' · Personal-learning edition; independent proofreading pending.')+(!persistent?' Warning: progress could not be saved reliably. Export a backup before closing.':'');
  if(status.textContent!==message)status.textContent=message;
 }
 async function boot(){
- try{const blob=await savedPack();if(blob){localPack=await openPack(blob);manifest=localPack.manifest;}}catch{}
- if(!localPack){try{const m=await getJson('manifest.json');if(validManifest(m))manifest=m;}catch{}}
+ // Prefer the published canonical edition; the local pack remains available if hosting is unavailable.
+ try{const m=await getJson('manifest.json');if(validManifest(m)){manifest=m;hostedAvailable=true;}}catch{}
+ if(!hostedAvailable){try{const blob=await savedPack();if(blob){localPack=await openPack(blob);manifest=localPack.manifest;cache.clear();}}catch{}}
  updateStatus();
  await render();
 }
+function welcome(){
+ const intro=add(el('section','','hero academy-welcome'),el('div','FRENCH THROUGH TWO LANGUAGES · APPLICATION v1.0','eyebrow'),el('h1','Learn French through what you already know.'),el('p','Compare French with Spanish and English, then build the habit of thinking directly in French. An original open-reading and interactive personal-learning environment, from A1 through C2.'));
+ intro.append(row(link(manifest.preview?'Install the complete course →':'Start today’s lesson →',manifest.preview?'#install':'#learn','guided-start guided-primary'),link(manifest.preview?'Try the sample lesson':'Browse the textbook',manifest.preview?'#learn':'#textbook','guided-start')));
+ view.append(intro);
+ const access=panel(el('h2','Your access'),el('p',manifest.preview?'The application is ready; the complete textbook is not hosted yet. Use the original content ZIP to unlock the full library on this device.':localPack?'The complete course is loaded from your local content pack.':'The complete course is served by LifeLoggerz. No installation is necessary.'),el('p','Your study history stays in this browser. Export a backup from My progress when switching devices. No account is required.','muted'));view.append(access);
+ const stats=el('div','','grid welcome-counts');for(const [n,t] of [[66,'Chapters'],[11957,'Vocabulary records'],[730,'Daily assignments'],[2371,'Workbook exercises'],[72,'Audio recordings'],[210,'Assessment items']])stats.append(stat(n.toLocaleString(),t));view.append(stats,el('p','Complete v1.0 content edition inventory; sample mode contains only a few demonstration records.','muted'));
+ const sections=[['Today','Follow the two-year study plan, with full or quick guided lessons.','#learn'],['Textbook','Read comparative explanations and hide a comparison language for recall.','#textbook'],['Encyclopedia','Explore vocabulary, idioms, grammar, conjugations and linked word families.','#dictionary'],['Practice','Review saved, due, difficult and custom vocabulary decks.','#practice'],['Listening & speaking','Listen, transcribe, shadow and practise oral production.','#listen'],['Assessments','Try original level-specific home diagnostics.','#assessments'],['Study statistics','Review your calendar, activity and diagnostic history.','#statistics'],['Reference library','Browse the original appendices and specialist reference banks.','#reference']];
+ const grid=el('div','','grid welcome-links');for(const [title,description,href] of sections)grid.append(panel(el('h2',title),el('p',description),link('Open '+title.toLowerCase()+' →',href)));
+ view.append(grid,panel(el('h2','About this edition'),el('p','The personal-learning manuscript was developed for an English–Spanish bilingual learner. Independent linguistic and editorial review is pending. Audio is synthetic; assessments and practice outcomes are not certified proficiency scores.'),link('Course content and installation →','#install')));
+}
 function installation(){
- heading('Course content','Install the complete French learning package on this device. Your file is read locally; it is not uploaded.');
+ heading('Course content','Access the complete French learning package. A local installation reads your file on this device without uploading it.');
  const input=el('input');input.type='file';input.accept='.zip,application/zip,application/x-zip-compressed';input.setAttribute('aria-label','Select French academy content ZIP');
  const message=el('p','','muted');message.setAttribute('role','status');
  const install=btn('Install course',async()=>{
   const file=input.files?.[0];if(!file){message.textContent='Choose the LLZ French Academy content ZIP first.';return;}
   install.disabled=true;message.textContent='Checking the content pack…';
-  try{const pack=await openPack(file);await verifyPack(pack,msg=>{message.textContent=msg;});try{await persistPack(file);}catch{if(!confirm('Browser storage could not save the course. Use it for this visit only?'))throw Error('Storage unavailable; course not installed.');}localPack=pack;manifest=pack.manifest;cache.clear();updateStatus();location.hash='#learn';}
+  try{const pack=await openPack(file);await verifyPack(pack,msg=>{message.textContent=msg;});temporaryPack=false;try{await persistPack(file);}catch{if(!confirm('Browser storage could not save the course. Use it for this visit only?'))throw Error('Storage unavailable; course not installed.');temporaryPack=true;}localPack=pack;manifest=pack.manifest;cache.clear();updateStatus();location.hash='#learn';}
   catch(e){message.textContent='Unable to install: '+e.message;install.disabled=false;}
  },'primary');
+ if(hostedAvailable&&!localPack){view.append(panel(el('h2','Complete course hosted'),el('p','The entire textbook is available directly on the website. No local installation is required.'),link('Begin learning →','#learn')));return;}
  view.append(panel(el('h2',localPack?'Full course installed on this device':manifest.preview?'Full course not installed':'Hosted course available'),el('p','Choose LLZ_French_Academy_v1.0_Content_Pack.zip from your Downloads. This installs the original chapters, vocabulary, curriculum, reference data and audio. It does not change your progress.'),field('Course content ZIP',input),row(install),message));
  if(localPack)view.append(panel(el('h2','Manage local course'),btn('Remove local content',async()=>{if(!confirm('Remove the downloaded textbook from this browser? Study progress will be retained.'))return;try{await removePack();location.reload();}catch(e){message.textContent=e.message;}}),el('p','Browser storage may be cleared by the device. Keep the original ZIP and export your study progress regularly.','muted')));
 }
@@ -158,7 +170,7 @@ async function learn(id,token){
    sessionLinks.append(a);
  }
  if(state.sessions[day.id]?.quick)sessionLinks.append(el('p','Short session saved. Full-day completion remains separate.','muted'));
- view.append(sessionLinks);
+ sessionLinks.append(link('New here? Start with the academy guide →','#welcome'));view.append(sessionLinks);
 
  const summary=panel(el('h2','Today’s session'),el('p',day.study),el('h3','Listening'),el('p',day.listening),el('h3','Speaking / writing'),el('p',day.production),el('p',day.notes,'muted'));for(const unitId of linkedUnits(links,units,day.id)){const unit=units.find(u=>u.id===unitId);summary.append(link('Optional listening unit · '+unit.title,'#listen/'+encodeURIComponent(unit.id)));}const focus=focusResource(day);if(focus)summary.append(el('h3','Focus resource · '+(day.focus_minutes||0)+' min'),link(focus.label+' · '+focus.id+' →',focus.href));if(day.day_type==='Quarterly diagnostic'&&day.assessment_level)summary.append(el('h3','Quarterly diagnostic'),el('p',day.assessment_note||''),link('Open '+day.assessment_level+' diagnostic →','#assessments/'+day.assessment_level));view.append(summary);
  const chapters=panel(el('h2','Read'));const list=el('div','','list');for(const id of day.chapter_ids||[]){const ch=cm.get(id);if(ch)list.append(link(ch.title,readerHref('chapter',id)));}chapters.append(list);view.append(chapters);
@@ -254,8 +266,9 @@ async function render(){
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
   view.replaceChildren();
-  if(manifest.preview&&route!=='install')view.append(panel(el('p','Using a small demonstration. Install the course ZIP to study the complete textbook.','muted'),link('Install full course →','#install')));
+  if(manifest.preview&&route!=='install')view.append(panel(el('p','Sample mode. Install the full course ZIP to unlock the original textbook.','muted'),link('Install full course →','#install')));
   switch(route){
+   case 'welcome':welcome();break;
    case 'learn':await learn(id,token);break;
    case 'session':await session(id,mode==='quick'?'quick':'full',token);break;
    case 'textbook':listView(manifest.chapters,'chapter','The textbook','Read the chapters at your own pace. The daily plan links directly to assigned material.');break;
