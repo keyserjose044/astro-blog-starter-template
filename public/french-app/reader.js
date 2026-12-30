@@ -112,7 +112,7 @@ const settingsKey='llz.french.reader.settings.v1';
 const resumeKey='llz.french.reader.resume.v1';
 function load(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}}
 function store(key,value){try{localStorage.setItem(key,JSON.stringify(value));}catch{}}
-export function readingLayout(payload,manifest,type,id){
+export function readingLayout(payload,manifest,type,id,sectionTitle=''){
  const {article,sections}=buildReader(payload.markdown,manifest);
  const shell=make('div','','reader-layout'),tools=make('section','','reader-tools'),controls=make('div','','reader-controls');
  let settings=load(settingsKey,{});if(!settings||typeof settings!=='object'||Array.isArray(settings))settings={};
@@ -132,6 +132,8 @@ export function readingLayout(payload,manifest,type,id){
  if(remembered?.type===type&&remembered?.id===id){const s=sections.find(x=>x.id===remembered.section);if(s){const b=make('button','Resume at '+s.title);b.type='button';b.addEventListener('click',()=>jump(s));tools.append(b);}}
  // Save explicit section navigation and heading clicks; do not track browsing remotely.
  article.addEventListener('click',e=>{const h=e.target.closest('h3[id],h4[id]');if(h&&article.contains(h))store(resumeKey,{type,id,section:h.id,title:h.textContent});});
- const grid=make('div','','reader-columns');grid.append(outline,article);shell.append(tools,grid);return shell;
+ const grid=make('div','','reader-columns');grid.append(outline,article);shell.append(tools,grid);
+ if(sectionTitle){const target=sections.find(s=>fold(s.title)===fold(sectionTitle));if(target)requestAnimationFrame(()=>{if(shell.isConnected)jump(target);});}
+ return shell;
 }
 export function lastRead(){return load(resumeKey,null);}

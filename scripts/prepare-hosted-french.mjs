@@ -3,6 +3,7 @@
 import {readFile,mkdir,writeFile,mkdtemp,rename,rm,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {openPack,verifyPack} from '../public/french-app/course-pack.js';
+import {makeDiscoveryIndex} from '../public/french-app/discovery.js';
 const source=path.resolve('course-content/LLZ_French_Academy_v1.0_Content_Pack.zip');
 const dest=path.resolve('public/french-data');
 let file;
@@ -14,6 +15,9 @@ for(const p of allowed){if(!/^(manifest\.json|(?:chapters|reference|datasets)\/[
 const tmp=await mkdtemp(path.join(path.dirname(dest),'.french-data-'));
 try{
  for(const p of allowed){const target=path.join(tmp,p);await mkdir(path.dirname(target),{recursive:true});await writeFile(target,new Uint8Array(await (await pack.blob(p,'application/octet-stream')).arrayBuffer()));}
+ const index=await makeDiscoveryIndex(m,p=>pack.json(p));
+ await writeFile(path.join(tmp,'discovery-index.json'),JSON.stringify(index));
+ console.log('Discovery index: '+index.documents.length+' documents, '+index.documents.reduce((n,r)=>n+r.headings.length,0)+' section headings');
  await writeFile(path.join(tmp,'.generated-from-course-pack'),'Generated from the explicitly supplied French course ZIP.\n');
  let exists=false;try{exists=(await stat(dest)).isDirectory();}catch(e){if(e.code!=='ENOENT')throw e;}
  if(exists){try{await stat(path.join(dest,'.generated-from-course-pack'));}catch{throw Error('Refusing to overwrite existing manually installed public/french-data. Move it aside first.');}await rm(dest,{recursive:true,force:true});}
