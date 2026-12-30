@@ -50,7 +50,7 @@ function startBooksMobilePolish() {
   });
 
   function syncCardSemantics() {
-    const opensDetails = sheetQuery.matches && grid.dataset.bookView === 'quilt';
+    const opensDetails = grid.dataset.bookView === 'list' || grid.dataset.bookView === 'quilt';
     cards.forEach((card) => {
       const title = cleanTitle(card);
       if (opensDetails) {
@@ -69,7 +69,7 @@ function startBooksMobilePolish() {
     if (!infoPanel) return;
     Array.from(infoPanel.querySelectorAll('p')).forEach((paragraph) => {
       if (!paragraph.textContent.includes('In Quilt view on a phone')) return;
-      paragraph.textContent = 'In Quilt view on a phone, tap a cover to open LifeLoggerz book details; use the Goodreads button there when you want the original page. In List view, the key details are already visible and one tap opens Goodreads.';
+      paragraph.textContent = 'In Quilt view on a phone, tap a cover to open LifeLoggerz book details; use the Goodreads button there when you want the original page. In List view, the key details are already visible and one tap opens the reading notebook and Goodreads link.';
     });
   }
 

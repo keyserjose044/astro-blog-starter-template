@@ -2,6 +2,7 @@
 // src/pages/books.astro
 // Revision: restored reliable page styling, unified filters, and five-line metadata — July 22, 2026
 import '../styles/mobile-books.css';
+import '../styles/book-notebook.css';
 import CultureNav from '../components/CultureNav.astro';
 import BaseHead from '../components/BaseHead.astro';
 import Header from '../components/Header.astro';
@@ -809,7 +810,7 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
           weaving books into otherwise ordinary parts of everyday life.
         </p>
 
-        <p class="shelf-help">Tap a cover for details. Swipe to browse the other books in your results, or choose List to open Goodreads directly.</p>
+        <p class="shelf-help">Tap a cover for details. Swipe to browse the other books in your results, or choose List to open the reading notebook.</p>
         <div class="shelf-context">
         <h2>Notes</h2>
         <p>In Quilt view on desktop, hover over any book cover to see this complete structure:</p>
@@ -822,8 +823,8 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
         </p>
 
         <p>
-          In Quilt view on a phone, tap once to see these details and tap again to open Goodreads.
-          In List view on any screen, the key details are already visible and one click or tap opens the book.
+          In Quilt view on a phone, tap a cover for details and the reading notebook.
+          In List view on any screen, the key details are already visible and one click or tap opens the reading notebook with a link to Goodreads.
         </p>
 
         </div>
@@ -851,11 +852,12 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
           return (
             <a
               class="card"
+              data-book-id={a.id}
               role="listitem"
               href={a.href}
               target="_blank"
               rel="noopener noreferrer"
-              title={`${a.title} — opens in a new tab`}
+              title={a.title}
               data-title={a.title.toLowerCase()}
               data-author={meta.author.toLowerCase()}
               data-subgenre={meta.subgenre}
@@ -881,8 +883,7 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
                 sizes="(max-width: 900px) 31vw, (min-width: 1800px) 300px, 25vw"
               />
               <div class="title">
-                {a.title}<span class="external-link-cue" aria-hidden="true">↗</span>
-                <span class="sr-only"> (opens in a new tab)</span>
+                {a.title}
               </div>
               <div class="card-meta">
                 {meta.author ? <span><strong>{meta.author}</strong></span> : null}
@@ -917,6 +918,20 @@ const getPublicationPeriod = (yearPublished?: string | null) => {
       <div class="shelf-choices"></div>
     </div>
   </dialog>
+  <dialog id="notebook" aria-labelledby="nb-title">
+    <div class="nb-bar"><strong>Reading notebook</strong><button type="button" aria-label="Close notebook">×</button></div>
+    <div class="nb-body">
+      <div class="nb-intro">
+        <img alt="" />
+        <div><h2 id="nb-title"></h2><div class="nb-meta"></div>
+          <a target="_blank" rel="noopener noreferrer">Goodreads ↗</a>
+        </div>
+      </div>
+      <div id="nb-content"></div>
+      <p id="nb-status" role="status"></p>
+    </div>
+  </dialog>
+  <script src="../scripts/bookNotebook.js"></script>
   <Footer compactStats />
 </VideoBg>
 

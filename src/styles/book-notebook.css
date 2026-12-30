@@ -1,0 +1,40 @@
+body:has(#notebook[open]) {overflow:hidden}
+#notebook {
+  width:min(680px,94vw); max-height:90dvh; padding:0; margin:auto;
+  background:white; color:#202332; border:0; border-radius:20px;
+  box-shadow:0 20px 100px #131d3838; text-align:left; font:16px/1.55 system-ui,sans-serif;
+  overflow-wrap:anywhere; overscroll-behavior:contain; color-scheme:light;
+}
+#notebook::backdrop {background:#11183085}
+#notebook * {box-sizing:border-box}
+#notebook .nb-bar, #notebook .nb-actions {
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+}
+#notebook .nb-bar {
+  position:sticky; top:0; z-index:1; background:white; padding:10px 5%;
+  justify-content:space-between; border-bottom:1px solid #e7e9f1; color:#354bbb
+}
+#notebook .nb-body {padding:4% 5%}
+#notebook .nb-intro {display:grid;grid-template-columns:24% 1fr;gap:5%;padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid #e7e9f1}
+#notebook img {width:100%;border-radius:8px}
+#notebook .nb-intro img {box-shadow:0 5px 16px #141a3429}
+#notebook h2 {font-size:clamp(19px,4vw,26px);line-height:1.2;margin:0 0 10px;color:#141827;text-align:left}
+#notebook .nb-meta span {display:block;font-size:14px;color:#505569}
+#notebook a {display:inline-block;color:#3247bc;font-weight:600;font-size:14px;padding:8px 0}
+#notebook h3 {font-size:18px;margin:22px 0 6px}
+#notebook p,#notebook blockquote {margin:6px 0 18px;white-space:pre-wrap;line-height:1.65}
+#notebook blockquote {border-left:3px solid #5262dc;background:#f6f7ff;padding:14px;font-family:Georgia,serif;font-size:18px}
+#notebook .nb-actions {margin-top:18px;font-size:14px}
+#notebook button,.nb-sheet-button {background:#f0f2ff;color:#3046b5;padding:10px 16px;border:0;border-radius:12px;font:600 15px system-ui;cursor:pointer}
+#notebook .nb-primary {background:#4054da;color:white}
+#notebook .nb-bar button {font-size:23px;padding:4px 12px}
+#notebook fieldset {border:0;margin:0;padding:0;min-width:0}
+#notebook label {display:block;font-weight:600;margin:16px 0 6px}
+#notebook textarea,#notebook input:not([type=checkbox]) {display:block;width:100%;padding:10px;border-radius:9px;border:1px solid #c5cadb;background:#fff;color:#212435;font:400 16px/1.5 system-ui;margin:5px 0;resize:vertical}
+#notebook input[type=checkbox] {width:18px;height:18px;vertical-align:middle}
+#notebook .nb-gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+#notebook figure {margin:0;font-size:14px}
+#notebook .nb-image {background:#f7f8fc;padding:12px;border-radius:12px;margin:12px 0}
+#notebook .nb-image img {max-width:150px}
+#notebook #nb-status {font-size:14px;color:#424965;margin:10px 0}
+#notebook #nb-status:empty {display:none}
