@@ -1,3 +1,4 @@
+import { readingLayout, chapterGroups, lastRead } from './reader.js';
 // French Through Two Languages: static, ID-driven, browser-local learning lab.
 // No private Archive reads or writes; no learner data is transmitted.
 const root = document.querySelector('#academy');
@@ -87,34 +88,8 @@ const dateLocal=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getM
 const idOf=r=>r.ID||r.id||r['Rule ID']||'';
 function byId(rows){return new Map(rows.map(r=>[idOf(r),r]));}
 function chooseDay(days,id){return days.find(d=>d.id===id)||days.find(d=>d.date===dateLocal())||days.find(d=>!state.days[d.id])||days[0];}
-function textLines(s){return String(s??'').split(/\r?\n/);}
-function inline(parent,str){
- // Limited safe Markdown: emphasis and inline code; no HTML execution.
- const parts=String(str).split(/(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60)/g);
- for(const p of parts){if(p.startsWith('**')&&p.endsWith('**'))parent.append(el('strong',p.slice(2,-2)));else if(p.startsWith('*')&&p.endsWith('*'))parent.append(el('em',p.slice(1,-1)));else if(p.startsWith('\x60')&&p.endsWith('\x60'))parent.append(el('code',p.slice(1,-1)));else parent.append(document.createTextNode(p));}
- return parent;
-}
-function cells(s){return s.trim().replace(/^\|/,'').replace(/\|$/,'').split('|').map(x=>x.trim());}
 function langFor(s){const a=normalize(s);return /french|francais/.test(a)?'fr':/spanish|espanol/.test(a)?'es':/english|anglais/.test(a)?'en':'';}
 function tagLang(n,l){if(l){n.classList.add(l);n.lang=l;}return n;}
-function markdown(md){
- const box=el('article','','reader'), lines=textLines(md);
- for(let i=0;i<lines.length;i++){
-   const s=lines[i].trim(); if(!s)continue;
-   if(s.startsWith('|')&&i+1<lines.length&&/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i+1])){
-     const headers=cells(s), table=el('table'), head=el('thead'), tr=el('tr');headers.forEach(h=>{const th=tagLang(inline(el('th'),h),langFor(h));th.scope='col';tr.append(th);});head.append(tr);table.append(head);const body=el('tbody');i+=2;
-     while(i<lines.length&&lines[i].trim().startsWith('|')){const tr=el('tr');cells(lines[i]).forEach((c,j)=>tr.append(tagLang(inline(el('td'),c),langFor(headers[j]||''))));body.append(tr);i++;}i--;table.append(body);box.append(add(el('div','','table-wrap'),table));continue;
-   }
-   const h=s.match(/^(#{1,6})\s+(.+)$/);if(h){box.append(inline(el('h'+Math.min(6,h[1].length+1)),h[2]));continue;}
-   if(/^[-*] /.test(s)){const ul=el('ul');while(i<lines.length&&/^[-*] /.test(lines[i].trim())){ul.append(inline(el('li'),lines[i].trim().slice(2)));i++;}i--;box.append(ul);continue;}
-   if(/^> /.test(s)){box.append(inline(el('blockquote'),s.slice(2)));continue;}
-   if(/^---+$/.test(s)){box.append(el('hr'));continue;}
-   const l=s.match(/^\*\*(French|Natural Spanish|Structural Spanish|Spanish|Natural English|Structural English|English):\*\*\s*(.*)$/i);
-   if(l){const p=language(l[1],langFor(l[1]),l[2],/structural/i.test(l[1]));box.append(p);continue;}
-   box.append(inline(el('p'),s));
- }
- return box;
-}
 function dayHref(id){return '#learn/'+encodeURIComponent(id);}
 function readerHref(type,id){return '#'+type+'/'+encodeURIComponent(id);}
 function exerciseCard(x){
@@ -134,16 +109,40 @@ async function learn(id,token){
  view.append(panel(el('h2','10-minute fallback'),el('p','Recall for 3 minutes, listen for 3, produce for 4. Defer optional tasks.'),link('Open listening laboratory →','#listen')));
 }
 function listView(items,route,title,description){
- heading(title,description);const search=el('input');search.type='search';search.placeholder='Find a title…';search.setAttribute('aria-label','Search titles');const list=el('div','','list');view.append(row(search),list);
- function draw(){list.replaceChildren();const q=normalize(search.value);for(const item of items.filter(x=>normalize(x.title+' '+x.id).includes(q)))list.append(link((route==='chapter'&&state.chapters[item.id]?'✓ ':'')+item.title,readerHref(route,item.id)));if(!list.childElementCount)list.append(el('p','No matches.','muted'));}
+ heading(title,description);
+ const search=el('input');search.type='search';search.placeholder='Find a title or chapter…';search.setAttribute('aria-label','Search titles');
+ const list=el('div','','reader-index'),count=el('p','','muted');
+ const remembered=lastRead();
+ if(remembered?.type===route&&items.some(x=>x.id===remembered.id)){
+   const item=items.find(x=>x.id===remembered.id);
+   view.append(panel(el('span','CONTINUE READING','eyebrow'),el('h2',item.title),el('p',remembered.title||'Last selected section','muted'),link('Resume chapter →',readerHref(route,item.id))));
+ }
+ if(route==='chapter'){
+  const done=items.filter(x=>state.chapters[x.id]).length;const track=el('div','','progress-track');const fill=el('span');fill.style.width=(items.length?100*done/items.length:0)+'%';track.append(fill);view.append(panel(el('p',done+' of '+items.length+' chapters marked read'),track));
+ }
+ view.append(row(search),count,list);
+ function draw(){
+  list.replaceChildren();const q=normalize(search.value.trim()),matches=items.filter(x=>normalize(x.title+' '+x.id).includes(q));
+  count.textContent=matches.length+' of '+items.length+' '+(route==='chapter'?'chapters':'appendices');
+  if(!matches.length){list.append(el('p','No matches.','muted'));return;}
+  const groups=route==='chapter'?chapterGroups.map(g=>({name:g.name,items:matches.filter(x=>{const n=parseInt(x.id,10);return n>=g.min&&n<=g.max;})})):Array.from(new Set(matches.map(x=>x.id.match(/^[A-Z]+/)?.[0]||'Other'))).map(prefix=>({name:'Appendix '+prefix,items:matches.filter(x=>(x.id.match(/^[A-Z]+/)?.[0]||'Other')===prefix)}));
+  const used=new Set();for(const g of groups){
+    if(!g.items.length)continue;
+    const d=el('details','','reader-index-group');d.open=!!q||groups.length===1||g===groups[0];d.append(el('summary',g.name+' · '+g.items.length));
+    const entries=el('div','','list');for(const x of g.items){used.add(x.id);entries.append(link((route==='chapter'&&state.chapters[x.id]?'✓ ':'')+x.title,readerHref(route,x.id)));}d.append(entries);list.append(d);
+  }
+  const other=matches.filter(x=>!used.has(x.id));if(other.length){const entries=el('div','','list');for(const x of other)entries.append(link(x.title,readerHref(route,x.id)));list.append(entries);}
+ }
  search.addEventListener('input',draw);draw();
 }
 async function readItem(type,id,token){
- const items=type==='chapter'?manifest.chapters:manifest.references, item=items.find(x=>x.id===id);
+ const items=type==='chapter'?manifest.chapters:manifest.references,item=items.find(x=>x.id===id);
  if(!item){heading('Not found');return;}
  const payload=item.demo?{markdown:demoText}:await getJson(item.path);if(token!==generation)return;
- const idx=items.indexOf(item);view.append(row(link('← '+(type==='chapter'?'Textbook':'Reference library'),type==='chapter'?'#textbook':'#reference'),type==='chapter'?mark('chapters',id,'Mark chapter read'):null));
- view.append(markdown(payload.markdown));view.append(row(idx>0?link('← Previous',readerHref(type,items[idx-1].id)):null,idx<items.length-1?link('Next →',readerHref(type,items[idx+1].id)):null));
+ const idx=items.indexOf(item);
+ view.append(row(link('← '+(type==='chapter'?'Textbook':'Reference library'),type==='chapter'?'#textbook':'#reference'),type==='chapter'?mark('chapters',id,'Mark chapter read'):null,el('span',(idx+1)+' / '+items.length,'muted')));
+ view.append(readingLayout(payload,manifest,type,id));
+ view.append(row(idx>0?link('← '+items[idx-1].title,readerHref(type,items[idx-1].id)):null,idx<items.length-1?link(items[idx+1].title+' →',readerHref(type,items[idx+1].id)):null));
 }
 const banks=[
  ['vocabulary','Trilingual vocabulary',['French','Spanish','English','Category','Usage / frame / trap']],
