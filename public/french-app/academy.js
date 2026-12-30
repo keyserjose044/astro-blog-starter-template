@@ -1,10 +1,10 @@
 import { dayKey, validateActivity, addActivity, makeClock, activityDashboard } from './activity.js';
 import { makeAssessment, assessmentLab, validateAssessmentHistory, scoreAssessment } from './assessment.js';
 import { renderListening, validateListening, recordStage, unitComplete, linkedUnits } from './listening.js';
-import { guidedLesson, checkAnswer } from './guided.js';
+import { guidedLesson, checkAnswer, focusResource } from './guided.js';
 import { migrateCard, schedule, validateDecks, reviewLab } from './review.js';
 import { createEncyclopedia } from './encyclopedia.js';
-import { openPack, savedPack, persistPack, removePack } from './course-pack.js';
+import { openPack, savedPack, persistPack, removePack, verifyPack } from './course-pack.js';
 import { readingLayout, chapterGroups, lastRead } from './reader.js';
 // French Through Two Languages: static, ID-driven, browser-local learning lab.
 // No private Archive reads or writes; no learner data is transmitted.
@@ -51,10 +51,10 @@ function validated(obj) {
   out.activity=validateActivity(obj.activity);
   return out;
 }
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));persistent=true;}catch{persistent=false;}}
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(state));persistent=true;}catch{persistent=false;}updateStatus();}
 let activityKind=null;
 function track(date,change){state.activity=addActivity(state.activity,date,change);save();}
-function recordCounts(counts){track(dayKey(),{counts});}
+function recordCounts(counts){if(manifest.preview){save();return;}track(dayKey(),{counts});}
 const clock=makeClock({getKind:()=>activityKind,onTime:(date,kind,seconds)=>track(date,{kind,seconds})});
 const routeActivity={chapter:'reading',session:'guided',practice:'review',listen:'listening',assessments:'assessment',entry:'reference',dictionary:'reference',reference:'reference'};
 function flushStudy(){clock.flush();}
@@ -104,7 +104,7 @@ async function data(name){
 function validManifest(m){return m&&m.schema===1&&Array.isArray(m.chapters)&&Array.isArray(m.references)&&m.datasets&&m.counts;}
 function updateStatus(){
  status.textContent=manifest.preview?'Foundation preview · sample data only. Install the full course ZIP to unlock the textbook.':'Course '+manifest.edition+' · '+(localPack?'Local content pack':'Hosted content')+' · Personal-learning edition; independent proofreading pending.';
- if(!persistent)status.textContent+=' Local progress storage may be unavailable.';
+ if(!persistent)status.textContent+=' Warning: progress could not be saved reliably. Export a backup before closing.';
 }
 async function boot(){
  try{const blob=await savedPack();if(blob){localPack=await openPack(blob);manifest=localPack.manifest;}}catch{}
@@ -119,7 +119,7 @@ function installation(){
  const install=btn('Install course',async()=>{
   const file=input.files?.[0];if(!file){message.textContent='Choose the LLZ French Academy content ZIP first.';return;}
   install.disabled=true;message.textContent='Checking the content pack…';
-  try{const pack=await openPack(file);await persistPack(file);localPack=pack;manifest=pack.manifest;cache.clear();updateStatus();location.hash='#learn';}
+  try{const pack=await openPack(file);await verifyPack(pack,msg=>{message.textContent=msg;});try{await persistPack(file);}catch{if(!confirm('Browser storage could not save the course. Use it for this visit only?'))throw Error('Storage unavailable; course not installed.');}localPack=pack;manifest=pack.manifest;cache.clear();updateStatus();location.hash='#learn';}
   catch(e){message.textContent='Unable to install: '+e.message;install.disabled=false;}
  },'primary');
  view.append(panel(el('h2',localPack?'Full course installed on this device':manifest.preview?'Full course not installed':'Hosted course available'),el('p','Choose LLZ_French_Academy_v1.0_Content_Pack.zip from your Downloads. This installs the original chapters, vocabulary, curriculum, reference data and audio. It does not change your progress.'),field('Course content ZIP',input),row(install),message));
@@ -160,7 +160,7 @@ async function learn(id,token){
  if(state.sessions[day.id]?.quick)sessionLinks.append(el('p','Short session saved. Full-day completion remains separate.','muted'));
  view.append(sessionLinks);
 
- const summary=panel(el('h2','Today’s session'),el('p',day.study),el('h3','Listening'),el('p',day.listening),el('h3','Speaking / writing'),el('p',day.production),el('p',day.notes,'muted'));for(const unitId of linkedUnits(links,units,day.id)){const unit=units.find(u=>u.id===unitId);summary.append(link('Optional listening unit · '+unit.title,'#listen/'+encodeURIComponent(unit.id)));}view.append(summary);
+ const summary=panel(el('h2','Today’s session'),el('p',day.study),el('h3','Listening'),el('p',day.listening),el('h3','Speaking / writing'),el('p',day.production),el('p',day.notes,'muted'));for(const unitId of linkedUnits(links,units,day.id)){const unit=units.find(u=>u.id===unitId);summary.append(link('Optional listening unit · '+unit.title,'#listen/'+encodeURIComponent(unit.id)));}const focus=focusResource(day);if(focus)summary.append(el('h3','Focus resource · '+(day.focus_minutes||0)+' min'),link(focus.label+' · '+focus.id+' →',focus.href));if(day.day_type==='Quarterly diagnostic'&&day.assessment_level)summary.append(el('h3','Quarterly diagnostic'),el('p',day.assessment_note||''),link('Open '+day.assessment_level+' diagnostic →','#assessments/'+day.assessment_level));view.append(summary);
  const chapters=panel(el('h2','Read'));const list=el('div','','list');for(const id of day.chapter_ids||[]){const ch=cm.get(id);if(ch)list.append(link(ch.title,readerHref('chapter',id)));}chapters.append(list);view.append(chapters);
  const active=panel(el('h2','Active vocabulary'));for(const id of day.vocabulary_ids||[]){const r=vm.get(id);if(r)active.append(comparison(r.French,r.Spanish,r.English),row(mark('bookmarks',id,'Save for review')));}active.append(link('Practise these words →','#practice/'+encodeURIComponent(day.id)));view.append(active);
  const optional=panel(el('h2','Optional recognition'));for(const id of day.recognition_vocabulary_ids||[]){const r=vm.get(id);if(r)optional.append(comparison(r.French,r.Spanish,r.English));}view.append(optional);
@@ -221,13 +221,13 @@ async function listen(id,token){
  loadAudio:async path=>localPack?URL.createObjectURL(await localPack.blob(path,'audio/mpeg')):dataRoot+path,
  isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
 }
-async function assessments(token){
+async function assessments(id,token){
  if(manifest.preview){heading('Assessments','Six original A1–C2 diagnostic sets, 35 items per level.');view.append(panel(el('p','Install the full course content pack to access the original assessment passages, questions and scoring rubrics.'),link('Install full course →','#install')));return;}
  const h1=manifest.references.find(x=>x.id==='H1'),h2=manifest.references.find(x=>x.id==='H2');
  if(!h1||!h2){heading('Assessment assets missing');view.append(notice('The H1 and H2 appendices are required. Check your content pack.'));return;}
  const [items,p1,p2]=await Promise.all([data('assessments'),getJson(h1.path),getJson(h2.path)]);if(token!==generation)return;
  const bank=makeAssessment(items,p1.markdown,p2.markdown);
- assessmentLab({view,bank,history:()=>state.assessments,onSave:attempt=>{state.assessments=validateAssessmentHistory([...state.assessments,attempt]);recordCounts({assessments:1});},isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
+ assessmentLab({view,bank,initialLevel:id,history:()=>state.assessments,onSave:attempt=>{state.assessments=validateAssessmentHistory([...state.assessments,attempt]);recordCounts({assessments:1});},isCurrent:()=>token===generation,registerCleanup:fn=>{routeCleanup=fn;}});
 }
 async function statistics(token){
  const items=await data('assessments');if(token!==generation)return;
@@ -250,6 +250,7 @@ async function progress(token){
 async function render(){
  flushStudy();activityKind=null;const token=++generation;try{routeCleanup();}finally{routeCleanup=()=>{};}for(const url of audioUrls)URL.revokeObjectURL(url);audioUrls=[];let [route,id,mode]=(location.hash.slice(1)||'learn').split('/');try{id=decodeURIComponent(id||'');}catch{id='';}
  const active=route==='chapter'?'textbook':route==='entry'?'dictionary':route==='session'?'learn':route;
+ const mobileNav=document.querySelector('#academy-section');if(mobileNav&&[...mobileNav.options].some(o=>o.value===active))mobileNav.value=active;
  document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});view.replaceChildren(el('p','Loading…','muted'));
  try{
   view.replaceChildren();
@@ -265,17 +266,19 @@ async function render(){
    case 'practice':await practice(id,token);break;
    case 'listen':await listen(id,token);break;
    case 'reference':if(id)await readItem('reference',id,token);else listView(manifest.references,'reference','Reference library','Browse appendices, guides, answer keys and specialized learning resources.');break;
-   case 'assessments':await assessments(token);break;
+   case 'assessments':await assessments(id,token);break;
    case 'statistics':await statistics(token);break;
    case 'progress':await progress(token);break;
    default:heading('Page not found');view.append(link('Return to today','#learn'));
   }
-   if(token===generation){activityKind=routeActivity[route]||null;clock.reset();}
+   if(token===generation){activityKind=manifest.preview?null:routeActivity[route]||null;clock.reset();}
  }catch(e){if(token===generation){activityKind=null;view.replaceChildren(notice('Unable to load this section: '+e.message),btn('Retry',render));}}
 }
 window.setInterval(flushStudy,10000);
 for(const event of ['pointerdown','keydown','scroll','touchstart'])window.addEventListener(event,()=>clock.touch(),{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clock.reset();else clock.reset();});
 window.addEventListener('pagehide',()=>{flushStudy();activityKind=null;routeCleanup();routeCleanup=()=>{};});
+document.querySelector('#academy-section')?.addEventListener('change',e=>{location.hash='#'+e.target.value;});
+window.addEventListener('pageshow',e=>{if(e.persisted)render();});
 window.addEventListener('hashchange',()=>{render();document.querySelector('#academy-main').focus({preventScroll:true});window.scrollTo({top:0});});
 boot();
