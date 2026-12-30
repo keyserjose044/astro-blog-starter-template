@@ -40,7 +40,7 @@ try{
   await page.locator('a[href="#readings/garden"]').click();
   await page.getByRole('heading',{name:'Le jardin oublié'}).waitFor();
   await page.getByRole('button',{name:'étions',exact:true}).click();
-  await page.getByText('Imparfait describes a past state, like the Spanish imperfect.',{exact:true}).waitFor();
+  await page.locator('.parallel-note').getByText('Imparfait describes a past state, like the Spanish imperfect.',{exact:true}).waitFor();
   await page.getByRole('checkbox',{name:'English'}).uncheck();
   check(await page.locator('.parallel-cell[data-language=en]:visible').count()===0,'English hidden');
   await page.getByRole('checkbox',{name:'Spanish'}).uncheck();
