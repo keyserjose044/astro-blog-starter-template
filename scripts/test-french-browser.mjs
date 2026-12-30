@@ -51,6 +51,21 @@ try{
   await page.locator('button').filter({hasText:'étions · éramos · were'}).click();
   check(await page.getByRole('button',{name:'étions',exact:true}).getAttribute('aria-expanded')==='true','Glossary opens contextual note');
   await noOverflow(page);
+  await page.getByText('2. Reading comprehension',{exact:true}).click();
+  const question=page.locator('.active-question').first();
+  await question.getByLabel('Dans le jardin de sa grand-mère.',{exact:true}).check();
+  await question.getByRole('button',{name:'Check answer'}).click();
+  await page.getByText('1 correct · 1 of 2 questions answered.',{exact:true}).waitFor();
+  await page.getByText('3. Translate into French',{exact:true}).click();
+  await page.getByLabel('Translation source language').selectOption('2');
+  await page.getByLabel('French translation answer').fill('Lorsque nous étions enfants, nous passions nos étés dans le jardin de notre grand-mère.');
+  await page.getByRole('button',{name:'Reveal model translation'}).click();
+  await page.getByText('Matches the model (ignoring punctuation and case).',{exact:true}).waitFor();
+  await page.getByText('1. Listening and dictation',{exact:true}).click();
+  await page.getByLabel('French dictation answer').fill('Lorsque nous étions enfants, nous passions nos étés dans le jardin de notre grand-mère.');
+  await page.getByRole('button',{name:'Compare dictation'}).click();
+  await page.getByText('Matches the original text (ignoring punctuation and case).',{exact:true}).waitFor();
+  await noOverflow(page);
   if(viewport.width<761){await page.locator('#academy-section').selectOption('textbook');await heading(page,'The textbook');}
   else await go(page,'#textbook','The textbook');
   await page.locator('a[href="#chapter/demo-chapter"]').first().click();
