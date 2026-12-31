@@ -8,7 +8,6 @@ const tools = [
     setup: 'A desk paired with a walking treadmill.',
     applications: 'Reading, reviewing notes, answering routine messages, or other tasks that are comfortable to do while walking.',
     benefit: 'Makes movement part of the workday rather than something that always needs a separate block of time.',
-    future: 'My workstation photographs and setup details will come later.',
   },
   {
     id: 'logitech-g600',
@@ -18,7 +17,6 @@ const tools = [
     setup: 'A mouse with programmable thumb buttons that put frequently used commands within reach.',
     applications: 'Assign common editing commands, navigation shortcuts, or application-specific actions to the extra buttons.',
     benefit: 'Reduces repeated trips to menus and keyboard shortcuts when working with a mouse.',
-    future: 'An interactive diagram of my button mappings will come later.',
   },
   {
     id: 'autohotkey',
@@ -28,12 +26,11 @@ const tools = [
     setup: 'Windows scripting software for custom hotkeys, text expansion, and small automations.',
     applications: 'Expand frequently typed text, launch applications, or combine repetitive computer actions into a single shortcut.',
     benefit: 'Makes recurring tasks more consistent and reduces unnecessary manual steps.',
-    future: 'My own copyable scripts will come later.',
   },
 ];
 ---
 <section class="living-tools" id="tools-for-living" data-living-tools aria-labelledby="living-tools-title">
-  <h2 id="living-tools-title">Tools for Living</h2>
+  <h2 id="living-tools-title">At my desk</h2>
   <div class="tool-cards" role="group" aria-label="Tools for Living">
     {tools.map(tool => (
       <button type="button" class="tool-card" id={`tool-button-${tool.id}`} aria-expanded="false" aria-controls={`tool-detail-${tool.id}`}>
@@ -53,7 +50,6 @@ const tools = [
         <div><dt>Practical applications</dt><dd>{tool.applications}</dd></div>
         <div><dt>Why it’s useful</dt><dd>{tool.benefit}</dd></div>
       </dl>
-      <p class="future">{tool.future}</p>
     </div>
   ))}
 </section>
@@ -153,7 +149,6 @@ const tools = [
   .tool-detail dl { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.2rem; margin-top: .65rem; }
   .tool-detail dt { font-weight: 750; margin-bottom: .15rem; }
   .tool-detail dd { color: #43536a; }
-  .tool-detail .future { margin-top: .65rem; color: #59687c; font-size: .79rem; font-style: italic; }
   @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
     .living-tools { margin: 16px auto 0; padding: 10px; border-radius: 16px; }
     .living-tools h2 { font-size: clamp(1.18rem,5.55vw,1.5rem); margin: 0 0 .55rem; }
@@ -180,6 +175,5 @@ const tools = [
     .tool-chevron { font-size: 1rem; }
     .tool-detail { font-size: .83rem; padding: .7rem; }
     .tool-detail dl { grid-template-columns: 1fr; gap: .55rem; }
-    .tool-detail .future { font-size: .75rem; }
   }
 </style>

@@ -1,5 +1,15 @@
 ---
 import VisitQuote from './VisitQuote.astro';
+const bookNotes = [
+  'The man who reads so much that he has to go out and live it.',
+  'A rule so absurd that its name became shorthand for a whole predicament.',
+  'A man who can find the words for everything except speaking for himself in love.'
+];
+const listeningNotes = [
+  'In the Farewell, listen for the orchestra getting smaller and smaller.',
+  'From four players to eight, two very different worlds of strings.',
+  'For the opening of the Fifth, a few woodwinds and then that tune in the violins.'
+];
 const books = [
   { title: 'Don Quijote', author: 'Miguel de Cervantes', color: '#073e40' },
   { title: 'Catch-22', author: 'Joseph Heller', color: '#aa2216' },
@@ -13,7 +23,7 @@ const composers = [
 ---
 <section id="cultural-favorites" class="favorites" aria-labelledby="favorites-heading">
   <div class="heading">
-    <h2 id="favorites-heading">Favorite things</h2>
+    <h2 id="favorites-heading">The Pieces I Carry With Me</h2>
     <a href="/inspirations/">Inspirations <span aria-hidden="true">→</span></a>
   </div>
   <div class="collections">
@@ -23,7 +33,7 @@ const composers = [
         {books.map(({ title, author, color }, i) => (
           <li style={`--column:${i * 50}%;--jacket:${color}`}>
             <div class="cover"><strong>{title}</strong></div>
-            <span class="author">{author}</span>
+            <span class="author">{author}</span><p class="annotation">{bookNotes[i]}</p>
           </li>
         ))}
       </ul>
@@ -38,7 +48,7 @@ const composers = [
               <strong>{name}</strong>
               <ul class="works">
                 {works.map(work => <li>{work}</li>)}
-              </ul>
+              </ul><p class="annotation">{listeningNotes[i]}</p>
             </div>
           </li>
         ))}
@@ -49,30 +59,51 @@ const composers = [
     <h3>Quotes</h3>
     <VisitQuote variant="favorites" />
   </div>
-  <div class="upcoming">
-    <span>Coming later</span>
-    <ul>
-      <li>
-        <svg viewBox="0 0 48 40" aria-hidden="true">
-          <circle cx="29" cy="20" r="18" fill="#28324d"/><circle cx="29" cy="20" r="13" stroke="#64718b" fill="none"/>
-          <circle cx="29" cy="20" r="6" fill="#f6c267"/><circle cx="29" cy="20" r="1.6" fill="#28324d"/>
-          <path fill="#be624a" d="M1 4h24v32H1z"/><path fill="#ffcd82" d="M1 23 25 7v7L1 30z"/>
-        </svg>
-        Albums
-      </li>
-      <li>
-        <svg viewBox="0 0 48 40" aria-hidden="true">
-          <rect x="2" y="3" width="44" height="34" rx="2" fill="#906739"/><path fill="#fbdfad" d="M5 6h38v28H5z"/>
-          <path fill="#9fcdd2" d="M8 9h32v22H8z"/><circle cx="31" cy="16" r="5" fill="#ffe695"/>
-          <path fill="#4c8071" d="M8 31V20l8-5 19 16z"/><path fill="#214e48" d="M10 31 40 18v13z"/>
-        </svg>
-        Art
-      </li>
-    </ul>
+  <div class="shelves">
+    {['albums','art'].map(kind => <div>
+      <a href={kind==='albums'?'/music/albums/':'/art/'}>{kind==='albums'?'Albums I’ve heard':'Art I’ve spent time with'} →</a>
+      <ul data-shelf={kind}></ul>
+    </div>)}
   </div>
 </section>
-
+<script>
+  import type { MediaIndex } from '../utils/snapshotMedia';
+  // Use the same public, dated records as Snapshot. Gallery links work offline.
+  const shelves = document.querySelectorAll<HTMLElement>('[data-shelf]');
+  async function fillShelves() {
+    const response = await fetch('/data/snapshot/2026.json');
+    if (!response.ok) return;
+    const media: MediaIndex = await response.json();
+    for (const shelf of shelves) {
+      const keys = Object.keys(media).filter(key => key.startsWith(shelf.dataset.shelf + ':') && media[key].image && media[key].title).sort();
+      const chosen = new Set([keys[0], keys[Math.floor(keys.length/2)], keys.at(-1)]);
+      for (const key of chosen) {
+        if (!key) continue;
+        const item = media[key];
+        const link = document.createElement('a');
+        link.href = '/stats/?date=' + key.split(':')[1] + '#daily';
+        const img = new Image();
+        img.alt = '';
+        img.loading = 'lazy';
+        img.onerror = () => img.remove();
+        img.src = item.image;
+        link.append(img, item.title);
+        const li = document.createElement('li');
+        li.append(link);
+        shelf.append(li);
+      }
+    }
+  }
+  if (shelves.length) fillShelves().catch(() => {});
+</script>
 <style>
+  .favorites .annotation { font:italic .94rem/1.35 Georgia,serif; margin:.4rem 0; color:#475665 }
+  .shelves { display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding-top:1rem }
+  .shelves ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; margin-top:.6rem }
+  .shelves :global(li a) { display:block; font-size:.82rem; overflow-wrap:anywhere }
+  .shelves :global(img) { display:block; aspect-ratio:1; width:100%; object-fit:contain; margin:0 auto .5rem; border-radius:6px }
+  @container (max-width:740px) { .shelves { grid-template-columns:1fr } }
+
   .favorites, .favorites * { box-sizing: border-box; }
   .favorites {
     container-type: inline-size; max-width: 1520px; margin: 0 auto .85rem; scroll-margin-top: 5rem;
@@ -126,12 +157,6 @@ const composers = [
   .works li + li::before { content: '·'; margin: 0 .55rem; color: #826631; }
   .quotations { margin: 0 0 1.05rem; }
   .quotations h3 { color: #67518e; margin: 0 0 .45rem; }
-  .upcoming, .upcoming ul, .upcoming li { display: flex; align-items: center; }
-  .upcoming { border-top: 1px solid #e3e1d8; padding-top: 1rem; gap: 2rem; font-size: .94rem; font-weight: 700; color: #445162; }
-  .upcoming > span { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: #686251; }
-  .upcoming ul { gap: 2rem; }
-  .upcoming li { gap: .6rem; }
-  .upcoming svg { width: 38px; height: 32px; }
   @container (max-width: 880px) {
     .works { display: block; }
     .works li + li::before { content: none; }
@@ -150,11 +175,6 @@ const composers = [
     .composers strong { font-size: 1.06rem; }
     .works { font-size: .87rem; }
     .works li { margin-top: .08rem; }
-    .upcoming { display: block; padding-top: .5rem; }
-    .upcoming > span { font-size: .68rem; }
-    .upcoming ul { gap: 0; justify-content: space-between; margin-top: .5rem; }
-    .upcoming li { gap: 5px; font-size: .83rem; }
-    .upcoming svg { width: 28px; height: 26px; }
   }
   @container (max-width: 610px) {
     .collections { grid-template-columns: 1fr; }
