@@ -380,15 +380,28 @@
       ]],
     ];
 
-    // All maps are available, but only the deliberately selected one can load.
-    // This avoids both the old stack of iframes and accidental touch navigation.
+    // Only the visible geographic level gets a frame. Keep focus on the tabs.
+    const mapsBySlot = new Map();
     let activeMap = null;
     const unloadMap = () => {
-      if (!activeMap) return;
-      activeMap.querySelector('.about-photo-map-frame')?.remove();
-      const button = activeMap.querySelector('[data-load-root-map]');
-      if (button) button.hidden = false;
+      activeMap?.replaceChildren();
       activeMap = null;
+    };
+    const syncMap = () => {
+      const slot = [...mapsBySlot.keys()].find(node => !node.closest('[hidden]'));
+      if (activeMap === slot) return;
+      unloadMap();
+      if (!slot) return;
+      const { src, title } = mapsBySlot.get(slot);
+      const frame = document.createElement('iframe');
+      frame.className = 'about-photo-map-frame';
+      frame.src = src;
+      frame.dataset.mapSrc = src;
+      frame.title = title;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.allowFullscreen = true;
+      slot.append(frame);
+      activeMap = slot;
     };
 
     googleMaps.forEach(([branch, maps]) => {
@@ -402,13 +415,7 @@
         slot.removeAttribute('aria-label');
         slot.classList.add('about-photo-map-slot--live', 'about-photo-map-slot--google');
         slot.replaceChildren();
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'about-photo-root-map-load';
-        button.dataset.loadRootMap = '';
-        button.textContent = 'Load interactive map';
-        button.setAttribute('aria-label', `Load ${map.title}`);
-        slot.append(button);
+        mapsBySlot.set(slot, { src: src.toString(), title: map.title });
         const external = document.createElement('a');
         external.className = 'about-photo-root-map-external';
         external.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map.query)}`;
@@ -416,21 +423,6 @@
         external.rel = 'noopener noreferrer';
         external.textContent = 'Open in Google Maps ↗';
         slot.insertAdjacentElement('afterend', external);
-        button.addEventListener('click', () => {
-          if (panel.hidden || slot.closest('[hidden]')) return;
-          unloadMap();
-          const frame = document.createElement('iframe');
-          frame.className = 'about-photo-map-frame';
-          frame.src = src.toString();
-          frame.dataset.mapSrc = src.toString();
-          frame.title = map.title;
-          frame.referrerPolicy = 'no-referrer-when-downgrade';
-          frame.setAttribute('allowfullscreen', '');
-          button.hidden = true;
-          slot.append(frame);
-          activeMap = slot;
-          frame.focus({ preventScroll: true });
-        });
       });
     });
 
@@ -467,8 +459,6 @@
       const list = branch.querySelector('.about-photo-where-steps');
       list.before(selector);
       const select = (index, focus = false) => {
-        // Selecting a different view closes its predecessor's live map.
-        unloadMap();
         views.forEach((view, i) => {
           view.hidden = i !== index;
           const button = buttons[i];
@@ -476,6 +466,7 @@
           button.tabIndex = i === index ? 0 : -1;
         });
         list.hidden = index >= steps.length;
+        syncMap();
         if (focus) buttons[index].focus({ preventScroll: true });
       };
       buttons.forEach((button, index) => {
@@ -619,6 +610,7 @@
         branch.setAttribute('aria-hidden', selected ? 'false' : 'true');
       });
 
+      syncMap();
       branchButtons.forEach((button) => {
         const selected = button.dataset.rootsTab === activeBranch;
         button.setAttribute('aria-selected', selected ? 'true' : 'false');

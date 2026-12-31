@@ -14,6 +14,13 @@ async function open(page, hash = '') {
 async function setup(page) {
   page.setDefaultTimeout(10000);
   await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
+  const media = {};
+  for (const kind of ['art','albums']) {
+    for (let i=1; i<=3; i++) {
+      media[kind+':2026-01-0'+i] = {title:'Archive sample '+i,image:'/images_webp/stilllife.webp'};
+    }
+  }
+  await page.route('**/data/snapshot/2026.json', route => route.fulfill({json:media}));
 }
 async function noOverflow(page) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'No horizontal overflow');
@@ -21,13 +28,15 @@ async function noOverflow(page) {
 async function checkFavorites(page) {
   const favorites = page.locator('#cultural-favorites');
   assert.equal(await favorites.count(), 1);
-  assert(await favorites.getByRole('heading', { name: 'Favorite things' }).isVisible());
+  assert(await favorites.getByRole('heading', { name: 'The Pieces I Carry With Me' }).isVisible());
   assert.deepEqual(await favorites.locator('.cover strong').allTextContents(),
     ['Don Quijote', 'Catch-22', 'Cyrano de Bergerac']);
   assert.deepEqual(await favorites.locator('.works li').allTextContents(),
     ['Symphony No. 45', 'Symphony No. 49', 'String Quartet No. 6', 'String Octet', 'Symphony No. 5']);
   assert.equal(await favorites.locator('.portrait:visible').count(), 3);
-  assert.equal(await favorites.locator('.upcoming li:visible').count(), 2);
+  assert.equal(await favorites.locator('.shelves > div > a:visible').count(), 2);
+  await favorites.locator('[data-shelf] li').first().waitFor();
+  assert.equal(await favorites.locator('[data-shelf] a[href^="/stats/?date="]').count(),6);
   const quote = favorites.locator('[data-visit-quote="favorites"]');
   const refresh = quote.getByRole('button', { name: 'Show another quotation' });
   await refresh.waitFor({ state: 'visible' });
@@ -121,6 +130,7 @@ async function photoControls(page, touch = false) {
   assert.equal(await feature.locator('#family-thought-bubble').getAttribute('data-visible'), '1');
   assert.equal(await root.getAttribute('aria-expanded'), 'false');
   assert.equal(await panel.isVisible(), false);
+  assert.equal(await panel.locator('iframe').count(), 0);
   await click(root);
   await panel.waitFor({state:'visible'});
   assert.equal(await root.getAttribute('aria-expanded'), 'true');
@@ -130,10 +140,11 @@ async function photoControls(page, touch = false) {
   assert(await dad.isVisible());
   assert.equal(await mom.isVisible(), false);
   assert.equal(await dad.locator('.about-photo-where-step:visible').count(), 1);
-  assert.equal(await panel.locator('iframe').count(), 0, 'Maps require intentional activation');
+  assert.equal(await dad.locator('iframe').count(), 1, 'Opening Family Roots loads the selected map');
+  const firstMap = await dad.locator('iframe').getAttribute('src');
   await click(dad.locator('[data-root-place="3"]'));
   assert.match(await dad.locator('.about-photo-where-step:visible .about-photo-where-name').textContent(), /Amarillas de Esparza/);
-  await click(dad.locator('.about-photo-where-step:visible [data-load-root-map]'));
+  assert.notEqual(await dad.locator('iframe').getAttribute('src'), firstMap);
   assert.equal(await panel.locator('iframe').count(), 1);
   assert.match(await panel.locator('iframe').getAttribute('src'), /t=k/);
   await click(dad.locator('[data-root-place="4"]'));
@@ -143,6 +154,8 @@ async function photoControls(page, touch = false) {
   assert.match(await dad.locator('[data-gallery-status]').textContent(), /2 \/ 3/);
   await click(panel.locator('[data-roots-tab=mom]'));
   assert(await mom.isVisible());
+  assert.equal(await mom.locator('iframe').count(), 1);
+  assert.equal(await panel.locator('[data-load-root-map]').count(), 0);
   assert.equal(await dad.isVisible(), false);
   await click(mom.locator('[data-root-place="3"]'));
   assert.match(await mom.locator('.about-photo-where-step:visible .about-photo-where-name').textContent(), /Colonia Progreso/);
@@ -159,6 +172,7 @@ async function photoControls(page, touch = false) {
   }
   await click(panel.locator('[data-where-close]'));
   await panel.waitFor({state:'hidden'});
+  assert.equal(await panel.locator('iframe').count(), 0);
   assert.equal(await root.getAttribute('aria-expanded'), 'false');
 }
 
@@ -171,14 +185,14 @@ try {
     try {
       await open(page);
       const main = page.locator('.about-me-page');
-      const principles = main.locator('[data-principles-browser][data-ready]');
+      const principles = main.locator('#principles');
       await principles.waitFor();
       assert.equal(await page.locator('.mobile-profile').isVisible(), false);
       assert.equal(await page.locator('.prose > .title').isVisible(), false);
       const intro = page.locator('.desktop-about-intro');
       assert(await intro.isVisible());
       assert.equal(await page.locator('.profile-family-fact').isVisible(), false);
-      assert.equal(await intro.locator('.profile-evidence-grid a').count(), 4);
+      assert.equal(await main.locator('.farewell a').count(), 3);
       assert.equal(await page.locator('[data-jose-constellation], #jose-constellation, #desktop-constellation').count(), 0);
       assert.equal(constellationRequests.length, 0);
       await page.waitForFunction(() => document.querySelector('.about-me-hero .about-photo-img').naturalWidth > 0);
@@ -191,14 +205,13 @@ try {
       for (const [lane, count] of [['do', 9], ['more', 6], ['learn', 7]]) {
         assert.equal(await main.locator('[data-lane=' + lane + '] li:visible').count(), count);
       }
-      for (const [selector, count] of [
-        ['.daily .life-item', 5], ['.weekly .life-item', 5], ['.rule-item', 4], ['.boundary-item', 3],
-      ]) assert.equal(await main.locator(selector + ':visible').count(), count);
+      assert.equal(await principles.locator('dt:visible').count(),8);
+      assert(await main.locator('a[href="/stats/?date=2025-08-19#daily"]').isVisible());
       await checkFavorites(page);
       await checkToolsForLiving(page, false);
       assert(await main.locator('[data-lane=do] a[href="/books/"]').isVisible());
       assert.equal(await principles.locator('.principle-card').count(), 18);
-      assert.equal(await principles.locator('.principle-card:visible').count(), 5);
+      assert.equal(await principles.locator('.principle-card:visible').count(), 0);
       await noOverflow(page);
       assert.equal(await page.locator('#family-where-panel').isVisible(), false, 'Family Roots is available on request, not auto-open');
       const compactHeight = await height(page);
@@ -207,12 +220,9 @@ try {
       assert(Math.abs(mainRect.width - heroRect.width) < 4, 'Hero and main sections share a common width');
       console.log('LAYOUT desktop ' + width + ': ' + compactHeight + 'px default');
       await screenshot(page, 'desktop-' + width);
-      for (const [key, count] of [['1', 7], ['2', 6], ['all', 18], ['0', 5]]) {
-        const button = principles.locator('[data-principles-topic="' + key + '"]');
-        await button.click();
-        assert.equal(await button.getAttribute('aria-pressed'), 'true');
-        assert.equal(await principles.locator('.principle-card:visible').count(), count);
-      }
+      await principles.locator('summary').click();
+      assert.equal(await principles.locator('.principle-card:visible').count(),18);
+      await principles.locator('summary').click();
       await open(page, '#worldview-living-fully');
       await page.locator('#worldview-living-fully').waitFor({state:'visible'});
       await open(page, '#culture-memory-title');
@@ -222,9 +232,9 @@ try {
       await open(page);
       await photoControls(page);
       await noOverflow(page);
-      console.log('PASS desktop ' + width + ': ' + compactHeight + 'px default; 22 pursuits, 17 habits/rules/limits, all 18 principles, portrait and legacy links');
+      console.log('PASS desktop ' + width + ': ' + compactHeight + 'px default; 22 pursuits, 8 principles in brief, all 18 principles, portrait and legacy links');
     } catch (err) {
-      failures.push(width + ': ' + err.stack);
+      console.log(err.message); failures.push(width + ': ' + err.stack);
       await screenshot(page, 'failure-' + width).catch(() => {});
     } finally { await page.close(); }
   }
@@ -233,48 +243,39 @@ try {
     await setup(page);
     try {
       await open(page);
-      const profile = page.locator('.mobile-profile');
+      const profile = page.locator('.about-me-page');
       await profile.waitFor();
-      assert.equal(await page.locator('.about-me-page').isVisible(), false);
       assert.equal(await page.locator('.desktop-about-intro').isVisible(), false);
-      assert(await page.locator('.profile-intro').isVisible());
+      assert(await page.locator('.profile-intro').first().isVisible());
       assert(await page.locator('.profile-family-fact').isVisible());
-      assert.equal(await page.locator('.profile-intro').getByText('Fun fact!').count(), 0);
-      assert.equal(await profile.locator('#pursuits-now a:visible').count(), 8);
-      for (const [id, count] of [['pursuits-more',6], ['pursuits-learn',7]]) {
-        await profile.locator('[aria-controls=' + id + ']').tap();
-        assert.equal(await profile.locator('#' + id + ' li:visible').count(), count);
-      }
-      await profile.locator('[aria-controls=life-3]').tap();
-      const beliefs = profile.locator('#life-3');
-      assert.equal(await beliefs.locator('[data-page]').count(), 18);
-      await beliefs.locator('[data-next]').tap();
-      assert.equal(await beliefs.locator('[data-count]').textContent(), '2 / 18');
+      assert.equal(await profile.locator('.lanes li:visible').count(),22);
+      await profile.locator('#principles summary').tap();
+      assert.equal(await profile.locator('.principle-card:visible').count(),18);
       await checkFavorites(page);
       await checkToolsForLiving(page, true);
-      await profile.locator('[aria-controls=pursuits-now]').tap();
       await open(page, '#memory-heading');
       await page.waitForURL(url => url.hash === '#cultural-favorites');
-      assert(await profile.locator('#pursuits-now a[href="/books/"]').isVisible());
+      assert(await profile.locator('[data-lane=do] a[href="/books/"]').isVisible());
       await open(page, '#principles');
-      await profile.locator('#life-3').waitFor({state:'visible'});
+      await profile.locator('#principles').waitFor({state:'visible'});
       await photoControls(page, true);
       await noOverflow(page);
       await open(page);
       await screenshot(page, 'touch-' + width);
       console.log('PASS touch ' + width + ': mobile profile, beliefs, links and family portrait');
     } catch (err) {
-      failures.push('touch ' + width + ': ' + err.stack);
+      console.log(err.message); failures.push('touch ' + width + ': ' + err.stack);
       await screenshot(page, 'failure-touch-' + width).catch(() => {});
     } finally { await page.close(); }
   }
   const fallback = await browser.newPage({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false });
   await setup(fallback);
   await open(fallback);
+  await fallback.locator('#principles summary').click();
   assert.equal(await fallback.locator('.about-me-page .principle-card:visible').count(), 18);
   assert.equal(await fallback.locator('.principles-topic-controls').isVisible(), false);
   await fallback.close();
-  console.log('PASS no-JavaScript: all principles visible without scripting');
+  console.log('PASS no-JavaScript: all principles accessible without scripting');
 
   // Best-effort baseline measurement against the currently deployed version.
   if (!failures.length) {
