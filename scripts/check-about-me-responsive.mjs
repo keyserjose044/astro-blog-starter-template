@@ -57,7 +57,18 @@ async function checkProfile(page) {
   assert(await page.locator('.lanes ul').evaluateAll(lists => lists.every(list =>
     getComputedStyle(list).display === 'grid' && list.lastElementChild.offsetTop > list.firstElementChild.offsetTop)));
   assert(await page.locator('.wave-field').evaluate(el => Number(getComputedStyle(el).opacity) > .05));
-  assert(await page.locator('.memoir').evaluate(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'));
+  // A transparent wrapper alone still allows opaque cards to hide the wave field.
+  const panels = page.locator([
+    '.about-photo-feature', '.about-photo-action', '.profile-family-fact', '.memoir',
+    '.memoir > section', '#philosophy .note', '#philosophy .essay', '.lanes > div',
+    '.lanes li > a', '.lanes li > span', '.favorite-quote', '#principles',
+    '#family-where-panel', '.about-photo-where-card'
+  ].join(','));
+  const fills = await panels.evaluateAll(nodes => nodes.filter(el => {
+    const css = getComputedStyle(el);
+    return css.backgroundColor !== 'rgba(0, 0, 0, 0)' || css.backgroundImage !== 'none';
+  }).map(el => el.id || el.className));
+  assert.deepEqual(fills, [], 'Profile surfaces should let the wave field show through');
   assert.equal(await page.locator('.desktop-about-intro,.profile-family-fact').filter({hasText:'Colonia Progreso'}).count(),0);
 }
 
@@ -173,7 +184,8 @@ try {
       const intro = page.locator('.desktop-about-intro');
       assert(await intro.isVisible());
       assert.equal(await page.locator('.profile-family-fact').isVisible(), false);
-      assert.equal(await main.locator('.farewell a').count(), 3);
+      assert.equal(await main.locator('.farewell a').count(), 4);
+      assert(await main.locator('a[href="/stories/eras/"]').isVisible());
       assert.equal(await page.locator('[data-jose-constellation], #jose-constellation, #desktop-constellation').count(), 0);
       assert.equal(constellationRequests.length, 0);
       await page.waitForFunction(() => document.querySelector('.about-me-hero .about-photo-img').naturalWidth > 0);
@@ -186,7 +198,8 @@ try {
       for (const [lane, count] of [['do', 9], ['more', 6], ['learn', 7]]) {
         assert.equal(await main.locator('[data-lane=' + lane + '] li:visible').count(), count);
       }
-      assert.equal(await principles.locator('dt:visible').count(),8);
+      assert.deepEqual(await main.locator(':scope > section, :scope > details').evaluateAll(nodes =>
+        nodes.map(el => el.id || el.className)), ['philosophy', 'principles', 'how-i-live-title', 'cultural-favorites', 'day-rhythm-title', 'chapter farewell']);
       assert(await main.locator('a[href="/stats/?date=2025-08-19#daily"]').isVisible());
       await checkFavorites(page);
       await checkProfile(page);
@@ -203,6 +216,7 @@ try {
       await screenshot(page, 'desktop-' + width);
       await principles.locator('summary').click();
       assert.equal(await principles.locator('.principle-card:visible').count(),18);
+      assert.equal(await principles.locator('.principle-groups h3:visible').count(),3);
       await principles.locator('summary').click();
       await open(page, '#worldview-living-fully');
       await page.locator('#worldview-living-fully').waitFor({state:'visible'});
@@ -213,7 +227,7 @@ try {
       await open(page);
       await photoControls(page);
       await noOverflow(page);
-      console.log('PASS desktop ' + width + ': ' + compactHeight + 'px default; 22 pursuits, 8 principles in brief, all 18 principles, portrait and legacy links');
+      console.log('PASS desktop ' + width + ': ' + compactHeight + 'px default; 22 pursuits, 18 principles, portrait and legacy links');
     } catch (err) {
       console.log(err.message); failures.push(width + ': ' + err.stack);
       await screenshot(page, 'failure-' + width).catch(() => {});
