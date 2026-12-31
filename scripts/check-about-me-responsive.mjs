@@ -14,13 +14,6 @@ async function open(page, hash = '') {
 async function setup(page) {
   page.setDefaultTimeout(10000);
   await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
-  const media = {};
-  for (const kind of ['art','albums']) {
-    for (let i=1; i<=3; i++) {
-      media[kind+':2026-01-0'+i] = {title:'Archive sample '+i,image:'/images_webp/stilllife.webp'};
-    }
-  }
-  await page.route('**/data/snapshot/2026.json', route => route.fulfill({json:media}));
 }
 async function noOverflow(page) {
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), 'No horizontal overflow');
@@ -28,15 +21,13 @@ async function noOverflow(page) {
 async function checkFavorites(page) {
   const favorites = page.locator('#cultural-favorites');
   assert.equal(await favorites.count(), 1);
-  assert(await favorites.getByRole('heading', { name: 'The Pieces I Carry With Me' }).isVisible());
+  assert(await favorites.getByRole('heading', { name: 'My favorite things' }).isVisible());
   assert.deepEqual(await favorites.locator('.cover strong').allTextContents(),
     ['Don Quijote', 'Catch-22', 'Cyrano de Bergerac']);
   assert.deepEqual(await favorites.locator('.works li').allTextContents(),
     ['Symphony No. 45', 'Symphony No. 49', 'String Quartet No. 6', 'String Octet', 'Symphony No. 5']);
   assert.equal(await favorites.locator('.portrait:visible').count(), 3);
-  assert.equal(await favorites.locator('.shelves > div > a:visible').count(), 2);
-  await favorites.locator('[data-shelf] li').first().waitFor();
-  assert.equal(await favorites.locator('[data-shelf] a[href^="/stats/?date="]').count(),6);
+  assert.equal(await favorites.locator('[data-shelf], .annotation').count(),0);
   const quote = favorites.locator('[data-visit-quote="favorites"]');
   const refresh = quote.getByRole('button', { name: 'Show another quotation' });
   await refresh.waitFor({ state: 'visible' });
@@ -60,24 +51,14 @@ async function checkFavorites(page) {
   assert(await favorites.locator('.cover').evaluateAll(covers => covers.every(el =>
     el.scrollWidth <= el.clientWidth + 1 && el.offsetTop === covers[0].offsetTop)));
 }
-async function checkToolsForLiving(page, touch = false) {
-  const section = page.locator('#tools-for-living');
-  const cards = section.locator('.tool-card');
-  assert.equal(await section.count(), 1);
-  assert.equal(await cards.count(), 3);
-  assert.deepEqual(await cards.locator('strong').allTextContents(), ['Treadmill Desk', 'Logitech G600', 'AutoHotkey']);
-  assert.equal(await section.locator('.tool-detail:visible').count(), 0);
-  assert(await cards.evaluateAll(els => els.every(el => el.offsetTop === els[0].offsetTop && el.scrollWidth <= el.clientWidth + 1)), 'Three equal, non-overflowing cards on one row');
-  for (let i = 0; i < 3; i++) {
-    const card = cards.nth(i);
-    if (touch) await card.tap(); else await card.click();
-    assert.equal(await card.getAttribute('aria-expanded'), 'true');
-    assert.equal(await section.locator('.tool-detail:visible').count(), 1);
-    assert(await section.locator('#' + await card.getAttribute('aria-controls')).isVisible());
-    await noOverflow(page);
-  }
-  if (touch) await cards.nth(2).tap(); else await cards.nth(2).press('Escape');
-  assert.equal(await section.locator('.tool-detail:visible').count(), 0);
+async function checkProfile(page) {
+  assert.equal(await page.locator('#tools-for-living, .quirks, .figuring').count(),0);
+  assert.equal(await page.locator('.lanes ul').count(),3);
+  assert(await page.locator('.lanes ul').evaluateAll(lists => lists.every(list =>
+    getComputedStyle(list).display === 'grid' && list.lastElementChild.offsetTop > list.firstElementChild.offsetTop)));
+  assert(await page.locator('.wave-field').evaluate(el => Number(getComputedStyle(el).opacity) > .05));
+  assert(await page.locator('.memoir').evaluate(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'));
+  assert.equal(await page.locator('.desktop-about-intro,.profile-family-fact').filter({hasText:'Colonia Progreso'}).count(),0);
 }
 
 async function height(page) { return page.evaluate(() => document.documentElement.scrollHeight); }
@@ -208,7 +189,7 @@ try {
       assert.equal(await principles.locator('dt:visible').count(),8);
       assert(await main.locator('a[href="/stats/?date=2025-08-19#daily"]').isVisible());
       await checkFavorites(page);
-      await checkToolsForLiving(page, false);
+      await checkProfile(page);
       assert(await main.locator('[data-lane=do] a[href="/books/"]').isVisible());
       assert.equal(await principles.locator('.principle-card').count(), 18);
       assert.equal(await principles.locator('.principle-card:visible').count(), 0);
@@ -252,7 +233,7 @@ try {
       await profile.locator('#principles summary').tap();
       assert.equal(await profile.locator('.principle-card:visible').count(),18);
       await checkFavorites(page);
-      await checkToolsForLiving(page, true);
+      await checkProfile(page);
       await open(page, '#memory-heading');
       await page.waitForURL(url => url.hash === '#cultural-favorites');
       assert(await profile.locator('[data-lane=do] a[href="/books/"]').isVisible());

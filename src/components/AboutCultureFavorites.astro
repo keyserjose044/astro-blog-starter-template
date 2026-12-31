@@ -1,15 +1,5 @@
 ---
 import VisitQuote from './VisitQuote.astro';
-const bookNotes = [
-  'The man who reads so much that he has to go out and live it.',
-  'A rule so absurd that its name became shorthand for a whole predicament.',
-  'A man who can find the words for everything except speaking for himself in love.'
-];
-const listeningNotes = [
-  'In the Farewell, listen for the orchestra getting smaller and smaller.',
-  'From four players to eight, two very different worlds of strings.',
-  'For the opening of the Fifth, a few woodwinds and then that tune in the violins.'
-];
 const books = [
   { title: 'Don Quijote', author: 'Miguel de Cervantes', color: '#073e40' },
   { title: 'Catch-22', author: 'Joseph Heller', color: '#aa2216' },
@@ -23,7 +13,7 @@ const composers = [
 ---
 <section id="cultural-favorites" class="favorites" aria-labelledby="favorites-heading">
   <div class="heading">
-    <h2 id="favorites-heading">The Pieces I Carry With Me</h2>
+    <h2 id="favorites-heading">My favorite things</h2>
     <a href="/inspirations/">Inspirations <span aria-hidden="true">→</span></a>
   </div>
   <div class="collections">
@@ -33,7 +23,7 @@ const composers = [
         {books.map(({ title, author, color }, i) => (
           <li style={`--column:${i * 50}%;--jacket:${color}`}>
             <div class="cover"><strong>{title}</strong></div>
-            <span class="author">{author}</span><p class="annotation">{bookNotes[i]}</p>
+            <span class="author">{author}</span>
           </li>
         ))}
       </ul>
@@ -48,7 +38,7 @@ const composers = [
               <strong>{name}</strong>
               <ul class="works">
                 {works.map(work => <li>{work}</li>)}
-              </ul><p class="annotation">{listeningNotes[i]}</p>
+              </ul>
             </div>
           </li>
         ))}
@@ -59,51 +49,8 @@ const composers = [
     <h3>Quotes</h3>
     <VisitQuote variant="favorites" />
   </div>
-  <div class="shelves">
-    {['albums','art'].map(kind => <div>
-      <a href={kind==='albums'?'/music/albums/':'/art/'}>{kind==='albums'?'Albums I’ve heard':'Art I’ve spent time with'} →</a>
-      <ul data-shelf={kind}></ul>
-    </div>)}
-  </div>
 </section>
-<script>
-  import type { MediaIndex } from '../utils/snapshotMedia';
-  // Use the same public, dated records as Snapshot. Gallery links work offline.
-  const shelves = document.querySelectorAll<HTMLElement>('[data-shelf]');
-  async function fillShelves() {
-    const response = await fetch('/data/snapshot/2026.json');
-    if (!response.ok) return;
-    const media: MediaIndex = await response.json();
-    for (const shelf of shelves) {
-      const keys = Object.keys(media).filter(key => key.startsWith(shelf.dataset.shelf + ':') && media[key].image && media[key].title).sort();
-      const chosen = new Set([keys[0], keys[Math.floor(keys.length/2)], keys.at(-1)]);
-      for (const key of chosen) {
-        if (!key) continue;
-        const item = media[key];
-        const link = document.createElement('a');
-        link.href = '/stats/?date=' + key.split(':')[1] + '#daily';
-        const img = new Image();
-        img.alt = '';
-        img.loading = 'lazy';
-        img.onerror = () => img.remove();
-        img.src = item.image;
-        link.append(img, item.title);
-        const li = document.createElement('li');
-        li.append(link);
-        shelf.append(li);
-      }
-    }
-  }
-  if (shelves.length) fillShelves().catch(() => {});
-</script>
 <style>
-  .favorites .annotation { font:italic .94rem/1.35 Georgia,serif; margin:.4rem 0; color:#475665 }
-  .shelves { display:grid; grid-template-columns:1fr 1fr; gap:1rem; padding-top:1rem }
-  .shelves ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.7rem; margin-top:.6rem }
-  .shelves :global(li a) { display:block; font-size:.82rem; overflow-wrap:anywhere }
-  .shelves :global(img) { display:block; aspect-ratio:1; width:100%; object-fit:contain; margin:0 auto .5rem; border-radius:6px }
-  @container (max-width:740px) { .shelves { grid-template-columns:1fr } }
-
   .favorites, .favorites * { box-sizing: border-box; }
   .favorites {
     container-type: inline-size; max-width: 1520px; margin: 0 auto .85rem; scroll-margin-top: 5rem;
@@ -120,10 +67,10 @@ const composers = [
   .favorites a:focus-visible { outline: 3px solid #2059c3; outline-offset: 3px; border-radius: 3px; }
   .favorites a:hover { text-decoration: underline; }
   .heading a { font-size: .9rem; }
-  .collections { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1rem,3vw,3rem); margin: 1rem 0 1.3rem; }
+  .collections { max-width:1060px; margin-inline:auto; display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(1rem,3vw,3rem); margin: 1rem auto 1.3rem; }
   .collections > div { display: flex; flex-direction: column; position: relative; min-width: 0; }
   .favorites h3 { margin: 0 0 .75rem; font-size: 1.16rem; letter-spacing: -.015em; }
-  .favorites h3 a::after { position: absolute; content: ''; inset: 0; z-index: 1; }
+
   .books { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.65rem,1.7vw,1.6rem); }
   .books li { text-align: center; container-type: inline-size; }
   /* Three jacket illustrations above three portraits in one 1254 × 1254 print. */
@@ -155,7 +102,7 @@ const composers = [
   .works { display: flex; flex-wrap: wrap; gap: .08rem 0; color: #465463; font-size: clamp(.9rem,1.2vw,1.04rem); }
   .works li { margin-top: .2rem; }
   .works li + li::before { content: '·'; margin: 0 .55rem; color: #826631; }
-  .quotations { margin: 0 0 1.05rem; }
+  .quotations { max-width:1060px; margin:0 auto; }
   .quotations h3 { color: #67518e; margin: 0 0 .45rem; }
   @container (max-width: 880px) {
     .works { display: block; }
@@ -166,7 +113,7 @@ const composers = [
     .favorites h2 { font-size: clamp(1.18rem,5.55vw,1.5rem); }
     .favorites a { color: #1649c9; }
     .heading a { font-size: .82rem; }
-    .collections { margin: .8rem 0; gap: 1.1rem; }
+    .collections { margin: .8rem auto; gap: 1.1rem; }
     .favorites h3 { font-size: 1rem; margin-bottom: .6rem; }
     .books { gap: 10px; }
     .author { margin-top: .65rem; font-size: .78rem; }
