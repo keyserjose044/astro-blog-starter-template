@@ -21,20 +21,17 @@ const lanes = [
     ['✒️','Calligraphy'],['🎙️','Auctioneer calling'],['🤹','Juggling'],['🚲','Unicycling'],['🔌','Electronics'],['✈️','Flying a plane'],['🎵','Harmonica']
   ]}
 ];
-const principles = [
-  ['Faith and humility','When something goes well, I try to remember how much of what got me there was given to me by God.'],
-  ['Treasure the ordinary','I can count on remembering a graduation. A Tuesday with my family needs a little help. That’s where the diary comes in.'],
-  ['Time is finite','It’s a funny thing to count the days since I was born. The number I’d really like to know is how many I have left.'],
-  ['Be a beginner','I’d like to keep walking into rooms where everyone else knows the steps.'],
-  ['Practice self-mastery','I can be angry and still take a moment to decide what I want to say.'],
-  ['Make something useful','If a spreadsheet saves me hours, I want somebody else to be able to make a copy.'],
-  ['Be honest with myself','When I say I have no time for something, I can open my log and see what I made time for instead.'],
-  ['Leave room for living','If keeping track of an experience starts getting in the way of enjoying it, the system needs to change.']
-];
 const introduction = [
-  'I’m a PhD student in civil engineering. My research focuses on concrete.',
-  'That’s me at the table in the family photo. My brother, my dad and both of my grandfathers are also named José. Including uncles and cousins, there are at least eleven of us.',
-  'I started keeping a diary in 2022. As I began recording more of my daily life, the diary grew into LifeLoggerz.'
+  'I study concrete for my PhD in civil engineering.',
+  'I’m the one drawing at the table. My dad, my brother and both grandfathers are also named José. Counting uncles and cousins, there are at least eleven of us.',
+  'I started keeping a diary in 2022. Alongside it, I kept a spreadsheet of how I spent my time. Together they became LifeLoggerz.'
+];
+
+// Short accounts of days already published in My Eras.
+const memories = [
+  ['2025-08-19', 'August 19, 2025', 'I meant to play guitar for ten minutes while I watered the apple trees. I played for fifty.'],
+  ['2026-06-02', 'June 2, 2026', 'My brother and I took our first cumbia class together.'],
+  ['2024-07-03', 'July 3, 2024', 'I played guitar at the university and again when I got home. Five hours altogether.']
 ];
 
 const structuredData = {
@@ -61,7 +58,7 @@ const structuredData = {
 >
   <div slot="hero" id="family-roots" class="about-me-hero">
     <div class="profile-intro">
-      <h1>Hi, I’m José.</h1>
+      <h1>Hi, I’m <span class="signature">José.</span></h1>
       <p>{introduction[0]}</p>
     </div>
     <AboutPhotoBubble
@@ -76,39 +73,54 @@ const structuredData = {
       bubbleBottom="40%"
       bubbleLeft="45%"
     >
-      <div slot="portrait-aside" class="desktop-about-intro">
-        <h1 id="about-me-title">Hi, I’m José.</h1>
-        {introduction.map((line,i) => <p class:list={{'about-me-lede':i===0}}>{line}</p>)}
+      <div slot="portrait-aside" class="profile-bio">
+        <div class="desktop-about-intro">
+          <h1 id="about-me-title">Hi, I’m <span class="signature">José.</span></h1>
+          {introduction.map((line,i) => <p class:list={{'about-me-lede':i===0}}>{line}</p>)}
+        </div>
+        <div class="profile-intro profile-family-fact">{introduction.slice(1).map(line => <p>{line}</p>)}</div>
+        <aside class="diary" id="day-rhythm-title" aria-label="From my diary">
+          <div class="diary-heading">
+            <strong>From my diary</strong>
+            <div hidden data-diary-controls>
+              <button type="button" aria-label="Previous memory">‹</button>
+              <button type="button" aria-label="Next memory">›</button>
+            </div>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            {memories.map(([date,label,story],i) => (
+              <div data-memory hidden={i!==0}>
+                <p>{story}</p>
+                <a href={day(date)}><time datetime={date}>{label}</time> · Daily Snapshot →</a>
+              </div>
+            ))}
+          </div>
+        </aside>
       </div>
     </AboutPhotoBubble>
-    <div class="profile-intro profile-family-fact">{introduction.slice(1).map(line => <p>{line}</p>)}</div>
   </div>
 
   <div class="about-me-page memoir">
     <LifePhilosophy full />
-    <section class="chapter eras">
-      <div>
-        <h2>From the archive</h2>
-        <ul class="milestones">
-          <li><b>2022</b> Started keeping a diary.</li>
-          <li><b>2023</b> Logged nearly 40 hours of audiobooks in July.</li>
-          <li><b>2024</b> Played five hours of guitar on <a href={day('2024-07-03')}>July 3</a>, between university and home.</li>
-          <li><b>2026</b> Took my first cumbia class with my brother on <a href={day('2026-06-02')}>June 2</a> and started piano in November.</li>
-        </ul>
-        <a href="/stories/eras/">Explore my eras →</a>
+    <details id="principles" class="principles">
+      <summary id="principles-title">The 18 principles I try to live by</summary>
+      <div class="principle-groups">
+        {worldviewGroups.map((group,i) => <section id={'principles-group-'+i}>
+          <h3 id={'worldview-'+group.title.toLowerCase().replace(/[^a-z]+/g,'-')}>{group.title}</h3>
+          {group.items.map(item => <div class="principle-card"><h4>{item.title}</h4><p>{item.text}</p></div>)}
+        </section>)}
       </div>
-      <aside id="day-rhythm-title">
-        <img src="/images_webp/stilllife.webp" loading="lazy" alt="A guitar, books and a laptop together on a table" />
-        <div><small>From my diary · August 19, 2025</small>
-        <h3>Ten minutes under the apple trees</h3>
-        <p>I figured I’d play for ten minutes while I watered the apple trees. By the time I put the guitar down, I’d played for fifty.</p>
-        <a href={day('2025-08-19')}>Open that day’s Snapshot →</a></div>
-      </aside>
-    </section>
+    </details>
     <section class="chapter" id="how-i-live-title">
-      <h2 id="capability-title">My pursuits</h2>
-      <div class="lanes desktop-pursuit-lanes">
-        {lanes.map(lane => <div class="desktop-pursuit-lane" data-lane={lane.id}><h3>{lane.title}</h3>
+      <div class="section-heading">
+        <h2 id="capability-title">My pursuits</h2>
+        <a href="/pursuits/">Explore pursuits →</a>
+      </div>
+      <div class="lane-choices" role="group" aria-label="Pursuit lists" hidden>
+        {lanes.map((lane,i) => <button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'lane-'+lane.id}>{lane.title}</button>)}
+      </div>
+      <div class="lanes">
+        {lanes.map(lane => <div id={'lane-'+lane.id} data-lane={lane.id}><h3>{lane.title}</h3>
           <ul class="desktop-pursuit-list">{lane.items.map(([icon,label,href]) => (
             <li>{href
               ? <a href={href}><span class="pursuit-icon" aria-hidden="true">{icon}</span><strong>{label}</strong><span class="pursuit-arrow" aria-hidden="true">→</span></a>
@@ -120,29 +132,57 @@ const structuredData = {
       <div class="habits">
         <p><strong>Daily habits</strong> Scripture, dictionary reading and journaling.</p>
         <p><strong>Personal choices</strong> No alcohol or recreational drugs, little social media and no daily reliance on caffeine.</p>
-        <a href="/pursuits/">Explore pursuits →</a>
       </div>
-    </section>
-    <section id="principles" class="chapter">
-      <h2 id="principles-title">Principles I try to live by</h2>
-      <dl>{principles.map(([title,text]) => <div><dt>{title}</dt><dd>{text}</dd></div>)}</dl>
-      <details>
-        <summary>Read all 18 principles</summary>
-        {worldviewGroups.map((group,i) => <section id={'principles-group-'+i}>
-          <h3 id={'worldview-'+group.title.toLowerCase().replace(/[^a-z]+/g,'-')}>{group.title}</h3>
-          {group.items.map(item => <p class="principle-card"><strong>{item.title}.</strong> {item.text}</p>)}
-        </section>)}
-      </details>
     </section>
     <AboutCultureFavorites />
     <section class="chapter farewell">
-      <p>Years from now, God willing, I’ll be able to look back through these records and remember the ordinary days I spent with the people I love.</p>
-      <h2>Today I have lived.</h2>
-      <nav aria-label="Keep exploring"><a href="/stats/">Explore the archive</a><a href="/blog/">Read my writing</a><a href="mailto:lifeloggerz.official@gmail.com">Get in touch</a></nav>
+      <p>When I look at that photograph of my family, I wonder what we talked about around the table that day. That’s the kind of thing I write down now.</p>
+      <h2>“Today I have lived.”</h2>
+      <nav aria-label="Keep exploring"><a href="/stories/eras/">My eras</a><a href="/stats/">Explore the archive</a><a href="/blog/">Read my writing</a><a href="mailto:lifeloggerz.official@gmail.com">Get in touch</a></nav>
     </section>
   </div>
 
   <script>
+    const diary = document.querySelector<HTMLElement>('[data-diary-controls]')!;
+    const entries = [...document.querySelectorAll<HTMLElement>('[data-memory]')];
+    let current = 0;
+    diary.hidden = false;
+    diary.querySelectorAll('button').forEach((button,i) => {
+      button.addEventListener('click', () => {
+        current = (current + (i ? 1 : -1) + entries.length) % entries.length;
+        entries.forEach((entry,index) => entry.hidden = current !== index);
+      });
+    });
+
+    // Keep all three lists readable without JavaScript and on wider screens.
+    const compact = matchMedia('(max-width: 899px), (max-width: 1024px) and (pointer: coarse)');
+    const choices = document.querySelector<HTMLElement>('.lane-choices')!;
+    const lists = [...document.querySelectorAll<HTMLElement>('.lanes [data-lane]')];
+    let selected = 0;
+    function showLane(index:number) {
+      selected = index;
+      choices.hidden = !compact.matches;
+      choices.querySelectorAll('button').forEach((button,i) => {
+        button.setAttribute('aria-pressed', String(i === selected));
+        lists[i].hidden = compact.matches && i !== selected;
+      });
+    }
+    choices.querySelectorAll('button').forEach((button,i) => button.addEventListener('click', () => showLane(i)));
+    compact.addEventListener('change', () => showLane(selected));
+    showLane(0);
+
+    const headings = document.querySelectorAll('#capability-title, #favorites-heading');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const {target,isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          target.classList.add('in-view');
+          observer.unobserve(target);
+        }
+      });
+      headings.forEach(heading => observer.observe(heading));
+    }
+
     // Older mobile and desktop favorites bookmarks now share a single target.
     function redirectRetiredAnchor() {
       const aliases:Record<string,string> = {
@@ -151,6 +191,8 @@ const structuredData = {
         'life-heading':'how-i-live-title','life-0':'how-i-live-title','life-1':'principles','life-2':'how-i-live-title','life-3':'principles'
       };
       const id = location.hash.slice(1);
+      const lane = ['pursuits-now','pursuits-more','pursuits-learn'].indexOf(id);
+      if (lane >= 0) showLane(lane);
       const node = document.getElementById(Object.hasOwn(aliases,id) ? aliases[id] : id);
       const details = node?.closest('details');
       if (details) details.open = true;
@@ -173,63 +215,3 @@ const structuredData = {
   <script is:inline src="/js/about-family-roots-quick-facts.js?v=20260808-quick-facts-v2"></script>
   <script is:inline src="/js/about-family-roots-mobile-fit.js?v=20260809-mobile-fit-v4"></script>
 </AboutLayout>
-
-
-
-<style is:global>
-  .profile-page .profile-family-fact { background:none; border:0; padding:1rem 0; font:inherit; text-wrap:pretty }
-  .profile-family-fact p + p { margin-top:.65rem }
-  .memoir { max-width:1520px; margin:auto; display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; padding:1rem 0; line-height:1.6; color:#182b45; font-size:1rem }
-  .memoir :is(section,[id]) { scroll-margin-top:5rem }
-  .memoir > section { order:0; min-width:0; box-sizing:border-box; background:rgba(255,255,255,.96); border:1px solid #dfe3e7; border-radius:18px; box-shadow:0 4px 12px #1b37780c }
-  .memoir .chapter { padding:clamp(1rem,2vw,1.8rem) }
-  .memoir .chapter .milestones { list-style:none; padding:0; margin:1rem 0 }
-  .memoir .milestones li { padding:.55rem 0; border-bottom:1px solid #e5eaf1 }
-  .memoir .milestones b { color:#174cbc; margin-right:.7rem }
-  .memoir .chapter :is(h2,h3,p,dd,ul) { margin:0 }
-  .memoir .chapter h2 { font-size:clamp(1.55rem,2.5vw,2.15rem); letter-spacing:-.035em; line-height:1.15; margin-bottom:1rem }
-  .memoir .chapter h3 { font-size:1.1rem; line-height:1.3; margin:.6rem 0 }
-  .memoir .chapter p { margin-bottom:.8rem }
-  .memoir .chapter a { color:#174cbc; text-underline-offset:.18em }
-  .memoir #philosophy { display:block; order:0; margin:0; text-align:center; background:linear-gradient(#fffcf4,#fff); padding:2rem .5rem 1rem }
-  #philosophy.full .phrase { justify-content:center; font-size:clamp(1.4rem,9cqi,3.2rem) }
-  #philosophy.full .verbs { display:flex }
-  #philosophy.full .verbs span:not(.current) { display:none }
-  #philosophy.full .note { background:none; padding:0; margin:0 auto 1.2rem; max-width:36rem }
-  #philosophy.full .count strong { font-size:1.35rem; display:block }
-  #philosophy.full blockquote { font:italic 1.22rem/1.4 Georgia,serif; margin:1rem 0 .3rem }
-  #philosophy.full .essay { display:block; max-width:43rem; text-align:left; margin:auto; border-color:#dbc797 }
-  #philosophy.full .essay p,.memoir .farewell p { font:1.12rem/1.58 Georgia,serif; margin:0 auto .7rem; max-width:43rem }
-  .memoir .eras { display:grid; grid-template-columns:1.5fr 1fr; align-items:center; gap:4% }
-  .memoir .eras aside { background:#faf5e9; border-radius:1rem; overflow:hidden }
-  .memoir .eras aside div { padding:1rem }
-  .memoir .eras small { font-weight:700; color:#805518 }
-  .memoir .chapter img { display:block; width:100%; margin:0; box-shadow:none; aspect-ratio:2/1; object-fit:cover }
-  .memoir .lanes { margin:1rem 0 }
-  .memoir .lanes h3 { margin:0 0 .6rem }
-  .memoir .lanes a { text-decoration:none }
-  .memoir .habits { display:flex; flex-wrap:wrap; gap:.6rem 1.6rem; align-items:center; font-size:.92rem }
-  .memoir .habits p { margin:0 }
-  .memoir .habits strong { margin-right:.35rem }
-  .memoir dl { display:grid; gap:1rem; margin:1.3rem 0 }
-  .memoir dl { grid-template-columns:1fr 1fr; column-gap:3rem }
-  .memoir dt { font-weight:bold; color:#153f87 }
-  .memoir summary { cursor:pointer; font-weight:bold; color:#174cbc; padding:.6rem 0 }
-  .memoir .farewell { text-align:center; background:#fffcf4 }
-  .memoir .farewell h2 { font:italic clamp(2rem,4vw,3.5rem) Georgia,serif; margin:1.4rem auto }
-  .memoir .farewell nav { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem 1.4rem }
-  .memoir #cultural-favorites { width:100%; margin:0 }
-  @media(max-width:1150px) {
-    .memoir .lanes ul { grid-template-columns:1fr }
-  }
-  @media(max-width:850px),(max-width:1024px) and (pointer:coarse) {
-    .memoir .lanes,.memoir .eras,.memoir dl { display:grid; grid-template-columns:1fr; gap:1rem }
-    .memoir .lanes ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; list-style:none; gap:.25rem .5rem }
-    .memoir .lanes li { margin:0; font-size:.88rem; line-height:1.25 }
-    .memoir .lanes li > :is(span,a) { display:flex; align-items:center; gap:.4rem; min-height:44px; border-bottom:1px solid #e5eaf1 }
-    .memoir .pursuit-icon { font-size:1.1rem }
-    .memoir .pursuit-arrow { display:none }
-    .memoir .farewell { text-align:left }
-    .memoir .farewell h2 { text-align:center }
-  }
-</style>
