@@ -81,16 +81,16 @@
   }
   .desktop-about-intro h1 {
     margin: 0 0 .65rem;
-    font-size: clamp(2.25rem, 4.25vw, 3.65rem);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
     line-height: 1.03;
     letter-spacing: -.05em;
   }
   .desktop-about-intro p {
-    margin: 0 0 1rem;
+    margin: 0 0 .7rem;
     max-width: 65ch;
     color: #1c2c42;
-    line-height: 1.58;
-    font-size: clamp(1rem,1.28vw,1.14rem);
+    line-height: 1.48;
+    font-size: clamp(1rem,1.18vw,1.05rem);
   }
   .desktop-about-intro .about-me-lede { font-size: clamp(1.04rem, 1.35vw, 1.2rem); font-weight: 650; color: #263752; }
 }
@@ -110,7 +110,7 @@
 
 /* The site wave field stays visible through the entire profile. */
 .profile-page .profile-family-fact {
-  padding:1rem 0 0; background:none; border:0; font:inherit; text-wrap:pretty;
+  padding:.65rem 0 0; background:none; border:0; font:inherit; text-wrap:pretty;
 }
 .profile-family-fact p + p { margin-top:.65rem }
 .profile-page .about-me-hero .about-photo-actions > .about-photo-action {
@@ -133,17 +133,17 @@
   color:#122342;
   font-size:1rem;
   line-height:1.5;
-  padding:1rem 0;
+  padding:.5rem 0;
 }
 .memoir :is(section,[id]) { scroll-margin-top:5rem }
 .memoir > section {
   box-sizing:border-box; width:100%; min-width:0;
-  padding:clamp(1.5rem,3vw,2.6rem) 0;
+  padding:clamp(1.1rem,2.1vw,1.9rem) 0;
   background:none; box-shadow:none; border:0; border-top:var(--line); border-radius:0;
 }
 .memoir .chapter :is(h2,h3,p,ul) { margin:0 }
 .memoir .chapter h2,.memoir #favorites-heading {
-  font-size:clamp(1.7rem,2.6vw,2.35rem); letter-spacing:-.04em; line-height:1.15;
+  font-size:clamp(1.42rem,2.55vw,2.15rem); letter-spacing:-.04em; line-height:1.15;
 }
 .memoir .chapter a,.memoir .heading a,.memoir .collections a {
   color:var(--link); font-weight:700; text-decoration:none; text-underline-offset:.2em;
@@ -160,8 +160,8 @@
   margin:0; padding-bottom:1rem; background:none; border:0; border-top:var(--line); border-radius:0; box-shadow:none;
 }
 #philosophy.full .lead { align-self:end }
-#philosophy.full h2,.memoir .memory time {
-  line-height:1.4; font-size:.85rem; font-weight:700; color:var(--link); letter-spacing:.08em; text-transform:uppercase;
+#philosophy.full h2,.profile-bio .diary-heading strong {
+  line-height:1.4; font-size:.8rem; font-weight:800; color:#174aba; letter-spacing:.08em; text-transform:uppercase;
 }
 #philosophy.full .phrase { font-size:clamp(1.4rem,9.5cqi,3.25rem); margin:.15rem 0 }
 #philosophy.full .phrase button { background:none; border:1px solid #1748bb55; border-radius:50% }
@@ -202,21 +202,18 @@
 .memoir .habits { display:flex; gap:1rem 3rem; align-items:baseline; font-size:.95rem }
 .memoir .habits strong { margin-right:.4rem }
 .memoir #cultural-favorites { margin:0; background:none; box-shadow:none; border-radius:0; padding-inline:0 }
-.memoir .memory { display:grid; grid-template-columns: .8fr 1.2fr; align-items:center; gap:clamp(1rem,5vw,4rem) }
-.memoir .memory img { display:block; width:100%; margin:0; border-radius:12px; box-shadow:none; aspect-ratio:1.9; object-fit:cover }
-.memoir .memory h2 { margin:.35rem 0 .8rem }
-.memoir .memory p { font:1.24rem/1.45 Georgia,serif; max-width:48ch; margin:0 0 .5rem }
-.memoir .memory a { display:inline-block; margin-top:.45rem }
 .memoir .farewell { text-align:center }
 .memoir .farewell p { text-wrap:balance; max-width:52ch; margin:auto; font:1.15rem/1.5 Georgia,serif }
 .memoir .farewell h2 { font:italic clamp(1.9rem,4vw,3.4rem)/1.2 Georgia,serif; margin:.6rem auto 1.35rem }
 .memoir .farewell nav { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem 1.6rem }
 @media (max-width:1130px) {
-  .memoir .lanes ul { grid-template-columns:1fr }
+  .memoir .lanes { gap:1rem }
+  .memoir .lanes li { font-size:.84rem; overflow-wrap:anywhere }
+  .memoir .pursuit-arrow { display:none }
   .memoir .habits { gap:1.5rem }
 }
 @media (max-width:899px),(max-width:1024px) and (pointer:coarse) {
-  .memoir #philosophy,.memoir .lanes,.memoir .memory,.principle-groups { grid-template-columns:minmax(0,1fr); gap:1rem }
+  .memoir #philosophy,.memoir .lanes,.principle-groups { grid-template-columns:minmax(0,1fr); gap:.6rem }
   #philosophy.full .essay { grid-column:1; grid-row:auto }
   #philosophy.full .lead,#philosophy.full .note { text-align:center; margin:auto; width:100% }
   #philosophy.full .phrase { justify-content:center; font-size:clamp(1.35rem,9cqi,2.4rem) }
@@ -227,6 +224,65 @@
   .memoir .lanes strong { min-width:0; overflow-wrap:anywhere }
   .memoir .pursuit-arrow { display:none }
   .memoir .habits { display:grid; gap:.55rem }
-  .memoir .memory p,.memoir .farewell p { font-size:1.08rem }
+  .memoir .farewell p { font-size:1.08rem }
   .memoir .farewell nav { display:grid; grid-template-columns:auto auto; font-size:.93rem; gap:.8rem 1.6rem }
+}
+
+/* Echo the homepage title and heading accents without duplicating the homepage scripts. */
+.about-me-hero .signature {
+  background:linear-gradient(105deg,#214fbd 4%,#69389f 46%,#007862 88%);
+  background-clip:text; color:transparent;
+}
+.memoir :is(#capability-title,#favorites-heading) { position:relative; padding-bottom:.14em }
+.memoir :is(#capability-title,#favorites-heading)::after {
+  content:""; position:absolute; bottom:0; left:0; width:88%; height:4px;
+  background:linear-gradient(90deg,#285dea,#61c9c0); transform-origin:left;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .memoir :is(#capability-title,#favorites-heading).in-view::after { animation:profile-line .7s ease-out }
+  .about-me-hero .signature { background-size:175% 100%; animation:profile-ink 1.5s ease-out both }
+}
+@keyframes profile-line { from { transform:scaleX(0) } }
+@keyframes profile-ink { from { background-position:100% } to { background-position:50% } }
+@media (forced-colors:active) {
+  .about-me-hero .signature { background:none; color:CanvasText }
+}
+.profile-bio { min-width:0; text-align:left; color:#132342 }
+.profile-bio .diary { border-left:3px solid #295acf; padding:0 0 .1rem 1rem; margin-top:.45rem }
+.diary-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem }
+.diary-heading button,.lane-choices button {
+  background:none; color:#1647ad; font:inherit; cursor:pointer; border:0;
+  min-height:44px; min-width:44px; padding:0; border-radius:9px;
+}
+.diary-heading button { font-size:1.75rem; line-height:1; font-weight:700 }
+.diary-heading button:hover,.lane-choices button:hover { background:#2757c917 }
+.profile-bio .diary p { margin:0 0 .45rem; font:1.08rem/1.4 Georgia,serif; color:#1b2942; text-wrap:pretty }
+.profile-bio .diary a { font-size:.92rem; font-weight:700; text-decoration:none; color:#1647ad }
+.profile-bio .diary a:hover { text-decoration:underline }
+.profile-bio [hidden],.memoir [hidden] { display:none }
+@media (max-width:899px),(max-width:1024px) and (pointer:coarse) {
+  .about-me-hero .about-photo-feature { display:flex; flex-direction:column }
+  .about-me-hero .profile-bio { order:2 }
+  .about-me-hero .profile-intro h1 { font-size:clamp(2rem,9vw,2.7rem) }
+  .profile-bio .profile-family-fact { text-align:left; font-size:.97rem; line-height:1.43 }
+  .profile-bio .diary { margin:.7rem 0; padding-left:.7rem }
+  .profile-bio .diary p { font-size:1rem; margin-bottom:.24rem }
+  .memoir .section-heading a,.memoir .heading a { font-size:.82rem }
+  .memoir .lane-choices:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); gap:.25rem; margin:.85rem 0 .3rem }
+  .lane-choices button { font-size:.9rem; font-weight:700; border:1px solid #184bb84d }
+  .lane-choices button[aria-pressed=true] { background:#2459c51a; border-color:#1649b9; box-shadow:inset 0 -2px #1649b9 }
+  .memoir .lanes { margin:.3rem 0 .75rem }
+  .lane-choices:not([hidden]) + .lanes > div { border:0; padding:0 }
+  .lane-choices:not([hidden]) + .lanes h3 { display:none }
+  .memoir .habits { font-size:.9rem }
+  #philosophy.full .essay p { font-size:1rem; line-height:1.4 }
+  #philosophy.full .essay p + p { margin-top:.55rem }
+  #philosophy.full .count strong { display:inline; font-size:1.06rem }
+  #philosophy.full .count { font-size:.82rem }
+  #philosophy.full blockquote { margin:.5rem 0 .2rem; line-height:1.35 }
+  .memoir #philosophy { padding-bottom:.25rem }
+  .memoir .principles { margin-bottom:.5rem }
+}
+@media (min-width:769px) and (max-width:899px) {
+  .about-me-hero .profile-bio { max-width:660px; margin:auto }
 }

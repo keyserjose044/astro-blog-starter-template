@@ -53,13 +53,30 @@ async function checkFavorites(page) {
 }
 async function checkProfile(page) {
   assert.equal(await page.locator('#tools-for-living, .quirks, .figuring').count(),0);
-  assert.equal(await page.locator('.lanes ul').count(),3);
-  assert(await page.locator('.lanes ul').evaluateAll(lists => lists.every(list =>
-    getComputedStyle(list).display === 'grid' && list.lastElementChild.offsetTop > list.firstElementChild.offsetTop)));
+  const choices = page.locator('.lane-choices');
+  const compact = await choices.isVisible();
+  assert.equal(compact, await page.evaluate(() => matchMedia('(max-width:899px),(max-width:1024px) and (pointer:coarse)').matches));
+  for (const [lane,count] of [['more',6],['learn',7],['do',9]]) {
+    if (compact) {
+      const choice = choices.locator('[aria-controls="lane-'+lane+'"]');
+      await choice.click();
+      assert.equal(await choice.getAttribute('aria-pressed'),'true');
+      assert.equal(await page.locator('.lanes ul:visible').count(),1);
+    }
+    const list = page.locator('[data-lane='+lane+'] ul');
+    assert.equal(await list.locator('li:visible').count(),count);
+    assert(await list.evaluate(el => getComputedStyle(el).display === 'grid' && el.lastElementChild.offsetTop > el.firstElementChild.offsetTop));
+  }
+  const diary = page.locator('#day-rhythm-title');
+  for (const [direction,date] of [['Next','2026-06-02'],['Next','2024-07-03'],['Next','2025-08-19'],['Previous','2024-07-03'],['Next','2025-08-19']]) {
+    await diary.getByRole('button',{name:direction+' memory'}).click();
+    assert.equal(await diary.locator('a:visible').getAttribute('href'),'/stats/?date='+date+'#daily');
+  }
+  await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
   assert(await page.locator('.wave-field').evaluate(el => Number(getComputedStyle(el).opacity) > .05));
   // A transparent wrapper alone still allows opaque cards to hide the wave field.
   const panels = page.locator([
-    '.about-photo-feature', '.about-photo-action', '.profile-family-fact', '.memoir',
+    '.about-photo-feature', '.about-photo-action', '.profile-family-fact', '.diary', '.memoir',
     '.memoir > section', '#philosophy .note', '#philosophy .essay', '.lanes > div',
     '.lanes li > a', '.lanes li > span', '.favorite-quote', '#principles',
     '#family-where-panel', '.about-photo-where-card'
@@ -195,12 +212,9 @@ try {
         const b = await intro.boundingBox();
         assert(a.x + a.width <= b.x + 1, 'Portrait and biography sit side by side');
       }
-      for (const [lane, count] of [['do', 9], ['more', 6], ['learn', 7]]) {
-        assert.equal(await main.locator('[data-lane=' + lane + '] li:visible').count(), count);
-      }
       assert.deepEqual(await main.locator(':scope > section, :scope > details').evaluateAll(nodes =>
-        nodes.map(el => el.id || el.className)), ['philosophy', 'principles', 'how-i-live-title', 'cultural-favorites', 'day-rhythm-title', 'chapter farewell']);
-      assert(await main.locator('a[href="/stats/?date=2025-08-19#daily"]').isVisible());
+        nodes.map(el => el.id || el.className)), ['philosophy', 'principles', 'how-i-live-title', 'cultural-favorites', 'chapter farewell']);
+      assert(await page.locator('a[href="/stats/?date=2025-08-19#daily"]').isVisible());
       await checkFavorites(page);
       await checkProfile(page);
       assert(await main.locator('[data-lane=do] a[href="/books/"]').isVisible());
@@ -243,7 +257,7 @@ try {
       assert.equal(await page.locator('.desktop-about-intro').isVisible(), false);
       assert(await page.locator('.profile-intro').first().isVisible());
       assert(await page.locator('.profile-family-fact').isVisible());
-      assert.equal(await profile.locator('.lanes li:visible').count(),22);
+      assert.equal(await profile.locator('.lanes li:visible').count(),9);
       await profile.locator('#principles summary').tap();
       assert.equal(await profile.locator('.principle-card:visible').count(),18);
       await checkFavorites(page);

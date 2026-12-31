@@ -23,8 +23,15 @@ const lanes = [
 ];
 const introduction = [
   'I study concrete for my PhD in civil engineering.',
-  'That’s me drawing at the table. My brother, my dad, both of my grandfathers and I are all named José. Counting uncles and cousins, there are at least eleven of us.',
-  'I started a diary in 2022. Alongside it, I began keeping track of how I spent my days. Those two records grew into LifeLoggerz.'
+  'I’m the one drawing at the table. My dad, my brother and both grandfathers are also named José. Counting uncles and cousins, there are at least eleven of us.',
+  'I started keeping a diary in 2022. Alongside it, I kept a spreadsheet of how I spent my time. Together they became LifeLoggerz.'
+];
+
+// Short accounts of days already published in My Eras.
+const memories = [
+  ['2025-08-19', 'August 19, 2025', 'I meant to play guitar for ten minutes while I watered the apple trees. I played for fifty.'],
+  ['2026-06-02', 'June 2, 2026', 'My brother and I took our first cumbia class together.'],
+  ['2024-07-03', 'July 3, 2024', 'I played guitar at the university and again when I got home. Five hours altogether.']
 ];
 
 const structuredData = {
@@ -51,7 +58,7 @@ const structuredData = {
 >
   <div slot="hero" id="family-roots" class="about-me-hero">
     <div class="profile-intro">
-      <h1>Hi, I’m José.</h1>
+      <h1>Hi, I’m <span class="signature">José.</span></h1>
       <p>{introduction[0]}</p>
     </div>
     <AboutPhotoBubble
@@ -66,12 +73,31 @@ const structuredData = {
       bubbleBottom="40%"
       bubbleLeft="45%"
     >
-      <div slot="portrait-aside" class="desktop-about-intro">
-        <h1 id="about-me-title">Hi, I’m José.</h1>
-        {introduction.map((line,i) => <p class:list={{'about-me-lede':i===0}}>{line}</p>)}
+      <div slot="portrait-aside" class="profile-bio">
+        <div class="desktop-about-intro">
+          <h1 id="about-me-title">Hi, I’m <span class="signature">José.</span></h1>
+          {introduction.map((line,i) => <p class:list={{'about-me-lede':i===0}}>{line}</p>)}
+        </div>
+        <div class="profile-intro profile-family-fact">{introduction.slice(1).map(line => <p>{line}</p>)}</div>
+        <aside class="diary" id="day-rhythm-title" aria-label="From my diary">
+          <div class="diary-heading">
+            <strong>From my diary</strong>
+            <div hidden data-diary-controls>
+              <button type="button" aria-label="Previous memory">‹</button>
+              <button type="button" aria-label="Next memory">›</button>
+            </div>
+          </div>
+          <div aria-live="polite" aria-atomic="true">
+            {memories.map(([date,label,story],i) => (
+              <div data-memory hidden={i!==0}>
+                <p>{story}</p>
+                <a href={day(date)}><time datetime={date}>{label}</time> · Daily Snapshot →</a>
+              </div>
+            ))}
+          </div>
+        </aside>
       </div>
     </AboutPhotoBubble>
-    <div class="profile-intro profile-family-fact">{introduction.slice(1).map(line => <p>{line}</p>)}</div>
   </div>
 
   <div class="about-me-page memoir">
@@ -90,8 +116,11 @@ const structuredData = {
         <h2 id="capability-title">My pursuits</h2>
         <a href="/pursuits/">Explore pursuits →</a>
       </div>
-      <div class="lanes desktop-pursuit-lanes">
-        {lanes.map(lane => <div class="desktop-pursuit-lane" data-lane={lane.id}><h3>{lane.title}</h3>
+      <div class="lane-choices" role="group" aria-label="Pursuit lists" hidden>
+        {lanes.map((lane,i) => <button type="button" aria-pressed={i===0?'true':'false'} aria-controls={'lane-'+lane.id}>{lane.title}</button>)}
+      </div>
+      <div class="lanes">
+        {lanes.map(lane => <div id={'lane-'+lane.id} data-lane={lane.id}><h3>{lane.title}</h3>
           <ul class="desktop-pursuit-list">{lane.items.map(([icon,label,href]) => (
             <li>{href
               ? <a href={href}><span class="pursuit-icon" aria-hidden="true">{icon}</span><strong>{label}</strong><span class="pursuit-arrow" aria-hidden="true">→</span></a>
@@ -106,16 +135,6 @@ const structuredData = {
       </div>
     </section>
     <AboutCultureFavorites />
-    <section class="chapter memory" id="day-rhythm-title">
-      <img src="/images_webp/stilllife.webp" loading="lazy" alt="A guitar and a laptop on a table" />
-      <div>
-        <time datetime="2025-08-19">August 19, 2025</time>
-        <h2>Why I keep a diary</h2>
-        <p>My log says I played guitar for 50 minutes that morning.</p>
-        <p>In my diary I can read the part I’d have forgotten. I was watering the apple trees and only meant to play for ten.</p>
-        <a href={day('2025-08-19')}>See that day’s Snapshot →</a>
-      </div>
-    </section>
     <section class="chapter farewell">
       <p>When I look at that photograph of my family, I wonder what we talked about around the table that day. That’s the kind of thing I write down now.</p>
       <h2>“Today I have lived.”</h2>
@@ -124,6 +143,46 @@ const structuredData = {
   </div>
 
   <script>
+    const diary = document.querySelector<HTMLElement>('[data-diary-controls]')!;
+    const entries = [...document.querySelectorAll<HTMLElement>('[data-memory]')];
+    let current = 0;
+    diary.hidden = false;
+    diary.querySelectorAll('button').forEach((button,i) => {
+      button.addEventListener('click', () => {
+        current = (current + (i ? 1 : -1) + entries.length) % entries.length;
+        entries.forEach((entry,index) => entry.hidden = current !== index);
+      });
+    });
+
+    // Keep all three lists readable without JavaScript and on wider screens.
+    const compact = matchMedia('(max-width: 899px), (max-width: 1024px) and (pointer: coarse)');
+    const choices = document.querySelector<HTMLElement>('.lane-choices')!;
+    const lists = [...document.querySelectorAll<HTMLElement>('.lanes [data-lane]')];
+    let selected = 0;
+    function showLane(index:number) {
+      selected = index;
+      choices.hidden = !compact.matches;
+      choices.querySelectorAll('button').forEach((button,i) => {
+        button.setAttribute('aria-pressed', String(i === selected));
+        lists[i].hidden = compact.matches && i !== selected;
+      });
+    }
+    choices.querySelectorAll('button').forEach((button,i) => button.addEventListener('click', () => showLane(i)));
+    compact.addEventListener('change', () => showLane(selected));
+    showLane(0);
+
+    const headings = document.querySelectorAll('#capability-title, #favorites-heading');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const {target,isIntersecting} of entries) {
+          if (!isIntersecting) continue;
+          target.classList.add('in-view');
+          observer.unobserve(target);
+        }
+      });
+      headings.forEach(heading => observer.observe(heading));
+    }
+
     // Older mobile and desktop favorites bookmarks now share a single target.
     function redirectRetiredAnchor() {
       const aliases:Record<string,string> = {
@@ -132,6 +191,8 @@ const structuredData = {
         'life-heading':'how-i-live-title','life-0':'how-i-live-title','life-1':'principles','life-2':'how-i-live-title','life-3':'principles'
       };
       const id = location.hash.slice(1);
+      const lane = ['pursuits-now','pursuits-more','pursuits-learn'].indexOf(id);
+      if (lane >= 0) showLane(lane);
       const node = document.getElementById(Object.hasOwn(aliases,id) ? aliases[id] : id);
       const details = node?.closest('details');
       if (details) details.open = true;
