@@ -51,7 +51,7 @@ async function checkFavorites(page) {
   }));
   await noOverflow(page);
   assert.equal(await favorites.locator('.upcoming a, .upcoming button').count(), 0);
-  assert(await favorites.locator('a[href="/books/"]').isVisible());
+  assert(await favorites.locator('h3 a[href="/books/"]').isVisible());
   assert(await favorites.locator('a[href="/music/composers/"]').isVisible());
   assert(await favorites.locator('.cover').evaluateAll(covers => covers.every(el =>
     el.scrollWidth <= el.clientWidth + 1 && el.offsetTop === covers[0].offsetTop)));
