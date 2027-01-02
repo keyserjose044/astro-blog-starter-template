@@ -64,7 +64,7 @@
     width: 100%;
     min-height: 38px;
     padding: .45rem .35rem;
-    font-size: .8rem;
+    font-size: .9rem;
     white-space: normal;
   }
   .about-me-hero .about-photo-where {
@@ -113,12 +113,19 @@
   padding:.65rem 0 0; background:none; border:0; font:inherit; text-wrap:pretty;
 }
 .profile-family-fact p + p { margin-top:.65rem }
-.profile-page .about-me-hero .about-photo-actions > .about-photo-action {
-  color:#173c88; background:transparent; border:1px solid #25498b61;
-  box-shadow:none; font-family:inherit; font-weight:700; border-radius:10px;
+/* Keep the waves between controls and give the labels a solid surface. */
+.profile-page .about-me-hero .about-photo-actions > .about-photo-action,
+.memoir .lane-choices button {
+  color:#1644aa; background:#e9f0ff; border:1px solid #bdcff6;
+  box-shadow:none; font-family:Atkinson,sans-serif; font-weight:700; border-radius:10px;
 }
-.profile-page .about-me-hero .about-photo-action:is(:hover,[aria-pressed=true],[aria-expanded=true]) {
-  color:#102e6c; background:#2459c719; border-color:#1748bb;
+.profile-page .about-me-hero .about-photo-actions > .about-photo-action:hover,
+.memoir .lane-choices button:hover {
+  background:#dbe7ff; border-color:#7299eb;
+}
+.profile-page .about-me-hero .about-photo-actions > .about-photo-action:is(:active,[aria-pressed=true],[aria-expanded=true]),
+.memoir .lane-choices button[aria-pressed=true] {
+  background:#1649c9; color:white; border-color:#1649c9;
 }
 #family-roots :is(.about-photo-where,.about-photo-where-card,.about-photo-roots-gallery,.about-photo-roots-tabs,.about-photo-root-place,.about-photo-roots-tab) {
   background:none; box-shadow:none;
@@ -188,14 +195,18 @@
 
 /* Aligned lists, with the original distinctions between current and prospective pursuits. */
 .memoir .lanes { display:grid; grid-template-columns:1.12fr 1fr 1fr; gap:clamp(1.5rem,3vw,3rem); margin:1.4rem 0 1rem }
-.memoir .lanes > div { --accent:#096450; border-top:2px solid var(--accent); padding-top:.7rem }
-.memoir .lanes [data-lane=more] { --accent:#1843a6 }
-.memoir .lanes [data-lane=learn] { --accent:#85501f }
+.memoir .lanes > div { --accent:#096450; --tint:#e1f4ee; border-top:2px solid var(--accent); padding-top:.7rem }
+.memoir .lanes [data-lane=more] { --accent:#1843a6; --tint:#e9f0ff }
+.memoir .lanes [data-lane=learn] { --accent:#85501f; --tint:#fcf0db }
 .memoir .lanes h3 { color:var(--accent); font-size:1.2rem; line-height:1.3; margin:0 0 .4rem }
-.memoir .lanes ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; margin:0; column-gap:.85rem; list-style:none }
-.memoir .lanes li { margin:0; border-bottom:1px solid #1b345920; font-size:.96rem; line-height:1.22 }
-.memoir .lanes li > :is(span,a) { display:flex; align-items:center; gap:.55rem; min-height:44px; height:100%; padding:.35rem 0; box-sizing:border-box }
-.memoir .lanes li > a { color:#133c85 }
+.memoir .lanes ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0; margin:0; gap:.35rem .45rem; list-style:none }
+.memoir .lanes li { margin:0; font-size:.96rem; line-height:1.22 }
+.memoir .lanes li > :is(span,a) {
+  display:flex; align-items:center; gap:.4rem; min-height:44px; height:100%;
+  padding:.35rem .5rem; box-sizing:border-box; border-radius:9px; background:var(--tint);
+}
+.memoir .lanes li > a { color:#133c85; box-shadow:inset 0 0 0 1px #b2e1d5 }
+.memoir .lanes li > a:hover { background:#caeee4 }
 .memoir .lanes li > span strong { font-weight:500 }
 .memoir .pursuit-icon { font-size:1.23rem; width:1.4rem; text-align:center; flex:none }
 .memoir .pursuit-arrow { color:#1748bb; font-size:.85rem }
@@ -255,7 +266,7 @@
   min-height:44px; min-width:44px; padding:0; border-radius:9px;
 }
 .diary-heading button { font-size:1.75rem; line-height:1; font-weight:700 }
-.diary-heading button:hover,.lane-choices button:hover { background:#2757c917 }
+.diary-heading button:hover { background:#2757c917 }
 .profile-bio .diary p { margin:0 0 .45rem; font:1.08rem/1.4 Georgia,serif; color:#1b2942; text-wrap:pretty }
 .profile-bio .diary a { font-size:.92rem; font-weight:700; text-decoration:none; color:#1647ad }
 .profile-bio .diary a:hover { text-decoration:underline }
@@ -269,8 +280,7 @@
   .profile-bio .diary p { font-size:1rem; margin-bottom:.24rem }
   .memoir .section-heading a,.memoir .heading a { font-size:.82rem }
   .memoir .lane-choices:not([hidden]) { display:grid; grid-template-columns:repeat(3,1fr); gap:.25rem; margin:.85rem 0 .3rem }
-  .lane-choices button { font-size:.9rem; font-weight:700; border:1px solid #184bb84d }
-  .lane-choices button[aria-pressed=true] { background:#2459c51a; border-color:#1649b9; box-shadow:inset 0 -2px #1649b9 }
+  .lane-choices button { font-size:.9rem }
   .memoir .lanes { margin:.3rem 0 .75rem }
   .lane-choices:not([hidden]) + .lanes > div { border:0; padding:0 }
   .lane-choices:not([hidden]) + .lanes h3 { display:none }

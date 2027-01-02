@@ -22,8 +22,13 @@ async function checkFavorites(page) {
   const favorites = page.locator('#cultural-favorites');
   assert.equal(await favorites.count(), 1);
   assert(await favorites.getByRole('heading', { name: 'My favorite things' }).isVisible());
-  assert.deepEqual(await favorites.locator('.cover strong').allTextContents(),
+  assert.deepEqual(await favorites.locator('.books a > strong').allTextContents(),
     ['Don Quijote', 'Catch-22', 'Cyrano de Bergerac']);
+  assert(await favorites.locator('.books a').evaluateAll(links => links.every(link => {
+    const image = link.querySelector('img');
+    return image ? /^\/books\/\?book=\d+$/.test(link.getAttribute('href')) :
+      link.querySelector('.fallback').offsetWidth > 0;
+  })), 'Book covers link to notebooks or display a local fallback');
   assert.deepEqual(await favorites.locator('.works li').allTextContents(),
     ['Symphony No. 45', 'Symphony No. 49', 'String Quartet No. 6', 'String Octet', 'Symphony No. 5']);
   assert.equal(await favorites.locator('.portrait:visible').count(), 3);
@@ -74,11 +79,18 @@ async function checkProfile(page) {
   }
   await page.evaluate(() => window.scrollTo({top:0,behavior:'instant'}));
   assert(await page.locator('.wave-field').evaluate(el => Number(getComputedStyle(el).opacity) > .05));
+  const controls = page.locator('.about-photo-action, .lane-choices button, .lanes li > a, .lanes li > span');
+  assert(await controls.evaluateAll(nodes => nodes.every(el => getComputedStyle(el).backgroundColor.startsWith('rgb('))),
+    'Portrait and pursuit controls should have solid fills');
+  if (compact) {
+    const colors = await choices.locator('button').evaluateAll(nodes => nodes.map(el => getComputedStyle(el).backgroundColor));
+    assert.notEqual(colors[0], colors[1], 'The selected pursuit group has a distinct fill');
+  }
   // A transparent wrapper alone still allows opaque cards to hide the wave field.
   const panels = page.locator([
-    '.about-photo-feature', '.about-photo-action', '.profile-family-fact', '.diary', '.memoir',
+    '.about-photo-feature', '.profile-family-fact', '.diary', '.memoir',
     '.memoir > section', '#philosophy .note', '#philosophy .essay', '.lanes > div',
-    '.lanes li > a', '.lanes li > span', '.favorite-quote', '#principles',
+    '.favorite-quote', '#principles',
     '#family-where-panel', '.about-photo-where-card'
   ].join(','));
   const fills = await panels.evaluateAll(nodes => nodes.filter(el => {
