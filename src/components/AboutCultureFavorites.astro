@@ -1,10 +1,27 @@
 ---
 import VisitQuote from './VisitQuote.astro';
+import { fetchAllRaindrops } from '../utils/raindrop';
+
+// Same cached collection, covers and notebook IDs as /books/.
+const placeholder = '/images_webp/books-placeholder.webp';
+const library = await fetchAllRaindrops({
+  token: import.meta.env.RAINDROP_TOKEN,
+  collectionId: import.meta.env.RAINDROP_COLLECTION_BOOKS_ID || '54514877',
+  label: 'books',
+  placeholder,
+});
 const books = [
-  { title: 'Don Quijote', author: 'Miguel de Cervantes', color: '#073e40' },
-  { title: 'Catch-22', author: 'Joseph Heller', color: '#aa2216' },
-  { title: 'Cyrano de Bergerac', author: 'Edmond Rostand', color: '#341d39' },
-];
+  { title: 'Don Quijote', author: 'Miguel de Cervantes', match: /\bdon qui[jx]ote\b/i, color: '#073e40' },
+  { title: 'Catch-22', author: 'Joseph Heller', match: /\bcatch[- ]22\b/i, color: '#aa2216' },
+  { title: 'Cyrano de Bergerac', author: 'Edmond Rostand', match: /\bcyrano de bergerac\b/i, color: '#341d39' },
+].map(book => {
+  const entry = library.find(item => book.match.test(item.title) || book.match.test(item.note.split('·')[1] || ''));
+  return {
+    ...book,
+    cover: entry?.cover !== placeholder ? entry?.cover : undefined,
+    href: entry ? '/books/?book=' + entry.id : '/books/',
+  };
+});
 const composers = [
   { name: 'Joseph Haydn', works: ['Symphony No. 45', 'Symphony No. 49'] },
   { name: 'Felix Mendelssohn', works: ['String Quartet No. 6', 'String Octet'] },
@@ -20,10 +37,16 @@ const composers = [
     <div class="library">
       <h3><a href="/books/">Books <span aria-hidden="true">→</span></a></h3>
       <ul class="books">
-        {books.map(({ title, author, color }, i) => (
+        {books.map(({ title, author, color, cover, href }, i) => (
           <li style={`--column:${i * 50}%;--jacket:${color}`}>
-            <div class="cover"><strong>{title}</strong></div>
-            <span class="author">{author}</span>
+            <a href={href}>
+              <span class="cover" aria-hidden="true">
+                {cover && <img src={cover} loading="lazy" decoding="async" alt="" />}
+                <span class="fallback">{title}</span>
+              </span>
+              <strong>{title}</strong>
+              <span class="author">{author}</span>
+            </a>
           </li>
         ))}
       </ul>
@@ -50,6 +73,13 @@ const composers = [
     <VisitQuote variant="favorites" />
   </div>
 </section>
+<script>
+  // Retain the local illustrations when a remote cover is unavailable.
+  document.querySelectorAll<HTMLImageElement>('#cultural-favorites .cover img').forEach(image => {
+    if (image.complete && !image.naturalWidth) image.remove();
+    else image.addEventListener('error', () => image.remove(), { once: true });
+  });
+</script>
 <style>
   .favorites, .favorites * { box-sizing: border-box; }
   .favorites {
@@ -71,23 +101,31 @@ const composers = [
 
   .books { max-width:500px; width:100%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.65rem,1.7vw,1.6rem); }
   .books li { text-align: center; container-type: inline-size; }
-  /* Three jacket illustrations above three portraits in one 1254 × 1254 print. */
-  .cover, .portrait {
+  .books a { display: block; }
+  .cover { display: block; aspect-ratio: 2 / 3; margin-bottom: .75rem; }
+  .cover img {
+    width: 100%; height: 100%; display: block; object-fit: contain; object-position: center bottom;
+    filter: drop-shadow(1px 4px 4px #30210d35);
+  }
+  .cover img + .fallback { display: none; }
+  /* The local fallback illustrations and portraits share one print. */
+  .fallback, .portrait {
     background-image: url('/images_webp/favorite-things.webp');
     background-size: 302% auto;
     background-position: var(--column) 0;
   }
-  .cover {
-    aspect-ratio: 418 / 680; background-color: var(--jacket);
+  .fallback {
+    display: block; height: 100%; background-color: var(--jacket);
     position: relative; border-radius: 3px 6px 6px 3px;
+    font: bold 15cqw/1 Georgia,serif; text-wrap: balance; letter-spacing: -.035em;
     color: #fff1ca; padding: 9% 4% 0 6%;
     box-shadow: inset 2px 0 2px #0003, 1px 2px 0 #eddfc8, 1px 3px 0 #5c4f3c, 1px 6px 10px #30210d30;
   }
-  .cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#0003,transparent 2%,#fff2 4%,#0002 5%,transparent 7%); }
-  .cover strong { display: block; font: bold 15cqw/1 Georgia,serif; text-wrap: balance; letter-spacing: -.035em; }
-  .books li:nth-child(2) strong { font-size: 19cqw; }
-  .books li:nth-child(3) strong { font-size: 13.6cqw; }
-  .author { display: block; margin-top: .85rem; font-size: clamp(.82rem,1.18vw,1rem); font-weight: 700; text-wrap: balance; }
+  .fallback::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg,#0003,transparent 2%,#fff2 4%,#0002 5%,transparent 7%); }
+  .books li:nth-child(2) .fallback { font-size: 19cqw; }
+  .books li:nth-child(3) .fallback { font-size: 13.6cqw; }
+  .books strong { display: block; font-size: clamp(.9rem,1.25vw,1.08rem); text-wrap: balance; }
+  .author { display: block; color: #243449; margin-top: .15rem; font-size: .9rem; font-weight: 400; text-wrap: balance; }
   .composers { display: grid; flex: 1; grid-template-rows: repeat(3,1fr); }
   .composers > li { display: flex; align-items: center; gap: clamp(.75rem,1.5vw,1.35rem); padding: .5rem 0; }
   .composers > li + li { border-top: 1px solid #dfe6e2; }
@@ -117,7 +155,8 @@ const composers = [
     .collections { margin: .8rem auto; gap: 1.1rem; }
     .favorites h3 { font-size: 1rem; margin-bottom: .6rem; }
     .books { gap: 10px; }
-    .author { margin-top: .65rem; font-size: .78rem; }
+    .books strong { font-size: .85rem; }
+    .author { font-size: .78rem; }
     .portrait { width: 54px; }
     .composers > li { padding: .55rem 0; gap: 12px; }
     .composers strong { font-size: 1.06rem; }
@@ -129,6 +168,6 @@ const composers = [
   }
   @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .cover, .portrait { transition: transform .22s ease; }
-    .library:has(a:hover) .cover, .classical:has(a:hover) .portrait { transform: translateY(-3px); }
+    .books a:is(:hover,:focus-visible) .cover, .classical:has(a:hover) .portrait { transform: translateY(-3px); }
   }
 </style>
